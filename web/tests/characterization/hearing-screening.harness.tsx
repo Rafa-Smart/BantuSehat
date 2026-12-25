@@ -301,12 +301,12 @@ class Driver {
 
 async function preparePureTone(d: Driver): Promise<void> {
   await d.flushMount();
-  await d.click('Uji Stereo Telinga Kanan (1000 Hz)', 'uji stereo');
+  await d.click('Cek Suara Telinga Kanan (1000 Hz)', 'uji stereo');
   await d.advance(800, 'nada stereo selesai');
   await d.click('Terdengar di Kanan', 'stereo kanan ok');
   await d.checkbox(0);
   await d.checkbox(1, 'kedua checkbox dicentang');
-  await d.click('Mulai Skrining Telinga Kanan', 'mulai tes nada murni');
+  await d.click('Mulai Tes Telinga Kanan', 'mulai tes nada murni');
 }
 
 /** Jawab terus sampai tombol respons hilang. `answer(i)` menentukan jawaban ke-i. */
@@ -324,7 +324,7 @@ async function runPureToneResponses(d: Driver, answer: (i: number) => boolean, p
 }
 
 async function answerDin(d: Driver, shadow: DigitsInNoiseSession, correct: boolean, label: string): Promise<void> {
-  await d.click('Putar Derau + 3 Angka');
+  await d.click('Putar Bising + 3 Angka');
   await d.advance(3200);
   const triplet = shadow.currentTriplet;
   const entered = correct ? triplet : triplet.split('').map((c) => String((Number(c) + 5) % 10)).join('');
@@ -336,8 +336,8 @@ async function answerDin(d: Driver, shadow: DigitsInNoiseSession, correct: boole
 
 async function playDin(d: Driver, correct: boolean): Promise<void> {
   await d.flushMount();
-  await d.click('Digits-in-Noise', 'tab DIN');
-  await d.click('Mulai Tes Digits-in-Noise (12 Triplet)', 'mulai DIN');
+  await d.click('Angka dalam Bising', 'tab DIN');
+  await d.click('Mulai Tes Angka dalam Bising (12 Set)', 'mulai DIN');
   const shadow = new DigitsInNoiseSession(Date.now() % 10000);
   await answerDin(d, shadow, correct, 'triplet 1 dijawab');
   await d.click('0', 'angka 0 tanpa input dibatasi');
@@ -370,17 +370,17 @@ export const SCENARIOS: Scenario[] = [
     name: 'SSR awal, persiapan, stereo, dan pindah tab',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Uji Stereo Telinga Kanan (1000 Hz)', 'uji stereo');
+      await d.click('Cek Suara Telinga Kanan (1000 Hz)', 'uji stereo');
       await d.advance(800, 'nada stereo selesai');
-      await d.click('Di Kiri (Terbalik)', 'stereo terbalik');
+      await d.click('Di Kiri (Tertukar)', 'stereo terbalik');
       await d.click('Kedua Telinga (Mono)', 'stereo mono');
       await d.click('Terdengar di Kanan', 'stereo kanan ok');
       await d.checkbox(0, 'headphone dicentang');
       await d.checkbox(1, 'ruangan dicentang');
       await d.checkbox(0, 'headphone dilepas');
-      await d.click('Digits-in-Noise', 'tab DIN');
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
-      await d.click('Nada Murni (HW)', 'kembali ke nada murni');
+      await d.click('Angka dalam Bising', 'tab DIN');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
+      await d.click('Tes Nada', 'kembali ke nada murni');
     },
   },
   {
@@ -388,16 +388,16 @@ export const SCENARIOS: Scenario[] = [
     audio: false,
     play: async (d) => {
       await d.flushMount();
-      await d.click('Uji Stereo Telinga Kanan (1000 Hz)', 'uji stereo tanpa AudioContext');
+      await d.click('Cek Suara Telinga Kanan (1000 Hz)', 'uji stereo tanpa AudioContext');
       await d.checkbox(0);
       await d.checkbox(1);
-      await d.click('Mulai Skrining Telinga Kanan', 'mulai tanpa AudioContext');
+      await d.click('Mulai Tes Telinga Kanan', 'mulai tanpa AudioContext');
       await d.clickStarting('Putar Nada', 'putar nada tanpa AudioContext');
-      await d.click('Digits-in-Noise', 'tab DIN');
-      await d.click('Mulai Tes Digits-in-Noise (12 Triplet)', 'mulai DIN');
-      await d.click('Putar Derau + 3 Angka', 'putar DIN tanpa AudioContext');
+      await d.click('Angka dalam Bising', 'tab DIN');
+      await d.click('Mulai Tes Angka dalam Bising (12 Set)', 'mulai DIN');
+      await d.click('Putar Bising + 3 Angka', 'putar DIN tanpa AudioContext');
       await d.advance(3200, 'timer DIN selesai');
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
       await d.checkbox(0, 'tinnitus dicentang');
       await d.clickStarting('Putar 1×', 'putar tinnitus tanpa AudioContext');
     },
@@ -410,7 +410,7 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Uji Stereo Telinga Kanan (1000 Hz)', 'uji stereo tanpa panner');
+      await d.click('Cek Suara Telinga Kanan (1000 Hz)', 'uji stereo tanpa panner');
       await d.advance(800, 'nada selesai');
     },
   },
@@ -437,7 +437,7 @@ export const SCENARIOS: Scenario[] = [
       await d.flushMount();
       await d.checkbox(0);
       await d.checkbox(1);
-      await d.click('Mulai Skrining Telinga Kanan', 'mulai tanpa cek stereo');
+      await d.click('Mulai Tes Telinga Kanan', 'mulai tanpa cek stereo');
       await runPureToneResponses(d, (i) => i % 3 !== 0, 2);
       await d.rec.step('hasil campuran');
     },
@@ -473,8 +473,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'tinnitus: tanpa keluhan, simpan, dan ulang',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
-      await d.click('Simpan & Lihat Hasil Tinnitus', 'simpan tanpa tinnitus');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
+      await d.click('Simpan & Lihat Hasil', 'simpan tanpa tinnitus');
       await d.rec.step('hasil tanpa tinnitus');
       await d.click('Ulangi Tes', 'ulangi');
     },
@@ -483,7 +483,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'tinnitus: pitch, sisi telinga, THI-25 lengkap, hasil',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
       await d.checkbox(0, 'ada tinnitus');
       const slider = d.root.querySelector<HTMLInputElement>('input[type="range"]')!;
       await d.rec.step('geser pitch', () => fireEvent.change(slider, { target: { value: '10' } }));
@@ -500,7 +500,7 @@ export const SCENARIOS: Scenario[] = [
       await d.rec.step('belum lengkap, simpan dinonaktifkan');
       await answerAllThi(d, 'Kadang (2)');
       await d.rec.step('semua terjawab');
-      await d.click('Simpan & Lihat Hasil Tinnitus', 'simpan tinnitus');
+      await d.click('Simpan & Lihat Hasil', 'simpan tinnitus');
       await d.rec.step('hasil tinnitus');
       await d.click('Ulangi Tes', 'ulangi');
     },
@@ -509,11 +509,11 @@ export const SCENARIOS: Scenario[] = [
     name: 'tinnitus: THI berat dan simpan gagal',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
       await d.checkbox(0, 'ada tinnitus');
       await answerAllThi(d, 'Ya (4)');
       measurementFake.use({ saveMeasurementRecord: async () => Promise.reject(new Error('jaringan putus')) });
-      await d.click('Simpan & Lihat Hasil Tinnitus', 'simpan gagal');
+      await d.click('Simpan & Lihat Hasil', 'simpan gagal');
       await d.rec.step('hasil dengan galat');
       measurementFake.reset();
       await d.click('Simpan Ulang', 'simpan ulang');
@@ -523,10 +523,10 @@ export const SCENARIOS: Scenario[] = [
     name: 'tinnitus: THI ringan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Tinnitus & THI-25', 'tab tinnitus');
+      await d.click('Telinga Berdenging', 'tab tinnitus');
       await d.checkbox(0);
       await answerAllThi(d, 'Tidak (0)');
-      await d.click('Simpan & Lihat Hasil Tinnitus', 'simpan ringan');
+      await d.click('Simpan & Lihat Hasil', 'simpan ringan');
       await d.rec.step('hasil ringan');
     },
   },

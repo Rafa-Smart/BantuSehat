@@ -1,0 +1,14 @@
+{
+  "description": "hba1c 6.4",
+  "input": {
+    "context": "hba1c",
+    "value": 6.4
+  },
+  "expected": {
+    "band": "prediabetes",
+    "status": "monitor",
+    "is_hypoglycemia": false,
+    "label": "Kisaran Prediabetes (HbA1c 5,7–6,4%)",
+    "summary": "Gula darah Anda di atas normal, tetapi belum masuk diabetes (prediabetes). Perbaiki pola makan, tambah aktivitas fisik, dan periksa ulang secara berkala."
+  }
+}

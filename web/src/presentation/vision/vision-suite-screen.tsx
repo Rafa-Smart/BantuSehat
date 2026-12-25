@@ -26,11 +26,11 @@ import { VISION_METHODOLOGY, type VisionTab } from './vision-suite-helpers';
 const METHODOLOGY = VISION_METHODOLOGY;
 
 const TABS = [
-  ['contrast', 'Sensitivitas Kontras'],
-  ['amsler', 'Amsler Grid'],
+  ['contrast', 'Kontras Huruf'],
+  ['amsler', 'Garis Kisi (Amsler)'],
   ['jaeger', 'Baca Dekat (Jaeger)'],
-  ['duochrome', 'Duokrom'],
-  ['visual_field', 'Lapang Pandang'],
+  ['duochrome', 'Merah–Hijau (Duokrom)'],
+  ['visual_field', 'Luas Pandangan'],
 ] as const;
 
 export function VisionSuiteScreen() {
@@ -47,8 +47,8 @@ export function VisionSuiteScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="advancedVision"
-      title="Tes Penglihatan Lanjutan"
-      eyebrow="Penglihatan Lanjutan · 5 Modul Psikometrik"
+      title="Lima Tes Penglihatan Lainnya"
+      eyebrow="Penglihatan · 5 Tes Tambahan"
     >
 
       <ScreeningStageStepper

@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import type { EarlyEvidenceTopic } from './early-evidence-button';
+import { EvidenceSection, EvidenceSourceList } from '../components/evidence-sections';
 import evidence from './early-evidence.json';
 
 const topics = Object.keys(evidence) as EarlyEvidenceTopic[];
@@ -11,15 +12,15 @@ export function EarlyEvidenceContent({ topic }: { topic: EarlyEvidenceTopic | 'o
   if (topic !== 'overview') return <EvidenceDetails topic={topic} />;
 
   return (
-    <ul className="divide-y divide-slate-200">
+    <ul className="space-y-2">
       {topics.map((key) => (
         <li key={key}>
-          <details name={groupId} className="group">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 text-sm font-semibold hover:bg-sky-50 [&::-webkit-details-marker]:hidden">
+          <details name={groupId} className="group rounded-2xl border border-slate-200/80 bg-white">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-sm font-semibold text-navy-900 hover:bg-sky-50 [&::-webkit-details-marker]:hidden">
               {evidence[key].title}
-              <span aria-hidden="true" className="group-open:rotate-90">›</span>
+              <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-slate-100 text-base transition-transform group-open:rotate-90">›</span>
             </summary>
-            <div className="px-2 pt-2 pb-4">
+            <div className="border-t border-slate-100 px-3 pt-3 pb-3">
               <EvidenceDetails topic={key} />
             </div>
           </details>
@@ -38,26 +39,15 @@ function EvidenceDetails({ topic }: { topic: EarlyEvidenceTopic }) {
   ];
 
   return (
-    <div className="space-y-4 text-sm leading-relaxed text-text-body">
+    <div className="space-y-3">
       {sections.map(([title, body]) => (
-        <section key={title}>
-          <h3 className="font-bold text-navy-900">{title}</h3>
-          <p className="mt-1">{body}</p>
-        </section>
+        <EvidenceSection key={title} title={title!}>
+          <p>{body}</p>
+        </EvidenceSection>
       ))}
-      <section>
-        <h3 className="font-bold text-navy-900">Rujukan dan temuan</h3>
-        <ul className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200">
-          {detail.sources.map(({ title, href, summary }) => (
-            <li key={href} className="space-y-1 p-3.5">
-              <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-navy-900">
-                {title} <span aria-label="dibuka di tab baru">↗</span>
-              </a>
-              <p>{summary}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <EvidenceSection title="Rujukan dan temuan">
+        <EvidenceSourceList sources={detail.sources} />
+      </EvidenceSection>
     </div>
   );
 }

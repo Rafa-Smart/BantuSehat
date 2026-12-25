@@ -1,0 +1,13 @@
+{
+  "description": "kosong",
+  "input": {
+    "samples": [],
+    "false_starts": 0
+  },
+  "expected": {
+    "median": 0,
+    "iqr": 0,
+    "lapses": 0,
+    "rel": "high"
+  }
+}

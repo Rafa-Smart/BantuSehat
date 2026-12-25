@@ -1,3 +1,4 @@
+import { isAllowedCitationUrl } from './citation-policy';
 import {
   type ChatConversationHistory,
   type ChatConversationSummary,
@@ -122,11 +123,15 @@ export function mapClinicalCitation(raw: unknown): ClinicalCitation {
     sourceTitle.trim().length === 0 ||
     typeof sourceChapter !== 'string' ||
     typeof pageNumber !== 'number' ||
-    pageNumber < 0 ||
+    !Number.isInteger(pageNumber) ||
+    pageNumber < 1 ||
     typeof sourceUrl !== 'string' ||
     sourceUrl.trim().length === 0
   ) {
     throw new Error('Format rujukan klinis tidak valid.');
+  }
+  if (!isAllowedCitationUrl(sourceUrl.trim())) {
+    throw new Error('Sumber sitasi bukan domain resmi yang diizinkan.');
   }
 
   return {

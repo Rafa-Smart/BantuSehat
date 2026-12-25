@@ -1,3 +1,4 @@
+import { accountScopedKey } from '@/data/storage/account-scope';
 import {
   calculateAdherenceStreak,
   computeUpcomingReminders,
@@ -70,7 +71,7 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
   private async defaultGetLastSoapRecordDate(): Promise<string | null> {
     if (typeof window === 'undefined') return null;
     try {
-      return window.localStorage.getItem('healty_last_soap_date');
+      return window.localStorage.getItem(accountScopedKey('healty_last_soap_date'));
     } catch {
       return null;
     }

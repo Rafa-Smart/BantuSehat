@@ -1,0 +1,16 @@
+{
+  "description": "hipoglikemia",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "fasting",
+      "glucose_mg_dl": 58
+    }
+  },
+  "expected": {
+    "headline": "Gula darah 58 mg/dL (Gula Darah Puasa (GDP))",
+    "meaning": "Gula Darah Terlalu Rendah (<70 mg/dL)",
+    "next_step": "Segera konsumsi gula cepat (misalnya minuman manis) dan hubungi dokter bila sering terjadi."
+  }
+}

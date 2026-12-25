@@ -8,18 +8,12 @@ import {
   createUuidV4,
   saveMeasurementRecord,
 } from '@/composition/measurements';
-import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
+import { GLUCOSE_CONTEXT_LABEL, classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
-
-const CTX_LABEL: Record<GlucoseContext, string> = {
-  fasting: 'Gula Darah Puasa (GDP)',
-  random: 'Gula Darah Sewaktu (GDS)',
-  post_meal_2h: '2 Jam Pascamakan',
-  hba1c: 'HbA1c (%)',
-};
+import { GlucoseHistory } from './health-log-history';
 
 export function GlucoseLogScreen() {
   const [context, setContext] = useState<GlucoseContext>('fasting');
@@ -78,8 +72,8 @@ export function GlucoseLogScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="glucose"
-      title="Log Gula Darah &amp; HbA1c"
-      description="Klasifikasi menurut konsensus PERKENI 2021 &amp; ADA. Bukan pengganti diagnosis laboratorium."
+      title="Catatan Gula Darah &amp; HbA1c"
+      description="Penilaian memakai pedoman PERKENI 2021 &amp; ADA. Ini bukan pengganti pemeriksaan laboratorium."
       backLabel="Kembali"
     >
 
@@ -88,8 +82,8 @@ export function GlucoseLogScreen() {
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-navy-800">Konteks Pengukuran</span>
             <select value={context} onChange={(e) => setContext(e.target.value as GlucoseContext)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
-              {(Object.keys(CTX_LABEL) as GlucoseContext[]).map((k) => (
-                <option key={k} value={k}>{CTX_LABEL[k]}</option>
+              {(Object.keys(GLUCOSE_CONTEXT_LABEL) as GlucoseContext[]).map((k) => (
+                <option key={k} value={k}>{GLUCOSE_CONTEXT_LABEL[k]}</option>
               ))}
             </select>
           </label>
@@ -111,21 +105,20 @@ export function GlucoseLogScreen() {
           status={cls.status}
           reliability="high"
           metrics={[
-            { label: CTX_LABEL[submitted.ctx], value: `${submitted.val} ${submitted.ctx === 'hba1c' ? '%' : 'mg/dL'}` },
-            { label: 'Kategori', value: cls.band },
+            { label: GLUCOSE_CONTEXT_LABEL[submitted.ctx], value: `${submitted.val} ${submitted.ctx === 'hba1c' ? '%' : 'mg/dL'}` },
           ]}
           chart={<SimpleTrendChart values={trendValues} unit="mg/dL" label="Gula Darah" />}
           interpretation={cls.summary}
           whenToSeeDoctor={
             cls.isHypoglycemia
-              ? 'Segera tangani hipoglikemia; ke IGD jika gejala berat atau kesadaran menurun.'
-              : 'Konsultasikan ke dokter bila melewati ambang prediabetes/diabetes atau ada gejala poliuria/polidipsia.'
+              ? 'Segera tangani gula darah rendah (hipoglikemia); ke IGD jika gejala berat atau kesadaran menurun.'
+              : 'Konsultasikan ke dokter bila melewati batas prediabetes/diabetes atau ada gejala sering haus dan sering buang air kecil (poliuria/polidipsia).'
           }
-          shareableSummary={`Log Gula (${CTX_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
+          shareableSummary={`Catatan Gula Darah (${GLUCOSE_CONTEXT_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
           chatHandoff={{
             instrumentTab: 'glucose_log',
-            instrumentLabel: 'Log Gula Darah',
-            summary: `${CTX_LABEL[submitted.ctx]} ${submitted.val}: ${cls.label}.`,
+            instrumentLabel: 'Catatan Gula Darah',
+            summary: `${GLUCOSE_CONTEXT_LABEL[submitted.ctx]} ${submitted.val}: ${cls.label}.`,
             measurementId,
           }}
           saving={saving}
@@ -134,6 +127,7 @@ export function GlucoseLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <GlucoseHistory records={history} />
     </ClinicalDetailPage>
   );
 }

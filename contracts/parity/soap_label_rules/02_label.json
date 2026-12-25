@@ -1,0 +1,11 @@
+{
+  "description": "label \"\"",
+  "input": {
+    "value": ""
+  },
+  "expected": {
+    "normalized": "",
+    "group_error": "Nama grup tidak boleh kosong.",
+    "title_error": "Judul catatan tidak boleh kosong."
+  }
+}

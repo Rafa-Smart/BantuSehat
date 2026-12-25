@@ -1,6 +1,19 @@
 import type { ScreeningModule } from '@/domain/entities/screening';
 import { ArrowRightIcon } from '../../components/icons';
 import { UiGlyph, type GlyphName } from '../../components/ui-glyph';
+import {
+  moduleCardBody,
+  moduleCardChip,
+  moduleCardCta,
+  moduleCardDescription,
+  moduleCardFooter,
+  moduleCardHeader,
+  moduleCardIcon,
+  moduleCardInfoSlot,
+  moduleCardStretchedAction,
+  moduleCardSurface,
+  moduleCardTitle,
+} from '../../components/module-card-styles';
 import { InterviewEvidenceButton } from '../evidence/interview-evidence-button';
 
 function getModuleIcon(id: string): GlyphName {
@@ -18,44 +31,55 @@ export function ScreeningModuleGrid({ modules, onStartModule }: {
   onStartModule: (module: ScreeningModule) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {modules.map((module) => <ScreeningModuleCard key={module.id} module={module} onStart={() => onStartModule(module)} />)}
     </div>
   );
 }
 
+/** Warna ikon per kelompok modul: keluhan ringan hijau, penyakit prioritas biru. */
+function moduleTone(module: ScreeningModule): string {
+  return module.targetCondition === 'mild' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-800';
+}
+
 function ScreeningModuleCard({ module, onStart }: { module: ScreeningModule; onStart: () => void }) {
   const isEvidencePreview = module.reviewStatus === 'evidence_reviewed_public_preview';
   const isAvailable = isEvidencePreview || module.reviewStatus === 'approved_clinical';
+  const tone = moduleTone(module);
 
   return (
-    <article className="relative flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-sky-400 sm:p-5">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2 pr-12">
-          <UiGlyph name={getModuleIcon(module.id)} size={23} className="shrink-0 text-sky-700" />
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
-            {module.category}
-          </span>
+    <article className={`${moduleCardSurface} ${isAvailable ? '' : 'bg-slate-50/70'}`}>
+      <div className={moduleCardHeader}>
+        <div className={`${moduleCardIcon} ${tone}`}>
+          <UiGlyph name={getModuleIcon(module.id)} size={22} />
         </div>
-        <h2 className="pr-10 text-sm font-extrabold text-navy-800">{module.title}</h2>
-        <p className="line-clamp-3 text-xs leading-relaxed text-text-muted">{module.description}</p>
-        {isEvidencePreview && <p className="text-xs font-semibold text-sky-800">Pratinjau berbasis pedoman · bukan diagnosis</p>}
-        {!isAvailable && <p className="text-xs font-semibold text-amber-800">Belum tersedia · menunggu tinjauan klinis</p>}
+        <div className="min-w-0 flex-1 pt-0.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{module.category}</span>
+          <h2 className={`${moduleCardTitle} mt-0.5`}>{module.title}</h2>
+        </div>
+        <div className={moduleCardInfoSlot}>
+          <InterviewEvidenceButton module={module} />
+        </div>
       </div>
 
-      <button
-        type="button"
-        disabled={!isAvailable}
-        onClick={onStart}
-        aria-label={isAvailable ? `Mulai ${module.title}` : `${module.title}, sedang menunggu tinjauan klinis`}
-        className="flex min-h-9 items-center justify-between gap-2 rounded-lg text-left text-xs font-bold text-teal-700 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-sky-600 enabled:cursor-pointer disabled:text-text-muted disabled:after:pointer-events-none"
-      >
-        {isAvailable ? 'Mulai Wawancara' : 'Belum tersedia'}
-        {isAvailable && <span aria-hidden="true"><ArrowRightIcon size={14} /></span>}
-      </button>
+      <div className={`${moduleCardBody} mt-3 space-y-3`}>
+        <p className={`${moduleCardDescription} line-clamp-3`}>{module.description}</p>
+        {isEvidencePreview && <span className={`${moduleCardChip} bg-sky-50 text-sky-800`}>Pratinjau berbasis pedoman · bukan diagnosis</span>}
+        {!isAvailable && <span className={`${moduleCardChip} bg-amber-50 text-amber-800`}>Belum tersedia · menunggu tinjauan klinis</span>}
+      </div>
 
-      <div className="absolute top-3 right-3 z-10">
-        <InterviewEvidenceButton module={module} />
+      <div className={moduleCardFooter}>
+        <span className="text-[11px] font-semibold text-text-muted">{isAvailable ? 'Wawancara terpandu' : 'Menunggu tinjauan'}</span>
+        <button
+          type="button"
+          disabled={!isAvailable}
+          onClick={onStart}
+          aria-label={isAvailable ? `Mulai ${module.title}` : `${module.title}, sedang menunggu tinjauan klinis`}
+          className={`${moduleCardCta} ${moduleCardStretchedAction} enabled:cursor-pointer disabled:bg-slate-100 disabled:text-text-muted disabled:after:pointer-events-none`}
+        >
+          {isAvailable ? 'Mulai Wawancara' : 'Belum tersedia'}
+          {isAvailable && <span aria-hidden="true"><ArrowRightIcon size={13} /></span>}
+        </button>
       </div>
     </article>
   );

@@ -1,0 +1,14 @@
+{
+  "description": "fasting 69.9",
+  "input": {
+    "context": "fasting",
+    "value": 69.9
+  },
+  "expected": {
+    "band": "hypoglycemia",
+    "status": "consult",
+    "is_hypoglycemia": true,
+    "label": "Gula Darah Terlalu Rendah (<70 mg/dL)",
+    "summary": "Gula darah Anda terlalu rendah (hipoglikemia, <70 mg/dL). Bila masih sadar penuh, segera makan atau minum 15 g gula (mis. 1 sdm gula atau teh manis), lalu cek ulang 15 menit kemudian. Bila sangat lemas atau bingung, segera ke IGD."
+  }
+}

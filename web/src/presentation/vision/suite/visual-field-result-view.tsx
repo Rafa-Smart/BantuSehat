@@ -27,16 +27,16 @@ export function VisualFieldResultView({ session, vfRightSummary, vfLeftSummary, 
         : 'consult';
   const vfInterp =
     vfStatus === 'normal'
-      ? 'Seluruh stimulus di keempat kuadran terdeteksi baik pada kedua mata dengan fiksasi stabil. Tetap periksa mata rutin terutama bila memiliki faktor risiko glaukoma.'
+      ? 'Semua titik di keempat sudut terlihat oleh kedua mata, dan pandangan Anda tetap ke tengah. Tetap periksa mata rutin, terutama bila Anda berisiko glaukoma.'
       : vfStatus === 'monitor'
-        ? `Terdapat ${totalMissed} stimulus yang terlewat atau kehilangan fiksasi (${totalFixLoss}). Coba ulangi di ruangan redup sambil menjaga pandangan tetap lurus ke tanda + tengah.`
-        : `Terdapat ${totalMissed} stimulus terlewat (Ka ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}). Temuan ini perlu dikonfirmasi dengan perimetri klinis oleh dokter spesialis mata.`;
+        ? `Terdapat ${totalMissed} titik yang terlewat atau pandangan bergeser dari tengah (${totalFixLoss}). Coba ulangi di ruangan redup sambil terus menatap tanda + di tengah.`
+        : `Terdapat ${totalMissed} titik terlewat (Ka ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}). Hasil ini perlu dipastikan dengan pemeriksaan luas pandangan (perimetri) oleh dokter spesialis mata.`;
   return (
     <ScreeningResultCard
-      title="Tugas Deteksi Stimulus di Layar (Eksploratif)"
+      title="Hasil Tes Luas Pandangan (Tes Awal)"
       status={vfStatus}
       reliability={rel}
-      reliabilityNote={`FP Ka ${vfRightSummary.falsePositives}/Ki ${vfLeftSummary.falsePositives} · Fixation Loss Ka ${vfRightSummary.fixationLosses}/Ki ${vfLeftSummary.fixationLosses}`}
+      reliabilityNote={`Tekan tanpa titik: Ka ${vfRightSummary.falsePositives}/Ki ${vfLeftSummary.falsePositives} · Pandangan bergeser: Ka ${vfRightSummary.fixationLosses}/Ki ${vfLeftSummary.fixationLosses}`}
       metrics={[
         {
           label: 'Total Terlewat',
@@ -46,31 +46,31 @@ export function VisualFieldResultView({ session, vfRightSummary, vfLeftSummary, 
         {
           label: 'Terlewat Kanan',
           value: `${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}`,
-          sublabel: `RT ${vfRightSummary.medianRtMs ?? 0} ms`,
+          sublabel: `Reaksi ${vfRightSummary.medianRtMs ?? 0} ms`,
         },
         {
           label: 'Terlewat Kiri',
           value: `${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}`,
-          sublabel: `RT ${vfLeftSummary.medianRtMs ?? 0} ms`,
+          sublabel: `Reaksi ${vfLeftSummary.medianRtMs ?? 0} ms`,
         },
       ]}
       chart={
         <QuadrantHeatmapChart
-          title="Peta Persentase Terlihat Per Kuadran"
+          title="Persentase Titik Terlihat di Tiap Sudut (Kuadran)"
           rightSeenRatio={vfRightSummary.seenRatioByQuadrant}
           leftSeenRatio={vfLeftSummary.seenRatioByQuadrant}
         />
       }
       interpretation={vfInterp}
-      whenToSeeDoctor="Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma."
-      shareableSummary={`Lapang Pandang 20-Trial: Ka terlewat ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki terlewat ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}.`}
+      whenToSeeDoctor="Segera periksa ke dokter mata bila pandangan samping terasa menyempit atau Anda punya riwayat glaukoma."
+      shareableSummary={`Luas pandangan (20 kali): Ka terlewat ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki terlewat ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}.`}
       saving={saving}
       saveError={saveError}
       onRetrySave={() => retrySaveVisualField(vfRightSummary, vfLeftSummary, rel)}
       onRetake={retakeVisualField}
       chatHandoff={{
         instrumentTab: 'visual_field_screening',
-        instrumentLabel: 'Skrining Lapang Pandang (20 Trial)',
+        instrumentLabel: 'Tes Luas Pandangan (20 Kali)',
         summary: `Total terlewat ${totalMissed} (Ka ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials})`,
         measurementId,
       }}

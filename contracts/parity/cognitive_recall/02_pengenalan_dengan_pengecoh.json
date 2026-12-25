@@ -1,0 +1,21 @@
+{
+  "description": "pengenalan dengan pengecoh",
+  "input": {
+    "free": "",
+    "picked": [
+      "Meja",
+      "Kursi",
+      "Biru",
+      "Mawar"
+    ],
+    "math": 2
+  },
+  "expected": {
+    "freeHits": 0,
+    "recogHits": 2,
+    "falseAlarms": 2,
+    "netRecognition": 0,
+    "best": 0,
+    "rel": "low"
+  }
+}

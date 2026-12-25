@@ -1,0 +1,14 @@
+{
+  "description": "random 200",
+  "input": {
+    "context": "random",
+    "value": 200
+  },
+  "expected": {
+    "band": "diabetes_range",
+    "status": "consult",
+    "is_hypoglycemia": false,
+    "label": "Masuk Kisaran Diabetes (≥200 mg/dL)",
+    "summary": "Gula darah Anda ≥200 mg/dL, masuk kisaran diabetes menurut PERKENI 2021. Konsultasikan ke dokter untuk pemeriksaan lebih lanjut."
+  }
+}

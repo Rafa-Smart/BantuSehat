@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"manual_note\"",
+  "input": {
+    "source_type": "manual_note"
+  },
+  "expected": {
+    "label": "Catatan tambahan"
+  }
+}

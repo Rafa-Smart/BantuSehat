@@ -1,0 +1,22 @@
+{
+  "description": "sitasi http ditolak",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": [
+      {
+        "source_title": "WHO",
+        "source_chapter": "",
+        "page_number": 1,
+        "source_url": "http://who.int/a"
+      }
+    ]
+  },
+  "expected": {
+    "error": "Sumber sitasi bukan domain resmi yang diizinkan."
+  }
+}

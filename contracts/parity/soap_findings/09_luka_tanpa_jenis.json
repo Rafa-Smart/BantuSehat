@@ -1,0 +1,12 @@
+{
+  "description": "luka tanpa jenis",
+  "input": {
+    "kind": "wound",
+    "value": {
+      "wound_type": ""
+    }
+  },
+  "expected": {
+    "error": "Temuan WoundScan dalam SOAP tidak lengkap."
+  }
+}

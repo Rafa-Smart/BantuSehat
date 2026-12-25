@@ -1,0 +1,9 @@
+{
+  "description": "bukan objek",
+  "input": {
+    "response": []
+  },
+  "expected": {
+    "error": "Respons Radar tidak lengkap atau tidak konsisten."
+  }
+}

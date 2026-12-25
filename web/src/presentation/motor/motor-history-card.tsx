@@ -19,7 +19,7 @@ export function MotorHistoryCard({
   return (
     <FrostedGlassCard padding="p-5" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-navy-800">Riwayat Skrining Motorik</h2>
+        <h2 className="text-base font-bold text-navy-800">Riwayat Tes Gerak</h2>
         <button
           type="button"
           onClick={onReload}
@@ -29,13 +29,13 @@ export function MotorHistoryCard({
         </button>
       </div>
       <p className="text-xs text-text-muted">
-        Pengukuran sensor Romberg dilakukan di Android. Riwayat Romberg yang tersimpan ke akun dapat dilihat di sini.
+        Tes keseimbangan dilakukan di Android. Riwayat yang tersimpan ke akun bisa dilihat di sini.
       </p>
       {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
       {history == null ? (
-        <LoadingSkeleton variant="list" count={2} label="Memuat riwayat skrining motorik" />
+        <LoadingSkeleton variant="list" count={2} label="Memuat riwayat tes gerak" />
       ) : history.length === 0 ? (
-        <p className="text-xs text-text-muted">Belum ada riwayat skrining motorik.</p>
+        <p className="text-xs text-text-muted">Belum ada riwayat tes gerak.</p>
       ) : (
         <ul className="divide-y divide-slate-200/70">
           {history.slice(0, 6).map((item) => (

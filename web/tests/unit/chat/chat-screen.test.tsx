@@ -92,7 +92,7 @@ describe('ChatComposer and ChatScreen components', () => {
     it('renders restored history messages when initialHistory is provided', () => {
       const html = renderToString(<ChatScreen repository={mockRepo} initialHistory={dummyHistory} />);
       expect(html).toContain('Berdasarkan keluhan Anda, ini adalah gejala flu biasa.');
-      expect(html).toContain('KODE HIJAU (STABIL)');
+      expect(html).toContain('STABIL (KODE HIJAU)');
     });
 
     it('renders red flag emergency banner when history isEmergency is true', () => {

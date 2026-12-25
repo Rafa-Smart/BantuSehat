@@ -1,0 +1,14 @@
+{
+  "description": "meningkat dari sistolik",
+  "input": {
+    "systolic": 125,
+    "diastolic": 70
+  },
+  "expected": {
+    "band": "elevated",
+    "status": "monitor",
+    "is_crisis": false,
+    "label": "Sedikit Tinggi, Perlu Dipantau",
+    "summary": "Tekanan darah Anda mendekati batas atas normal. Batasi garam (paling banyak 5 g atau 1 sendok teh sehari), rutin berolahraga, dan ukur secara berkala."
+  }
+}

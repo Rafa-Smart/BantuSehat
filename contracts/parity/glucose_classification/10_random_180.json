@@ -1,0 +1,14 @@
+{
+  "description": "random 180",
+  "input": {
+    "context": "random",
+    "value": 180
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_hypoglycemia": false,
+    "label": "Normal",
+    "summary": "Gula darah Anda dalam batas normal untuk jenis pemeriksaan ini."
+  }
+}

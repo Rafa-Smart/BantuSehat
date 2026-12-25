@@ -29,13 +29,13 @@ enum TriageUrgencyLevel {
   String get displayName {
     switch (this) {
       case TriageUrgencyLevel.unknown:
-        return 'TRIASE BELUM DINILAI';
+        return 'TINGKAT URGENSI BELUM DINILAI';
       case TriageUrgencyLevel.red:
-        return 'KODE MERAH (DARURAT)';
+        return 'DARURAT (KODE MERAH)';
       case TriageUrgencyLevel.yellow:
-        return 'KODE KUNING (URGENT)';
+        return 'PERLU SEGERA (KODE KUNING)';
       case TriageUrgencyLevel.green:
-        return 'KODE HIJAU (STABIL)';
+        return 'STABIL (KODE HIJAU)';
     }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "lepas grup",
+  "input": {
+    "kind": "group",
+    "current": [
+      "g1",
+      "g2"
+    ],
+    "id": "g1"
+  },
+  "expected": {
+    "result": [
+      "g2"
+    ]
+  }
+}

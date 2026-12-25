@@ -11,7 +11,9 @@ void main() {
 
   test('plate is dense and dots never overlap', () {
     final plate = generateColorPlate(8, PlateKind.control, 7);
-    expect(plate.dots.length, greaterThan(250));
+    // Sama dengan ambang web (color-vision-screen.test.tsx); pelat kini identik
+    // dengan web (Mulberry32) dan berisi ~235-257 titik.
+    expect(plate.dots.length, greaterThan(200));
     for (var i = 0; i < plate.dots.length; i++) {
       for (var j = i + 1; j < plate.dots.length; j++) {
         final a = plate.dots[i], b = plate.dots[j];

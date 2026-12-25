@@ -60,10 +60,10 @@ export function useTinnitusSession(loadHistory: () => Promise<void>) {
           reliability_grade: 'high',
         },
       });
-      setTinnitusStatus('Hasil skrining tinnitus & THI-25 tersimpan.');
+      setTinnitusStatus('Hasil tes telinga berdenging tersimpan.');
       await loadHistory();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal menyimpan hasil tinnitus.';
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan hasil tes telinga berdenging.';
       setTinnitusSaveError(msg);
       setTinnitusStatus(msg);
     } finally {

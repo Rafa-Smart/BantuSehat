@@ -239,13 +239,13 @@ const JOURNEY_TAB_DISPLAY_NAMES: Record<JourneyScanTab, string> = {
   digits_in_noise: 'Digits-in-Noise (DIN)',
   tinnitus_screening: 'Tinnitus & THI-25',
   cognitive_screening: 'Tugas Kognitif Mandiri',
-  spiral_drawing: 'Spiral Archimedes',
-  finger_tapping: 'Finger Tapping',
-  balance_romberg: 'Keseimbangan Romberg',
-  hand_tremor: 'Gerakan Tangan IMU',
-  blood_pressure_log: 'Log Tekanan Darah',
-  glucose_log: 'Log Gula Darah',
-  anthropometry: 'Antropometri (IMT & LP)',
+  spiral_drawing: 'Gambar Spiral',
+  finger_tapping: 'Ketuk Jari',
+  balance_romberg: 'Tes Keseimbangan',
+  hand_tremor: 'Getaran Tangan',
+  blood_pressure_log: 'Catatan Tekanan Darah',
+  glucose_log: 'Catatan Gula Darah',
+  anthropometry: 'Berat, Tinggi & Lingkar Perut',
 };
 
 export function getJourneyTabDisplayName(tab: JourneyScanTab | string): string {

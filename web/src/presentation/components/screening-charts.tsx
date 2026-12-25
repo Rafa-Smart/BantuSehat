@@ -83,7 +83,7 @@ export function AudiogramCurveChart({
   return (
     <div className="space-y-2 rounded-2xl border border-sky-200/80 bg-slate-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-navy-800">Kurva Ambang Relatif</h4>
+        <h4 className="text-sm font-bold text-navy-800">Batas Dengar per Nada (Perkiraan)</h4>
         <span className="text-xs font-semibold text-text-muted">
           <span className="text-rose-600">O Kanan</span> ·{' '}
           <span className="text-sky-700">X Kiri</span>

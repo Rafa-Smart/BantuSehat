@@ -1,0 +1,16 @@
+{
+  "description": "target tercapai 37 menit",
+  "input": {
+    "kick_count": 10,
+    "elapsed_seconds": 2220,
+    "stopped_by_user": false
+  },
+  "expected": {
+    "status": "reached",
+    "finished": true,
+    "severity": "normal",
+    "title": "Target 10 Gerakan Tercapai",
+    "interpretation": "Bayi bergerak 10 kali dalam ±37 menit, masih di bawah batas 2 jam. Tetap pantau gerakan bayi Anda setiap hari.",
+    "clock": "37:00"
+  }
+}

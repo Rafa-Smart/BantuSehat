@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/material.dart';
+
+import '../../domain/services/chat_prefill.dart';
+
 import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -211,7 +214,7 @@ class _ChatScreenState extends State<ChatScreen> {
             widget.appState.consumePendingChatDraftSendFlag();
         final handoffs = ServiceLocator.scanChatHandoffController();
         if (pendingDraft != null) {
-          handoffs.clearActiveReferral();
+          handoffs.showReferral(inferClinicalReferralSource(pendingDraft));
         } else if (handoffs.hasPending) {
           // Rujukan scan→chat terstruktur (15 menit, sekali pakai) seperti web.
           final handoff = handoffs.consume();

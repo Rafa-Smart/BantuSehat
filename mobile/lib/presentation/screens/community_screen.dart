@@ -556,9 +556,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: const Text('Komunitas'),
+          title: 'Komunitas',
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 8),

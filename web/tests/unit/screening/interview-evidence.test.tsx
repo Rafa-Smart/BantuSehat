@@ -13,7 +13,7 @@ const dengue: ScreeningModule = {
   iconName: 'health',
   category: 'chronic',
   reviewStatus: 'evidence_reviewed_public_preview',
-  version: '2.2.0',
+  version: '2.3.0',
 };
 
 afterEach(cleanup);

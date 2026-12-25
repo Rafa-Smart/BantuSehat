@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"wound\"",
+  "input": {
+    "source_type": "wound"
+  },
+  "expected": {
+    "label": "Scan luka"
+  }
+}

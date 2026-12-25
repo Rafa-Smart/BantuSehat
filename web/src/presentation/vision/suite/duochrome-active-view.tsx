@@ -16,7 +16,7 @@ export function DuochromeActiveView({ session, saving }: { session: DuochromeSes
 
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
-      <h2 className="text-lg font-bold text-navy-800">Tes Duokrom (3 Trial Acak)</h2>
+      <h2 className="text-lg font-bold text-navy-800">Tes Merah–Hijau (Duokrom) · 3 Kali Acak</h2>
       <p className="text-xs text-text-muted">
         Catat sisi mana yang tampak lebih tegas hingga 3 kali per mata (posisi Merah/Hijau ditukar otomatis untuk cek konsistensi).
       </p>
@@ -49,7 +49,7 @@ export function DuochromeActiveView({ session, saving }: { session: DuochromeSes
       ).map(([title, list, eye, sum]) => (
         <div key={title} className="space-y-1.5">
           <p className="text-xs font-bold text-navy-800">
-            {title} ({list.length}/3 · {sum.consistent ? 'Konsisten' : 'Catat ≥2x'})
+            {title} ({list.length}/3 · {sum.consistent ? 'Konsisten' : 'Ulangi min. 2x'})
           </p>
           <div className="flex flex-wrap gap-2">
             {(

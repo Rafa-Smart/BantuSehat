@@ -1,3 +1,4 @@
+import { accountScopedKey } from '@/data/storage/account-scope';
 import {
   STORAGE_KEY_ADHERENCE_LOGS,
   STORAGE_KEY_REMINDERS,
@@ -14,27 +15,7 @@ function notifyReminderStoreChanged(): void {
 }
 
 function scopedKey(key: string): string {
-  const storage = getStorage();
-  if (!storage) return key;
-  try {
-    const raw = storage.getItem('healty_multi_account_vault_v1');
-    const registry = raw ? JSON.parse(raw) as { activeUserId?: unknown; accounts?: unknown[] } : null;
-    const activeUserId = typeof registry?.activeUserId === 'string' ? registry.activeUserId : '';
-    if (!activeUserId) return key;
-    const scoped = `${key}:${activeUserId}`;
-    // Safe one-account migration for pre-vault local data. With multiple accounts,
-    // the former global key has no reliable owner and must not be reassigned.
-    if (!storage.getItem(scoped) && registry?.accounts?.length === 1) {
-      const legacy = storage.getItem(key);
-      if (legacy) {
-        storage.setItem(scoped, legacy);
-        storage.removeItem(key);
-      }
-    }
-    return scoped;
-  } catch {
-    return key;
-  }
+  return accountScopedKey(key, getStorage());
 }
 
 export interface ScheduleReminderInput {

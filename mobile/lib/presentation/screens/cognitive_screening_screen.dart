@@ -9,14 +9,13 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/cognitive_screening_service.dart';
+import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 enum CognitiveTaskType {
   reaction,
@@ -289,29 +288,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     });
   }
 
-  void _consultAi() {
-    final view = _resultView;
-    if (view == null) return;
-    final task = _lastTask ?? _selectedTask.name;
-    final metricsSummary = view.metrics
-        .map((m) => '${m.label}: ${m.value}')
-        .join(', ');
-    widget.appState.attachScanToJourney(
-      tab: 'cognitive_$task',
-      label:
-          '${view.title}: ${view.metrics.map((m) => "${m.label} ${m.value}").take(2).join(", ")}',
-    );
-    widget.appState.prepareChatDraft(
-      'Saya baru menyelesaikan tugas kognitif "${view.title}". Ringkasan hasil: $metricsSummary. Mohon bantu jelaskan arti hasil ini dan hal yang perlu diperhatikan.',
-      resultContext: ChatResultContext.of(
-        'Ringkasan Tugas Kognitif · ${view.title}',
-        SoapSources(measurementRecordIds: [?_lastMeasurementId]),
-      ),
-    );
-    widget.appState.setTabIndex(1);
-    Navigator.of(context).popUntil((r) => r.isFirst);
-  }
-
   void _stopAllRunningTasks() {
     _pvtTimer?.cancel();
     _digitTimer?.cancel();
@@ -393,12 +369,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _pvtActive = false;
       _pvtReady = false;
     });
-    final median = computeMedianMs(_pvtSamples);
-    final iqr = computeIqrMs(_pvtSamples);
-    final lapses = countReactionLapses(_pvtSamples);
-    final rel = _pvtFalseStarts >= 3
-        ? 'low'
-        : (_pvtFalseStarts > 0 ? 'medium' : 'high');
+    final (:median, :iqr, :lapses, :rel) = scorePvt(
+      _pvtSamples,
+      _pvtFalseStarts,
+    );
 
     await _saveCognitiveResult(
       task: 'reaction',
@@ -412,26 +386,26 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'samples_ms': List<int>.from(_pvtSamples),
       },
       view: _CognitiveResultView(
-        title: 'Ringkasan PVT Waktu Reaksi',
+        title: 'Hasil Tes Kecepatan Reaksi',
         status: lapses >= 3
             ? IndicativeStatus.monitor
             : IndicativeStatus.normal,
         reliability: _mapRel(rel),
         reliabilityNote:
-            'False start: $_pvtFalseStarts · ISI acak 1,5–4,5 detik',
+            'Terlalu cepat: $_pvtFalseStarts · jeda acak 1,5–4,5 detik',
         metrics: [
           ScreeningMetricTile(
-            label: 'Median RT',
+            label: 'Waktu Reaksi (Median)',
             value: '$median ms',
             sublabel: '10 percobaan',
           ),
           ScreeningMetricTile(
-            label: 'IQR (Konsistensi)',
+            label: 'Sebaran (IQR)',
             value: '$iqr ms',
-            sublabel: 'Q3 − Q1',
+            sublabel: 'Makin kecil makin stabil',
           ),
           ScreeningMetricTile(
-            label: 'Lapse (≥500ms)',
+            label: 'Reaksi Lambat (≥500 ms)',
             value: '$lapses',
             accentColor: lapses >= 3
                 ? AppColors.triageYellow
@@ -439,7 +413,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ),
         ],
         chart: SparklineTrendChart(
-          title: 'Tren Waktu Reaksi per Percobaan (ms)',
+          title: 'Waktu Reaksi Tiap Percobaan (ms)',
           values: _pvtSamples.map((e) => e.toDouble()).toList(),
           unit: 'ms',
           color: AppColors.sky600,
@@ -451,7 +425,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           falseStarts: _pvtFalseStarts,
         ),
         shareableSummary:
-            'BantuSehat · PVT Reaksi: Median $median ms, IQR $iqr ms, Lapse $lapses/10',
+            'BantuSehat · Tes kecepatan reaksi (PVT): median $median ms, sebaran $iqr ms, reaksi lambat $lapses/10',
       ),
     );
   }
@@ -488,24 +462,19 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
 
   Future<void> _finishRecall() async {
     final currentSet = recallWordSets[_recallSetIdx];
-    final targetLower = currentSet.targets.map((w) => w.toLowerCase()).toSet();
-    final freeTokens = _freeRecallCtrl.text
-        .toLowerCase()
-        .split(RegExp(r'[\s,;.\n]+'))
-        .where((s) => s.isNotEmpty)
-        .toSet();
-    final freeHits = freeTokens.where(targetLower.contains).length;
-    final recogHits = _pickedWords
-        .where((w) => currentSet.targets.contains(w))
-        .length;
-    final falseAlarms = _pickedWords
-        .where((w) => !currentSet.targets.contains(w))
-        .length;
-    final netRecognition = math.max(0, recogHits - falseAlarms);
-    final combinedRecalled = math.max(freeHits, netRecognition);
-    final rel = falseAlarms >= 2
-        ? 'low'
-        : (_recallMathCorrect >= 2 ? 'high' : 'medium');
+    final (
+      :freeHits,
+      :recogHits,
+      :falseAlarms,
+      :netRecognition,
+      best: combinedRecalled,
+      :rel,
+    ) = scoreRecall(
+      currentSet.targets,
+      _freeRecallCtrl.text,
+      _pickedWords.toList(),
+      _recallMathCorrect,
+    );
 
     setState(() => _recallStep = 0);
     await _saveCognitiveResult(
@@ -521,7 +490,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'word_set_index': _recallSetIdx,
       },
       view: _CognitiveResultView(
-        title: 'Ringkasan Tugas Kognitif · Memori 5 Kata',
+        title: 'Hasil Tes Ingat 5 Kata',
         status: combinedRecalled >= 4
             ? IndicativeStatus.normal
             : (combinedRecalled >= 3
@@ -529,15 +498,15 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                   : IndicativeStatus.consult),
         reliability: _mapRel(rel),
         reliabilityNote:
-            'Pengalih hitung tepat: $_recallMathCorrect/3 · Pengecoh dipilih: $falseAlarms · Set kata #${_recallSetIdx + 1}',
+            'Soal hitung benar: $_recallMathCorrect/3 · Pengecoh dipilih: $falseAlarms · Set kata #${_recallSetIdx + 1}',
         metrics: [
           ScreeningMetricTile(
-            label: 'Ingatan Bebas',
+            label: 'Diingat Sendiri',
             value: '$freeHits/5',
             sublabel: 'Ketik mandiri',
           ),
           ScreeningMetricTile(
-            label: 'Rekognisi Bersih',
+            label: 'Dikenali Kembali',
             value: '$netRecognition/5',
             sublabel: '$recogHits benar · $falseAlarms pengecoh',
           ),
@@ -555,7 +524,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           freeRecalled: freeHits,
         ),
         shareableSummary:
-            'BantuSehat · Memori 5 Kata: Bebas $freeHits/5, Rekognisi $recogHits/5 (Pengecoh $falseAlarms)',
+            'BantuSehat · Ingat 5 kata: diingat sendiri $freeHits/5, dikenali $recogHits/5 (pengecoh dipilih $falseAlarms)',
       ),
     );
   }
@@ -607,22 +576,22 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       return;
     }
 
-    final elapsedMs = now
-        .difference(_tmtStartAt ?? now)
-        .inMilliseconds
-        .clamp(1000, 300000);
+    final elapsedMs = trailElapsedMs(
+      now.millisecondsSinceEpoch,
+      (_tmtStartAt ?? now).millisecondsSinceEpoch,
+    );
     final isB = _tmtIsPartB;
     final errors = _tmtErrors;
     final maxH = _tmtMaxHesitationMs;
     if (!isB) _lastTmtAMs = elapsedMs;
-    final ratioBA = (isB && _lastTmtAMs != null)
-        ? computeTmtRatio(_lastTmtAMs!, elapsedMs)
-        : null;
+    final (:ratioBA, :rel, :tmtNormal) = scoreTrailMaking(
+      elapsedMs,
+      isPartB: isB,
+      lastTmtAMs: _lastTmtAMs,
+      errors: errors,
+    );
 
     setState(() => _tmtActive = false);
-    final rel = errors <= 3 ? 'high' : 'medium';
-    final timeLimitMs = isB ? 150000 : 90000;
-    final tmtNormal = errors <= 3 && elapsedMs <= timeLimitMs;
 
     await _saveCognitiveResult(
       task: isB ? 'tmt_b' : 'trail',
@@ -636,8 +605,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       },
       view: _CognitiveResultView(
         title: isB
-            ? 'Ringkasan TMT-B Spasial (16 Titik)'
-            : 'Ringkasan TMT-A Spasial (15 Titik)',
+            ? 'Hasil Tes Sambung Titik B (16 Titik)'
+            : 'Hasil Tes Sambung Titik A (15 Titik)',
         status: tmtNormal ? IndicativeStatus.normal : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
         reliabilityNote:
@@ -646,7 +615,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ScreeningMetricTile(
             label: 'Waktu Selesai',
             value: '${(elapsedMs / 1000).toStringAsFixed(1)} dtk',
-            sublabel: '${_tmtTargetSeq.length} titik 2D',
+            sublabel: '${_tmtTargetSeq.length} titik',
           ),
           ScreeningMetricTile(
             label: 'Salah Ketuk',
@@ -657,9 +626,9 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ),
           if (ratioBA != null)
             ScreeningMetricTile(
-              label: 'Rasio TMT-B/A',
+              label: 'Rasio Titik B/A (TMT)',
               value: '${ratioBA.toStringAsFixed(2)}×',
-              sublabel: 'Fleksibilitas eksekutif',
+              sublabel: 'Kelincahan berpikir',
             ),
         ],
         interpretation: isB
@@ -670,7 +639,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 itemCount: _tmtTargetSeq.length,
               ),
         shareableSummary:
-            'BantuSehat · ${isB ? "TMT-B" : "TMT-A"} Spasial: ${(elapsedMs / 1000).toStringAsFixed(1)} dtk, $errors error${ratioBA != null ? ", Rasio B/A $ratioBA" : ""}',
+            'BantuSehat · ${isB ? "TMT-B" : "TMT-A"} (sambung titik): ${(elapsedMs / 1000).toStringAsFixed(1)} dtk, $errors salah ketuk${ratioBA != null ? ", rasio B/A $ratioBA" : ""}',
       ),
     );
   }
@@ -760,31 +729,31 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'trials': _stroopTrials.length,
       },
       view: _CognitiveResultView(
-        title: 'Ringkasan Tes Stroop (24 Trial)',
+        title: 'Hasil Tes Warna & Kata (Stroop)',
         status: summary.accuracyPct >= 75
             ? IndicativeStatus.normal
             : IndicativeStatus.monitor,
         reliability: _mapRel(summary.reliabilityGrade),
         reliabilityNote:
-            'Akurasi ${summary.accuracyPct}% (8 Netral · 8 Kongruen · 8 Inkongruen)',
+            'Akurasi ${summary.accuracyPct}% (8 netral · 8 cocok · 8 berbeda)',
         metrics: [
           ScreeningMetricTile(
-            label: 'Biaya Interferensi',
+            label: 'Selisih Waktu (Interferensi)',
             value:
                 '${summary.interferenceMs >= 0 ? "+" : ""}${summary.interferenceMs} ms',
-            sublabel: 'Inkongruen − Kongruen',
+            sublabel: 'Saat berbeda − saat cocok',
           ),
           ScreeningMetricTile(
             label: 'Akurasi',
             value: '${summary.accuracyPct}%',
           ),
           ScreeningMetricTile(
-            label: 'Median Inkongruen',
+            label: 'Waktu Saat Berbeda (Median)',
             value: '${summary.incongruentMedianMs} ms',
           ),
         ],
         chart: BarComparisonChart(
-          title: 'Median Waktu Reaksi per Kondisi (ms)',
+          title: 'Waktu Reaksi Tengah per Jenis Soal (ms)',
           items: [
             BarChartItem(
               label: 'Netral (XXXX)',
@@ -794,14 +763,14 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               color: AppColors.sky600,
             ),
             BarChartItem(
-              label: 'Kongruen (Cocok)',
+              label: 'Cocok (Kongruen)',
               value: summary.congruentMedianMs.toDouble(),
               maxValue: maxBar,
               valueText: '${summary.congruentMedianMs} ms',
               color: AppColors.triageGreen,
             ),
             BarChartItem(
-              label: 'Inkongruen (Konflik)',
+              label: 'Berbeda (Inkongruen)',
               value: summary.incongruentMedianMs.toDouble(),
               maxValue: maxBar,
               valueText: '${summary.incongruentMedianMs} ms',
@@ -810,10 +779,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ],
         ),
         interpretation:
-            'Biaya interferensi Stroop sebesar ${summary.interferenceMs} ms dengan akurasi ${summary.accuracyPct}%. '
-            'Mencerminkan kontrol inhibisi perhatian (bukan alat diagnosis).',
+            'Saat warna dan kata berbeda, Anda butuh tambahan waktu ${summary.interferenceMs} ms dengan akurasi ${summary.accuracyPct}%. '
+            'Ini menggambarkan kemampuan menahan reaksi spontan, bukan diagnosis.',
         shareableSummary:
-            'BantuSehat · Stroop 24-Trial: Interferensi ${summary.interferenceMs} ms, Akurasi ${summary.accuracyPct}%',
+            'BantuSehat · Tes warna & kata (Stroop): selisih waktu ${summary.interferenceMs} ms, ketepatan ${summary.accuracyPct}%',
       ),
     );
   }
@@ -869,30 +838,30 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         reliabilityGrade: 'high',
         result: {'max_forward': fwd, 'max_backward': bwd, 'total_points': pts},
         view: _CognitiveResultView(
-          title: 'Ringkasan Tugas Rentang Digit',
+          title: 'Hasil Tes Ingat Angka',
           status: (fwd >= 5 && bwd >= 3)
               ? IndicativeStatus.normal
               : IndicativeStatus.monitor,
           reliability: ReliabilityGrade.high,
-          reliabilityNote: 'Protokol 2 percobaan/panjang (stop bila 2/2 gagal)',
+          reliabilityNote: '2 kali coba per jumlah angka (berhenti bila keduanya salah)',
           metrics: [
             ScreeningMetricTile(
-              label: 'Span Maju',
+              label: 'Angka Maju',
               value: '$fwd digit',
-              sublabel: 'Memori jangka pendek',
+              sublabel: 'Ingatan jangka pendek',
             ),
             ScreeningMetricTile(
-              label: 'Span Mundur',
+              label: 'Angka Mundur',
               value: '$bwd digit',
-              sublabel: 'Memori kerja',
+              sublabel: 'Ingatan kerja',
             ),
             ScreeningMetricTile(label: 'Total Poin', value: '$pts'),
           ],
           interpretation:
-              'Rentang maksimum maju $fwd digit dan mundur $bwd digit (total $pts percobaan tepat). '
-              'Pemantauan memori kerja non-diagnostik.',
+              'Anda bisa mengingat hingga $fwd angka maju dan $bwd angka mundur (total $pts percobaan benar). '
+              'Ini memantau ingatan kerja, bukan diagnosis.',
           shareableSummary:
-              'BantuSehat · Digit Span: Maju $fwd digit, Mundur $bwd digit ($pts poin)',
+              'BantuSehat · Ingat angka (Digit Span): maju $fwd digit, mundur $bwd digit ($pts poin)',
         ),
       );
     } else {
@@ -947,9 +916,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     _sdmtAttempts++;
     if (digit1To9 == _sdmtCurrentSymIdx + 1) {
       _sdmtCorrect++;
-      final elapsed = 90 - _sdmtRemainingSec;
-      final seg = elapsed < 30 ? 0 : (elapsed < 60 ? 1 : 2);
-      _sdmtSegmentCorrect[seg]++;
+      _sdmtSegmentCorrect[sdmtSegmentIndex(_sdmtRemainingSec)]++;
     }
     setState(() => _sdmtCurrentSymIdx = _rng.nextInt(sdmtSymbols9.length));
   }
@@ -957,13 +924,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Future<void> _finishSdmt() async {
     _sdmtTimer?.cancel();
     setState(() => _sdmtActive = false);
-    final acc = _sdmtAttempts > 0
-        ? ((_sdmtCorrect / _sdmtAttempts) * 100).round()
-        : 0;
+    final (:acc, :rel) = scoreSdmt(_sdmtCorrect, _sdmtAttempts);
     final maxSeg = math
         .max(10, _sdmtSegmentCorrect.reduce(math.max))
         .toDouble();
-    final rel = acc >= 75 ? 'high' : (acc >= 50 ? 'medium' : 'low');
 
     await _saveCognitiveResult(
       task: 'sdmt',
@@ -976,13 +940,13 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'segment_30s_counts': List<int>.from(_sdmtSegmentCorrect),
       },
       view: _CognitiveResultView(
-        title: 'Ringkasan SDMT (9 Simbol · 90 Detik)',
+        title: 'Hasil Tes Cocokkan Simbol (90 Detik)',
         status: (_sdmtCorrect >= 35 && acc >= 75)
             ? IndicativeStatus.normal
             : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
         reliabilityNote:
-            'Akurasi $acc% ($_sdmtCorrect/$_sdmtAttempts cocok dalam 90 dtk)',
+            'Akurasi $acc% ($_sdmtCorrect/$_sdmtAttempts cocok dalam 90 detik)',
         metrics: [
           ScreeningMetricTile(
             label: 'Skor Benar',
@@ -991,12 +955,12 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ),
           ScreeningMetricTile(label: 'Akurasi', value: '$acc%'),
           ScreeningMetricTile(
-            label: 'Laju/Menit',
+            label: 'Kecepatan/Menit',
             value: '${(_sdmtCorrect * 60 / 90).round()}/mnt',
           ),
         ],
         chart: BarComparisonChart(
-          title: 'Kecepatan Pemrosesan per 30 Detik',
+          title: 'Kecepatan Berpikir per 30 Detik',
           items: [
             BarChartItem(
               label: '0–30 detik',
@@ -1022,10 +986,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ],
         ),
         interpretation:
-            'Berhasil mencocokkan $_sdmtCorrect simbol benar dalam 90 detik (akurasi $acc%). '
-            'Bandingkan tren antar sesi untuk memantau kecepatan pemrosesan informasi.',
+            'Anda mencocokkan $_sdmtCorrect simbol benar dalam 90 detik (ketepatan $acc%). '
+            'Bandingkan dari waktu ke waktu untuk memantau kecepatan berpikir Anda.',
         shareableSummary:
-            'BantuSehat · SDMT 90s: $_sdmtCorrect benar (akurasi $acc%, segmen ${_sdmtSegmentCorrect.join("/")})',
+            'BantuSehat · Cocokkan simbol (SDMT 90 detik): $_sdmtCorrect benar (ketepatan $acc%, segmen ${_sdmtSegmentCorrect.join("/")})',
       ),
     );
   }
@@ -1056,37 +1020,37 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'rubric_score': rubricScore,
       },
       view: _CognitiveResultView(
-        title: 'Ringkasan Digital Clock Drawing',
+        title: 'Hasil Tes Menggambar Jam',
         status: (rubricScore >= 4 && kin.quadrantCoverage >= 4)
             ? IndicativeStatus.normal
             : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
         reliabilityNote:
-            'Rubrik Shulman terverifikasi mandiri: $rubricScore/5 kriteria',
+            'Nilai Shulman (dinilai sendiri): $rubricScore/5 kriteria',
         metrics: [
-          ScreeningMetricTile(label: 'Rubrik Shulman', value: '$rubricScore/5'),
+          ScreeningMetricTile(label: 'Nilai Gambar (Shulman)', value: '$rubricScore/5'),
           ScreeningMetricTile(
-            label: 'Sirkularitas',
+            label: 'Kebulatan',
             value: '${(kin.contourCircularity * 100).round()}%',
-            sublabel: 'Kontur lingkaran',
+            sublabel: 'Bentuk lingkaran',
           ),
           ScreeningMetricTile(
-            label: 'Kuadran Terisi',
+            label: 'Bagian Jam Terisi',
             value: '${kin.quadrantCoverage}/4',
             sublabel: '${kin.strokeCount} goresan',
           ),
           ScreeningMetricTile(
             label: 'Jeda Terlama',
             value: '${(kin.maxHesitationMs / 1000).toStringAsFixed(1)} dtk',
-            sublabel: 'Ink ratio ${(kin.inkTimeRatio * 100).round()}%',
+            sublabel: 'Waktu menggores ${(kin.inkTimeRatio * 100).round()}%',
           ),
         ],
         interpretation:
             'Menggambar jam pukul 11:10 dengan ${kin.strokeCount} goresan dalam '
-            '${(kin.completionMs / 1000).toStringAsFixed(1)} detik (Rubrik $rubricScore/5, '
-            'kuadran ${kin.quadrantCoverage}/4). Kinematika hanya bersifat indikatif non-diagnostik.',
+            '${(kin.completionMs / 1000).toStringAsFixed(1)} detik (nilai $rubricScore/5, '
+            'bagian terisi ${kin.quadrantCoverage}/4). Catatan gerakan ini hanya perkiraan awal, bukan diagnosis.',
         shareableSummary:
-            'BantuSehat · Digital Clock Drawing: Rubrik $rubricScore/5, Sirkularitas ${(kin.contourCircularity * 100).round()}%, Kuadran ${kin.quadrantCoverage}/4',
+            'BantuSehat · Menggambar jam: nilai $rubricScore/5, kebulatan ${(kin.contourCircularity * 100).round()}%, bagian terisi ${kin.quadrantCoverage}/4',
       ),
     );
   }
@@ -1117,8 +1081,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
+        title: 'Tes Daya Ingat & Berpikir (8 Tes)',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.cognitive)],
-        title: const Text('Skrining Kognitif (8 Tugas)'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -1130,19 +1094,19 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Latihan & Pemantauan Kognitif (Non-Diagnostik)',
+                  'Latihan Daya Ingat & Berpikir (Bukan Diagnosis)',
                   style: AppTypography.titleMedium,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Berisi 8 tugas mandiri yang merujuk metode penelitian, tetapi belum divalidasi sebagai satu baterai klinis: PVT reaksi, memori 5 kata, TMT-A & TMT-B spasial 2D, '
-                  'Stroop, rentang digit, pencocokan simbol, dan gambar jam. '
-                  'Bukan instrumen Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis.',
+                  'Berisi 8 tes mandiri berdasarkan metode penelitian, tetapi belum diuji sebagai satu paket tes klinis: kecepatan reaksi, ingat 5 kata, sambung titik A & B, '
+                  'warna & kata (Stroop), ingat angka, cocokkan simbol, dan menggambar jam. '
+                  'Bukan tes Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis.',
                   style: AppTypography.bodyMedium,
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Konteks Demografi Opsional (untuk interpretasi dokter):',
+                  'Info Tambahan (Opsional, membantu dokter membaca hasil):',
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: 6),
@@ -1181,7 +1145,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                   value: _ageConfirmed,
                   onChanged: (v) => setState(() => _ageConfirmed = v ?? false),
                   title: const Text(
-                    'Saya berusia ≥18 tahun dan memahami ini bukan alat diagnosis',
+                    'Saya berusia 18 tahun ke atas dan paham ini bukan alat diagnosis',
                   ),
                 ),
               ],
@@ -1192,14 +1156,14 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _taskChip(CognitiveTaskType.reaction, 'PVT Reaksi'),
-              _taskChip(CognitiveTaskType.recall, 'Memori 5 Kata'),
-              _taskChip(CognitiveTaskType.trail, 'TMT-A (15)'),
-              _taskChip(CognitiveTaskType.tmtB, 'TMT-B (16)'),
-              _taskChip(CognitiveTaskType.stroop, 'Stroop (24)'),
-              _taskChip(CognitiveTaskType.digitSpan, 'Digit Span'),
-              _taskChip(CognitiveTaskType.sdmt, 'SDMT (90s)'),
-              _taskChip(CognitiveTaskType.clockDrawing, 'Gambar Jam'),
+              _taskChip(CognitiveTaskType.reaction, 'Kecepatan Reaksi'),
+              _taskChip(CognitiveTaskType.recall, 'Ingat 5 Kata'),
+              _taskChip(CognitiveTaskType.trail, 'Sambung Titik A'),
+              _taskChip(CognitiveTaskType.tmtB, 'Sambung Titik B'),
+              _taskChip(CognitiveTaskType.stroop, 'Warna & Kata'),
+              _taskChip(CognitiveTaskType.digitSpan, 'Ingat Angka'),
+              _taskChip(CognitiveTaskType.sdmt, 'Cocokkan Simbol'),
+              _taskChip(CognitiveTaskType.clockDrawing, 'Menggambar Jam'),
             ],
           ),
           const SizedBox(height: 14),
@@ -1225,13 +1189,19 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               metrics: _resultView!.metrics,
               chart: _resultView!.chart,
               interpretation: _resultView!.interpretation,
-              whenToSeeDoctor: 'Konsultasikan ke dokter saraf/psikiatri bila keluhan pelupa, bingung arah, atau lambat berpikir mulai mengganggu aktivitas sehari-hari.',
+              whenToSeeDoctor: 'Periksakan ke dokter saraf atau dokter jiwa (psikiater) bila mudah lupa, sulit fokus, atau bingung waktu/tempat mulai mengganggu kegiatan sehari-hari.',
               shareableSummary: _resultView!.shareableSummary,
               saving: _saving,
               saveError: _saveError,
               onRetake: _resetForRetake,
               onRetrySave: _retrySaveLastResult,
-              onConsultAi: _consultAi,
+              appState: widget.appState,
+              chatHandoff: EarlyDetectionChatHandoff(
+                instrumentTab: 'cognitive_screening',
+                instrumentLabel: _resultView!.title,
+                summary: _resultView!.shareableSummary,
+                measurementId: _lastMeasurementId,
+              ),
             ),
           ],
           const SizedBox(height: 18),
@@ -1261,12 +1231,12 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Psychomotor Vigilance Task (PVT · 10 Trial)',
+            'Tes Kecepatan Reaksi (PVT · 10 Kali)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 6),
           Text(
-            'Ketuk panel segera saat berubah HIJAU. Diawali 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 detik.',
+            'Ketuk kotak secepatnya saat berubah HIJAU. Ada 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 detik.',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -1278,7 +1248,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                     onPressed: _ageConfirmed
                         ? () => _startPvt(withPractice: true)
                         : null,
-                    child: const Text('Mulai PVT (Latihan + 10 Trial)'),
+                    child: const Text('Mulai Tes Reaksi (Latihan + 10 Kali)'),
                   ),
                 ),
               ],
@@ -1289,7 +1259,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ScreeningPracticeBanner(
                   message:
-                      'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Biasakan ritme sebelum penilaian.',
+                      'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Biasakan dulu sebelum dinilai.',
                   onSkip: () => setState(() {
                     _pvtPracticeMode = false;
                     _pvtReady = false;
@@ -1332,14 +1302,14 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tugas Memori Tertunda (5 Kata Acak)',
+            'Tes Ingat 5 Kata (Acak)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 8),
           if (_recallStep == 0)
             FilledButton(
               onPressed: _ageConfirmed ? _startRecall : null,
-              child: const Text('Mulai Tugas Ingat 5 Kata'),
+              child: const Text('Mulai Tes Ingat 5 Kata'),
             )
           else if (_recallStep == 1) ...[
             Text(
@@ -1361,11 +1331,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () => setState(() => _recallStep = 2),
-              child: const Text('Sudah Hafal, Lanjut Pengalih'),
+              child: const Text('Sudah Hafal, Lanjut ke Soal Pengalih'),
             ),
           ] else if (_recallStep == 2) ...[
             Text(
-              'Pengalih Perhatian (${_recallMathIdx + 1}/${currentSet.mathDistractors.length}): '
+              'Soal Pengalih (${_recallMathIdx + 1}/${currentSet.mathDistractors.length}): '
               '${currentSet.mathDistractors[_recallMathIdx].prompt}',
               style: AppTypography.titleMedium,
             ),
@@ -1383,7 +1353,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             ),
           ] else ...[
             Text(
-              'Langkah A · Ingatan Bebas (opsional): ketik kata yang Anda ingat',
+              'Langkah A · Ingat Sendiri (opsional): ketik kata yang Anda ingat',
               style: AppTypography.titleMedium,
             ),
             const SizedBox(height: 6),
@@ -1396,7 +1366,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Langkah B · Rekognisi: pilih 5 kata yang tadi ditampilkan',
+              'Langkah B · Kenali Kembali: pilih 5 kata yang tadi ditampilkan',
               style: AppTypography.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -1432,8 +1402,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Widget _buildTmtCard({required bool isPartB}) {
     final activeHere = _tmtActive && _tmtIsPartB == isPartB;
     final title = isPartB
-        ? 'Trail Making Part B Spasial (1–A–2–B ... 8–H)'
-        : 'Trail Making Part A Spasial (1–15)';
+        ? 'Tes Sambung Titik B (1–A–2–B ... 8–H)'
+        : 'Tes Sambung Titik A (1–15)';
     return FrostedGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1442,8 +1412,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           const SizedBox(height: 6),
           Text(
             isPartB
-                ? 'Ketuk 16 lingkaran pada peta 2D secara bergantian angka dan huruf (1 → A → 2 → B ... → 8 → H).'
-                : 'Ketuk 15 lingkaran bernomor 1 hingga 15 secara berurutan pada peta spasial 2D.',
+                ? 'Ketuk 16 lingkaran secara bergantian angka dan huruf (1 → A → 2 → B ... → 8 → H).'
+                : 'Ketuk 15 lingkaran bernomor 1 sampai 15 secara berurutan.',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -1465,7 +1435,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                         ? () => _startTmt(isPartB: isPartB, practice: false)
                         : null,
                     child: Text(
-                      isPartB ? 'Mulai TMT-B (16)' : 'Mulai TMT-A (15)',
+                      isPartB ? 'Mulai Sambung Titik B (16 Titik)' : 'Mulai Sambung Titik A (15 Titik)',
                     ),
                   ),
                 ),
@@ -1476,7 +1446,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: ScreeningPracticeBanner(
-                  message: 'Latihan 4 titik · Setelah selesai, uji utama otomatis dimulai.',
+                  message: 'Latihan 4 titik · Setelah selesai, tes utama langsung dimulai.',
                   onSkip: () => _startTmt(isPartB: isPartB, practice: false),
                 ),
               ),
@@ -1580,7 +1550,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tes Stroop 24 Trial (Pilih WARNA TINTA, Bukan Teks)',
+            'Tes Warna & Kata · Stroop (Pilih WARNA TULISAN, Bukan Kata)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -1589,7 +1559,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               onPressed: _ageConfirmed
                   ? () => _startStroop(withPractice: true)
                   : null,
-              child: const Text('Mulai Stroop (Latihan + 24 Trial)'),
+              child: const Text('Mulai Tes Warna & Kata (Latihan + 24 Kali)'),
             )
           else if (current != null) ...[
             if (_stroopPractice)
@@ -1597,7 +1567,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ScreeningPracticeBanner(
                   message:
-                      'Latihan ${_stroopIdx + 1}/${_stroopTrials.length} · Abaikan arti kata, pilih warna tintanya.',
+                      'Latihan ${_stroopIdx + 1}/${_stroopTrials.length} · Abaikan arti kata, pilih warna tulisannya.',
                   onSkip: () => _startStroop(withPractice: false),
                 ),
               )
@@ -1659,12 +1629,12 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tugas Rentang Digit (Maju & Mundur · 1 Angka/Detik)',
+            'Tes Ingat Angka (Maju & Mundur · 1 Angka/Detik)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 6),
           Text(
-            'Angka muncul satu per satu. Setiap panjang diuji 2 percobaan (berhenti bila 2/2 salah). '
+            'Angka muncul satu per satu. Tiap jumlah angka dicoba 2 kali (berhenti bila keduanya salah). '
             'Masukkan jawaban lewat keypad layar di bawah.',
             style: AppTypography.bodySmall,
           ),
@@ -1672,11 +1642,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           if (!_digitActive)
             FilledButton(
               onPressed: _ageConfirmed ? _startDigitSpan : null,
-              child: const Text('Mulai Digit Span'),
+              child: const Text('Mulai Tes Ingat Angka'),
             )
           else ...[
             Text(
-              '${_digitEngine.backward ? "FASE MUNDUR (balik urutan!)" : "FASE MAJU (urutan sama)"} · '
+              '${_digitEngine.backward ? "URUTAN MUNDUR (dibalik!)" : "URUTAN MAJU (sama seperti tadi)"} · '
               'Panjang ${_digitEngine.currentLength} · Percobaan ${_digitEngine.trialAtLength + 1}/2',
               style: AppTypography.caption.copyWith(
                 fontWeight: FontWeight.w700,
@@ -1771,7 +1741,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Symbol-Digit Modalities Test (9 Simbol · 90 Detik)',
+            'Tes Cocokkan Simbol (SDMT · 9 Simbol · 90 Detik)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -1827,7 +1797,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                     onPressed: _ageConfirmed
                         ? () => _startSdmt(practice: false)
                         : null,
-                    child: const Text('Mulai SDMT (90s)'),
+                    child: const Text('Mulai Tes Simbol (90 Detik)'),
                   ),
                 ),
               ],
@@ -1900,13 +1870,13 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Menggambar Jam Digital (Pukul 11:10)',
+            'Tes Menggambar Jam (Pukul 11:10)',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 6),
           Text(
             'Gambar lingkaran jam, angka 1–12, dan dua jarum menunjuk pukul 11:10. '
-            'Sistem merekam kinematika goresan + verifikasi 5 kriteria Rubrik Shulman.',
+            'Aplikasi mencatat gerakan goresan Anda dan nilai Shulman (5 kriteria).',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -1951,7 +1921,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                   onPressed: _clockStrokes.isEmpty
                       ? null
                       : () => setState(() => _clockStrokes.removeLast()),
-                  child: const Text('Undo Goresan'),
+                  child: const Text('Batalkan Goresan'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1970,7 +1940,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Verifikasi Mandiri Rubrik Shulman (5 Kriteria):',
+            'Nilai Sendiri Gambar Jam Anda (Shulman, 5 Kriteria):',
             style: AppTypography.titleMedium,
           ),
           for (var i = 0; i < clockRubricCriteria.length; i++)
@@ -1995,7 +1965,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             onPressed: (_ageConfirmed && _clockStrokes.isNotEmpty)
                 ? _saveClockDrawing
                 : null,
-            child: const Text('Analisis & Simpan Gambar Jam'),
+            child: const Text('Simpan Gambar Jam'),
           ),
         ],
       ),
@@ -2013,15 +1983,15 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       case 'tmt_b':
         return 'TMT-B · ${((num.tryParse('${result['completion_ms']}') ?? 0) / 1000).toStringAsFixed(1)} dtk (${result['errors'] ?? 0} salah)';
       case 'recall':
-        return 'Memori 5 Kata · ${result['words_recalled'] ?? '-'}/${result['words_total'] ?? 5}';
+        return 'Ingat 5 Kata · ${result['words_recalled'] ?? '-'}/${result['words_total'] ?? 5}';
       case 'stroop':
-        return 'Stroop · Interferensi ${result['interference_ms'] ?? '-'} ms (${result['accuracy_pct'] ?? '-'}%)';
+        return 'Warna & Kata · Selisih ${result['interference_ms'] ?? '-'} ms (${result['accuracy_pct'] ?? '-'}%)';
       case 'digit_span':
-        return 'Digit Span · Maju ${result['max_forward'] ?? '-'}, Mundur ${result['max_backward'] ?? '-'}';
+        return 'Ingat Angka · Maju ${result['max_forward'] ?? '-'}, mundur ${result['max_backward'] ?? '-'}';
       case 'sdmt':
-        return 'SDMT · ${result['correct_count'] ?? '-'} benar (${result['accuracy_pct'] ?? '-'}%)';
+        return 'Cocokkan Simbol · ${result['correct_count'] ?? '-'} benar (${result['accuracy_pct'] ?? '-'}%)';
       case 'clock_drawing':
-        return 'Gambar Jam · Skor rubrik ${result['rubric_score'] ?? '-'}/5';
+        return 'Menggambar Jam · Nilai ${result['rubric_score'] ?? '-'}/5';
       default:
         return 'Tugas: $task';
     }
@@ -2032,11 +2002,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Riwayat Tugas Kognitif', style: AppTypography.titleMedium),
+          Text('Riwayat Tes Daya Ingat', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_history.isEmpty)
             Text(
-              'Belum ada riwayat tugas kognitif.',
+              'Belum ada riwayat tes daya ingat.',
               style: AppTypography.caption,
             )
           else

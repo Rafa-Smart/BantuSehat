@@ -16,7 +16,7 @@ class _ClinicalInfoScreenState extends State<ClinicalInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HealtyAppBar(title: const Text('Panduan dan privasi')),
+      appBar: HealtyAppBar(title: 'Panduan dan privasi'),
       body: Column(
         children: [
           Padding(
@@ -70,10 +70,10 @@ class _ClinicalInfoScreenState extends State<ClinicalInfoScreen> {
           _buildSection(
             'Panduan Penggunaan',
             '''
-Aplikasi BantuSehat MediCore AI memberikan layanan triase klinis berbasis kecerdasan buatan yang membantu Anda menentukan tingkat kegawatan gejala yang Anda alami sebelum berkonsultasi dengan tenaga medis profesional.
+Aplikasi BantuSehat MediCore AI memilah tingkat kegawatan gejala Anda berbasis kecerdasan buatan, membantu Anda menentukan apakah perlu segera berkonsultasi dengan tenaga medis profesional.
 
 Fitur utama:
-• Evaluasi triase deterministik dengan lebih dari 50 keluhan klinis
+• Pemilahan tingkat kegawatan untuk lebih dari 50 keluhan klinis
 • Wawancara klinis dengan AI yang didukung oleh sumber klinis resmi
 • Riwayat konsultasi yang terintegrasi dan terstruktur (SOAP)
 • Panduan lokasi fasilitas kesehatan terdekat (faskes)

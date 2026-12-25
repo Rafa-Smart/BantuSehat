@@ -1,0 +1,16 @@
+{
+  "description": "gula puasa normal",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "fasting",
+      "glucose_mg_dl": 92
+    }
+  },
+  "expected": {
+    "headline": "Gula darah 92 mg/dL (Gula Darah Puasa (GDP))",
+    "meaning": "Gula Darah Puasa Normal (<100 mg/dL)",
+    "next_step": "Pertahankan pola makan dan aktivitas fisik yang sudah baik."
+  }
+}

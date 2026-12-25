@@ -4,6 +4,14 @@ export type GlucoseContext = 'fasting' | 'random' | 'post_meal_2h' | 'hba1c';
 export type GlucoseBand = 'hypoglycemia' | 'normal' | 'prediabetes' | 'diabetes_range';
 export type IndicativeStatus = 'normal' | 'monitor' | 'consult';
 
+/** Label konteks pemeriksaan; satu sumber untuk form, riwayat, ringkasan, dan Chat AI (= `GlucoseContext.label` Flutter). */
+export const GLUCOSE_CONTEXT_LABEL: Record<GlucoseContext, string> = {
+  fasting: 'Gula Darah Puasa (GDP)',
+  random: 'Gula Darah Sewaktu (GDS)',
+  post_meal_2h: '2 Jam Setelah Makan',
+  hba1c: 'Rata-rata Gula 3 Bulan (HbA1c %)',
+};
+
 export interface GlucoseClassification {
   readonly band: GlucoseBand;
   readonly status: IndicativeStatus;
@@ -19,8 +27,8 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
         band: 'diabetes_range',
         status: 'consult',
         isHypoglycemia: false,
-        label: 'Rentang Diabetes (HbA1c ≥6,5%)',
-        summary: 'Melewati ambang HbA1c ≥6,5% (PERKENI 2021 / ADA). Bawa hasil ke dokter untuk konfirmasi.',
+        label: 'Masuk Kisaran Diabetes (HbA1c ≥6,5%)',
+        summary: 'Rata-rata gula darah 3 bulan Anda (HbA1c) ≥6,5%, masuk kisaran diabetes menurut PERKENI 2021 / ADA. Bawa hasil ini ke dokter untuk dipastikan.',
       };
     }
     if (value >= 5.7) {
@@ -28,8 +36,8 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
         band: 'prediabetes',
         status: 'monitor',
         isHypoglycemia: false,
-        label: 'Rentang Prediabetes (HbA1c 5,7–6,4%)',
-        summary: 'Berada di rentang prediabetes. Perbaiki pola makan, aktivitas fisik, dan evaluasi berkala.',
+        label: 'Kisaran Prediabetes (HbA1c 5,7–6,4%)',
+        summary: 'Gula darah Anda di atas normal, tetapi belum masuk diabetes (prediabetes). Perbaiki pola makan, tambah aktivitas fisik, dan periksa ulang secara berkala.',
       };
     }
     return {
@@ -37,7 +45,7 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
       status: 'normal',
       isHypoglycemia: false,
       label: 'HbA1c Normal (<5,7%)',
-      summary: 'Berada di rentang normal.',
+      summary: 'Hasil Anda dalam batas normal.',
     };
   }
 
@@ -46,9 +54,9 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
       band: 'hypoglycemia',
       status: 'consult',
       isHypoglycemia: true,
-      label: 'Hipoglikemia (<70 mg/dL)',
+      label: 'Gula Darah Terlalu Rendah (<70 mg/dL)',
       summary:
-        'Gula darah rendah (<70 mg/dL). Bila sadar penuh, konsumsi 15 g karbohidrat cepat (mis. 1 sdm gula/teh manis) dan cek ulang 15 menit; bila lemas berat/kebingungan segera ke IGD.',
+        'Gula darah Anda terlalu rendah (hipoglikemia, <70 mg/dL). Bila masih sadar penuh, segera makan atau minum 15 g gula (mis. 1 sdm gula atau teh manis), lalu cek ulang 15 menit kemudian. Bila sangat lemas atau bingung, segera ke IGD.',
     };
   }
 
@@ -59,7 +67,7 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
         status: 'consult',
         isHypoglycemia: false,
         label: 'Gula Darah Puasa Tinggi (≥126 mg/dL)',
-        summary: 'Memenuhi ambang GDP ≥126 mg/dL (PERKENI 2021). Diperlukan pemeriksaan konfirmasi di faskes.',
+        summary: 'Gula darah puasa Anda ≥126 mg/dL, sudah melewati batas menurut PERKENI 2021. Perlu pemeriksaan ulang di puskesmas atau klinik untuk memastikan.',
       };
     }
     if (value >= 100) {
@@ -67,8 +75,8 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
         band: 'prediabetes',
         status: 'monitor',
         isHypoglycemia: false,
-        label: 'GDP Terganggu / Prediabetes (100–125 mg/dL)',
-        summary: 'Berada di rentang prediabetes. Cek ulang secara berkala dan jaga pola makan/olahraga.',
+        label: 'Gula Darah Puasa di Atas Normal (100–125 mg/dL)',
+        summary: 'Gula darah Anda di atas normal, tetapi belum masuk diabetes (prediabetes). Cek ulang secara berkala serta jaga pola makan dan olahraga.',
       };
     }
     return {
@@ -76,7 +84,7 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
       status: 'normal',
       isHypoglycemia: false,
       label: 'Gula Darah Puasa Normal (<100 mg/dL)',
-      summary: 'Berada di rentang normal puasa.',
+      summary: 'Gula darah puasa Anda dalam batas normal.',
     };
   }
 
@@ -86,8 +94,8 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
       band: 'diabetes_range',
       status: 'consult',
       isHypoglycemia: false,
-      label: 'Rentang Diabetes (≥200 mg/dL)',
-      summary: 'Mencapai ambang ≥200 mg/dL (PERKENI 2021). Konsultasikan ke dokter untuk evaluasi lanjutan.',
+      label: 'Masuk Kisaran Diabetes (≥200 mg/dL)',
+      summary: 'Gula darah Anda ≥200 mg/dL, masuk kisaran diabetes menurut PERKENI 2021. Konsultasikan ke dokter untuk pemeriksaan lebih lanjut.',
     };
   }
   if (context === 'post_meal_2h' && value >= 140) {
@@ -95,15 +103,15 @@ export function classifyGlucose(context: GlucoseContext, value: number): Glucose
       band: 'prediabetes',
       status: 'monitor',
       isHypoglycemia: false,
-      label: 'Toleransi Glukosa Terganggu (140–199 mg/dL)',
-      summary: 'Berada di rentang prediabetes 2 jam pascamakan.',
+      label: 'Gula Darah Setelah Makan di Atas Normal (140–199 mg/dL)',
+      summary: 'Gula darah 2 jam setelah makan di atas normal, tetapi belum masuk diabetes (prediabetes).',
     };
   }
   return {
     band: 'normal',
     status: 'normal',
     isHypoglycemia: false,
-    label: 'Dalam Rentang Normal',
-    summary: 'Tidak melewati ambang prediabetes/diabetes pada konteks ini.',
+    label: 'Normal',
+    summary: 'Gula darah Anda dalam batas normal untuk jenis pemeriksaan ini.',
   };
 }

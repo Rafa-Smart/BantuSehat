@@ -1,11 +1,11 @@
 import { landingImages } from "./landing-features";
 
 const moments = [
-  ["02.10", 130, "Keluhan di malam hari", "Ada keluhan yang ingin kamu tulis sebelum menentukan langkah berikutnya.", "Chat AI Klinis RAG membantu menyusun keluhan dan menampilkan panduan awal serta rujukan saat tersedia. Hasilnya bukan diagnosis dokter.", "h-berpikir"],
-  ["07.15", 435, "Jadwal minum obat", "Pengingat obat yang sudah kamu buat muncul pada jadwal hari ini.", "Buka pengingat, lalu tandai jadwal sebagai sudah dilakukan atau dilewati.", "h-berpikir"],
-  ["11.00", 660, "Memeriksa gejala", "Ingin menjawab pertanyaan yang sesuai dengan keluhanmu.", "Pilih modul skrining klinis, jawab pertanyaannya, lalu baca hasil panduan awal yang tidak menggantikan diagnosis dokter.", "h-kaca-pembesar"],
-  ["15.30", 930, "Bertemu dokter", "Ingin mengajukan konsultasi melalui video.", "Lihat dokter dan slot yang tersedia di Komunitas. Masuk ke ruang video setelah permintaan konsultasi dikonfirmasi.", "h-mencatat"],
-  ["21.30", 1290, "Membuka catatan", "Ingin melihat kembali catatan pemeriksaan dan pengukuran.", "Buka riwayat SOAP, hasil skrining, atau log pengukuran pada menu masing-masing.", "h-peluk-hati"],
+  ["02.10", 130, "Keluhan di malam hari", "Ada keluhan yang ingin Anda ceritakan sebelum memutuskan langkah berikutnya.", "Chat AI membantu merangkum keluhan dan memberi saran awal beserta sumbernya. Hasilnya bukan diagnosis dokter.", "h-berpikir"],
+  ["07.15", 435, "Jadwal minum obat", "Pengingat obat yang Anda buat muncul di jadwal hari ini.", "Buka pengingat, lalu tandai jadwal sebagai sudah dilakukan atau dilewati.", "h-berpikir"],
+  ["11.00", 660, "Memeriksa gejala", "Ingin menjawab pertanyaan yang sesuai dengan keluhan Anda.", "Pilih topik tes awal, jawab pertanyaannya, lalu baca saran awal. Hasilnya tidak menggantikan diagnosis dokter.", "h-kaca-pembesar"],
+  ["15.30", 930, "Bertemu dokter", "Ingin mengajukan konsultasi melalui video.", "Lihat dokter dan jadwal kosongnya di Komunitas. Masuk ke ruang video setelah konsultasi disetujui.", "h-mencatat"],
+  ["21.30", 1290, "Membuka catatan", "Ingin melihat kembali catatan pemeriksaan dan pengukuran.", "Buka catatan pemeriksaan, hasil tes, atau catatan pengukuran di menunya masing-masing.", "h-peluk-hati"],
 ];
 
 const clamp = (value) => Math.max(0, Math.min(1, value));

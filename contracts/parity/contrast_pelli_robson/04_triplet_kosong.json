@@ -1,0 +1,9 @@
+{
+  "description": "triplet kosong",
+  "input": {
+    "triplets": []
+  },
+  "expected": {
+    "log_cs": 0
+  }
+}

@@ -34,15 +34,24 @@ class FileConsentAcceptanceCache implements IConsentAcceptanceCache {
   }
 
   @override
-  Future<({String noticeVersion, String? acceptedAt})?> read(String userId) async {
+  Future<({String noticeVersion, String? acceptedAt})?> read(
+    String userId,
+  ) async {
     final entry = (await _readAll())[userId];
     if (entry is! Map || entry['v'] is! String) return null;
     final at = entry['at'];
-    return (noticeVersion: entry['v'] as String, acceptedAt: at is String ? at : null);
+    return (
+      noticeVersion: entry['v'] as String,
+      acceptedAt: at is String ? at : null,
+    );
   }
 
   @override
-  Future<void> remember(String userId, String noticeVersion, String? acceptedAt) async {
+  Future<void> remember(
+    String userId,
+    String noticeVersion,
+    String? acceptedAt,
+  ) async {
     final data = await _readAll();
     data[userId] = {'v': noticeVersion, 'at': acceptedAt};
     await _writeAll(data);

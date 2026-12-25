@@ -37,8 +37,8 @@ export function ScreeningHandshakeCard({
           Tunjukkan PIN 4-Digit Ini ke Dokter:
         </h3>
         <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
-          Dokter di faskes dapat memasukkan PIN ini di portal RME{' '}
-          <strong className="text-emerald-800">/periksa</strong> untuk membaca rangkuman klinis ini secara instan tanpa login.
+          Dokter di fasilitas kesehatan bisa memasukkan PIN ini di halaman{' '}
+          <strong className="text-emerald-800">/periksa</strong> untuk langsung membaca ringkasan ini, tanpa perlu login.
         </p>
       </div>
 
@@ -92,7 +92,7 @@ export function ScreeningHandshakeCard({
 
       <div className="text-[10px] text-text-muted text-center pt-1 border-t border-emerald-100 flex items-center justify-center gap-1.5">
         <UiGlyph name="lock" size={13} />
-        <span>Zero-Login Handshake • UU PDP No. 27/2022 & Permenkes No. 24/2022</span>
+        <span>Tanpa perlu login • UU PDP No. 27/2022 & Permenkes No. 24/2022</span>
       </div>
     </div>
   );

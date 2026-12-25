@@ -81,11 +81,11 @@ export function PrepareStage({ optotype, setOptotype, crowdingBars, setCrowdingB
   return (
     <div className="space-y-4">
       <FrostedGlassCard padding="p-6" className="space-y-4">
-        <h2 className="text-lg font-bold text-navy-800">Persiapan Pengukuran (2 Meter)</h2>
+        <h2 className="text-lg font-bold text-navy-800">Persiapan Tes (Jarak 2 Meter)</h2>
         <ul className="space-y-1.5 text-sm text-text-body">
           <li>• Jaga jarak sekitar 2 meter dari layar dengan ruangan terang tanpa silau.</li>
-          <li>• Uji mata kanan dan kiri bergantian; tutup mata lain tanpa menekan kelopak.</li>
-          <li>• Gunakan tombol <strong>Buram</strong> bila simbol tidak jelas (hindari menebak acak).</li>
+          <li>• Tes mata kanan dan kiri bergantian; tutup mata lainnya tanpa menekan kelopak.</li>
+          <li>• Gunakan tombol <strong>Buram</strong> bila huruf tidak jelas. Jangan menebak.</li>
         </ul>
         <div className="flex flex-wrap gap-2">
           {(['tumbling_e', 'landolt_c'] as const).map((op) => (
@@ -95,26 +95,26 @@ export function PrepareStage({ optotype, setOptotype, crowdingBars, setCrowdingB
           ))}
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-navy-800">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={crowdingBars} onChange={(e) => setCrowdingBars(e.target.checked)} />Aktifkan bingkai optotipe (opsional; belum divalidasi klinis)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={crowdingBars} onChange={(e) => setCrowdingBars(e.target.checked)} />Tampilkan bingkai di sekitar huruf (opsional, belum diuji)</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={usesLens} onChange={(e) => setUsesLens(e.target.checked)} />Menggunakan kacamata / lensa kontak</label>
         </div>
       </FrostedGlassCard>
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-navy-800">Kalibrasi Kartu Standar ({REFERENCE_CARD_WIDTH_MM} mm)</h3>
-          {calibrated ? <button type="button" onClick={() => setShowRecalibrate(true)} className="text-xs font-bold text-sky-700 hover:underline">Kalibrasi Ulang</button> : null}
+          <h3 className="text-base font-bold text-navy-800">Atur Layar dengan Kartu ({REFERENCE_CARD_WIDTH_MM} mm)</h3>
+          {calibrated ? <button type="button" onClick={() => setShowRecalibrate(true)} className="text-xs font-bold text-sky-700 hover:underline">Atur Ulang Layar</button> : null}
         </div>
         {calibrated ? (
           <div className="space-y-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">Layar terkalibrasi ({pixelsPerMm!.toFixed(2)} px/mm) &amp; tersimpan untuk semua tes mata.</div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">Layar sudah diatur ({pixelsPerMm!.toFixed(2)} px/mm) &amp; tersimpan untuk semua tes mata.</div>
             <button type="button" onClick={startPractice} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Lanjut ke Latihan Singkat (2x)</button>
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-text-muted">Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai kotak sama lebar.</p>
+            <p className="text-xs text-text-muted">Tempelkan kartu ATM/KTP (lebar 85,6 mm) ke layar, lalu geser penggeser sampai kotak sama lebar dengan kartu.</p>
             <div style={{ width: `${calibrationWidthPx}px` }} className="mx-auto flex h-11 items-center justify-center rounded-xl border-2 border-navy-800 bg-sky-100 text-xs font-extrabold text-navy-800">85,6 mm</div>
             <input type="range" min={180} max={520} value={calibrationWidthPx} onChange={(e) => setCalibrationWidthPx(Number(e.target.value))} className="w-full" />
-            <button type="button" onClick={handleSaveCalibration} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Simpan Kalibrasi Layar</button>
+            <button type="button" onClick={handleSaveCalibration} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Simpan Pengaturan Layar</button>
           </div>
         )}
       </FrostedGlassCard>
@@ -131,7 +131,7 @@ export interface PracticeStageProps {
 export function PracticeStage({ practiceDone, practiceFeedback, crowdingBars, optotype, direction, startActive, handlePracticeAnswer }: PracticeStageProps) {
   return (
     <div className="space-y-4">
-      <ScreeningPracticeBanner message={`Percobaan ${practiceDone + 1}/2: Pilih arah bukaan simbol di layar.`} onSkip={startActive} />
+      <ScreeningPracticeBanner message={`Latihan ${practiceDone + 1}/2: pilih arah bukaan huruf di layar.`} onSkip={startActive} />
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <OptotypeDisplay sizePx={84} crowdingBars={crowdingBars} optotype={optotype} direction={direction} />
         {practiceFeedback ? <p className="text-center text-sm font-semibold text-navy-800">{practiceFeedback}</p> : null}
@@ -161,7 +161,7 @@ export function ActiveStage({ eye, eyeReady, setEyeReady, currentLogMar, stairVi
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <div className="flex items-center justify-between text-xs font-bold text-navy-800">
         <span>{eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'} · {currentLogMar.toFixed(1)} logMAR</span>
-        <span className="text-text-muted">Uji #{stairView.trialCount + 1} · Reversal {stairView.reversalCount}/4</span>
+        <span className="text-text-muted">Tes #{stairView.trialCount + 1} · Titik balik {stairView.reversalCount}/4</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
         <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${Math.round(stairView.progressFraction * 100)}%` }} />
@@ -185,27 +185,27 @@ export function ResultStage({ rightSummary, leftSummary, history, optotype, uses
   const rel: ReliabilityGrade = rightSummary.reliabilityGrade === 'low' || leftSummary.reliabilityGrade === 'low' ? 'low' : rightSummary.reliabilityGrade === 'medium' || leftSummary.reliabilityGrade === 'medium' ? 'medium' : 'high';
   const status: IndicativeStatus = worst < 0.20 && rel !== 'low' ? 'normal' : worst < 0.30 ? 'monitor' : 'consult';
   const trend = history.map((h) => Number(h.result.right_logmar_estimate)).filter((v) => Number.isFinite(v)).reverse();
-  const summaryText = `Ketajaman Penglihatan (Indikatif): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar.toFixed(2)} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar.toFixed(2)} logMAR) · Optotype: ${optotype} · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}`;
+  const summaryText = `Ketajaman Mata (Perkiraan Awal): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar.toFixed(2)} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar.toFixed(2)} logMAR) · Optotype: ${optotype} · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}`;
   return (
     <ScreeningResultCard
-      title="Hasil Ketajaman Penglihatan Adaptif" status={status} reliability={rel}
-      reliabilityNote={`Konsistensi respons sesi · reversal Ka ${rightSummary.reversals}, Ki ${leftSummary.reversals}`}
+      title="Hasil Tes Ketajaman Mata" status={status} reliability={rel}
+      reliabilityNote={`Konsistensi jawaban · titik balik (reversal) Ka ${rightSummary.reversals}, Ki ${leftSummary.reversals}`}
       metrics={[
         { label: 'Mata Kanan', value: rightSummary.snellenEquivalent, sublabel: `${rightSummary.estimatedLogMar.toFixed(2)} logMAR` },
         { label: 'Mata Kiri', value: leftSummary.snellenEquivalent, sublabel: `${leftSummary.estimatedLogMar.toFixed(2)} logMAR` },
-        { label: 'Total Uji', value: String(rightSummary.trials + leftSummary.trials), sublabel: `Buram: ${rightSummary.unsureCount + leftSummary.unsureCount}` },
+        { label: 'Jumlah Tes', value: String(rightSummary.trials + leftSummary.trials), sublabel: `Buram: ${rightSummary.unsureCount + leftSummary.unsureCount}` },
       ]}
       chart={<div className="space-y-3">
-        <BarComparisonChart title="Ketajaman Relatif Kanan vs Kiri" items={[
+        <BarComparisonChart title="Perbandingan Ketajaman Mata Kanan dan Kiri (makin tinggi makin tajam)" items={[
           { label: `Mata Kanan (${rightSummary.snellenEquivalent})`, value: Math.max(0.1, 1.1 - rightSummary.estimatedLogMar), maxValue: 1.2, valueText: `${rightSummary.estimatedLogMar.toFixed(2)} logMAR`, colorClass: 'bg-sky-600' },
           { label: `Mata Kiri (${leftSummary.snellenEquivalent})`, value: Math.max(0.1, 1.1 - leftSummary.estimatedLogMar), maxValue: 1.2, valueText: `${leftSummary.estimatedLogMar.toFixed(2)} logMAR`, colorClass: 'bg-navy-800' },
         ]} />
-        {trend.length >= 2 ? <SparklineTrendChart title="Tren logMAR Mata Kanan" values={trend} unit="logMAR" /> : null}
+        {trend.length >= 2 ? <SparklineTrendChart title="Tren logMAR Mata Kanan (makin rendah makin tajam)" values={trend} unit="logMAR" /> : null}
       </div>}
-      interpretation={status === 'consult' ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12 (≥0,30 logMAR). Ulangi dengan kondisi jarak 2 meter dan pencahayaan baik, lalu lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.' : status === 'monitor' ? 'Estimasi berada di zona pemantauan (0,20–0,29 logMAR atau konsistensi respons sesi rendah). Ulangi tes pada jarak 2 meter yang stabil atau periksa ke tenaga kesehatan bila penglihatan jarak jauh terasa kabur.' : 'Estimasi kedua mata berada di bawah ambang penurunan bermakna (<0,20 logMAR) dengan konsistensi sesi memadai. Hasil ini tetap bersifat indikatif dan tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.'}
-      whenToSeeDoctor="Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata."
+      interpretation={status === 'consult' ? 'Perkiraan pada salah satu mata sudah mencapai batas yang perlu ditindaklanjuti, yaitu 6/12 (≥0,30 logMAR). Ulangi tes pada jarak 2 meter dengan cahaya yang baik, lalu periksakan mata Anda ke Puskesmas atau tenaga kesehatan.' : status === 'monitor' ? 'Hasil Anda perlu dipantau (0,20–0,29 logMAR, atau jawaban kurang konsisten). Ulangi tes pada jarak 2 meter yang tetap, atau periksakan ke tenaga kesehatan bila penglihatan jauh terasa kabur.' : 'Perkiraan kedua mata masih dalam batas baik (<0,20 logMAR) dan jawaban Anda cukup konsisten. Hasil ini tetap perkiraan awal dan tidak menyingkirkan gangguan mata lain atau menggantikan pemeriksaan lengkap.'}
+      whenToSeeDoctor="Segera cari pertolongan bila penglihatan turun mendadak, mata sangat nyeri, muncul kilatan cahaya atau bayangan seperti tirai, atau sebagian pandangan hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata."
       shareableSummary={summaryText}
-      chatHandoff={{ instrumentTab: 'visual_acuity', instrumentLabel: 'Ketajaman Penglihatan', summary: summaryText, measurementId }}
+      chatHandoff={{ instrumentTab: 'visual_acuity', instrumentLabel: 'Ketajaman Mata', summary: summaryText, measurementId }}
       saving={saving} saveError={saveError}
       onRetrySave={() => void persistResult(rightSummary, leftSummary)}
       onRetake={onRetake}

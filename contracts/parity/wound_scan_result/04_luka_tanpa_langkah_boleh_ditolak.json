@@ -1,0 +1,28 @@
+{
+  "description": "luka tanpa langkah boleh ditolak",
+  "input": {
+    "record_id": " w-1 ",
+    "wound_type": " Luka Bakar Derajat 2 (Partial Thickness) ",
+    "healing_phase": "inflammatory",
+    "estimated_healing_min_days": 10,
+    "estimated_healing_max_days": 21,
+    "infection_signs": false,
+    "tetanus_risk": false,
+    "emergency_level": "GREEN",
+    "first_aid_steps": [
+      {
+        "instruction": "x",
+        "is_do_not": true
+      }
+    ],
+    "anti_myth_warnings": [
+      " Jangan oles pasta gigi ",
+      ""
+    ],
+    "clinical_summary": " Luka bakar kecil. ",
+    "citations": []
+  },
+  "expected": {
+    "error": "Respons analisis luka tidak menyertakan langkah pertolongan pertama."
+  }
+}

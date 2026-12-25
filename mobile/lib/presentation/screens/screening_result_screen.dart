@@ -280,18 +280,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: HealtyAppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.textMain,
-          tooltip: 'Kembali ke Beranda',
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Hasil Skrining',
-          style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: 'Hasil Skrining',
         actions: [
           InterviewEvidenceButton(
             moduleId: eval.moduleId.isNotEmpty
@@ -767,7 +756,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                     .map((r) => r.explanation)
                     .join(', ');
                 final summary =
-                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
+                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${_getRiskLabel(eval.riskLevel)}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon saran pendamping klinis sambil saya mencari bantuan medis darurat.';
                 widget.appState.prepareChatDraft(
@@ -821,7 +810,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                     .map((r) => r.explanation)
                     .join(', ');
                 final summary =
-                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
+                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${_getRiskLabel(eval.riskLevel)}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
                 widget.appState.prepareChatDraft(

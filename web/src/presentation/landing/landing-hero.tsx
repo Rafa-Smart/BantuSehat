@@ -15,8 +15,8 @@ export function LandingHero() {
           Sehat itu dimulai dari <em>rumah kita.</em>
         </h1>
         <p className="lead">
-          Ceritakan keluhan di Chat AI Klinis RAG, atur pengingat obat, dan
-          ajukan konsultasi video dengan dokter sesuai jadwal yang tersedia.
+          Ceritakan keluhan Anda di Chat AI, atur pengingat obat, dan
+          jadwalkan konsultasi video dengan dokter.
         </p>
         <div className="cta">
           <Link className="btn dark" href="/app">

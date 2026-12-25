@@ -1,5 +1,5 @@
-// Harness characterization layar skrining motorik (Task 9). Mengunci SSR, alur Finger Tapping sampai hasil,
-// alur Spiral Archimedes (kanan, kiri, asimetri, terlalu cepat), simpan gagal lalu ulangi, riwayat (kosong, berisi,
+// Harness characterization layar tes gerak & tremor (Task 9). Mengunci SSR, alur Ketuk Jari sampai hasil,
+// alur Gambar Spiral (kanan, kiri, asimetri, terlalu cepat), simpan gagal lalu ulangi, riwayat (kosong, berisi,
 // hapus, galat), Metodologi, hasil -> Chat AI / salin ringkasan, dan unmount saat tapping / saat simpan tertunda.
 //
 // Izin sensor (Review Focus 3): N/A. Layar ini TIDAK memakai API izin sensor sama sekali; pengukuran Romberg
@@ -194,14 +194,14 @@ class Driver extends ScreenDriver {
     await this.act(() => fireEvent.pointerUp(canvas, spiralPoint(points)), label);
   }
 
-  /** Ketuk berselang-seling mulai dari PAD KIRI; `gaps` = jeda ms sebelum tiap ketukan. */
+  /** Ketuk berselang-seling mulai dari KOTAK KIRI; `gaps` = jeda ms sebelum tiap ketukan. */
   async taps(gaps: number[], label?: string): Promise<void> {
     let pad = 0;
     for (const [index, gap] of gaps.entries()) {
       const isLast = index === gaps.length - 1;
       const run = async () => {
         await vi.advanceTimersByTimeAsync(gap);
-        const button = [...this.root.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === (pad === 0 ? 'PAD KIRI' : 'PAD KANAN'));
+        const button = [...this.root.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === (pad === 0 ? 'KOTAK KIRI' : 'KOTAK KANAN'));
         if (!button) throw new Error('pad tidak ada');
         fireEvent.click(button);
         pad = pad === 0 ? 1 : 0;
@@ -234,12 +234,12 @@ export const SCENARIOS: Scenario[] = [
     name: 'SSR, metodologi, tab, tangan, dan riwayat kosong',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Metodologi & Referensi', 'buka metodologi');
-      await d.click('Tutup Metodologi', 'tutup metodologi');
+      await d.click('Cara Kerja & Sumber', 'buka metodologi');
+      await d.click('Tutup Penjelasan', 'tutup metodologi');
       await d.click('Tangan Kiri', 'pilih tangan kiri spiral');
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
       await d.click('Tangan Kiri', 'pilih tangan kiri tapping');
-      await d.click('Spiral Archimedes', 'kembali ke tab spiral');
+      await d.click('Gambar Spiral', 'kembali ke tab spiral');
       await d.click('Muat riwayat', 'muat ulang riwayat kosong');
     },
   },
@@ -280,9 +280,9 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
-      await d.click('PAD KANAN', 'pad salah diabaikan');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('KOTAK KANAN', 'pad salah diabaikan');
       await d.taps(FAST_TAPS, 'dua belas ketukan bergantian');
       await d.advance(1000, 'detik berjalan');
       await d.advance(9000, 'waktu habis, hasil tersimpan');
@@ -290,20 +290,20 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(2000, 'label salin kembali');
       await d.click('Konsultasikan Hasil Ini ke Chat AI →', 'konsultasi ke Chat AI');
       await d.click('Ulangi Tes', 'ulangi tes');
-      await d.click('Spiral Archimedes', 'ganti tab saat tapping berjalan');
-      await d.click('Finger Tapping (10s)', 'kembali ke tab tapping');
+      await d.click('Gambar Spiral', 'ganti tab saat tapping berjalan');
+      await d.click('Ketuk Jari (10 Detik)', 'kembali ke tab tapping');
     },
   },
   {
     name: 'finger tapping dua tangan: asimetri dan hasil sedikit ketukan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai kanan');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai kanan');
       await d.taps(FAST_TAPS);
       await d.advance(10_000, 'hasil kanan');
       await d.click('Tangan Kiri', 'pilih tangan kiri');
-      await d.click('Mulai Tapping 10 Detik (Kiri)', 'mulai kiri');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kiri)', 'mulai kiri');
       await d.taps(SLOW_TAPS);
       await d.advance(10_000, 'hasil kiri dengan asimetri');
       await d.click('Kanan ✓', 'pilih kembali kanan yang sudah selesai');
@@ -313,8 +313,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'finger tapping tanpa ketukan: hasil kosong tersimpan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
       await d.advance(10_000, 'waktu habis tanpa ketukan');
     },
   },
@@ -359,8 +359,8 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
       await d.taps(FAST_TAPS);
       await d.advance(10_000, 'simpan gagal');
       await d.click('Simpan Ulang', 'simpan ulang gagal non-Error');
@@ -374,8 +374,8 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
       await d.taps(FAST_TAPS);
       await d.advance(10_000, 'hasil tersimpan');
       await d.click('Salin Ringkasan', 'salin ditolak');
@@ -385,8 +385,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'unmount saat tapping berjalan: timer dihentikan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
       await d.taps([300, 300, 300], 'tiga ketukan');
       await d.advance(3000, 'tiga detik berlalu');
     },
@@ -406,8 +406,8 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Finger Tapping (10s)', 'tab finger tapping');
-      await d.click('Mulai Tapping 10 Detik (Kanan)', 'mulai tapping');
+      await d.click('Ketuk Jari (10 Detik)', 'tab finger tapping');
+      await d.click('Mulai Ketuk Jari 10 Detik (Kanan)', 'mulai tapping');
       await d.taps(FAST_TAPS);
       await d.advance(10_000, 'menyimpan hasil (tertunda)');
     },

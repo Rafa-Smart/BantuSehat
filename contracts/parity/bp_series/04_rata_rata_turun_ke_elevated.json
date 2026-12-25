@@ -1,0 +1,25 @@
+{
+  "description": "rata-rata turun ke elevated",
+  "input": {
+    "readings": [
+      {
+        "systolic": 136,
+        "diastolic": 84
+      },
+      {
+        "systolic": 128,
+        "diastolic": 80
+      },
+      {
+        "systolic": 126,
+        "diastolic": 79
+      }
+    ]
+  },
+  "expected": {
+    "count": 3,
+    "avg_systolic": 130,
+    "avg_diastolic": 81,
+    "band": "elevated"
+  }
+}

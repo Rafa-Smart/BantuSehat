@@ -1,0 +1,25 @@
+{
+  "description": "kunci tak dikenal tetap dihitung",
+  "input": {
+    "marks": {
+      "R2C3": "blur",
+      "x": "wavy"
+    }
+  },
+  "expected": {
+    "normal": false,
+    "count": 2,
+    "pct": 0.5,
+    "by_type": {
+      "wavy": 1,
+      "scotoma": 0,
+      "blur": 1
+    },
+    "by_quadrant": {
+      "upper_left": 1,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 0
+    }
+  }
+}

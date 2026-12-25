@@ -21,19 +21,19 @@ void validateNearbyQuery({
 }) {
   if (latitude.isNaN || latitude < -90 || latitude > 90) {
     throw const RadarValidationException(
-      'Koordinat latitude tidak valid (-90 hingga 90).',
+      'Lokasi tidak terbaca dengan benar (garis lintang harus -90 sampai 90). Coba izinkan GPS lagi atau ketik alamat.',
     );
   }
   if (longitude.isNaN || longitude < -180 || longitude > 180) {
     throw const RadarValidationException(
-      'Koordinat longitude tidak valid (-180 hingga 180).',
+      'Lokasi tidak terbaca dengan benar (garis bujur harus -180 sampai 180). Coba izinkan GPS lagi atau ketik alamat.',
     );
   }
   if (radiusKm.isNaN ||
       radiusKm < radarRadiusMinKm ||
       radiusKm > radarRadiusMaxKm) {
     throw const RadarValidationException(
-      'Radius pencarian harus berada antara 0.5 hingga 50.0 km.',
+      'Jarak pencarian harus antara 0,5 sampai 50 km.',
     );
   }
 }

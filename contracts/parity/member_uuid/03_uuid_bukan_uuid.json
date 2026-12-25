@@ -1,0 +1,9 @@
+{
+  "description": "uuid \"bukan-uuid\"",
+  "input": {
+    "value": "bukan-uuid"
+  },
+  "expected": {
+    "valid": false
+  }
+}

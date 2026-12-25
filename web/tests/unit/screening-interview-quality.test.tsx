@@ -37,7 +37,7 @@ describe('InterviewQuestionCard', () => {
   it('menampilkan bahasa awam sebagai kalimat utama dan istilah medis sebagai pendamping', () => {
     const html = renderToStaticMarkup(<InterviewQuestionCard currentQuestion={question()} />);
     expect(html).toContain('Apakah terasa perih saat buang air kecil?');
-    expect(html).toContain('Istilah medis: Pembeda klinis');
+    expect(html).toContain('Istilah dokter: Pembeda klinis');
   });
 
   it('memakai teks dokter bila teks awam kosong atau sama', () => {
@@ -45,11 +45,11 @@ describe('InterviewQuestionCard', () => {
       <InterviewQuestionCard currentQuestion={question({ textPlain: '' })} />,
     );
     expect(empty).toContain('Pembeda klinis: apakah ada disuria?');
-    expect(empty).not.toContain('Istilah medis');
+    expect(empty).not.toContain('Istilah dokter');
     const same = renderToStaticMarkup(
       <InterviewQuestionCard currentQuestion={question({ textPlain: 'Pembeda klinis: apakah ada disuria?' })} />,
     );
-    expect(same).not.toContain('Istilah medis');
+    expect(same).not.toContain('Istilah dokter');
   });
 });
 

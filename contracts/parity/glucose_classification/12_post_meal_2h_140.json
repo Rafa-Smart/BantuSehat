@@ -1,0 +1,14 @@
+{
+  "description": "post_meal_2h 140",
+  "input": {
+    "context": "post_meal_2h",
+    "value": 140
+  },
+  "expected": {
+    "band": "prediabetes",
+    "status": "monitor",
+    "is_hypoglycemia": false,
+    "label": "Gula Darah Setelah Makan di Atas Normal (140–199 mg/dL)",
+    "summary": "Gula darah 2 jam setelah makan di atas normal, tetapi belum masuk diabetes (prediabetes)."
+  }
+}

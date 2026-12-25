@@ -3,7 +3,7 @@
   "title": "Skrining Faktor Risiko Diabetes Tipe 2",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "water_drop_outlined",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "review_status": "evidence_reviewed_public_preview",
   "sources": [
     "Kemenkes RI — KMK HK.01.07/MENKES/302/2026, PNPK Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Tabel 4: https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes302.pdf",
@@ -12,7 +12,7 @@
     "Lindström & Tuomilehto — The Diabetes Risk Score, Diabetes Care 2003 (FINDRISC): https://doi.org/10.2337/diacare.26.3.725",
     "Kemenkes RI — KMK HK.01.07/MENKES/1186/2022, Panduan Praktik Klinis Fasilitas Pelayanan Kesehatan Tingkat Pertama: https://jdih.kemkes.go.id/"
   ],
-  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Skor menggabungkan faktor risiko dan keluhan sehingga bukan FINDRISC tervalidasi murni. Diagnosis diabetes tetap memerlukan pemeriksaan laboratorium dan penilaian tenaga kesehatan.",
+  "disclaimer": "Wawancara ini masih versi pratinjau berbasis pedoman klinis, bukan diagnosis, dan belum melalui tinjauan akhir dokter spesialis. Skor menggabungkan faktor risiko dan keluhan sehingga bukan FINDRISC tervalidasi murni. Diagnosis diabetes tetap memerlukan pemeriksaan laboratorium dan penilaian tenaga kesehatan.",
   "questions": [
     {
       "id": "age_group",
@@ -269,7 +269,7 @@
       "title": "Perlu Evaluasi Diabetes oleh Tenaga Kesehatan",
       "message": "Kombinasi jawaban Anda layak dievaluasi tenaga kesehatan dan mungkin memerlukan pemeriksaan gula darah. Skor ini tidak dapat menyatakan prediabetes atau diabetes.",
       "next_steps": [
-        "Segera konsultasikan ke dokter di Puskesmas atau klinik untuk pemeriksaan GDP, GD2PP, atau HbA1c",
+        "Segera konsultasikan ke dokter di Puskesmas atau klinik untuk pemeriksaan gula darah puasa, gula darah 2 jam setelah makan, atau rata-rata gula darah 3 bulan (HbA1c)",
         "Gunakan Doctor Handshake untuk menyerahkan rangkuman skrining terstruktur ini ke dokter",
         "Bila terdapat luka kaki atau kesemutan, periksa kondisi kaki secara rutin dan gunakan WoundScan"
       ],

@@ -10,12 +10,12 @@ import { ScreeningResultCard, ScreeningStageStepper, type MethodologyReference }
 import { useColorVisionScreen } from './use-color-vision-screen';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Tugas Persepsi Warna Buatan (Eksploratif)',
-  protocolSummary: '12 plat pseudo-isokromatik prosedural dengan luminance jitter: 2 plat kontrol (#1 & #7), 4 plat Protan, 4 plat Deutan, dan 2 plat Tritan dengan pilihan 4-AFC + "Tidak terlihat".',
-  metricNotes: 'Dua kontrol hanya memeriksa pemahaman instruksi. Jumlah jawaban benar bukan akurasi diagnostik dan tidak menentukan tipe defisiensi warna.',
-  validationStatus: 'Plat dibuat secara prosedural oleh BantuSehat dan belum dibandingkan dengan Ishihara, HRR, atau anomaloskop. Sensitivitas dan spesifisitas versi ini belum diketahui.',
+  title: 'Tes Membedakan Warna (Tes Awal)',
+  protocolSummary: '12 gambar titik warna buatan aplikasi (pseudo-isokromatik) dengan kecerahan acak: 2 gambar kontrol (#1 & #7), 4 gambar merah (Protan), 4 gambar hijau (Deutan), dan 2 gambar biru-kuning (Tritan). Tiap gambar punya 4 pilihan jawaban + "Tidak terlihat".',
+  metricNotes: 'Dua gambar kontrol hanya memastikan Anda paham petunjuk. Jumlah jawaban benar bukan ketepatan diagnosis dan tidak menentukan jenis buta warna.',
+  validationStatus: 'Gambar dibuat sendiri oleh BantuSehat dan belum dibandingkan dengan tes resmi (Ishihara, HRR, atau anomaloskop). Ketepatan versi ini belum diketahui.',
   citations: ['Birch J. Diagnosis of Defective Colour Vision — Confusion Axis Testing.'],
-  limitations: 'Bukan tes Ishihara/HRR dan tidak dapat mendiagnosis atau mengklasifikasikan protan, deutan, atau tritan. Gamut, kecerahan, filter, dan profil warna layar dapat mengubah stimulus.',
+  limitations: 'Bukan tes Ishihara/HRR dan tidak bisa menentukan jenis buta warna (merah, hijau, atau biru-kuning). Pengaturan warna, kecerahan, dan filter layar dapat mengubah tampilan gambar.',
 };
 
 export function ColorVisionScreen() {
@@ -24,17 +24,17 @@ export function ColorVisionScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="colorVision"
-      title="Skrining Persepsi Warna (Indikatif)"
-      eyebrow="Penglihatan · 12 Plat Multi-Sumbu"
+      title="Tes Membedakan Warna (Tes Awal)"
+      eyebrow="Penglihatan · 12 Gambar Titik Warna"
     >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
       {!started ? (
         <FrostedGlassCard padding="p-6" className="space-y-4">
-          <p className="text-sm text-text-body">Plat titik berwarna prosedural BantuSehat (bukan plat Ishihara) mencakup 2 plat kontrol serta sumbu Protan (merah), Deutan (hijau), dan Tritan (biru-kuning). Bukan alat diagnosis.</p>
-          <div className="rounded-xl bg-sky-50 p-3 text-xs font-medium text-navy-800">Checklist Layar: Kecerahan optimal · Matikan Night Light / True Tone · Ruangan terang · Kedua mata terbuka.</div>
-          <button type="button" onClick={start} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Mulai Skrining Warna</button>
+          <p className="text-sm text-text-body">Gambar titik warna buatan BantuSehat (bukan buku Ishihara): 2 gambar kontrol dan gambar untuk warna merah (Protan), hijau (Deutan), serta biru-kuning (Tritan). Bukan alat diagnosis.</p>
+          <div className="rounded-xl bg-sky-50 p-3 text-xs font-medium text-navy-800">Sebelum mulai: layar cukup terang · matikan Night Light/True Tone · ruangan terang · kedua mata terbuka.</div>
+          <button type="button" onClick={start} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Mulai Tes Warna</button>
         </FrostedGlassCard>
       ) : !score && activePlate ? (
         <FrostedGlassCard padding="p-6" className="space-y-4 text-center">
@@ -46,11 +46,11 @@ export function ColorVisionScreen() {
             <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${Math.round(((answers.length + 1) / plates.length) * 100)}%` }} />
           </div>
           <div className="mx-auto inline-block rounded-2xl bg-slate-800 p-4">
-            <svg viewBox="-1 -1 2 2" className="aspect-square h-auto w-[min(15rem,65vw)]" role="img" aria-label={`Plat warna ${answers.length + 1}`}>
+            <svg viewBox="-1 -1 2 2" className="aspect-square h-auto w-[min(15rem,65vw)]" role="img" aria-label={`Gambar warna ${answers.length + 1}`}>
               {activePlate.dots.map((d, idx) => <circle key={idx} cx={d.x} cy={d.y} r={d.r} fill={rgbToHex(d.rgb)} />)}
             </svg>
           </div>
-          <p className="text-xs text-text-muted">Pilih angka yang terlihat pada plat:</p>
+          <p className="text-xs text-text-muted">Pilih angka yang terlihat pada gambar:</p>
           <div className="mx-auto grid max-w-sm grid-cols-4 gap-2">
             {choices.map((d) => (
               <button key={d} type="button" onClick={() => void answer(d)} className="h-12 rounded-xl border border-sky-200 bg-white text-lg font-extrabold text-navy-800 hover:bg-sky-50">{d}</button>
@@ -60,39 +60,39 @@ export function ColorVisionScreen() {
         </FrostedGlassCard>
       ) : score && dynamicStatus && dynamicInterpretation ? (
         <ScreeningResultCard
-          title="Hasil Tugas Persepsi Warna (Eksploratif)"
+          title="Hasil Tes Membedakan Warna (Tes Awal)"
           status={dynamicStatus}
           reliability={score.controlPassed ? 'medium' : 'low'}
-          reliabilityNote={`Pemahaman instruksi: ${score.controlCorrect}/${score.controlTotal} kontrol benar`}
+          reliabilityNote={`Paham petunjuk: ${score.controlCorrect}/${score.controlTotal} gambar kontrol benar`}
           metrics={[
-            { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Plat uji' },
+            { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Gambar tes' },
             { label: 'Protan / Deutan', value: `${score.protanCorrect}/${score.protanTotal} · ${score.deutanCorrect}/${score.deutanTotal}`, sublabel: 'Merah · Hijau' },
             { label: 'Tritan', value: `${score.tritanCorrect}/${score.tritanTotal}`, sublabel: 'Biru-Kuning' },
           ]}
-          chart={<BarComparisonChart title="Jawaban benar per kelompok stimulus (bukan akurasi klinis)" items={[
-            { label: 'Plat Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
-            { label: 'Sumbu Protan (Merah)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
-            { label: 'Sumbu Deutan (Hijau)', value: score.deutanCorrect, maxValue: score.deutanTotal, valueText: `${score.deutanCorrect}/${score.deutanTotal}`, colorClass: 'bg-emerald-600' },
-            { label: 'Sumbu Tritan (Biru-Kuning)', value: score.tritanCorrect, maxValue: score.tritanTotal, valueText: `${score.tritanCorrect}/${score.tritanTotal}`, colorClass: 'bg-sky-600' },
+          chart={<BarComparisonChart title="Jawaban benar per kelompok warna (bukan hasil resmi)" items={[
+            { label: 'Gambar Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
+            { label: 'Kelompok Merah (Protan)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
+            { label: 'Kelompok Hijau (Deutan)', value: score.deutanCorrect, maxValue: score.deutanTotal, valueText: `${score.deutanCorrect}/${score.deutanTotal}`, colorClass: 'bg-emerald-600' },
+            { label: 'Kelompok Biru-Kuning (Tritan)', value: score.tritanCorrect, maxValue: score.tritanTotal, valueText: `${score.tritanCorrect}/${score.tritanTotal}`, colorClass: 'bg-sky-600' },
           ]} />}
           interpretation={dynamicInterpretation}
-          whenToSeeDoctor="Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata."
-          shareableSummary={score.controlPassed ? `Tugas persepsi warna BantuSehat (eksploratif): ${score.testCorrect}/${score.testTotal} jawaban benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal}).` : undefined}
+          whenToSeeDoctor="Untuk syarat sekolah atau pekerjaan, atau bila warna tiba-tiba terlihat berbeda, periksakan ke dokter spesialis mata."
+          shareableSummary={score.controlPassed ? `Tes membedakan warna BantuSehat (tes awal): ${score.testCorrect}/${score.testTotal} jawaban benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal}).` : undefined}
           saving={saving}
           saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
           onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
           onRetake={start}
-          chatHandoff={score.controlPassed ? { instrumentTab: 'color_vision', instrumentLabel: 'Tes Persepsi Warna 12-Plat', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId } : undefined}
+          chatHandoff={score.controlPassed ? { instrumentTab: 'color_vision', instrumentLabel: 'Tes Membedakan Warna (12 Gambar)', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId } : undefined}
         />
       ) : null}
 
       {history.length > 0 && (
         <FrostedGlassCard padding="p-5" className="space-y-2">
-          <h3 className="text-sm font-bold text-navy-800">Riwayat Skrining Warna</h3>
+          <h3 className="text-sm font-bold text-navy-800">Riwayat Tes Warna</h3>
           {history.slice(0, 5).map((item) => (
             <div key={item.id} className="flex items-center justify-between border-b border-slate-100 py-2 text-xs last:border-0">
               <div>
-                <p className="font-semibold text-navy-800">Tugas persepsi warna eksploratif: {String(item.result.plates_correct ?? '-')}/{String(item.result.plates_total ?? '-')} jawaban benar</p>
+                <p className="font-semibold text-navy-800">Tes warna (tes awal): {String(item.result.plates_correct ?? '-')}/{String(item.result.plates_total ?? '-')} jawaban benar</p>
                 <p className="text-text-muted">{item.measured_at.slice(0, 16).replace('T', ' ')}</p>
               </div>
               <button type="button" onClick={async () => { try { await deleteMeasurementRecord(item.id); await loadHistory(); } catch { setSaveError('Riwayat belum dapat dihapus.'); } }} className="text-rose-600 hover:underline">Hapus</button>

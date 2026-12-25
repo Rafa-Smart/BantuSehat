@@ -1,0 +1,17 @@
+{
+  "description": "obesitas 25,0",
+  "input": {
+    "weight_kg": 64,
+    "height_cm": 160,
+    "waist_cm": null,
+    "sex": null
+  },
+  "expected": {
+    "bmi": 25,
+    "category": "obese",
+    "category_label": "Obesitas, Standar Asia-Pasifik (≥25,0)",
+    "central_obesity": null,
+    "status": "consult",
+    "summary": "Indeks berat badan (IMT) 25 kg/m² (Obesitas, Standar Asia-Pasifik (≥25,0))."
+  }
+}

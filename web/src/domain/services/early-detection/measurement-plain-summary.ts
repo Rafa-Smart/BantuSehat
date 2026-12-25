@@ -1,5 +1,5 @@
 import { classifyBloodPressure } from '../blood-pressure-log';
-import { classifyGlucose, type GlucoseContext } from '../glucose-log';
+import { GLUCOSE_CONTEXT_LABEL, classifyGlucose, type GlucoseContext } from '../glucose-log';
 
 /** Ringkasan hasil Deteksi Dini dalam bahasa sehari-hari (paritas `measurement_plain_summary.dart`). */
 export interface MeasurementPlainSummary {
@@ -15,13 +15,6 @@ export interface MeasurementLike {
 }
 
 const GLUCOSE_CONTEXTS: readonly GlucoseContext[] = ['fasting', 'random', 'post_meal_2h', 'hba1c'];
-
-const GLUCOSE_LABELS: Record<GlucoseContext, string> = {
-  fasting: 'Puasa (min. 8 jam)',
-  random: 'Sewaktu (GDS)',
-  post_meal_2h: '2 Jam Setelah Makan',
-  hba1c: 'HbA1c (hasil laboratorium)',
-};
 
 const BMI_CATEGORY: Record<string, { meaning: string; nextStep: string }> = {
   underweight: {
@@ -55,8 +48,8 @@ function genericSummary(row: MeasurementLike): MeasurementPlainSummary {
     headline: 'Hasil pengukuran mandiri',
     meaning:
       row.quality_status === 'indicative'
-        ? 'Hasil ini bersifat indikatif, bukan diagnosis. Tenaga kesehatan menilainya bersama kondisi Anda.'
-        : 'Hasil tercatat. Tenaga kesehatan menilainya bersama kondisi Anda.',
+        ? 'Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.'
+        : 'Hasil sudah tercatat. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.',
     nextStep: 'Bawa riwayat ini saat konsultasi dengan dokter.',
   };
 }
@@ -95,7 +88,7 @@ function glucoseSummary(result: MeasurementLike['result']): MeasurementPlainSumm
   return {
     headline: isHba1c
       ? `HbA1c ${formatNumber(value)}%`
-      : `Gula darah ${Math.round(value)} mg/dL (${GLUCOSE_LABELS[context]})`,
+      : `Gula darah ${Math.round(value)} mg/dL (${GLUCOSE_CONTEXT_LABEL[context]})`,
     meaning: c.label,
     nextStep,
   };
@@ -106,7 +99,7 @@ function anthropometrySummary(result: MeasurementLike['result']): MeasurementPla
   if (bmi === null) return null;
   const category = typeof result.category === 'string' ? BMI_CATEGORY[result.category] : undefined;
   return {
-    headline: `BMI ${formatNumber(bmi)}`,
+    headline: `Indeks berat badan (IMT) ${formatNumber(bmi)}`,
     meaning: category?.meaning ?? 'Status tidak diketahui',
     nextStep: category?.nextStep ?? 'Bawa catatan ini ke dokter untuk dinilai.',
   };

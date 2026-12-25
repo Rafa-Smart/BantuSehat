@@ -1,0 +1,27 @@
+{
+  "description": "semua terdengar tetapi asimetris",
+  "input": {
+    "right": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "left": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "asym": true
+  },
+  "expected": {
+    "text": "Beberapa nada tidak terdengar pada volume yang wajar (14/14). Ada perbedaan yang cukup jelas antara pendengaran telinga kanan dan kiri. Sebaiknya periksakan ke dokter THT untuk tes pendengaran resmi (audiometri)."
+  }
+}

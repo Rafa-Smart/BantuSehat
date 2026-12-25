@@ -357,22 +357,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
-      appBar: HealtyAppBar(
-        title: Text(
-          'Profil & Pengaturan',
-          style: AppTypography.titleLarge.copyWith(
-            color: AppColors.navy800,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.navy800,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      appBar: HealtyAppBar(title: 'Profil & Pengaturan'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),

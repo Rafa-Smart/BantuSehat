@@ -21,17 +21,17 @@ export function CognitiveIntroCard({
   return (
     <FrostedGlassCard padding="p-6" className="space-y-3">
       <h2 className="text-xl font-bold text-navy-800">
-        Latihan &amp; Pemantauan Kognitif (Non-Diagnostik)
+        Latihan Daya Ingat &amp; Berpikir (Bukan Diagnosis)
       </h2>
       <p className="text-sm leading-relaxed text-text-muted">
-        Berisi 8 tugas kognitif mandiri: PVT reaksi, memori 5 kata, TMT-A &amp; TMT-B spasial 2D,
-        Stroop, rentang digit, pencocokan simbol, dan gambar jam. Tugas ini belum tervalidasi sebagai satu baterai klinis.
-        Bukan instrumen Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis gangguan kognitif.
+        Berisi 8 tes mandiri: kecepatan reaksi, ingat 5 kata, sambung titik A &amp; B,
+        warna &amp; kata (Stroop), ingat angka, cocokkan simbol, dan menggambar jam. Rangkaian tes ini belum diuji sebagai satu paket tes klinis.
+        Bukan tes Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis pikun atau gangguan daya ingat.
       </p>
 
       <div className="space-y-2 rounded-xl border border-sky-200/70 bg-slate-50/70 p-3.5">
         <p className="text-xs font-bold text-navy-800">
-          Konteks Demografi Opsional (untuk interpretasi dokter)
+          Info Tambahan (Opsional, membantu dokter membaca hasil)
         </p>
         <div className="flex flex-wrap gap-1.5">
           {(['18-29', '30-44', '45-59', '60+'] as const).map((age) => (
@@ -78,7 +78,7 @@ export function CognitiveIntroCard({
           onChange={(e) => setAgeConfirmed(e.target.checked)}
           className="rounded border-slate-300"
         />
-        <span>Saya berusia ≥18 tahun dan memahami ini bukan alat diagnosis</span>
+        <span>Saya berusia 18 tahun ke atas dan paham ini bukan alat diagnosis</span>
       </label>
     </FrostedGlassCard>
   );

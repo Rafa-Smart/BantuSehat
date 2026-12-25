@@ -27,7 +27,7 @@ function MeasurementCard({ row }: { row: MeasurementRecordDto }) {
       <div className="pt-1 print:hidden">
         <SaveToSoapButton
           variant="secondary"
-          label="Simpan hasil ke SOAP"
+          label="Simpan ke Catatan Pemeriksaan (SOAP)"
           sources={{ measurement_record_ids: [row.id] }}
         />
       </div>
@@ -57,7 +57,7 @@ export function EarlyDetectionSummaryScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="overview"
-      title="Ringkasan Deteksi Dini &amp; Cetak Dokter"
+      title="Ringkasan Deteksi Dini &amp; Cetak untuk Dokter"
       description="Catatan pengukuran mandiri Anda dengan penjelasan hasil, siap dicetak atau disimpan sebagai PDF."
       backLabel="Kembali"
       printReport
@@ -71,7 +71,7 @@ export function EarlyDetectionSummaryScreen() {
         <div className="mb-4 border-b border-slate-200 pb-3">
           <h2 className="text-lg font-bold text-navy-800">Laporan Ringkasan Pengukuran Mandiri — BantuSehat</h2>
           <p className="text-xs text-text-muted">
-            Catatan indikatif mandiri, bukan diagnosis klinis. Harap diverifikasi ulang oleh tenaga kesehatan.
+            Catatan mandiri ini perkiraan awal, bukan diagnosis. Mintalah tenaga kesehatan memeriksanya ulang.
           </p>
         </div>
 

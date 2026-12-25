@@ -1,0 +1,111 @@
+{
+  "description": "dosis terlewat tanpa catatan menurunkan persentase",
+  "input": {
+    "now": "2026-12-22T20:00",
+    "days": 7,
+    "reminders": [
+      {
+        "id": "amlo",
+        "times": [
+          "07:00"
+        ],
+        "start_date": "2026-12-15",
+        "end_date": null,
+        "active": true
+      },
+      {
+        "id": "omep",
+        "times": [
+          "06:30",
+          "18:30"
+        ],
+        "start_date": "2026-12-18",
+        "end_date": "2026-12-21",
+        "active": true
+      }
+    ],
+    "logs": [
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-22",
+        "time": "07:00",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "omep",
+        "scheduled_time": "06:30",
+        "date": "2026-12-20",
+        "time": "06:30",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "omep",
+        "scheduled_time": "18:30",
+        "date": "2026-12-20",
+        "time": "19:00",
+        "action": "skipped"
+      }
+    ]
+  },
+  "expected": {
+    "total_scheduled": 15,
+    "total_taken": 2,
+    "total_skipped": 1,
+    "adherence_rate": 13.3,
+    "streak_days": 1,
+    "grade": "needsAttention",
+    "grade_label": "Perlu Ditingkatkan",
+    "daily": [
+      {
+        "date": "2026-12-16",
+        "label": "Rab",
+        "scheduled": 1,
+        "taken": 0,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-17",
+        "label": "Kam",
+        "scheduled": 1,
+        "taken": 0,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-18",
+        "label": "Jum",
+        "scheduled": 3,
+        "taken": 0,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-19",
+        "label": "Sab",
+        "scheduled": 3,
+        "taken": 0,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-20",
+        "label": "Min",
+        "scheduled": 3,
+        "taken": 1,
+        "skipped": 1
+      },
+      {
+        "date": "2026-12-21",
+        "label": "Sen",
+        "scheduled": 3,
+        "taken": 0,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-22",
+        "label": "Sel",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      }
+    ]
+  }
+}

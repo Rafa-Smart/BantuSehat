@@ -1,7 +1,7 @@
 # Entity Relationship Diagram (ERD) — BantuSehat
 
 > Dihasilkan otomatis dari `scripts/setup_supabase_db.sql` dan `scripts/migration_*.sql` oleh [`scripts/generate_erd.py`](../../scripts/generate_erd.py).
-> Total tabel terdeteksi: **44** | Relasi foreign key: **60**.
+> Total tabel terdeteksi: **49** | Relasi foreign key: **66**.
 
 ```mermaid
 erDiagram
@@ -44,13 +44,19 @@ erDiagram
     profiles ||--o{ doctor_soap_copies : "id"
     profiles ||--o{ lab_records : "id"
     profiles ||--o{ skin_records : "id"
+    profiles ||--o{ soap_group_members : "id"
+    profiles ||--o{ soap_groups : "id"
     profiles ||--o{ soap_records : "id"
     profiles ||--o{ soap_session_shares : "id"
+    profiles ||--o{ soap_share_bundles : "id"
     profiles ||--o{ soap_shares : "id"
+    profiles ||--o{ telegram_link_tokens : "id"
     profiles ||--o{ wound_records : "id"
     screening_modules ||--o{ screening_outcomes : "id"
     screening_modules ||--o{ screening_questions : "id"
     screening_modules ||--o{ screening_rules : "id"
+    soap_groups ||--o{ soap_group_members : "id"
+    soap_records ||--o{ soap_group_members : "id"
     soap_records ||--o{ soap_session_shares : "id"
     soap_records ||--o{ soap_shares : "id"
     users ||--o{ community_members : "id"
@@ -65,6 +71,21 @@ erDiagram
     users ||--o{ patient_reminders : "id"
     users ||--o{ patient_screening_records : "id"
     users ||--o{ patient_web_push_subscriptions : "id"
+    ai_provider_keys {
+        uuid id PK
+        text provider
+        text label
+        text key_ciphertext
+        text key_hash
+        text key_hint
+        text status
+        integer priority
+        timestamptz cooldown_until
+        integer consecutive_failures
+        integer last_error_code
+        timestamptz last_error_at
+        text _more_columns_3
+    }
     community_audit {
         bigint id PK
         uuid actor_id
@@ -493,6 +514,20 @@ erDiagram
         text focus_overlay_path
         timestamptz created_at
     }
+    soap_group_members {
+        uuid record_id
+        uuid group_id
+        uuid patient_id
+        text title_ciphertext
+        timestamptz added_at
+    }
+    soap_groups {
+        uuid id PK
+        uuid patient_id
+        text name_ciphertext
+        timestamptz created_at
+        timestamptz updated_at
+    }
     soap_records {
         uuid id PK
         uuid user_id
@@ -510,6 +545,15 @@ erDiagram
         uuid doctor_id
         timestamptz sent_at
     }
+    soap_share_bundles {
+        uuid id PK
+        uuid patient_id
+        varchar_64 token_hash
+        uuid record_ids
+        jsonb share_options
+        timestamptz created_at
+        timestamptz revoked_at
+    }
     soap_shares {
         uuid id PK
         uuid record_id
@@ -517,6 +561,13 @@ erDiagram
         varchar_64 token_hash
         timestamptz created_at
         timestamptz revoked_at
+    }
+    telegram_link_tokens {
+        text token_hash
+        uuid user_id
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
     }
     wound_records {
         uuid id PK

@@ -1511,7 +1511,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       'urgent' => 'PERLU DINILAI SEGERA',
       'high' => 'PERLU PENILAIAN',
       'moderate' || 'medium' => 'PERLU DIPANTAU',
-      'low' => 'SKOR MODEL RENDAH',
+      'low' => 'RISIKO RENDAH',
       _ => 'HASIL BELUM DIKETAHUI',
     };
     final needsPromptAssessment =
@@ -1519,8 +1519,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         res.riskCategory.toLowerCase() == 'high';
     final isUrgentRisk = res.riskCategory.toLowerCase() == 'urgent';
     final assessmentMessage = isUrgentRisk
-        ? 'Sinyal model ini perlu segera ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak dapat memastikan lesi aman.'
-        : 'Sinyal model ini perlu ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak memastikan jenis lesi.';
+        ? 'Hasil pemindaian ini perlu segera ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak dapat memastikan lesi aman.'
+        : 'Hasil pemindaian ini perlu ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak memastikan jenis lesi.';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1780,8 +1780,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                   : AppColors.triageYellow;
               final alertColor = highContrast ? AppColors.textMain : levelColor;
               final alertText = isEmergency
-                  ? 'PRIORITAS DARURAT: Hasil klasifikasi menunjukkan perlunya evaluasi segera. Hubungi layanan darurat atau menuju IGD; jangan menunggu aplikasi.'
-                  : 'PERLU PENILAIAN TENAGA KESEHATAN: Hasil klasifikasi menunjukkan luka perlu dinilai. Foto tidak dapat memastikan tingkat keparahan.';
+                  ? 'PRIORITAS DARURAT: Hasil pemindaian menunjukkan perlunya evaluasi segera. Hubungi layanan darurat atau menuju IGD; jangan menunggu aplikasi.'
+                  : 'PERLU PENILAIAN TENAGA KESEHATAN: Hasil pemindaian menunjukkan luka perlu dinilai. Foto tidak dapat memastikan tingkat keparahan.';
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

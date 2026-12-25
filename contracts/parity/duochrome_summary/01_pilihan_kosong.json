@@ -1,0 +1,11 @@
+{
+  "description": "pilihan kosong",
+  "input": {
+    "prefs": []
+  },
+  "expected": {
+    "preference": "equal",
+    "consistent": false,
+    "agreementCount": 0
+  }
+}

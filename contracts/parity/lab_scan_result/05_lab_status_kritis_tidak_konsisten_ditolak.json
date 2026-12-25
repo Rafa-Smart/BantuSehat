@@ -1,0 +1,29 @@
+{
+  "description": "lab status kritis tidak konsisten ditolak",
+  "input": {
+    "items": [
+      {
+        "test_name": " Hemoglobin ",
+        "loinc_code": " 718-7 ",
+        "extracted_value": 12,
+        "unit": " g/dL ",
+        "status": "normal",
+        "is_panic": false,
+        "ref_min": 12,
+        "ref_max": 15.5
+      }
+    ],
+    "total_tests": 1,
+    "abnormal_count": 0,
+    "panic_count": 0,
+    "has_panic_alert": true,
+    "clinical_summary": "  Hasil dalam batas normal.  ",
+    "record_ids": [
+      "lab-1"
+    ],
+    "citations": []
+  },
+  "expected": {
+    "error": "Status nilai kritis LabScan tidak konsisten dengan hasilnya."
+  }
+}

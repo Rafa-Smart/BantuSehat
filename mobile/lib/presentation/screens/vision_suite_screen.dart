@@ -20,11 +20,13 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/vision_suite_service.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
-import '../widgets/screening_charts.dart';
+import '../widgets/vision_suite/contrast_result_view.dart';
+import '../widgets/vision_suite/amsler_result_view.dart';
+import '../widgets/vision_suite/duochrome_result_view.dart';
+import '../widgets/vision_suite/visual_field_result_view.dart';
+import '../widgets/vision_suite/jaeger_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 enum VisionSubTest { contrast, amsler, jaeger, duochrome, visualField }
 
@@ -153,6 +155,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     } catch (_) {}
   }
 
+  Future<bool> Function()? _lastSave;
+
+  void _retryLastSave() => _lastSave?.call();
+
   Future<bool> _saveMeasurement({
     required String instrumentId,
     required String sourceType,
@@ -162,6 +168,17 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     String qualityStatus = 'indicative',
     Map<String, dynamic>? extraMeta,
   }) async {
+    final id = idOverride ?? generateUuidV4();
+    // Simpan ulang memakai payload & ID yang sama (tanpa duplikasi rekam).
+    _lastSave = () => _saveMeasurement(
+      instrumentId: instrumentId,
+      sourceType: sourceType,
+      result: result,
+      journeyLabel: journeyLabel,
+      idOverride: id,
+      qualityStatus: qualityStatus,
+      extraMeta: extraMeta,
+    );
     setState(() {
       _saving = true;
       _saveStatus = null;
@@ -170,7 +187,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: idOverride ?? generateUuidV4(),
+          id: id,
           instrumentId: instrumentId,
           sourceType: sourceType,
           measuredAt: DateTime.now().toUtc(),
@@ -259,8 +276,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           instrumentId: 'contrast_sensitivity',
           sourceType: 'contrast_plate_response',
           result: {'right_log_cs': _csRightLogCs, 'left_log_cs': _csLeftLogCs},
-          journeyLabel:
-              'Tugas kontras aplikasi: Ka ${_csRightLogCs.toStringAsFixed(2)} / Ki ${_csLeftLogCs.toStringAsFixed(2)}',
+          journeyLabel: 'Tes Kontras Huruf',
           extraMeta: const {
             'gamma_corrected': true,
             'protocol_mode': 'pelli_robson_6afc',
@@ -400,8 +416,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               'right_quadrants': r.seenRatioByQuadrant,
               'left_quadrants': l.seenRatioByQuadrant,
             },
-            journeyLabel:
-                'Lapang Pandang: Ka -${r.missedCount} / Ki -${l.missedCount}',
+            journeyLabel: 'Luas Pandangan',
             extraMeta: {'reliability_grade': reliabilityCode(rel)},
           ),
         );
@@ -484,12 +499,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: Text(
-          'Tes Penglihatan Lanjutan',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: 'Lima Tes Penglihatan Lainnya',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.advancedVision)],
       ),
       body: Container(
@@ -511,11 +521,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      _tabPill(VisionSubTest.contrast, 'Kontras'),
-                      _tabPill(VisionSubTest.amsler, 'Amsler Grid'),
+                      _tabPill(VisionSubTest.contrast, 'Kontras Huruf'),
+                      _tabPill(VisionSubTest.amsler, 'Garis Kisi (Amsler)'),
                       _tabPill(VisionSubTest.jaeger, 'Baca Dekat (Jaeger)'),
-                      _tabPill(VisionSubTest.duochrome, 'Duokrom'),
-                      _tabPill(VisionSubTest.visualField, 'Lapang Pandang'),
+                      _tabPill(VisionSubTest.duochrome, 'Merah–Hijau (Duokrom)'),
+                      _tabPill(VisionSubTest.visualField, 'Luas Pandangan'),
                     ],
                   ),
                 ],
@@ -594,101 +604,17 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     final gray = contrastGrayChannel(logCs);
 
     if (_csDone) {
-      final minLogCs = min(_csRightLogCs, _csLeftLogCs);
-      final status = minLogCs >= 1.50
-          ? IndicativeStatus.normal
-          : minLogCs >= 1.20
-          ? IndicativeStatus.monitor
-          : IndicativeStatus.consult;
-      final interp = switch (status) {
-        IndicativeStatus.normal =>
-          'Skor kontras aplikasi kedua mata (Ka ${_csRightLogCs.toStringAsFixed(2)}, Ki ${_csLeftLogCs.toStringAsFixed(2)}) berada pada rentang baik (≥ 1.50). Tetap periksa mata bila pandangan terasa berkabut atau silau.',
-        IndicativeStatus.monitor =>
-          'Salah satu mata mencatat sensitivitas kontras ${_csRightLogCs < _csLeftLogCs ? "Kanan" : "Kiri"} (${minLogCs.toStringAsFixed(2)}) sedikit menurun (1.20–1.49). Ulangi di ruangan dengan pencahayaan merata tanpa silau layar.',
-        IndicativeStatus.consult =>
-          'Sensitivitas kontras di salah satu mata (${minLogCs.toStringAsFixed(2)}) berada di bawah ambang 1.20. Kondisi ini dapat menyertai kekeruhan lensa atau gangguan retina/saraf optik; periksakan ke dokter mata.',
-      };
-      return ScreeningResultCard(
-        title: 'Tugas Persepsi Kontras (Eksploratif)',
-        status: status,
-        reliability: ReliabilityGrade.medium,
-        reliabilityNote: 'Jawaban tugas layar; bukan pengukuran kontras klinis',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Mata Kanan',
-            value: '${_csRightLogCs.toStringAsFixed(2)} logCS',
-            sublabel: '${_csRightTriplets.length} triplet',
-            accentColor: _csRightLogCs >= 1.50
-                ? AppColors.kemenkesGreen
-                : _csRightLogCs >= 1.20
-                ? AppColors.amber600
-                : AppColors.triageRed,
-          ),
-          ScreeningMetricTile(
-            label: 'Mata Kiri',
-            value: '${_csLeftLogCs.toStringAsFixed(2)} logCS',
-            sublabel: '${_csLeftTriplets.length} triplet',
-            accentColor: _csLeftLogCs >= 1.50
-                ? AppColors.kemenkesGreen
-                : _csLeftLogCs >= 1.20
-                ? AppColors.amber600
-                : AppColors.triageRed,
-          ),
-        ],
-        chart: BarComparisonChart(
-          title: 'Skor tugas aplikasi per mata',
-          items: [
-            BarChartItem(
-              label: 'Mata Kanan',
-              value: _csRightLogCs,
-              maxValue: 2.1,
-              valueText: _csRightLogCs.toStringAsFixed(2),
-              color: AppColors.sky600,
-            ),
-            BarChartItem(
-              label: 'Mata Kiri',
-              value: _csLeftLogCs,
-              maxValue: 2.1,
-              valueText: _csLeftLogCs.toStringAsFixed(2),
-              color: AppColors.navy700,
-            ),
-          ],
-        ),
-        interpretation: interp,
-        whenToSeeDoctor: 'Penurunan sensitivitas kontras dapat menyertai katarak, gangguan retina, atau saraf optik. Periksakan bila penglihatan terasa berkabut/redup.',
-        shareableSummary:
-            'Tugas Persepsi Kontras BantuSehat: Ka ${_csRightLogCs.toStringAsFixed(2)} · Ki ${_csLeftLogCs.toStringAsFixed(2)}',
-        saving: _saving,
+      return ContrastResultView(
+        csLeftLogCs: _csLeftLogCs,
+        csLeftTriplets: _csLeftTriplets,
+        csMeasurementId: _csMeasurementId,
+        csRightLogCs: _csRightLogCs,
+        csRightTriplets: _csRightTriplets,
         saveError: _saveError,
-        onRetrySave: () => _saveMeasurement(
-          idOverride: _csMeasurementId ??= generateUuidV4(),
-          instrumentId: 'contrast_sensitivity',
-          sourceType: 'contrast_plate_response',
-          result: {'right_log_cs': _csRightLogCs, 'left_log_cs': _csLeftLogCs},
-          journeyLabel:
-              'Tugas kontras aplikasi: Ka ${_csRightLogCs.toStringAsFixed(2)} / Ki ${_csLeftLogCs.toStringAsFixed(2)}',
-          extraMeta: const {
-            'gamma_corrected': true,
-            'protocol_mode': 'pelli_robson_6afc',
-          },
-        ),
+        saving: _saving,
+        onRetrySave: _retryLastSave,
         onRetake: _resetContrast,
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'contrast_sensitivity',
-            label:
-                'Sensitivitas Kontras: Ka ${_csRightLogCs.toStringAsFixed(2)} / Ki ${_csLeftLogCs.toStringAsFixed(2)}',
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Sensitivitas Kontras. Mata Kanan: ${_csRightLogCs.toStringAsFixed(2)}, Mata Kiri: ${_csLeftLogCs.toStringAsFixed(2)}. Mohon bantu jelaskan arti hasil ini dan kapan perlu pemeriksaan mata lanjut.',
-            resultContext: ChatResultContext.of(
-              'Sensitivitas Kontras',
-              SoapSources(measurementRecordIds: [?_csMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
       );
     }
 
@@ -698,12 +624,12 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tugas Persepsi Kontras (Eksploratif)',
+            'Tes Kontras Huruf (Tes Awal)',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            'Mata ${_csEye == 0 ? "Kanan" : "Kiri"} · Tingkat stimulus ${logCs.toStringAsFixed(2)} · Huruf ${_csLetterPos + 1}/3',
+            'Mata ${_csEye == 0 ? "Kanan" : "Kiri"} · Tingkat kontras ${logCs.toStringAsFixed(2)} · Huruf ${_csLetterPos + 1}/3',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.navy800,
               fontWeight: FontWeight.w700,
@@ -786,96 +712,21 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     final leftSum = summarizeAmslerGrid(_amslerLeftMarks);
 
     if (_amslerDone) {
-      final totalMarked = rightSum.markedCount + leftSum.markedCount;
-      final status = totalMarked == 0
-          ? IndicativeStatus.normal
-          : IndicativeStatus.consult;
-      final interp = totalMarked == 0
-          ? 'Tidak ada distorsi atau bercak hilang yang ditandai pada kedua mata. Ulangi secara berkala terutama bila memiliki faktor risiko makula.'
-          : 'Terdapat area tertandai (Kanan: ${rightSum.markedCount} sel, Kiri: ${leftSum.markedCount} sel). Garis bergelombang atau bercak hilang di pusat pandang perlu evaluasi dokter spesialis mata.';
-      final id = _amslerMeasurementId ??= generateUuidV4();
-      return ScreeningResultCard(
-        title: 'Amsler Grid (Makula Sentral · 20×20)',
-        status: status,
-        reliability: ReliabilityGrade.medium,
-        reliabilityNote: 'Pelaporan mandiri pada grid layar 20×20 jarak ~30 cm',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Mata Kanan',
-            value: rightSum.isNormal ? 'Normal' : '${rightSum.markedCount} sel',
-            sublabel: rightSum.isNormal
-                ? '0% terpengaruh'
-                : '${rightSum.affectedPct}% grid',
-            accentColor: rightSum.isNormal
-                ? AppColors.kemenkesGreen
-                : AppColors.triageRed,
-          ),
-          ScreeningMetricTile(
-            label: 'Mata Kiri',
-            value: leftSum.isNormal ? 'Normal' : '${leftSum.markedCount} sel',
-            sublabel: leftSum.isNormal
-                ? '0% terpengaruh'
-                : '${leftSum.affectedPct}% grid',
-            accentColor: leftSum.isNormal
-                ? AppColors.kemenkesGreen
-                : AppColors.triageRed,
-          ),
-          ScreeningMetricTile(
-            label: 'Kacamata Koreksi',
-            value: _amslerUsesLens ? 'Dipakai' : 'Tidak',
-            sublabel: 'Saat skrining',
-          ),
-        ],
-        interpretation: interp,
-        whenToSeeDoctor: 'Segera konsultasi ke dokter mata bila garis lurus tampak bergelombang, terputus, atau muncul bercak gelap mendadak di pusat penglihatan.',
-        shareableSummary:
-            'Amsler Grid 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} · Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
-        saving: _saving,
+      return AmslerResultView(
+        amslerLeftMarks: _amslerLeftMarks,
+        amslerMeasurementId: _amslerMeasurementId,
+        amslerRightMarks: _amslerRightMarks,
+        amslerUsesLens: _amslerUsesLens,
         saveError: _saveError,
-        onRetrySave: () => _saveMeasurement(
-          idOverride: id,
-          instrumentId: 'amsler_grid',
-          sourceType: 'amsler_grid_response',
-          result: {
-            'right_normal': rightSum.isNormal,
-            'left_normal': leftSum.isNormal,
-            'right_distorted_cells': _amslerRightMarks.keys.toList(),
-            'left_distorted_cells': _amslerLeftMarks.keys.toList(),
-            'right_marks_by_type': rightSum.marksByType,
-            'left_marks_by_type': leftSum.marksByType,
-            'right_affected_pct': rightSum.affectedPct,
-            'left_affected_pct': leftSum.affectedPct,
-            'uses_corrective_lens': _amslerUsesLens,
-          },
-          journeyLabel:
-              'Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} / Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
-          extraMeta: const {
-            'viewing_distance_cm': 30,
-            'protocol_mode': 'amsler_20x20',
-          },
-        ),
+        saving: _saving,
+        onRetrySave: _retryLastSave,
         onRetake: () => setState(() {
           _amslerRightMarks.clear();
           _amslerLeftMarks.clear();
           _amslerMeasurementId = null;
           _amslerDone = false;
         }),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'amsler_grid',
-            label:
-                'Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} / Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Amsler Grid 20×20. Mata Kanan: ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel tertandai (${rightSum.affectedPct}%)"}, Mata Kiri: ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel tertandai (${leftSum.affectedPct}%)"}. Mohon bantu jelaskan arti hasil ini.',
-            resultContext: ChatResultContext.of(
-              'Amsler Grid 20×20',
-              SoapSources(measurementRecordIds: [?_amslerMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
       );
     }
 
@@ -891,7 +742,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Amsler Grid (Makula Sentral) · 20×20',
+            'Garis Kisi Pusat Penglihatan (Amsler) · 20×20',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 4),
@@ -915,7 +766,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: 'Mode Hitam/Putih Terbalik',
+                tooltip: 'Mode Latar Gelap',
                 icon: Icon(
                   _amslerInverted
                       ? Icons.light_mode_rounded
@@ -936,7 +787,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                     setState(() => _amslerBrush = AmslerMarkType.wavy),
               ),
               ChoiceChip(
-                label: const Text('Bercak Hilang'),
+                label: const Text('Ada Bagian Hilang'),
                 selected: _amslerBrush == AmslerMarkType.scotoma,
                 onSelected: (_) =>
                     setState(() => _amslerBrush = AmslerMarkType.scotoma),
@@ -1079,8 +930,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                                 'left_affected_pct': leftSum.affectedPct,
                                 'uses_corrective_lens': _amslerUsesLens,
                               },
-                              journeyLabel:
-                                  'Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} / Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
+                              journeyLabel: 'Tes Garis Kisi (Amsler)',
                               extraMeta: const {
                                 'viewing_distance_cm': 30,
                                 'protocol_mode': 'amsler_20x20',
@@ -1111,111 +961,21 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         final fontDp = jaegerFontSizeDp(jLevel, pixelsPerMm);
 
         if (_jaegerDone) {
-          final rBest = _jaegerRightBest;
-          final lBest = _jaegerLeftBest;
-          final rLabel = rBest == null ? '> J14' : 'J$rBest';
-          final lLabel = lBest == null ? '> J14' : 'J$lBest';
-          final worstVal = (rBest == null || lBest == null)
-              ? null
-              : max(rBest, lBest);
-          final worstLabel = worstVal == null ? '> J14' : 'J$worstVal';
-          final status =
-              (rBest != null && lBest != null && rBest <= 2 && lBest <= 2)
-              ? IndicativeStatus.normal
-              : (rBest != null && lBest != null && rBest <= 5 && lBest <= 5)
-              ? IndicativeStatus.monitor
-              : IndicativeStatus.consult;
-          final interp = switch (status) {
-            IndicativeStatus.normal =>
-              'Kedua mata mampu membaca teks dekat hingga ukuran kecil (Ka $rLabel, Ki $lLabel) dengan verifikasi frasa. Tetap periksakan bila mata cepat lelah.',
-            IndicativeStatus.monitor =>
-              'Kemampuan baca dekat (Ka $rLabel, Ki $lLabel) sedikit berkurang pada huruf kecil. Pastikan jarak baca ~35 cm dan pencahayaan cukup, atau cek refraksi.',
-            IndicativeStatus.consult =>
-              'Kesulitan membaca teks dekat (Ka $rLabel, Ki $lLabel) bahkan pada huruf sedang/besar. Kondisi ini sering berkaitan dengan presbiopia atau gangguan refraksi dekat; periksakan ke dokter mata atau optometris.',
-          };
-          final id = _jaegerMeasurementId ??= generateUuidV4();
-          final journeyLbl = 'Jaeger: Ka $rLabel / Ki $lLabel';
-          return ScreeningResultCard(
-            title: 'Tugas Baca Dekat (Eksploratif)',
-            status: status,
-            reliability: _savedPixelsPerMm != null
-                ? ReliabilityGrade.high
-                : ReliabilityGrade.medium,
-            reliabilityNote: _savedPixelsPerMm != null
-                ? 'Kalibrasi kartu tersimpan; verifikasi pemahaman frasa'
-                : 'Kalibrasi cepat slider; bukan ukuran visus dekat klinis',
-            metrics: [
-              ScreeningMetricTile(
-                label: 'Ukuran Terburuk',
-                value: worstLabel,
-                sublabel: worstVal != null
-                    ? (jaegerPassages[worstVal]?.mEquivalent ?? '')
-                    : 'Tidak terbaca di J14',
-                accentColor: status == IndicativeStatus.normal
-                    ? AppColors.kemenkesGreen
-                    : status == IndicativeStatus.monitor
-                    ? AppColors.amber600
-                    : AppColors.triageRed,
-              ),
-              ScreeningMetricTile(
-                label: 'Mata Kanan',
-                value: rLabel,
-                sublabel: rBest != null
-                    ? (jaegerPassages[rBest]?.mEquivalent ?? '')
-                    : 'Di atas J14',
-              ),
-              ScreeningMetricTile(
-                label: 'Mata Kiri',
-                value: lLabel,
-                sublabel: lBest != null
-                    ? (jaegerPassages[lBest]?.mEquivalent ?? '')
-                    : 'Di atas J14',
-              ),
-            ],
-            interpretation: interp,
-            whenToSeeDoctor: 'Konsultasikan bila membaca jarak dekat membuat mata cepat lelah, buram, atau harus menjauhkan ponsel.',
-            shareableSummary:
-                'Baca Dekat Jaeger (4-AFC): Ka $rLabel · Ki $lLabel',
-            saving: _saving,
+          return JaegerResultView(
+            jaegerLeftBest: _jaegerLeftBest,
+            jaegerMeasurementId: _jaegerMeasurementId,
+            jaegerRightBest: _jaegerRightBest,
             saveError: _saveError,
-            onRetrySave: () => _saveMeasurement(
-              idOverride: id,
-              instrumentId: 'near_vision_jaeger',
-              sourceType: 'jaeger_response',
-              result: {
-                'right_best_j': rBest ?? 15,
-                'left_best_j': lBest ?? 15,
-                'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
-              },
-              journeyLabel: journeyLbl,
-            ),
+            savedPixelsPerMm: _savedPixelsPerMm,
+            saving: _saving,
+            onRetrySave: _retryLastSave,
             onRetake: _resetJaeger,
-            onConsultAi: () {
-              widget.appState.attachScanToJourney(
-                tab: 'near_vision_jaeger',
-                label: journeyLbl,
-              );
-              widget.appState.prepareChatDraft(
-                'Saya baru menyelesaikan tes Baca Dekat Jaeger. Mata Kanan: $rLabel, Mata Kiri: $lLabel. Mohon bantu jelaskan arti hasil ini dan kapan perlu kacamata baca/periksa mata.',
-                resultContext: ChatResultContext.of(
-                  'Baca Dekat Jaeger',
-                  SoapSources(measurementRecordIds: [?_jaegerMeasurementId]),
-                ),
-              );
-              widget.appState.setTabIndex(1);
-              Navigator.of(context).popUntil((r) => r.isFirst);
-            },
+            appState: widget.appState,
           );
         }
 
         void saveJaegerIfDone() {
           if (!_jaegerDone) return;
-          final rLabel = _jaegerRightBest == null
-              ? '> J14'
-              : 'J$_jaegerRightBest';
-          final lLabel = _jaegerLeftBest == null
-              ? '> J14'
-              : 'J$_jaegerLeftBest';
           final id = _jaegerMeasurementId ??= generateUuidV4();
           unawaited(
             _saveMeasurement(
@@ -1227,7 +987,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 'left_best_j': _jaegerLeftBest ?? 15,
                 'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
               },
-              journeyLabel: 'Jaeger: Ka $rLabel / Ki $lLabel',
+              journeyLabel: 'Tes Baca Dekat',
             ),
           );
         }
@@ -1249,7 +1009,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               if (_savedPixelsPerMm == null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Tempelkan kartu ATM/KTP (85,6 mm) dan sesuaikan slider hingga lebar kotak cocok:',
+                  'Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai lebar kotak sama dengan kartu:',
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: 6),
@@ -1298,7 +1058,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Verifikasi: Frasa mana yang terdapat pada kalimat di atas?',
+                'Cek: kata mana yang ada di kalimat di atas?',
                 style: AppTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1345,117 +1105,20 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     );
 
     if (_duoDone) {
-      final rPref = _duoRightTrials.isEmpty
-          ? 'equal'
-          : (_duoRightTrials.length == 1
-                ? _duoRightTrials.first
-                : rightSum.preference);
-      final lPref = _duoLeftTrials.isEmpty
-          ? 'equal'
-          : (_duoLeftTrials.length == 1
-                ? _duoLeftTrials.first
-                : leftSum.preference);
-      final bothEqual =
-          rPref == 'equal' &&
-          lPref == 'equal' &&
-          rightSum.consistent &&
-          leftSum.consistent;
-      final status = bothEqual
-          ? IndicativeStatus.normal
-          : IndicativeStatus.monitor;
-      String prefLabel(String p) => switch (p) {
-        'red' => 'Merah',
-        'green' => 'Hijau',
-        _ => 'Seimbang',
-      };
-      final interp = bothEqual
-          ? 'Kedua mata menilai latar merah dan hijau sama jelas secara konsisten, menandakan keseimbangan fokus relatif seimbang pada jarak ini.'
-          : 'Terdapat kecenderungan warna pada salah satu atau kedua mata (Ka: ${prefLabel(rPref)}, Ki: ${prefLabel(lPref)}). Merah lebih jelas lazim mengarah pada fokus kurang-koreksi miopia, sedangkan hijau lebih jelas dapat mengarah ke koreksi berlebih. Ini skrining optik non-diagnostik.';
-      final id = _duoMeasurementId ??= generateUuidV4();
-      final journeyLbl =
-          'Duokrom: Ka ${prefLabel(rPref)} / Ki ${prefLabel(lPref)}';
-      return ScreeningResultCard(
-        title: 'Tugas Keseimbangan Duokrom (Merah–Hijau)',
-        status: status,
-        reliability: (rightSum.consistent && leftSum.consistent)
-            ? ReliabilityGrade.high
-            : ReliabilityGrade.medium,
-        reliabilityNote: (rightSum.consistent && leftSum.consistent)
-            ? 'Konsisten pada percobaan ulang dengan sisi ditukar'
-            : 'Kurang dari 2 percobaan per mata atau hasil bervariasi',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Mata Kanan',
-            value: prefLabel(rPref),
-            sublabel: '${_duoRightTrials.length}/3 percobaan',
-            accentColor: rPref == 'equal'
-                ? AppColors.kemenkesGreen
-                : AppColors.amber600,
-          ),
-          ScreeningMetricTile(
-            label: 'Mata Kiri',
-            value: prefLabel(lPref),
-            sublabel: '${_duoLeftTrials.length}/3 percobaan',
-            accentColor: lPref == 'equal'
-                ? AppColors.kemenkesGreen
-                : AppColors.amber600,
-          ),
-          ScreeningMetricTile(
-            label: 'Konsistensi',
-            value: (rightSum.consistent && leftSum.consistent)
-                ? 'Konsisten'
-                : 'Bervariasi',
-            sublabel: 'Pertukaran acak sisi',
-          ),
-        ],
-        interpretation: interp,
-        whenToSeeDoctor: 'Konsultasikan dengan optometris atau dokter mata bila salah satu warna selalu tampak lebih tajam disertai mata cepat lelah atau sakit kepala saat membaca.',
-        shareableSummary:
-            'Duokrom Merah–Hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
-        saving: _saving,
+      return DuochromeResultView(
+        duoLeftTrials: _duoLeftTrials,
+        duoMeasurementId: _duoMeasurementId,
+        duoRightTrials: _duoRightTrials,
         saveError: _saveError,
-        onRetrySave: () => _saveMeasurement(
-          idOverride: id,
-          instrumentId: 'duochrome_balance',
-          sourceType: 'duochrome_response',
-          result: {
-            'right_preference': rPref,
-            'left_preference': lPref,
-            'right_consistent': rightSum.consistent,
-            'left_consistent': leftSum.consistent,
-            'trials_per_eye': max(
-              _duoRightTrials.length,
-              _duoLeftTrials.length,
-            ),
-          },
-          journeyLabel: journeyLbl,
-          extraMeta: {
-            'reliability_grade': (rightSum.consistent && leftSum.consistent)
-                ? 'high'
-                : 'medium',
-          },
-        ),
+        saving: _saving,
+        onRetrySave: _retryLastSave,
         onRetake: () => setState(() {
           _duoRightTrials.clear();
           _duoLeftTrials.clear();
           _duoMeasurementId = null;
           _duoDone = false;
         }),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'duochrome_balance',
-            label: journeyLbl,
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Duokrom (keseimbangan merah-hijau). Mata Kanan: ${prefLabel(rPref)}, Mata Kiri: ${prefLabel(lPref)}. Mohon bantu jelaskan arti hasil ini untuk kacamata/refraksi.',
-            resultContext: ChatResultContext.of(
-              'Duokrom Merah-Hijau',
-              SoapSources(measurementRecordIds: [?_duoMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
       );
     }
 
@@ -1496,7 +1159,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tes Duokrom (Keseimbangan Merah-Hijau · 3 Trial)',
+            'Tes Merah–Hijau (Duokrom) · 3 Kali Acak',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 6),
@@ -1515,7 +1178,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
           const SizedBox(height: 12),
           _buildDuochromeEyeRow(
-            'Mata Kanan (${_duoRightTrials.length}/3 · ${rightSum.consistent ? "Konsisten" : "Catat ≥2x"})',
+            'Mata Kanan (${_duoRightTrials.length}/3 · ${rightSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
             _duoRightTrials.isEmpty ? 'equal' : _duoRightTrials.last,
             (v) => setState(() {
               if (_duoRightTrials.length >= 3) _duoRightTrials.clear();
@@ -1525,7 +1188,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
           const SizedBox(height: 8),
           _buildDuochromeEyeRow(
-            'Mata Kiri (${_duoLeftTrials.length}/3 · ${leftSum.consistent ? "Konsisten" : "Catat ≥2x"})',
+            'Mata Kiri (${_duoLeftTrials.length}/3 · ${leftSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
             _duoLeftTrials.isEmpty ? 'equal' : _duoLeftTrials.last,
             (v) => setState(() {
               if (_duoLeftTrials.length >= 3) _duoLeftTrials.clear();
@@ -1565,7 +1228,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                             _duoLeftTrials.length,
                           ),
                         },
-                        journeyLabel: 'Duokrom: Ka $rPref / Ki $lPref',
+                        journeyLabel: 'Merah–Hijau (Duokrom)',
                         extraMeta: {
                           'reliability_grade':
                               (rightSum.consistent && leftSum.consistent)
@@ -1618,104 +1281,15 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
 
   Widget _buildVisualFieldCard() {
     if (_vfDone && _vfRightSummary != null && _vfLeftSummary != null) {
-      final r = _vfRightSummary!;
-      final l = _vfLeftSummary!;
-      final totalMissed = r.missedCount + l.missedCount;
-      final totalFixLoss = r.fixationLosses + l.fixationLosses;
-      final fixLossRate = totalFixLoss / 4.0;
-      final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
-          ? ReliabilityGrade.low
-          : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
-          ? ReliabilityGrade.medium
-          : ReliabilityGrade.high;
-      final status = (totalMissed == 0 && fixLossRate <= 0.2)
-          ? IndicativeStatus.normal
-          : totalMissed <= 2
-          ? IndicativeStatus.monitor
-          : IndicativeStatus.consult;
-      final interp = switch (status) {
-        IndicativeStatus.normal => 'Seluruh stimulus di keempat kuadran terdeteksi baik pada kedua mata dengan fiksasi stabil. Tetap periksa mata rutin terutama bila memiliki faktor risiko glaukoma.',
-        IndicativeStatus.monitor =>
-          'Terdapat $totalMissed stimulus yang terlewat atau kehilangan fiksasi ($totalFixLoss). Coba ulangi di ruangan redup sambil menjaga pandangan tetap lurus ke tanda + tengah.',
-        IndicativeStatus.consult =>
-          'Terdapat $totalMissed stimulus terlewat (Ka ${r.missedCount}/${r.totalStimuli}, Ki ${l.missedCount}/${l.totalStimuli}). Temuan ini perlu dikonfirmasi dengan perimetri klinis oleh dokter spesialis mata.',
-      };
-      final id = _vfMeasurementId ??= generateUuidV4();
-      final journeyLbl =
-          'Lapang Pandang: Ka -${r.missedCount} / Ki -${l.missedCount}';
-      return ScreeningResultCard(
-        title: 'Tugas Deteksi Stimulus di Layar (Eksploratif)',
-        status: status,
-        reliability: rel,
-        reliabilityNote:
-            'FP Ka ${r.falsePositives} / Ki ${l.falsePositives} · Fixation Loss Ka ${r.fixationLosses} / Ki ${l.fixationLosses}',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Total Stimulus Terlewat',
-            value: '$totalMissed',
-            sublabel: 'dari ${r.totalStimuli + l.totalStimuli} paparan',
-            accentColor: totalMissed == 0
-                ? AppColors.kemenkesGreen
-                : totalMissed <= 2
-                ? AppColors.amber600
-                : AppColors.triageRed,
-          ),
-          ScreeningMetricTile(
-            label: 'Terlewat Kanan',
-            value: '${r.missedCount}/${r.totalStimuli}',
-            sublabel: 'RT ${r.medianRtMs} ms',
-          ),
-          ScreeningMetricTile(
-            label: 'Terlewat Kiri',
-            value: '${l.missedCount}/${l.totalStimuli}',
-            sublabel: 'RT ${l.medianRtMs} ms',
-          ),
-        ],
-        chart: QuadrantHeatmapChart(
-          title: 'Peta Persentase Terlihat Per Kuadran',
-          rightSeenRatio: r.seenRatioByQuadrant,
-          leftSeenRatio: l.seenRatioByQuadrant,
-        ),
-        interpretation: interp,
-        whenToSeeDoctor: 'Segera konsultasi ke dokter mata bila merasa lapang pandang menyempit, sering menabrak benda di samping, atau memiliki riwayat glaukoma.',
-        shareableSummary:
-            'Lapang Pandang 20-Trial: Ka terlewat ${r.missedCount}/${r.totalStimuli}, Ki terlewat ${l.missedCount}/${l.totalStimuli} (Reliabilitas: ${reliabilityLabel(rel)}).',
-        saving: _saving,
+      return VisualFieldResultView(
         saveError: _saveError,
-        onRetrySave: () => _saveMeasurement(
-          idOverride: id,
-          instrumentId: 'visual_field_screening',
-          sourceType: 'visual_field_response',
-          qualityStatus: rel == ReliabilityGrade.low ? 'fair' : 'indicative',
-          result: {
-            'right_missed': r.missedCount,
-            'left_missed': l.missedCount,
-            'right_false_positives': r.falsePositives,
-            'left_false_positives': l.falsePositives,
-            'right_fixation_losses': r.fixationLosses,
-            'left_fixation_losses': l.fixationLosses,
-            'right_quadrants': r.seenRatioByQuadrant,
-            'left_quadrants': l.seenRatioByQuadrant,
-          },
-          journeyLabel: journeyLbl,
-          extraMeta: {'reliability_grade': reliabilityCode(rel)},
-        ),
+        saving: _saving,
+        vfLeftSummary: _vfLeftSummary,
+        vfMeasurementId: _vfMeasurementId,
+        vfRightSummary: _vfRightSummary,
+        onRetrySave: _retryLastSave,
         onRetake: () => _startVisualFieldEye(0),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'visual_field_screening',
-            label: journeyLbl,
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan skrining Lapang Pandang (20 trial per mata). Total stimulus terlewat: $totalMissed (Kanan ${r.missedCount}/${r.totalStimuli}, Kiri ${l.missedCount}/${l.totalStimuli}, Reliabilitas: ${reliabilityLabel(rel)}). Mohon bantu jelaskan arti hasil ini.',
-            resultContext: ChatResultContext.of(
-              'Lapang Pandang',
-              SoapSources(measurementRecordIds: [?_vfMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
       );
     }
 
@@ -1735,13 +1309,13 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)',
+            'Tes Luas Pandangan Tengah (20 Kali · 4 Sudut)',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 6),
           Text(
             'Fokus terus pada tanda + di tengah. Tekan "Kilat Terlihat!" saat titik muncul di sudut, '
-            'atau tekan "Tanda + Biru" bila tanda + tengah menyala biru (uji fiksasi).',
+            'atau tekan "Tanda + Biru" bila tanda + tengah menyala biru (untuk cek pandangan tetap ke tengah).',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -1794,7 +1368,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(
                 _vfEye == 0
-                    ? 'Mulai Mata Kanan (20 Trial)'
+                    ? 'Mulai Mata Kanan (20 Kali)'
                     : 'Lanjut Mata Kiri (Kanan terlewat ${_vfRightSummary?.missedCount ?? 0})',
               ),
             ),

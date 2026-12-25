@@ -1,0 +1,16 @@
+{
+  "description": "hba1c desimal",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "hba1c",
+      "hba1c_pct": 6.4
+    }
+  },
+  "expected": {
+    "headline": "HbA1c 6.4%",
+    "meaning": "Kisaran Prediabetes (HbA1c 5,7–6,4%)",
+    "next_step": "Ulangi pemeriksaan sesuai anjuran dan bawa catatan ini ke dokter."
+  }
+}

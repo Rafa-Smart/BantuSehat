@@ -69,7 +69,7 @@ export function useMotorMeasurements() {
       });
       await loadHistory();
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil motorik.');
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil tes gerak.');
     } finally {
       setSaving(false);
     }

@@ -1,0 +1,41 @@
+{
+  "description": "sitasi dipangkas",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": [
+      {
+        "source_title": " PNPK Hipertensi ",
+        "source_chapter": " Bab 3 ",
+        "page_number": 12,
+        "source_url": " https://kemkes.go.id/a "
+      }
+    ]
+  },
+  "expected": {
+    "text": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "crisis_detected": false,
+    "deepen_round": 0,
+    "citations": [
+      {
+        "title": "PNPK Hipertensi",
+        "chapter": "Bab 3",
+        "page": 12,
+        "url": "https://kemkes.go.id/a"
+      }
+    ],
+    "follow_up": [],
+    "thinking": [],
+    "reminder_drafts": [],
+    "suggested_action_count": 0
+  }
+}

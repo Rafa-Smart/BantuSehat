@@ -1,0 +1,14 @@
+{
+  "description": "rendah dari diastolik",
+  "input": {
+    "systolic": 100,
+    "diastolic": 59
+  },
+  "expected": {
+    "band": "low",
+    "status": "monitor",
+    "is_crisis": false,
+    "label": "Tekanan Darah Rendah (<90/60)",
+    "summary": "Tekanan darah Anda di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau keringat dingin, duduk atau berbaring lalu segera periksa ke dokter. Bila tidak ada keluhan, ukur ulang dan terus pantau."
+  }
+}

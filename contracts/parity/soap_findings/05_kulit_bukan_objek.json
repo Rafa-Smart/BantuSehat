@@ -1,0 +1,12 @@
+{
+  "description": "kulit bukan objek",
+  "input": {
+    "kind": "skin",
+    "value": [
+      "x"
+    ]
+  },
+  "expected": {
+    "error": "Temuan DermaScan dalam SOAP tidak valid."
+  }
+}

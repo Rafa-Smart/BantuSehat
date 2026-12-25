@@ -1,0 +1,9 @@
+{
+  "description": "galat \"Layanan AI sibuk, coba lagi.\"",
+  "input": {
+    "message": "Layanan AI sibuk, coba lagi."
+  },
+  "expected": {
+    "text": "Layanan AI sibuk, coba lagi."
+  }
+}

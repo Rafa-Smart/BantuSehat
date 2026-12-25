@@ -1,3 +1,4 @@
+import { accountScopedKey } from '@/data/storage/account-scope';
 import type { SoapHistorySummary } from '@/domain/entities/soap';
 
 export async function loadSoapHistoryRecords(): Promise<unknown[]> {
@@ -36,7 +37,7 @@ export async function loadSoapHistoryRecord(recordId: string): Promise<unknown> 
 export function recordLastSoapDate(isoOrDisplayDate?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem('healty_last_soap_date', isoOrDisplayDate || new Date().toISOString());
+    window.localStorage.setItem(accountScopedKey('healty_last_soap_date'), isoOrDisplayDate || new Date().toISOString());
   } catch {
     // Abaikan jika localStorage diblokir.
   }

@@ -1,0 +1,10 @@
+{
+  "description": "rekan baru",
+  "input": {
+    "draft": true,
+    "thread": null
+  },
+  "expected": {
+    "can_send": true
+  }
+}

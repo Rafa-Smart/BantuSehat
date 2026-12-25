@@ -15,15 +15,15 @@ export function AmslerResultView({ session, saving, saveError }: Props) {
   const amslerStatus = totalMarked === 0 ? 'normal' : 'consult';
   const amslerInterp =
     totalMarked === 0
-      ? 'Tidak ada distorsi atau bercak hilang yang ditandai pada kedua mata. Ulangi secara berkala terutama bila memiliki faktor risiko makula.'
-      : `Terdapat area tertandai (Kanan: ${rightAmslerSum.markedCount} sel, Kiri: ${leftAmslerSum.markedCount} sel). Garis bergelombang atau bercak hilang di pusat pandang perlu evaluasi dokter spesialis mata.`;
+      ? 'Tidak ada garis bengkok atau bagian hilang yang Anda tandai di kedua mata. Ulangi secara berkala, terutama bila Anda berisiko gangguan pusat penglihatan (makula).'
+      : `Ada bagian yang Anda tandai (Kanan: ${rightAmslerSum.markedCount} sel, Kiri: ${leftAmslerSum.markedCount} sel). Garis bergelombang atau bagian hilang di pusat penglihatan perlu diperiksa dokter spesialis mata.`;
   const amslerSummaryText = `Ka ${rightAmslerSum.isNormal ? 'Normal' : `${rightAmslerSum.markedCount} sel`} · Ki ${leftAmslerSum.isNormal ? 'Normal' : `${leftAmslerSum.markedCount} sel`}`;
   return (
     <ScreeningResultCard
-      title="Amsler Grid (Makula Sentral · 20×20)"
+      title="Hasil Tes Garis Kisi untuk Pusat Penglihatan (Amsler 20×20)"
       status={amslerStatus}
       reliability="medium"
-      reliabilityNote="Pelaporan mandiri pada grid layar 20×20 jarak ~30 cm"
+      reliabilityNote="Berdasarkan tanda yang Anda buat di kisi 20×20, jarak sekitar 30 cm"
       metrics={[
         {
           label: 'Mata Kanan',
@@ -36,20 +36,20 @@ export function AmslerResultView({ session, saving, saveError }: Props) {
           sublabel: leftAmslerSum.isNormal ? '0% grid' : `${leftAmslerSum.affectedPct}% grid`,
         },
         {
-          label: 'Kacamata Koreksi',
+          label: 'Memakai Kacamata',
           value: amslerUsesLens ? 'Dipakai' : 'Tidak',
         },
       ]}
       interpretation={amslerInterp}
       whenToSeeDoctor="Segera konsultasi ke dokter mata bila garis lurus tampak bergelombang, terputus, atau muncul bercak gelap mendadak di pusat penglihatan."
-      shareableSummary={`Amsler Grid 20×20: ${amslerSummaryText}`}
+      shareableSummary={`Garis kisi Amsler 20×20: ${amslerSummaryText}`}
       saving={saving}
       saveError={saveError}
       onRetrySave={retrySaveAmsler}
       onRetake={retakeAmsler}
       chatHandoff={{
         instrumentTab: 'amsler_grid',
-        instrumentLabel: 'Tes Amsler Grid 20×20',
+        instrumentLabel: 'Tes Garis Kisi (Amsler 20×20)',
         summary: amslerSummaryText,
         measurementId,
       }}

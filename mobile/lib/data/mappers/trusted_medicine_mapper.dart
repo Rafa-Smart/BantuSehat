@@ -2,7 +2,8 @@ import '../../domain/entities/medicine_entity.dart';
 
 /// Parses only catalog rows that carry current product provenance and an
 /// internally consistent prescription classification. Invalid rows are hidden.
-MedicineEntity? mapTrustedMedicine(dynamic value) {
+MedicineEntity? mapTrustedMedicine(dynamic value, {DateTime? now}) {
+  final clock = (now ?? DateTime.now()).toUtc();
   if (value is! Map) return null;
   final row = Map<String, dynamic>.from(value);
   final name = row['generic_name'];
@@ -54,7 +55,7 @@ MedicineEntity? mapTrustedMedicine(dynamic value) {
   } on FormatException {
     return null;
   }
-  final age = DateTime.now().toUtc().difference(verifiedAt);
+  final age = clock.difference(verifiedAt);
   DateTime? registrationExpiresAt;
   try {
     registrationExpiresAt = DateTime.parse(
@@ -74,7 +75,7 @@ MedicineEntity? mapTrustedMedicine(dynamic value) {
       registrationExpiresAt.toIso8601String().substring(0, 10) !=
           registrationExpiresRaw ||
       !registrationExpiresAt.isAfter(
-        DateTime.now().toUtc().copyWith(
+        clock.copyWith(
           hour: 0,
           minute: 0,
           second: 0,

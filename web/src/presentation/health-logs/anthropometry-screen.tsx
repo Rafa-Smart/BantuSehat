@@ -8,6 +8,8 @@ import { createUuidV4, saveMeasurementRecord } from '@/composition/measurements'
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
+import { AnthropometryHistory } from './health-log-history';
+import { useMeasurementLogHistory } from './use-measurement-log-history';
 
 export function AnthropometryScreen() {
   const [weight, setWeight] = useState('65');
@@ -17,6 +19,7 @@ export function AnthropometryScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
+  const { history, loadHistory } = useMeasurementLogHistory('anthropometry');
   const [submitted, setSubmitted] = useState<{
     w: number;
     h: number;
@@ -46,6 +49,7 @@ export function AnthropometryScreen() {
           ...(waistCm !== undefined ? { waist_cm: waistCm } : {}),
         },
       });
+      await loadHistory();
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'Gagal menyimpan data antropometri.');
     } finally {
@@ -60,6 +64,10 @@ export function AnthropometryScreen() {
     const waistCm = waist.trim() ? Number.parseFloat(waist) : undefined;
     if (!Number.isFinite(w) || !Number.isFinite(h) || w < 20 || w > 350 || h < 100 || h > 250) {
       setSaveError('Berat dewasa harus 20–350 kg dan tinggi 100–250 cm. Ambang IMT ini hanya untuk orang dewasa.');
+      return;
+    }
+    if (waistCm !== undefined && (!Number.isFinite(waistCm) || waistCm < 30 || waistCm > 250)) {
+      setSaveError('Lingkar perut harus 30–250 cm.');
       return;
     }
     const id = createUuidV4();
@@ -80,8 +88,8 @@ export function AnthropometryScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="anthropometry"
-      title="Antropometri Dewasa (IMT &amp; Lingkar Perut)"
-      description="Ambang Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) &amp; Kemenkes (lingkar perut ♂≥90 / ♀≥80 cm)."
+      title="Berat, Tinggi &amp; Lingkar Perut (Antropometri)"
+      description="Batas menurut pedoman Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) dan Kemenkes untuk lingkar perut (Laki-laki ≥90 cm / Perempuan ≥80 cm)."
       backLabel="Kembali"
     >
 
@@ -100,7 +108,7 @@ export function AnthropometryScreen() {
             <input type="number" step="0.1" value={waist} onChange={(e) => setWaist(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-semibold text-navy-800">Jenis Kelamin (untuk ambang LP)</span>
+            <span className="font-semibold text-navy-800">Jenis Kelamin (untuk batas lingkar perut)</span>
             <select value={sex} onChange={(e) => setSex(e.target.value as BiologicalSex)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
               <option value="male">Laki-laki (≥90 cm)</option>
               <option value="female">Perempuan (≥80 cm)</option>
@@ -121,10 +129,10 @@ export function AnthropometryScreen() {
           reliability="high"
           metrics={[
             { label: 'IMT', value: `${res.bmi} kg/m²` },
-            { label: 'Obesitas Sentral', value: res.centralObesity === null ? 'Belum diisi' : res.centralObesity ? 'Ya' : 'Tidak' },
+            { label: 'Lemak Perut Berlebih', value: res.centralObesity === null ? 'Belum diisi' : res.centralObesity ? 'Ya' : 'Tidak' },
           ]}
           interpretation={res.summary}
-          whenToSeeDoctor="Bila IMT ≥25 atau ada obesitas sentral, pertimbangkan cek tekanan darah, gula darah, dan profil lipid di Posbindu/Puskesmas."
+          whenToSeeDoctor="Bila IMT ≥25 atau ada lemak perut berlebih, pertimbangkan cek tekanan darah, gula darah, dan kolesterol (profil lipid) di Posbindu/Puskesmas."
           shareableSummary={res.summary}
           chatHandoff={{
             instrumentTab: 'anthropometry',
@@ -138,6 +146,7 @@ export function AnthropometryScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <AnthropometryHistory records={history} />
     </ClinicalDetailPage>
   );
 }

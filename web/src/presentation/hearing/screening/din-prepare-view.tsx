@@ -7,14 +7,14 @@ export function DinPrepareView({ startDinTest }: { startDinTest: () => void }) {
     <div className="space-y-4">
       <FrostedGlassCard padding="p-6" className="space-y-3">
         <h2 className="text-lg font-bold text-navy-800">
-          Tes Digits-in-Noise (DIN) Bahasa Indonesia
+          Tes Angka dalam Bising (Digits-in-Noise)
         </h2>
         <p className="text-sm leading-relaxed text-text-muted">
-          Tugas buatan BantuSehat: dengarkan 12 triplet angka Bahasa Indonesia di atas derau latar adaptif.
-          Ini berbeda dari hearWHO dan belum memiliki validasi atau norma Bahasa Indonesia.
+          Tes buatan BantuSehat: dengarkan 12 set berisi 3 angka Bahasa Indonesia di tengah suara bising yang berubah-ubah.
+          Tes ini berbeda dari hearWHO dan belum diuji atau punya nilai acuan untuk Bahasa Indonesia.
         </p>
         <p className="text-xs text-text-muted">
-          Tidak terkalibrasi (calibrated: false). Lebih tahan perbedaan earphone karena berbasis rasio SNR relatif.
+          Volume tidak diukur dengan alat. Hasilnya lebih tahan terhadap beda earphone karena membandingkan suara angka dengan suara bising.
         </p>
       </FrostedGlassCard>
       <button
@@ -22,7 +22,7 @@ export function DinPrepareView({ startDinTest }: { startDinTest: () => void }) {
         onClick={startDinTest}
         className="w-full rounded-2xl bg-teal-700 px-5 py-3.5 text-sm font-bold text-white hover:bg-teal-800"
       >
-        Mulai Tes Digits-in-Noise (12 Triplet)
+        Mulai Tes Angka dalam Bising (12 Set)
       </button>
     </div>
   );

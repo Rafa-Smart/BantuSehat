@@ -3,8 +3,8 @@ import { AppShell } from '@/presentation/shell/app-shell';
 import { EarlyDetectionSummaryScreen } from '@/presentation/health-logs/early-detection-summary';
 
 export const metadata: Metadata = {
-  title: 'Ringkasan Deteksi Dini & Cetak Dokter — BantuSehat',
-  description: 'Linimasa terpadu hasil skrining dan pengukuran mandiri siap cetak PDF.',
+  title: 'Ringkasan Deteksi Dini & Cetak untuk Dokter — BantuSehat',
+  description: 'Semua hasil tes awal dan pengukuran mandiri Anda dalam satu halaman, siap dicetak sebagai PDF.',
 };
 
 export default function RingkasanDeteksiPage() {

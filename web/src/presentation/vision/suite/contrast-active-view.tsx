@@ -12,10 +12,10 @@ export function ContrastActiveView({ session }: { session: ContrastSession }) {
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-lg font-bold text-navy-800">
-        Tugas Persepsi Kontras (Eksploratif)
+        Tes Kontras Huruf (Tes Awal)
       </h2>
       <p className="text-xs font-semibold text-sky-700">
-        Mata {csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat stimulus {currentLogCs.toFixed(2)} · Huruf {csLetterPos + 1}/3
+        Mata {csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat kontras {currentLogCs.toFixed(2)} · Huruf {csLetterPos + 1}/3
       </p>
       <div className="flex h-40 items-center justify-center rounded-2xl border border-sky-200 bg-white">
         <span

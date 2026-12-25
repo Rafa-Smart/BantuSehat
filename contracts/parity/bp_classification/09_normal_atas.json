@@ -1,0 +1,14 @@
+{
+  "description": "normal atas",
+  "input": {
+    "systolic": 124,
+    "diastolic": 79
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_crisis": false,
+    "label": "Normal untuk Pengukuran di Rumah",
+    "summary": "Tekanan darah Anda masih di bawah batas tinggi untuk pengukuran di rumah (<135/85 mmHg)."
+  }
+}

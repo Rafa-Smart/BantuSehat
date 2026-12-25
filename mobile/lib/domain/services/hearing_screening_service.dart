@@ -3,6 +3,8 @@
 
 import 'dart:math' as math;
 
+import 'seeded_random.dart';
+
 const hearingFrequenciesHz = <int>[250, 500, 1000, 2000, 4000, 6000, 8000];
 
 /// Synchronized 7-step logarithmic relative levels (~6 dB steps, safe cap <= 0.36).
@@ -109,7 +111,7 @@ class HughsonWestlakeEngine {
 
   HughsonWestlakeEngine({List<int>? frequencies, int seed = 42})
     : frequencies = frequencies ?? hearingFrequenciesHz,
-      _rng = math.Random(seed);
+      _rng = Mulberry32(seed);
 
   bool get isFinished => _earIdx >= 2;
   int get earIndex => _earIdx;
@@ -287,15 +289,15 @@ String summarizeHearingOutcome({
   final totalExpected = hearingFrequenciesHz.length * 2;
   final totalHeard = rightHeardHz.length + leftHeardHz.length;
   final asymNote = asymmetricAlert
-      ? ' Terdeteksi perbedaan ambang relatif cukup mencolok antara telinga kanan dan kiri.'
+      ? ' Ada perbedaan yang cukup jelas antara pendengaran telinga kanan dan kiri.'
       : '';
   if (totalHeard == totalExpected && !asymmetricAlert) {
-    return 'Semua nada uji (250–8000 Hz) pada kedua telinga terdengar pada level relatif aman. Ini bukan audiometri terkalibrasi.';
+    return 'Semua nada tes (250–8000 Hz) terdengar di kedua telinga pada volume yang wajar. Ini tes awal, bukan tes pendengaran resmi (audiometri) dengan alat terkalibrasi.';
   }
   if (totalHeard >= totalExpected - 2 && !asymmetricAlert) {
-    return 'Sebagian besar nada terdengar ($totalHeard/$totalExpected frekuensi). Jika Anda merasa pendengaran menurun, periksakan ke fasilitas kesehatan.';
+    return 'Sebagian besar nada terdengar ($totalHeard/$totalExpected nada). Jika Anda merasa pendengaran menurun, periksakan ke puskesmas atau dokter THT.';
   }
-  return 'Beberapa frekuensi tidak terdengar pada level relatif aman ($totalHeard/$totalExpected).$asymNote Disarankan konsultasi THT/audiologi untuk audiometri baku.';
+  return 'Beberapa nada tidak terdengar pada volume yang wajar ($totalHeard/$totalExpected).$asymNote Sebaiknya periksakan ke dokter THT untuk tes pendengaran resmi (audiometri).';
 }
 
 int computeThiShortScore(List<int> itemScores) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/healty_app_bar.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/entities/medicine_entity.dart';
@@ -34,7 +35,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Obat BPOM')),
+      appBar: const HealtyAppBar(title: 'Detail Obat BPOM'),
       body: FutureBuilder<MedicineEntity?>(
         future: _detail,
         builder: (context, snapshot) {

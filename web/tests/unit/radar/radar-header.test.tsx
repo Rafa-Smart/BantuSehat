@@ -7,7 +7,7 @@ describe('RadarHeader Component', () => {
     const html = renderToString(<RadarHeader />);
     expect(html).toContain('RADAR KESEHATAN');
     expect(html).toContain('Fasilitas &amp; Apotek Terdekat');
-    expect(html).toContain('Deteksi faskes siaga 24 jam');
+    expect(html).toContain('Temukan fasilitas kesehatan yang siaga 24 jam');
     expect(html).toContain('⌗');
   });
 

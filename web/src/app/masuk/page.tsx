@@ -5,7 +5,7 @@ import { LoginFormFromQuery } from '@/presentation/auth/login-form-from-query';
 export const metadata: Metadata = {
   title: 'Masuk | BantuSehat MediCore AI',
   description:
-    'Masuk ke akun BantuSehat Anda untuk mengakses konsultasi triase klinis, hasil laboratorium, dan rekam medis SOAP elektronik.',
+    'Masuk ke akun BantuSehat Anda untuk membuka Chat AI, hasil lab, dan catatan pemeriksaan Anda.',
 };
 
 export default function MasukPage() {

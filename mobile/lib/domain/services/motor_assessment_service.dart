@@ -248,7 +248,9 @@ TappingSummary analyzeFingerTapping(
   if (count < 2) {
     return TappingSummary(
       totalTaps: count,
-      frequencyHz: count / max(1, durationSec),
+      frequencyHz: double.parse(
+        (count / max(1, durationSec)).toStringAsFixed(2),
+      ),
       meanItiMs: 0,
       itiCvPct: 0,
       fatigueRatio: 1.0,
@@ -264,7 +266,9 @@ TappingSummary analyzeFingerTapping(
   if (itis.isEmpty) {
     return TappingSummary(
       totalTaps: count,
-      frequencyHz: count / max(1, durationSec),
+      frequencyHz: double.parse(
+        (count / max(1, durationSec)).toStringAsFixed(2),
+      ),
       meanItiMs: 0,
       itiCvPct: 0,
       fatigueRatio: 1.0,

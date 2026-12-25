@@ -31,6 +31,13 @@ export function ScreeningResultHeader({
   );
 }
 
+const RISK_LEVEL_LABEL: Record<ScreeningEvaluation['riskLevel'], string> = {
+  emergency: 'Gawat Darurat',
+  high: 'Risiko Tinggi',
+  medium: 'Risiko Sedang',
+  low: 'Risiko Rendah',
+};
+
 export function ScreeningRiskCard({ evaluation }: { evaluation: ScreeningEvaluation }) {
   const isEmergency = evaluation.riskLevel === 'emergency';
   const isHigh = evaluation.riskLevel === 'high';
@@ -62,7 +69,7 @@ export function ScreeningRiskCard({ evaluation }: { evaluation: ScreeningEvaluat
                   : 'bg-emerald-100 text-emerald-800 border-emerald-300'
           }`}
         >
-          Risiko {evaluation.riskLevel}
+          {RISK_LEVEL_LABEL[evaluation.riskLevel]}
         </span>
       </div>
 
@@ -74,8 +81,8 @@ export function ScreeningRiskCard({ evaluation }: { evaluation: ScreeningEvaluat
       </p>
 
       <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs text-text-muted">
-        <span>Skor Evaluasi: <strong>{evaluation.score}</strong></span>
-        <span>Algoritma Deterministik Non-LLM</span>
+        <span>Skor Risiko: <strong>{evaluation.score}</strong></span>
+        <span>Dihitung otomatis dari jawaban Anda (bukan oleh AI)</span>
       </div>
     </FrostedGlassCard>
   );

@@ -15,12 +15,12 @@ export function MotorHeaderCard({
   return (
     <FrostedGlassCard padding="p-6" className="space-y-3">
       <h2 className="text-xl font-bold text-navy-800">
-        Skrining Motorik &amp; Koordinasi (Indikatif)
+        Tes Gerak Tangan & Koordinasi (Perkiraan Awal)
       </h2>
       <p className="text-sm leading-relaxed text-text-muted">
-        Mengukur kestabilan gerak halus via Spiral Archimedes v2 (analisis spektral FFT 3–12 Hz)
-        dan kecepatan ritme jari via Dual-Pad Finger Tapping 10 detik. Bersifat indikatif
-        non-diagnostik. Untuk tes keseimbangan Romberg 2D berbasis sensor IMU, buka aplikasi Android melalui petunjuk di atas.
+        Mengukur kestabilan gerak tangan lewat gambar spiral (menganalisis getaran 3–12 Hz)
+        dan kecepatan ritme jari lewat ketuk jari 10 detik. Ini perkiraan awal, bukan
+        diagnosis. Untuk tes keseimbangan dengan sensor gerak ponsel, buka aplikasi Android melalui petunjuk di atas.
       </p>
       <div className="flex flex-wrap gap-2 pt-1">
         <button
@@ -32,7 +32,7 @@ export function MotorHeaderCard({
               : 'border-sky-200 bg-white text-navy-800'
           }`}
         >
-          Spiral Archimedes
+          Gambar Spiral
         </button>
         <button
           type="button"
@@ -43,7 +43,7 @@ export function MotorHeaderCard({
               : 'border-sky-200 bg-white text-navy-800'
           }`}
         >
-          Finger Tapping (10s)
+          Ketuk Jari (10 Detik)
         </button>
       </div>
     </FrostedGlassCard>

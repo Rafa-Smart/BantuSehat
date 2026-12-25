@@ -17,7 +17,7 @@ from app.domain.services.crisis_detector import detect_self_harm_crisis
 if TYPE_CHECKING:
     from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
-_STEP_LABEL = "Memeriksa tanda bahaya & triase awal"
+_STEP_LABEL = "Memeriksa tanda bahaya & tingkat kegawatan awal"
 
 CRISIS_REPLY = (
     "🆘 **DUKUNGAN DARURAT KRISIS — KAMU TIDAK SENDIRIAN** 🆘\n\n"

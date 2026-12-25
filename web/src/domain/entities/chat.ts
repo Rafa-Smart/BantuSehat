@@ -18,13 +18,13 @@ export function parseTriageUrgencyLevel(val: string): TriageUrgencyLevel {
 export function getTriageUrgencyDisplayName(level: TriageUrgencyLevel): string {
   switch (level) {
     case 'unknown':
-      return 'TRIASE BELUM DINILAI';
+      return 'TINGKAT URGENSI BELUM DINILAI';
     case 'red':
-      return 'KODE MERAH (DARURAT)';
+      return 'DARURAT (KODE MERAH)';
     case 'yellow':
-      return 'KODE KUNING (URGENT)';
+      return 'PERLU SEGERA (KODE KUNING)';
     case 'green':
-      return 'KODE HIJAU (STABIL)';
+      return 'STABIL (KODE HIJAU)';
   }
 }
 

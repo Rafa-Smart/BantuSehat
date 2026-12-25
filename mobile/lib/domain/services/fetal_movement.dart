@@ -51,7 +51,7 @@ FetalSessionEvaluation evaluateFetalSession({
       severity: IndicativeStatus.normal,
       title: 'Target 10 Gerakan Tercapai',
       interpretation:
-          'Tercapai 10 gerakan dalam ±$minutes menit, masih dalam batas 2 jam. Tetap pantau pola gerakan harian janin.',
+          'Bayi bergerak 10 kali dalam ±$minutes menit, masih di bawah batas 2 jam. Tetap pantau gerakan bayi Anda setiap hari.',
     );
   }
   if (elapsedSeconds >= fetalWindowSeconds) {
@@ -61,7 +61,7 @@ FetalSessionEvaluation evaluateFetalSession({
       severity: IndicativeStatus.consult,
       title: 'Gerakan Kurang dari 10 dalam 2 Jam',
       interpretation:
-          'Hanya $kickCount gerakan dalam 2 jam. Ini di bawah target 10 gerakan. $_consultAdvice',
+          'Hanya $kickCount gerakan dalam 2 jam, kurang dari target 10 gerakan. $_consultAdvice',
     );
   }
   if (stoppedByUser) {
@@ -71,7 +71,7 @@ FetalSessionEvaluation evaluateFetalSession({
       severity: IndicativeStatus.monitor,
       title: 'Sesi Dihentikan Sebelum Target',
       interpretation:
-          'Sesi dihentikan pada menit ke-$minutes dengan $kickCount gerakan. Hasil ini belum bisa disimpulkan karena batas 2 jam belum tercapai. Ulangi sesi dan hitung sampai 10 gerakan atau 2 jam. Bila janin terasa jauh lebih jarang bergerak dari biasanya, ${_consultAdvice.toLowerCase()}',
+          'Penghitungan dihentikan pada menit ke-$minutes dengan $kickCount gerakan. Hasil ini belum bisa disimpulkan karena waktunya belum 2 jam. Ulangi dan hitung sampai 10 gerakan atau 2 jam. Bila bayi terasa jauh lebih jarang bergerak dari biasanya, ${_consultAdvice.toLowerCase()}',
     );
   }
   return const FetalSessionEvaluation(

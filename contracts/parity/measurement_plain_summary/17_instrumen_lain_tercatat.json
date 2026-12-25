@@ -1,0 +1,13 @@
+{
+  "description": "instrumen lain tercatat",
+  "input": {
+    "instrument_id": "hearing_pure_tone",
+    "quality_status": "recorded",
+    "result": {}
+  },
+  "expected": {
+    "headline": "Hasil pengukuran mandiri",
+    "meaning": "Hasil sudah tercatat. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.",
+    "next_step": "Bawa riwayat ini saat konsultasi dengan dokter."
+  }
+}

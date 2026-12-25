@@ -84,7 +84,7 @@ class CalculateAdherenceAnalyticsUseCase {
       gradeLabel = 'Belum Ada Jadwal';
     } else if (adherenceRate >= 80.0) {
       grade = AdherenceGrade.excellent;
-      gradeLabel = 'Sangat Baik (Patuh)';
+      gradeLabel = 'Sangat Baik, Selalu Tepat Jadwal';
     } else if (adherenceRate >= 60.0) {
       grade = AdherenceGrade.good;
       gradeLabel = 'Cukup Baik';

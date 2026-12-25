@@ -1,0 +1,15 @@
+{
+  "description": "instrumen lain indikatif",
+  "input": {
+    "instrument_id": "visual_acuity",
+    "quality_status": "indicative",
+    "result": {
+      "logmar": 0.2
+    }
+  },
+  "expected": {
+    "headline": "Hasil pengukuran mandiri",
+    "meaning": "Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.",
+    "next_step": "Bawa riwayat ini saat konsultasi dengan dokter."
+  }
+}

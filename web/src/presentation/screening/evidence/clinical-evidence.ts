@@ -2,11 +2,11 @@ import type { InterviewEvidenceCatalog } from './interview-evidence-types';
 
 export const clinicalEvidence = {
   asthma: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
-    inputs: 'Mengi, sesak, gejala siang dan malam, penggunaan pereda, pembatasan aktivitas, pemicu, dan riwayat serangan.',
-    rationale: 'Empat pertanyaan kontrol mengikuti tema GINA untuk empat minggu terakhir. Riwayat serangan dan kesulitan bernapas membantu memilah risiko di luar kontrol harian.',
-    limit: 'Klasifikasi dan nilai total aplikasi tidak sama dengan penilaian GINA. Diagnosis memerlukan penilaian klinis dan bukti variasi aliran udara.',
+    inputs: 'Bunyi napas mengi, sesak, keluhan siang dan malam, pemakaian obat pereda, kegiatan yang terganggu, pemicu, dan riwayat serangan.',
+    rationale: 'Empat pertanyaan tentang seberapa terkendali asma Anda dalam empat minggu terakhir mengikuti panduan GINA. Riwayat serangan dan sulit bernapas membantu melihat risiko di luar keluhan harian.',
+    limit: 'Kelompok dan skor dari aplikasi tidak sama dengan penilaian GINA oleh dokter. Untuk memastikan asma, dokter perlu memeriksa dan mengukur aliran napas Anda.',
     sources: [{
       title: 'GINA · Summary Guide for Asthma Management and Prevention (2024), Tabel 2',
       href: 'https://ginasthma.org/wp-content/uploads/2024/12/GINA-Summary-Guide-2024-WEB-WMS.pdf#page=12',
@@ -15,11 +15,11 @@ export const clinicalEvidence = {
     }],
   },
   anemia: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
-    inputs: 'Lelah, pusing, pucat, sesak, pola makan, kehilangan darah, dan ada atau tidaknya hasil hemoglobin.',
-    rationale: 'Gejala memberi alasan untuk mempertimbangkan anemia. Riwayat menstruasi, pola makan, atau kehilangan darah membantu menilai kemungkinan penyebab.',
-    limit: 'Keluhan dan pucat tidak khusus untuk anemia. Diagnosis serta derajat anemia menggunakan pengukuran hemoglobin dan konteks pasien.',
+    inputs: 'Rasa lelah, pusing, pucat, sesak, pola makan, kehilangan darah, dan apakah Anda punya hasil tes hemoglobin (Hb).',
+    rationale: 'Keluhan ini menjadi alasan untuk memikirkan kurang darah (anemia). Riwayat haid, pola makan, atau perdarahan membantu menebak penyebabnya.',
+    limit: 'Lelah dan pucat bisa disebabkan banyak hal, bukan hanya anemia. Untuk memastikan anemia dan tingkatnya, perlu tes darah (hemoglobin) dan penilaian dokter.',
     sources: [{
       title: 'WHO · Guideline on haemoglobin cutoffs to define anaemia (2024)',
       href: 'https://www.who.int/publications/i/item/9789240088542',
@@ -28,11 +28,11 @@ export const clinicalEvidence = {
     }],
   },
   dengue: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
-    inputs: 'Hari demam, keluhan penyerta, paparan setempat, perdarahan, nyeri perut, muntah menetap, tanda syok, dan ketersediaan hasil lab.',
-    rationale: 'Hari sakit dan perubahan saat demam turun memberi konteks fase penyakit. Tanda bahaya membantu membedakan keluhan umum dari kemungkinan perburukan yang perlu dinilai segera.',
-    limit: 'Pola demam dan jawaban tidak memastikan atau menyingkirkan dengue. Ketersediaan hasil lab mengarahkan langkah lanjut, tanpa menafsirkan hasil lab lewat wawancara ini.',
+    inputs: 'Hari ke berapa demam, keluhan lain, lingkungan sekitar, perdarahan, nyeri perut, muntah terus-menerus, tanda syok, dan apakah Anda punya hasil lab.',
+    rationale: 'Hari sakit dan perubahan saat demam turun membantu mengetahui fase penyakit. Tanda bahaya membantu membedakan keluhan biasa dari kondisi yang bisa memburuk dan perlu segera diperiksa.',
+    limit: 'Pola demam dan jawaban Anda tidak bisa memastikan atau menyingkirkan demam berdarah (dengue). Hasil lab hanya dipakai untuk menentukan langkah berikutnya, bukan dibaca lewat wawancara ini.',
     sources: [{
       title: 'PAHO/WHO · Panduan klinis dengue, chikungunya, dan Zika (2022)',
       href: 'https://www.who.int/publications/i/item/9789275124871',
@@ -46,11 +46,11 @@ export const clinicalEvidence = {
     }],
   },
   diabetes: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan dan instrumen',
-    inputs: 'Usia, IMT, lingkar pinggang, aktivitas, pola makan, obat tekanan darah, gula tinggi sebelumnya, riwayat keluarga, gejala, dan luka kaki.',
-    rationale: 'Sebagian domain mengikuti pendekatan FINDRISC untuk risiko masa depan. Gejala, luka, dan riwayat hasil lab ditanyakan terpisah untuk membantu menentukan tindak lanjut.',
-    limit: 'Bobot dan rentang pilihan aplikasi tidak boleh dibaca sebagai persentase risiko FINDRISC. Gejala atau skor tidak menggantikan pemeriksaan glukosa untuk diagnosis.',
+    inputs: 'Usia, indeks berat badan (IMT), lingkar perut, aktivitas, pola makan, obat tekanan darah, riwayat gula tinggi, riwayat keluarga, keluhan, dan luka di kaki.',
+    rationale: 'Sebagian pertanyaan mengikuti cara FINDRISC untuk memperkirakan risiko diabetes di masa depan. Keluhan, luka, dan hasil lab sebelumnya ditanyakan terpisah untuk menentukan langkah berikutnya.',
+    limit: 'Skor aplikasi tidak boleh dibaca sebagai persentase risiko FINDRISC. Keluhan atau skor tidak menggantikan tes gula darah untuk diagnosis.',
     sources: [{
       title: 'Kemenkes RI · PNPK Tata Laksana Diabetes Melitus Tipe 2 Dewasa (2026)',
       href: 'https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes302.pdf',
@@ -64,11 +64,11 @@ export const clinicalEvidence = {
     }],
   },
   hypertension: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
-    inputs: 'Hasil tensi terakhir yang dilaporkan, riwayat obat, komorbiditas, kebiasaan, tanda bahaya, dan akses alat ukur.',
-    rationale: 'Angka tensi memberi konteks pemeriksaan ulang. Keluhan yang mengarah pada gangguan organ dinilai terpisah dari faktor risiko jangka panjang.',
-    limit: 'Satu angka yang dilaporkan, gejala, atau skor tidak cukup untuk diagnosis. Konfirmasi bergantung pada pengukuran yang benar dan penilaian klinis.',
+    inputs: 'Hasil tensi terakhir Anda, riwayat obat, penyakit lain, kebiasaan, tanda bahaya, dan ada tidaknya alat tensi.',
+    rationale: 'Angka tensi membantu menentukan perlu tidaknya ukur ulang. Keluhan yang bisa berarti gangguan pada organ dinilai terpisah dari faktor risiko jangka panjang.',
+    limit: 'Satu angka tensi, keluhan, atau skor tidak cukup untuk diagnosis. Diagnosis perlu pengukuran yang benar dan penilaian dokter.',
     sources: [{
       title: 'Kemenkes RI · PNPK Tata Laksana Hipertensi Dewasa (2026)',
       href: 'https://www.kemkes.go.id/id/pnpk-hipertensi-dewasa-kemenkes-2026',
@@ -77,11 +77,11 @@ export const clinicalEvidence = {
     }],
   },
   malaria: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
-    inputs: 'Riwayat tinggal atau perjalanan ke daerah endemis, waktu paparan, demam, riwayat malaria, tanda berat, dan ketersediaan RDT atau hapusan darah.',
-    rationale: 'Paparan membantu memperkirakan kemungkinan awal. Tanda berat dan ketersediaan tes mempengaruhi kebutuhan penilaian berikutnya.',
-    limit: 'Demam berkala atau menggigil tidak cukup untuk memastikan malaria. Konfirmasi mengikuti pemeriksaan parasit dengan metode yang sesuai.',
+    inputs: 'Riwayat tinggal atau bepergian ke daerah malaria, waktu paparan, demam, riwayat malaria, tanda berat, dan ada tidaknya tes cepat (RDT) atau tes darah.',
+    rationale: 'Paparan membantu memperkirakan kemungkinan awal. Tanda berat dan ketersediaan tes memengaruhi langkah pemeriksaan berikutnya.',
+    limit: 'Demam yang datang-pergi atau menggigil tidak cukup untuk memastikan malaria. Diagnosis perlu tes darah untuk mencari parasit malaria.',
     sources: [{
       title: 'WHO · Guidelines for malaria',
       href: 'https://www.who.int/publications/i/item/guidelines-for-malaria/',
@@ -92,9 +92,9 @@ export const clinicalEvidence = {
   tbc: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Durasi batuk, demam, keringat malam, berat badan turun, kontak erat, riwayat TB, dan pemeriksaan yang pernah dilakukan.',
-    rationale: 'Gejala umum dan riwayat paparan berperan dalam skrining TB. Kelompok risiko dapat memerlukan pendekatan skrining yang berbeda.',
-    limit: 'Modul mengadaptasi beberapa domain WHO, bukan algoritme baku W4SS. Jawaban negatif tidak mengesampingkan TB dan gejala positif perlu pemeriksaan lanjutan.',
+    inputs: 'Lama batuk, demam, keringat malam, berat badan turun, kontak dekat dengan penderita, riwayat TBC, dan pemeriksaan yang pernah dilakukan.',
+    rationale: 'Keluhan umum dan riwayat paparan berperan dalam tes awal TBC. Kelompok berisiko mungkin perlu cara pemeriksaan yang berbeda.',
+    limit: 'Modul ini mengambil sebagian pertanyaan WHO, bukan alur baku W4SS. Jawaban "tidak" tidak menyingkirkan TBC, dan keluhan yang ada tetap perlu diperiksa lebih lanjut.',
     sources: [{
       title: 'WHO · Module 2, Systematic Screening for Tuberculosis Disease',
       href: 'https://tbksp.who.int/en/node/1274',
@@ -103,11 +103,11 @@ export const clinicalEvidence = {
     }],
   },
   typhoid: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan dan instrumen',
-    inputs: 'Durasi dan pola demam, keluhan pencernaan, paparan makanan, antibiotik sebelumnya, tanda komplikasi, dan riwayat tes.',
-    rationale: 'Riwayat demam dan gejala pencernaan membantu menyusun dugaan klinis, tetapi banyak penyebab demam memiliki pola serupa.',
-    limit: 'Wawancara terinspirasi beberapa butir Nelwan. Versi aplikasi tidak menerapkan skor asli dan tidak mengonfirmasi tifoid.',
+    inputs: 'Lama dan pola demam, keluhan pencernaan, makanan yang dikonsumsi, antibiotik sebelumnya, tanda komplikasi, dan riwayat tes.',
+    rationale: 'Riwayat demam dan keluhan pencernaan membantu menyusun dugaan awal, tetapi banyak penyebab demam punya pola yang mirip.',
+    limit: 'Wawancara ini terinspirasi beberapa pertanyaan skor Nelwan. Versi aplikasi tidak memakai skor aslinya dan tidak bisa memastikan tifus (tifoid).',
     sources: [{
       title: 'Kemenkes RI · PNPK Tata Laksana Demam Tifoid pada Dewasa (2026)',
       href: 'https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes875.pdf',
@@ -123,9 +123,9 @@ export const clinicalEvidence = {
   child_illness_imci: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Usia anak, kemampuan minum, kesadaran, kejang, batuk, napas, diare, demam, dan pemberian makan.',
-    rationale: 'Usia menentukan alur penilaian. MTBS/IMCI mengutamakan tanda bahaya umum sebelum menilai keluhan seperti batuk, diare, dan demam.',
-    limit: 'MTBS/IMCI memakai pemeriksaan langsung dan alur berbeda untuk bayi muda. Kuesioner ini hanya merangkum sebagian pertanyaan untuk pengasuh.',
+    inputs: 'Usia anak, kemampuan minum, kesadaran, kejang, batuk, napas, diare, demam, dan cara makan.',
+    rationale: 'Usia anak menentukan urutan pertanyaan. Panduan MTBS/IMCI mendahulukan tanda bahaya umum sebelum menilai batuk, diare, dan demam.',
+    limit: 'MTBS/IMCI aslinya dilakukan dengan pemeriksaan langsung oleh petugas, dan berbeda untuk bayi kecil. Kuesioner ini hanya merangkum sebagian pertanyaan untuk orang tua atau pengasuh.',
     sources: [{
       title: 'WHO · Integrated Management of Childhood Illness',
       href: 'https://www.who.int/publications/i/item/9789241506823',
@@ -141,9 +141,9 @@ export const clinicalEvidence = {
   pregnancy_danger_signs: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Tahap hamil atau nifas serta laporan perdarahan, keluhan berat, gangguan penglihatan, atau perubahan gerak janin.',
-    rationale: 'Tahap kehamilan atau nifas memberi konteks untuk tanda bahaya. Buku KIA membantu ibu dan keluarga mengenali perubahan yang memerlukan pertolongan.',
-    limit: 'Daftar pertanyaan bukan pemeriksaan antenatal atau nifas lengkap dan tidak bisa menyingkirkan komplikasi.',
+    inputs: 'Sedang hamil atau masa nifas, serta laporan perdarahan, keluhan berat, gangguan penglihatan, atau perubahan gerakan bayi.',
+    rationale: 'Masa hamil atau nifas memberi konteks untuk tanda bahaya. Buku KIA membantu Ibu dan keluarga mengenali perubahan yang perlu segera ditolong.',
+    limit: 'Daftar pertanyaan ini bukan pemeriksaan kehamilan atau nifas lengkap dan tidak bisa menyingkirkan komplikasi.',
     sources: [{
       title: 'Kemenkes RI · Buku Kesehatan Ibu dan Anak',
       href: 'https://ayosehat.kemkes.go.id/buku-kia-kesehatan-ibu-dan-anak',

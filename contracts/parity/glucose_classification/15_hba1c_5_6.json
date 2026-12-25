@@ -1,0 +1,14 @@
+{
+  "description": "hba1c 5.6",
+  "input": {
+    "context": "hba1c",
+    "value": 5.6
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_hypoglycemia": false,
+    "label": "HbA1c Normal (<5,7%)",
+    "summary": "Hasil Anda dalam batas normal."
+  }
+}

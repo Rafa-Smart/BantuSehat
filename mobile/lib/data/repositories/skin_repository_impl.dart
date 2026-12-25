@@ -5,6 +5,7 @@ import '../../domain/entities/skin_entity.dart';
 import '../../domain/repositories/i_skin_repository.dart';
 import '../mappers/skin_scan_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
+import '../mappers/scan_history_mapper.dart';
 
 class SkinRepositoryImpl implements ISkinRepository {
   final MedicalRemoteDataSource _remoteDataSource;
@@ -33,11 +34,6 @@ class SkinRepositoryImpl implements ISkinRepository {
   @override
   Future<List<SkinScanHistoryItem>> getHistory({int limit = 20}) async {
     final rows = await _remoteDataSource.getSkinHistory(limit: limit);
-    return rows
-        .whereType<Map>()
-        .map(
-          (row) => SkinScanHistoryItem.fromJson(Map<String, dynamic>.from(row)),
-        )
-        .toList(growable: false);
+    return mapSkinScanHistory(rows);
   }
 }

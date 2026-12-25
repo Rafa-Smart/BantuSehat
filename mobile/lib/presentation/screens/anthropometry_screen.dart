@@ -7,9 +7,10 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/anthropometry.dart';
+import '../../domain/services/js_number_format.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
-import '../widgets/health_log_result_banner.dart';
+import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 
 class AnthropometryScreen extends StatefulWidget {
@@ -26,7 +27,9 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
   final _heightCtrl = TextEditingController();
   final _waistCtrl = TextEditingController();
   BiologicalSex _sex = BiologicalSex.male;
-  AnthropometryResult? _lastResult;
+  String? _saveError;
+  String? _measurementId;
+  ({double w, double h, double? waist, BiologicalSex sex})? _submitted;
   bool _saving = false;
   bool _loading = true;
   List<HealthMeasurementEntity> _history = const [];
@@ -49,7 +52,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     try {
       final rows = await widget.appState.getHealthMeasurementHistory(
         instrumentId: 'anthropometry',
-        limit: 20,
+        limit: 14,
       );
       if (mounted) {
         setState(() {
@@ -76,17 +79,33 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
           .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
+    final id = generateUuidV4();
+    setState(() {
+      _measurementId = id;
+      _submitted = (w: w!, h: h!, waist: waist, sex: _sex);
+    });
+    await _persist(id, _submitted!);
+  }
+
+  // Data dan alur setara anthropometry-screen.tsx (web).
+  Future<void> _persist(
+    String id,
+    ({double w, double h, double? waist, BiologicalSex sex}) input,
+  ) async {
     final evaluation = evaluateAnthropometry(
-      weightKg: w!,
-      heightCm: h!,
-      waistCm: waist,
-      sex: _sex,
+      weightKg: input.w,
+      heightCm: input.h,
+      waistCm: input.waist,
+      sex: input.sex,
     );
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: generateUuidV4(),
+          id: id,
           instrumentId: 'anthropometry',
           sourceType: 'manual',
           measuredAt: DateTime.now(),
@@ -94,28 +113,72 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
           protocolVersion: 'who-wpro-1',
           algorithmVersion: 'kemenkes-1',
           result: {
-            'weight_kg': w,
-            'height_cm': h,
+            'weight_kg': input.w,
+            'height_cm': input.h,
             'bmi': evaluation.bmi,
-            'waist_cm': ?waist,
-            'sex': _sex.name,
+            'sex': input.sex.name,
             'category': evaluation.category.name,
+            'waist_cm': ?input.waist,
           },
         ),
       );
-      _weightCtrl.clear();
-      _heightCtrl.clear();
-      _waistCtrl.clear();
-      if (mounted) setState(() => _lastResult = evaluation);
       await _loadHistory();
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+        setState(() => _saveError = 'Gagal menyimpan data antropometri.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Widget _buildResult(
+    ({double w, double h, double? waist, BiologicalSex sex}) input,
+  ) {
+    final res = evaluateAnthropometry(
+      weightKg: input.w,
+      heightCm: input.h,
+      waistCm: input.waist,
+      sex: input.sex,
+    );
+    return ScreeningResultCard(
+      title: res.categoryLabel,
+      status: res.status,
+      reliability: ReliabilityGrade.high,
+      metrics: [
+        ScreeningMetricTile(
+          label: 'IMT',
+          value: '${formatJsNumber(res.bmi)} kg/m²',
+        ),
+        ScreeningMetricTile(
+          label: 'Lemak Perut Berlebih',
+          value: res.centralObesity == null
+              ? 'Belum diisi'
+              : res.centralObesity!
+              ? 'Ya'
+              : 'Tidak',
+        ),
+      ],
+      interpretation: res.summary,
+      whenToSeeDoctor: 'Bila IMT ≥25 atau ada lemak perut berlebih, pertimbangkan cek tekanan darah, gula darah, dan kolesterol (profil lipid) di Posbindu/Puskesmas.',
+      shareableSummary: res.summary,
+      saving: _saving,
+      saveError: _saveError,
+      onRetrySave: _measurementId == null
+          ? null
+          : () => _persist(_measurementId!, input),
+      onRetake: () => setState(() {
+        _submitted = null;
+        _saveError = null;
+      }),
+      appState: widget.appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'anthropometry',
+        instrumentLabel: 'Berat, Tinggi & Lingkar Perut',
+        summary: res.summary,
+        measurementId: _measurementId,
+      ),
+    );
   }
 
   String _historyCategory(Map<String, dynamic> result) {
@@ -139,13 +202,8 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Berat, Tinggi & Lingkar Perut (Antropometri)',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.anthropometry)],
-        title: Text(
-          'Antropometri Dewasa (IMT & Lingkar Perut)',
-          style: AppTypography.titleLarge,
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -156,7 +214,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hitung BMI (WHO WPRO Asia-Pasifik)',
+                  'Hitung IMT (WHO WPRO Asia-Pasifik)',
                   style: AppTypography.titleMedium,
                 ),
                 const SizedBox(height: 12),
@@ -204,7 +262,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                 DropdownButtonFormField<BiologicalSex>(
                   initialValue: _sex,
                   decoration: const InputDecoration(
-                    labelText: 'Jenis Kelamin (untuk ambang lingkar perut)',
+                    labelText: 'Jenis Kelamin (untuk batas lingkar perut)',
                   ),
                   items: const [
                     DropdownMenuItem(
@@ -225,7 +283,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
                     child: SkeletonLabel(
-                      'Hitung & Simpan Antropometri',
+                      'Hitung & Simpan',
                       busy: _saving,
                     ),
                   ),
@@ -233,13 +291,9 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
               ],
             ),
           ),
-          if (_lastResult != null) ...[
+          if (_submitted != null) ...[
             const SizedBox(height: 16),
-            HealthLogResultBanner(
-              status: _lastResult!.status,
-              label: _lastResult!.categoryLabel,
-              summary: _lastResult!.summary,
-            ),
+            _buildResult(_submitted!),
           ],
           const SizedBox(height: 16),
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
@@ -248,7 +302,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
             const ContentSkeleton(count: 1)
           else if (_history.isEmpty)
             Text(
-              'Belum ada catatan antropometri.',
+              'Belum ada catatan berat, tinggi & lingkar perut.',
               style: AppTypography.bodySmall,
             )
           else
@@ -261,7 +315,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                     color: Color(0xFF0F766E),
                   ),
                   title: Text(
-                    'BMI ${r.result['bmi'] ?? '-'} (${r.result['weight_kg'] ?? '-'} kg / ${r.result['height_cm'] ?? '-'} cm)',
+                    'IMT ${r.result['bmi'] ?? '-'} (${r.result['weight_kg'] ?? '-'} kg / ${r.result['height_cm'] ?? '-'} cm)',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(

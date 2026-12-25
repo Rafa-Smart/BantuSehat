@@ -1,0 +1,14 @@
+{
+  "description": "triplet 2-2-0-3",
+  "input": {
+    "triplets": [
+      2,
+      2,
+      0,
+      3
+    ]
+  },
+  "expected": {
+    "log_cs": 0.05
+  }
+}

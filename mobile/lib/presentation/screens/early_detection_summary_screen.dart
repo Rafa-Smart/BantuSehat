@@ -66,9 +66,7 @@ class _EarlyDetectionSummaryScreenState
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: Text('Ringkasan Deteksi Dini', style: AppTypography.titleLarge),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: 'Ringkasan Deteksi Dini',
         actions: [
           const ScreeningEvidenceButton.overview(),
           IconButton(
@@ -91,12 +89,12 @@ class _EarlyDetectionSummaryScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'RINGKASAN LINTAS DOMAIN',
+                        'RINGKASAN SEMUA TES',
                         style: AppTypography.eyebrow,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${recorded.length} dari ${earlyDetectionInstruments.length} instrumen memiliki catatan',
+                        '${recorded.length} dari ${earlyDetectionInstruments.length} tes sudah punya catatan',
                         style: AppTypography.titleMedium,
                       ),
                       const SizedBox(height: 6),
@@ -112,7 +110,7 @@ class _EarlyDetectionSummaryScreenState
                   FrostedGlassCard(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Belum ada catatan pengukuran mandiri. Mulai dari salah satu modul di Laboratorium Deteksi Dini.',
+                      'Belum ada catatan pengukuran mandiri. Mulai dari salah satu tes di halaman Deteksi Dini.',
                       style: AppTypography.bodySmall,
                     ),
                   )
@@ -170,7 +168,7 @@ class _EarlyDetectionSummaryScreenState
             SaveToSoapButton(
               onSaved: widget.appState.linkSoapRecordToJourney,
               secondary: true,
-              label: 'Simpan hasil ke SOAP',
+              label: 'Simpan ke Catatan Pemeriksaan (SOAP)',
               sources: SoapSources(measurementRecordIds: [latest.id]),
               onOpenRecord: (id) =>
                   openSavedSoapInApp(context, widget.appState, id),

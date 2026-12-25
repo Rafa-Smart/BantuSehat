@@ -1,0 +1,39 @@
+{
+  "description": "tidak ada yang terlihat",
+  "input": {
+    "trials": [
+      {
+        "quadrant": "upper_left",
+        "seen": false,
+        "rtMs": null
+      },
+      {
+        "quadrant": "lower_left",
+        "seen": false,
+        "rtMs": null
+      }
+    ],
+    "fp": 3,
+    "fix": 0
+  },
+  "expected": {
+    "totalTrials": 2,
+    "missedCount": 2,
+    "missedByQuadrant": {
+      "upper_left": 1,
+      "upper_right": 0,
+      "lower_left": 1,
+      "lower_right": 0
+    },
+    "seenRatioByQuadrant": {
+      "upper_left": 0,
+      "upper_right": 1,
+      "lower_left": 0,
+      "lower_right": 1
+    },
+    "medianRtMs": null,
+    "falsePositives": 3,
+    "fixationLosses": 0,
+    "reliabilityGrade": "low"
+  }
+}

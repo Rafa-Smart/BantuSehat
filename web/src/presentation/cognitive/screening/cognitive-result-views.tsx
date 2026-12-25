@@ -19,24 +19,24 @@ export function pvtResultView(
   pvtFalseStarts: number,
 ): CognitiveResultView {
   return {
-    title: 'Ringkasan PVT Waktu Reaksi',
+    title: 'Hasil Tes Kecepatan Reaksi',
     status: lapses >= 3 ? 'monitor' : 'normal',
     reliability: rel,
-    reliabilityNote: `False start: ${pvtFalseStarts} · ISI acak 1,5–4,5 detik`,
+    reliabilityNote: `Terlalu cepat: ${pvtFalseStarts} · jeda acak 1,5–4,5 detik`,
     metrics: [
-      { label: 'Median RT', value: `${median} ms`, sublabel: '10 percobaan' },
-      { label: 'IQR', value: `${iqr} ms`, sublabel: 'Q3 − Q1' },
-      { label: 'Lapse (≥500ms)', value: `${lapses}`, tone: lapses >= 3 ? 'amber' : 'green' },
+      { label: 'Waktu Reaksi (Median)', value: `${median} ms`, sublabel: '10 percobaan' },
+      { label: 'Sebaran (IQR)', value: `${iqr} ms`, sublabel: 'Makin kecil makin stabil' },
+      { label: 'Reaksi Lambat (≥500 ms)', value: `${lapses}`, tone: lapses >= 3 ? 'amber' : 'green' },
     ],
     chart: (
       <SparklineTrendChart
-        title="Tren Waktu Reaksi per Percobaan (ms)"
+        title="Waktu Reaksi Tiap Percobaan (ms)"
         values={nextSamples}
         unit="ms"
       />
     ),
-    interpretation: `Median waktu reaksi ${median} ms dari 10 percobaan (${lapses} respons ≥500 ms, ${pvtFalseStarts} terlalu cepat). Pemantauan pribadi non-diagnostik.`,
-    shareableSummary: `BantuSehat · PVT Reaksi: Median ${median} ms, IQR ${iqr} ms, Lapse ${lapses}/10`,
+    interpretation: `Waktu reaksi tengah (median) Anda ${median} ms dari 10 percobaan (${lapses} respons ≥500 ms, ${pvtFalseStarts} terlalu cepat). Ini untuk pemantauan pribadi, bukan diagnosis.`,
+    shareableSummary: `BantuSehat · Tes kecepatan reaksi (PVT): median ${median} ms, sebaran ${iqr} ms, reaksi lambat ${lapses}/10`,
   };
 }
 
@@ -46,17 +46,17 @@ export function recallResultView(
   recallSetIdx: number,
 ): CognitiveResultView {
   return {
-    title: 'Ringkasan Tugas Kognitif · Memori 5 Kata',
+    title: 'Hasil Tes Ingat 5 Kata',
     status: best >= 4 ? 'normal' : best >= 3 ? 'monitor' : 'consult',
     reliability: rel,
-    reliabilityNote: `Pengalih hitung tepat: ${recallMathCorrect}/3 · Pengecoh: ${falseAlarms} · Set #${recallSetIdx + 1}`,
+    reliabilityNote: `Soal hitung benar: ${recallMathCorrect}/3 · Pengecoh: ${falseAlarms} · Set #${recallSetIdx + 1}`,
     metrics: [
-      { label: 'Ingatan Bebas', value: `${freeHits}/5`, sublabel: 'Ketik mandiri' },
-      { label: 'Rekognisi Bersih', value: `${netRecognition}/5`, sublabel: `${recogHits} benar · ${falseAlarms} pengecoh` },
+      { label: 'Diingat Sendiri', value: `${freeHits}/5`, sublabel: 'Ketik mandiri' },
+      { label: 'Dikenali Kembali', value: `${netRecognition}/5`, sublabel: `${recogHits} benar · ${falseAlarms} pengecoh` },
       { label: 'Skor Efektif', value: `${best}/5`, tone: best >= 4 ? 'green' : 'amber' },
     ],
-    interpretation: `Mengingat ${best} dari 5 kata (${freeHits} ingatan bebas) setelah 3 soal pengalih perhatian. Bukan instrumen Mini-Cog dan bukan diagnosis.`,
-    shareableSummary: `BantuSehat · Memori 5 Kata: Bebas ${freeHits}/5, Rekognisi ${recogHits}/5 (Pengecoh ${falseAlarms})`,
+    interpretation: `Anda mengingat ${best} dari 5 kata (${freeHits} diingat sendiri) setelah 3 soal pengalih. Ini bukan tes Mini-Cog dan bukan diagnosis.`,
+    shareableSummary: `BantuSehat · Ingat 5 kata: diingat sendiri ${freeHits}/5, dikenali ${recogHits}/5 (pengecoh dipilih ${falseAlarms})`,
   };
 }
 
@@ -70,8 +70,8 @@ export function trailResultView(
 ): CognitiveResultView {
   return {
     title: tmtIsPartB
-      ? 'Ringkasan TMT-B Spasial (16 Titik)'
-      : 'Ringkasan TMT-A Spasial (15 Titik)',
+      ? 'Hasil Tes Sambung Titik B (16 Titik)'
+      : 'Hasil Tes Sambung Titik A (15 Titik)',
     status: tmtNormal ? 'normal' : 'monitor',
     reliability: rel,
     reliabilityNote: `Jeda terlama: ${(maxH / 1000).toFixed(1)} dtk`,
@@ -83,32 +83,32 @@ export function trailResultView(
       },
       { label: 'Salah Ketuk', value: `${tmtErrors}`, tone: tmtErrors === 0 ? 'green' : 'amber' },
       ...(ratioBA != null
-        ? [{ label: 'Rasio TMT-B/A', value: `${ratioBA}×`, sublabel: 'Fleksibilitas eksekutif' }]
+        ? [{ label: 'Rasio Titik B/A (TMT)', value: `${ratioBA}×`, sublabel: 'Kelincahan berpikir' }]
         : []),
     ],
-    interpretation: `${tmtIsPartB ? 'TMT-B (16 titik bergantian)' : 'TMT-A (15 titik berurutan)'} selesai dalam ${(elapsedMs / 1000).toFixed(1)} detik dengan ${tmtErrors} salah ketuk. Pemantauan non-diagnostik.`,
-    shareableSummary: `BantuSehat · ${tmtIsPartB ? 'TMT-B' : 'TMT-A'} Spasial: ${(elapsedMs / 1000).toFixed(1)} dtk, ${tmtErrors} error`,
+    interpretation: `${tmtIsPartB ? 'Sambung titik B (16 titik bergantian)' : 'Sambung titik A (15 titik berurutan)'} selesai dalam ${(elapsedMs / 1000).toFixed(1)} detik dengan ${tmtErrors} salah ketuk. Ini pemantauan, bukan diagnosis.`,
+    shareableSummary: `BantuSehat · ${tmtIsPartB ? 'TMT-B' : 'TMT-A'} (sambung titik): ${(elapsedMs / 1000).toFixed(1)} dtk, ${tmtErrors} salah ketuk`,
   };
 }
 
 export function stroopResultView(summary: StroopSummary, maxBar: number): CognitiveResultView {
   return {
-    title: 'Ringkasan Tes Stroop (24 Trial)',
+    title: 'Hasil Tes Warna & Kata (Stroop)',
     status: summary.accuracyPct >= 75 ? 'normal' : 'monitor',
     reliability: summary.reliabilityGrade,
-    reliabilityNote: `Akurasi ${summary.accuracyPct}% (8 Netral · 8 Kongruen · 8 Inkongruen)`,
+    reliabilityNote: `Akurasi ${summary.accuracyPct}% (8 netral · 8 cocok · 8 berbeda)`,
     metrics: [
       {
-        label: 'Biaya Interferensi',
+        label: 'Selisih Waktu (Interferensi)',
         value: `${summary.interferenceMs >= 0 ? '+' : ''}${summary.interferenceMs} ms`,
-        sublabel: 'Inkongruen − Kongruen',
+        sublabel: 'Saat berbeda − saat cocok',
       },
       { label: 'Akurasi', value: `${summary.accuracyPct}%` },
-      { label: 'Median Inkongruen', value: `${summary.incongruentMedianMs} ms` },
+      { label: 'Waktu Saat Berbeda (Median)', value: `${summary.incongruentMedianMs} ms` },
     ],
     chart: (
       <BarComparisonChart
-        title="Median Waktu Reaksi per Kondisi (ms)"
+        title="Waktu Reaksi Tengah per Jenis Soal (ms)"
         items={[
           {
             label: 'Netral (XXXX)',
@@ -118,14 +118,14 @@ export function stroopResultView(summary: StroopSummary, maxBar: number): Cognit
             colorClass: 'bg-sky-600',
           },
           {
-            label: 'Kongruen',
+            label: 'Cocok (Kongruen)',
             value: summary.congruentMedianMs,
             maxValue: maxBar,
             valueText: `${summary.congruentMedianMs} ms`,
             colorClass: 'bg-emerald-600',
           },
           {
-            label: 'Inkongruen',
+            label: 'Berbeda (Inkongruen)',
             value: summary.incongruentMedianMs,
             maxValue: maxBar,
             valueText: `${summary.incongruentMedianMs} ms`,
@@ -134,24 +134,24 @@ export function stroopResultView(summary: StroopSummary, maxBar: number): Cognit
         ]}
       />
     ),
-    interpretation: `Biaya interferensi Stroop sebesar ${summary.interferenceMs} ms dengan akurasi ${summary.accuracyPct}%. Pemantauan kontrol inhibisi non-diagnostik.`,
-    shareableSummary: `BantuSehat · Stroop 24-Trial: Interferensi ${summary.interferenceMs} ms, Akurasi ${summary.accuracyPct}%`,
+    interpretation: `Saat warna dan kata berbeda, Anda butuh tambahan waktu ${summary.interferenceMs} ms dengan akurasi ${summary.accuracyPct}%. Ini menggambarkan kemampuan menahan reaksi spontan, bukan diagnosis.`,
+    shareableSummary: `BantuSehat · Tes warna & kata (Stroop): selisih waktu ${summary.interferenceMs} ms, ketepatan ${summary.accuracyPct}%`,
   };
 }
 
 export function digitSpanResultView(fwd: number, bwd: number, pts: number): CognitiveResultView {
   return {
-    title: 'Ringkasan Tugas Rentang Digit',
+    title: 'Hasil Tes Ingat Angka',
     status: fwd >= 5 && bwd >= 3 ? 'normal' : 'monitor',
     reliability: 'high',
-    reliabilityNote: 'Protokol 2 percobaan/panjang (stop 2/2 gagal)',
+    reliabilityNote: '2 kali coba per jumlah angka (berhenti bila keduanya salah)',
     metrics: [
-      { label: 'Span Maju', value: `${fwd} digit`, sublabel: 'Memori jangka pendek' },
-      { label: 'Span Mundur', value: `${bwd} digit`, sublabel: 'Memori kerja' },
+      { label: 'Angka Maju', value: `${fwd} digit`, sublabel: 'Ingatan jangka pendek' },
+      { label: 'Angka Mundur', value: `${bwd} digit`, sublabel: 'Ingatan kerja' },
       { label: 'Total Poin', value: `${pts}` },
     ],
-    interpretation: `Rentang maksimum maju ${fwd} digit dan mundur ${bwd} digit (${pts} percobaan tepat). Pemantauan memori kerja non-diagnostik.`,
-    shareableSummary: `BantuSehat · Digit Span: Maju ${fwd}, Mundur ${bwd} (${pts} poin)`,
+    interpretation: `Anda bisa mengingat hingga ${fwd} angka maju dan ${bwd} angka mundur (${pts} percobaan benar). Ini memantau ingatan kerja, bukan diagnosis.`,
+    shareableSummary: `BantuSehat · Ingat angka (Digit Span): maju ${fwd}, mundur ${bwd} (${pts} poin)`,
   };
 }
 
@@ -163,18 +163,18 @@ export function sdmtResultView(
   maxSeg: number,
 ): CognitiveResultView {
   return {
-    title: 'Ringkasan SDMT (9 Simbol · 90 Detik)',
+    title: 'Hasil Tes Cocokkan Simbol (90 Detik)',
     status: correct >= 35 && acc >= 75 ? 'normal' : 'monitor',
     reliability: rel,
-    reliabilityNote: `Akurasi ${acc}% (${correct}/${attempts} dalam 90 dtk)`,
+    reliabilityNote: `Akurasi ${acc}% (${correct}/${attempts} dalam 90 detik)`,
     metrics: [
       { label: 'Skor Benar', value: `${correct}`, sublabel: '90 detik' },
       { label: 'Akurasi', value: `${acc}%` },
-      { label: 'Laju/Menit', value: `${Math.round((correct * 60) / 90)}/mnt` },
+      { label: 'Kecepatan/Menit', value: `${Math.round((correct * 60) / 90)}/mnt` },
     ],
     chart: (
       <BarComparisonChart
-        title="Kecepatan Pemrosesan per 30 Detik"
+        title="Kecepatan Berpikir per 30 Detik"
         items={[
           {
             label: '0–30 detik',
@@ -200,8 +200,8 @@ export function sdmtResultView(
         ]}
       />
     ),
-    interpretation: `Berhasil mencocokkan ${correct} simbol benar dalam 90 detik (akurasi ${acc}%).`,
-    shareableSummary: `BantuSehat · SDMT 90s: ${correct} benar (akurasi ${acc}%)`,
+    interpretation: `Anda mencocokkan ${correct} simbol benar dalam 90 detik (ketepatan ${acc}%).`,
+    shareableSummary: `BantuSehat · Cocokkan simbol (SDMT 90 detik): ${correct} benar (ketepatan ${acc}%)`,
   };
 }
 
@@ -211,24 +211,24 @@ export function clockResultView(
   rel: ReliabilityGrade,
 ): CognitiveResultView {
   return {
-    title: 'Ringkasan Digital Clock Drawing',
+    title: 'Hasil Tes Menggambar Jam',
     status: rubricScore >= 4 && kin.quadrantCoverage >= 4 ? 'normal' : 'monitor',
     reliability: rel,
-    reliabilityNote: `Rubrik Shulman terverifikasi mandiri: ${rubricScore}/5`,
+    reliabilityNote: `Nilai Shulman (dinilai sendiri): ${rubricScore}/5`,
     metrics: [
-      { label: 'Rubrik Shulman', value: `${rubricScore}/5` },
+      { label: 'Nilai Gambar (Shulman)', value: `${rubricScore}/5` },
       {
-        label: 'Sirkularitas',
+        label: 'Kebulatan',
         value: `${Math.round(kin.contourCircularity * 100)}%`,
-        sublabel: 'Kontur lingkaran',
+        sublabel: 'Bentuk lingkaran',
       },
       {
-        label: 'Kuadran Terisi',
+        label: 'Bagian Jam Terisi',
         value: `${kin.quadrantCoverage}/4`,
         sublabel: `${kin.strokeCount} goresan`,
       },
     ],
-    interpretation: `Menggambar jam pukul 11:10 dengan ${kin.strokeCount} goresan dalam ${(kin.completionMs / 1000).toFixed(1)} detik (Rubrik ${rubricScore}/5, kuadran ${kin.quadrantCoverage}/4).`,
-    shareableSummary: `BantuSehat · Digital Clock Drawing: Rubrik ${rubricScore}/5, Sirkularitas ${Math.round(kin.contourCircularity * 100)}%`,
+    interpretation: `Menggambar jam pukul 11:10 dengan ${kin.strokeCount} goresan dalam ${(kin.completionMs / 1000).toFixed(1)} detik (nilai ${rubricScore}/5, bagian terisi ${kin.quadrantCoverage}/4).`,
+    shareableSummary: `BantuSehat · Menggambar jam: nilai ${rubricScore}/5, kebulatan ${Math.round(kin.contourCircularity * 100)}%`,
   };
 }

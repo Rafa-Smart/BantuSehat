@@ -1,0 +1,13 @@
+{
+  "description": "sampel 301,300",
+  "input": {
+    "samples": [
+      301,
+      300
+    ]
+  },
+  "expected": {
+    "median": 301,
+    "iqr": 0
+  }
+}

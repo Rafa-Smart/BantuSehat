@@ -5,6 +5,8 @@
 
 import 'dart:math' as math;
 
+import 'seeded_random.dart';
+
 const contrastLogCsLevels = <double>[
   0.00,
   0.15,
@@ -50,7 +52,7 @@ int contrastGrayChannel(double logCs) {
 
 /// Generates 6 deterministic forced-choice Sloan letter options including [target].
 List<String> buildContrastLetterChoices(String target, int seed) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final pool = sloanContrastLetters.where((c) => c != target).toList()
     ..shuffle(rng);
   final choices = <String>[target, ...pool.take(5)]..shuffle(rng);
@@ -229,7 +231,7 @@ const jaegerPassages = <int, JaegerPassage>{
 };
 
 List<String> buildJaegerChoices(JaegerPassage passage, int seed) {
-  final rnd = math.Random(seed);
+  final rnd = Mulberry32(seed);
   final out = List<String>.from(passage.options);
   if (!out.contains(passage.keyword) && out.isNotEmpty) {
     out[0] = passage.keyword;
@@ -240,7 +242,7 @@ List<String> buildJaegerChoices(JaegerPassage passage, int seed) {
 
 double jaegerFontSizeDp(int jLevel, double pixelsPerMm) {
   final mm = jaegerHeightsMm[jLevel] ?? 1.0;
-  return (mm * pixelsPerMm * 1.4).clamp(6.0, 96.0);
+  return (mm * pixelsPerMm * 1.4).clamp(7.0, 96.0);
 }
 
 // ── Duochrome 3-Trial Consistency ───────────────────────────────────────────
@@ -309,7 +311,7 @@ class VisualFieldScheduleItem {
 }
 
 List<VisualFieldScheduleItem> buildVisualFieldSchedule(int seed) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final items = <VisualFieldScheduleItem>[];
   for (final q in VisionQuadrant.values) {
     for (final outer in const [false, true]) {
@@ -349,7 +351,9 @@ class VisualFieldSummary {
   final int totalStimuli;
   final Map<String, int> missedByQuadrant;
   final Map<String, double> seenRatioByQuadrant;
-  final int medianRtMs;
+
+  /// Null bila tidak ada stimulus yang terlihat (sama dengan web).
+  final int? medianRtMs;
   final int falsePositives;
   final int fixationLosses;
   final String reliabilityGrade;
@@ -412,8 +416,9 @@ VisualFieldSummary summarizeVisualField({
   }
 
   rts.sort();
-  final medianRt = rts.isEmpty
-      ? 0
+  // Median baku (rata-rata dua nilai tengah bila genap); null bila kosong.
+  final int? medianRt = rts.isEmpty
+      ? null
       : rts.length.isOdd
       ? rts[rts.length ~/ 2]
       : ((rts[rts.length ~/ 2 - 1] + rts[rts.length ~/ 2]) / 2).round();

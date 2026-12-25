@@ -238,11 +238,11 @@ export const SCENARIOS: Scenario[] = [
     setup: () => measurementFake.use({ listMeasurementRecords: async () => Promise.reject(new Error('offline')) }),
     play: async (d) => {
       await d.flushMount();
-      await d.click('Amsler Grid', 'tab Amsler');
+      await d.click('Garis Kisi (Amsler)', 'tab Amsler');
       await d.click('Baca Dekat (Jaeger)', 'tab Jaeger');
-      await d.click('Duokrom', 'tab duokrom');
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Sensitivitas Kontras', 'kembali ke kontras');
+      await d.click('Merah–Hijau (Duokrom)', 'tab duokrom');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Kontras Huruf', 'kembali ke kontras');
     },
   },
   {
@@ -299,14 +299,14 @@ export const SCENARIOS: Scenario[] = [
     name: 'Amsler: tandai sel, ghost overlay, simpan, ulang',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Amsler Grid', 'tab Amsler');
+      await d.click('Garis Kisi (Amsler)', 'tab Amsler');
       await d.cell('R3C4', 'tandai bergelombang');
-      await d.click('Bercak Hilang', 'kuas bercak');
+      await d.click('Ada Bagian Hilang', 'kuas bercak');
       await d.cell('R3C5', 'tandai bercak');
       await d.click('Buram/Mengecil', 'kuas buram');
       await d.cell('R3C6', 'tandai buram');
       await d.cell('R3C6', 'hapus tanda buram');
-      await d.click('Mode Inverted Gelap', 'mode gelap');
+      await d.click('Mode Latar Gelap', 'mode gelap');
       await d.click('Mode Putih', 'mode putih');
       await d.checkbox(0, 'kacamata dipakai');
       await d.checkbox(1, 'ghost dimatikan');
@@ -323,7 +323,7 @@ export const SCENARIOS: Scenario[] = [
     setup: () => measurementFake.use({ listMeasurementRecords: async () => [] }),
     play: async (d) => {
       await d.flushMount();
-      await d.click('Amsler Grid', 'tab Amsler tanpa ghost');
+      await d.click('Garis Kisi (Amsler)', 'tab Amsler tanpa ghost');
       measurementFake.use({ listMeasurementRecords: async () => [], ...failSave(new Error('gagal simpan Amsler')) });
       await saveAmsler(d, 'hasil Amsler normal dengan galat');
       measurementFake.reset();
@@ -342,7 +342,7 @@ export const SCENARIOS: Scenario[] = [
       }),
     play: async (d) => {
       await d.flushMount();
-      await d.click('Amsler Grid', 'tab Amsler');
+      await d.click('Garis Kisi (Amsler)', 'tab Amsler');
       await d.click('Mata Kiri', 'mata kiri');
     },
   },
@@ -389,7 +389,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'duokrom: konsisten sama jelas sampai hasil dan ulang',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Duokrom', 'tab duokrom');
+      await d.click('Merah–Hijau (Duokrom)', 'tab duokrom');
       await d.click('Sama Jelas', 'kanan sama jelas 1', 0);
       await d.click('Sama Jelas', 'kiri sama jelas 1', 1);
       await d.click('Sama Jelas', undefined, 0);
@@ -402,7 +402,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'duokrom: campuran, melewati 3 percobaan, dan simpan gagal',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Duokrom', 'tab duokrom');
+      await d.click('Merah–Hijau (Duokrom)', 'tab duokrom');
       await d.click('Merah Lebih Jelas', 'kanan merah', 0);
       await d.click('Hijau Lebih Jelas', 'kanan hijau', 0);
       await d.click('Merah Lebih Jelas', 'kanan merah lagi', 0);
@@ -418,7 +418,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'duokrom: satu percobaan per mata dan tanpa percobaan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Duokrom', 'tab duokrom');
+      await d.click('Merah–Hijau (Duokrom)', 'tab duokrom');
       await d.click('Simpan & Lihat Hasil', 'simpan tanpa percobaan');
       await d.click('Ulangi Tes', 'ulangi');
       await d.click('Hijau Lebih Jelas', 'kanan hijau', 0);
@@ -430,8 +430,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'lapang pandang: semua terlihat sampai hasil dan ulang',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Mulai Mata Kanan (20 Trial)', 'mulai mata kanan');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Kali)', 'mulai mata kanan');
       await d.advance(1500, 'trial pertama berjalan');
       await playVfEye(d, 'all');
       await d.rec.step('kanan selesai');
@@ -446,8 +446,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'lapang pandang: tidak ada respons dan simpan gagal',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Mulai Mata Kanan (20 Trial)');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Kali)');
       await playVfEye(d, 'none');
       await d.rec.step('kanan selesai tanpa respons');
       measurementFake.use(failSave(new Error('gagal simpan lapang pandang')));
@@ -462,8 +462,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'lapang pandang: tap berlebihan (false positive) dan tombol fiksasi',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Mulai Mata Kanan (20 Trial)');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Kali)');
       await playVfEye(d, 'wild');
       await d.rec.step('kanan selesai tap berlebihan');
       await d.clickStarting('Lanjut Mata Kiri');
@@ -475,12 +475,12 @@ export const SCENARIOS: Scenario[] = [
     name: 'lapang pandang: pindah tab saat berjalan lalu unmount',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Mulai Mata Kanan (20 Trial)', 'mulai');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Kali)', 'mulai');
       await d.advance(2500, 'berjalan 2,5 detik');
-      await d.click('Sensitivitas Kontras', 'pindah ke kontras');
+      await d.click('Kontras Huruf', 'pindah ke kontras');
       await d.advance(4000, 'timer tetap jalan');
-      await d.click('Lapang Pandang', 'kembali ke lapang pandang');
+      await d.click('Luas Pandangan', 'kembali ke lapang pandang');
       await d.advance(1000, 'unmount saat berjalan');
     },
   },
@@ -488,8 +488,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'lapang pandang: unmount saat mata kiri berjalan lalu jadwal dihabiskan',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lapang Pandang', 'tab lapang pandang');
-      await d.click('Mulai Mata Kanan (20 Trial)');
+      await d.click('Luas Pandangan', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Kali)');
       await playVfEye(d, 'all');
       await d.clickStarting('Lanjut Mata Kiri', 'mulai mata kiri');
       await d.advance(5000, 'mata kiri berjalan 5 detik');

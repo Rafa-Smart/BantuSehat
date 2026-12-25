@@ -29,10 +29,7 @@ class MedicalDisclaimerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HealtyAppBar(
-        title: const Text('Disclaimer Medis'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: HealtyAppBar(title: 'Disclaimer Medis'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
@@ -75,16 +72,16 @@ class MedicalDisclaimerScreen extends StatelessWidget {
               children: const [
                 LegalParagraph(
                   'HEALTY adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS) '
-                  'yang memanfaatkan model kecerdasan buatan untuk membantu skrining awal, stratifikasi triase, '
+                  'yang memanfaatkan kecerdasan buatan untuk membantu skrining awal, memilah tingkat kedaruratan, '
                   'dan edukasi kesehatan masyarakat.',
                 ),
                 LegalInfoCard(
                   title: 'Bukan Pengganti Diagnosis Dokter',
                   body:
-                      'Seluruh luaran teks chatbot, interpretasi normalisasi laboratorium LabScan, peta panas Grad-CAM '
-                      'DermaScan, dan evaluasi luka WoundScan BUKAN merupakan diagnosis medis definitif, prognosis resmi, '
-                      'atau instruksi terapi final. Seluruh analisis bersifat edukatif dan indikatif guna membantu tenaga '
-                      'medis di fasilitas kesehatan primer.',
+                      'Seluruh jawaban chatbot, hasil baca lab (LabScan), tanda area yang diperhatikan pada foto kulit '
+                      '(DermaScan), dan penilaian luka (WoundScan) BUKAN diagnosis medis yang pasti, prognosis resmi, '
+                      'atau instruksi pengobatan final. Seluruh hasil hanya bersifat edukasi dan perkiraan awal untuk '
+                      'membantu tenaga medis di fasilitas kesehatan tingkat pertama.',
                   icon: Icons.info_outline_rounded,
                   accent: AppColors.sky600,
                 ),
@@ -99,7 +96,7 @@ class MedicalDisclaimerScreen extends StatelessWidget {
                 ),
                 LegalInfoCard(
                   title: 'KMK No. HK.01.07/MENKES/1186/2022',
-                  body: 'Panduan Praktik Klinis Dokter di Faskes Tingkat Pertama (FKTP) digunakan sebagai basis bukti logika triase.',
+                  body: 'Panduan Praktik Klinis Dokter di Fasilitas Kesehatan Tingkat Pertama digunakan sebagai dasar logika pemilahan tingkat kedaruratan.',
                   icon: Icons.verified_outlined,
                   accent: AppColors.sky600,
                 ),

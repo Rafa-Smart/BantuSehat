@@ -19,18 +19,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('bukan plat Ishihara'), findsOneWidget);
-      await tester.tap(find.text('Mulai Skrining Warna'));
+      expect(find.textContaining('bukan buku Ishihara'), findsOneWidget);
+      await tester.tap(find.text('Mulai Tes Warna'));
       await tester.pumpAndSettle();
 
       for (var i = 1; i <= 12; i++) {
-        expect(find.text('Plat $i dari 12'), findsOneWidget);
+        expect(find.text('Gambar $i dari 12'), findsOneWidget);
         await tester.tap(find.text('Tidak terlihat'));
         await tester.pumpAndSettle();
       }
 
       expect(
-        find.text('Hasil Tugas Persepsi Warna (Eksploratif)'),
+        find.text('Hasil Tes Membedakan Warna (Tes Awal)'),
         findsOneWidget,
       );
       expect(find.textContaining('Tidak disimpan.'), findsWidgets);

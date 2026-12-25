@@ -13,6 +13,7 @@ import {
   summarizeBpSeries,
 } from '@/domain/services/blood-pressure-log';
 import { WorkspacePanel } from '../workspace/workspace-panel';
+import { BpHistory } from './health-log-history';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
@@ -83,8 +84,8 @@ export function BpLogScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="bloodPressure"
-      title="Log Tekanan Darah Rumahan"
-      description="Catat tensi pagi dan malam setelah istirahat 5 menit (ambang rumahan ≥135/85 mmHg, krisis ≥180/120)."
+      title="Catatan Tekanan Darah di Rumah"
+      description="Catat tensi pagi dan malam setelah istirahat 5 menit (batas di rumah ≥135/85 mmHg, kondisi darurat ≥180/120)."
       backLabel="Kembali"
     >
 
@@ -127,10 +128,10 @@ export function BpLogScreen() {
               ? 'Segera ke IGD jika ≥180/120 mmHg bertahan atau disertai nyeri dada, sesak, atau lemah separuh tubuh.'
               : 'Bawa catatan 7 hari ke Puskesmas atau dokter bila rata-rata ≥135/85 mmHg.'
           }
-          shareableSummary={`Log TD: ${submitted.sys}/${submitted.dia} mmHg (${cls.label})`}
+          shareableSummary={`Catatan Tensi: ${submitted.sys}/${submitted.dia} mmHg (${cls.label})`}
           chatHandoff={{
             instrumentTab: 'blood_pressure_log',
-            instrumentLabel: 'Log Tekanan Darah',
+            instrumentLabel: 'Catatan Tekanan Darah',
             summary: `Tekanan darah ${submitted.sys}/${submitted.dia} mmHg (${cls.label}).`,
             measurementId,
           }}
@@ -140,6 +141,7 @@ export function BpLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <BpHistory records={history} />
     </ClinicalDetailPage>
   );
 }

@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Hasil Skrining mandiri saya\"",
+  "input": {
+    "prefill": "Hasil Skrining mandiri saya"
+  },
+  "expected": {
+    "source": "Rujukan Skrining Mandiri Kemenkes"
+  }
+}

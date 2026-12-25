@@ -86,17 +86,17 @@ export function useColorVisionScreen() {
   const choices = activePlate ? buildColorDigitChoices(activePlate.digit, seed + answers.length * 19) : [];
 
   const missedAxes = score ? [
-    score.protanCorrect < score.protanTotal ? `Protan/Merah (${score.protanCorrect}/${score.protanTotal})` : null,
-    score.deutanCorrect < score.deutanTotal ? `Deutan/Hijau (${score.deutanCorrect}/${score.deutanTotal})` : null,
-    score.tritanCorrect < score.tritanTotal ? `Tritan/Biru-Kuning (${score.tritanCorrect}/${score.tritanTotal})` : null,
+    score.protanCorrect < score.protanTotal ? `Merah/Protan (${score.protanCorrect}/${score.protanTotal})` : null,
+    score.deutanCorrect < score.deutanTotal ? `Hijau/Deutan (${score.deutanCorrect}/${score.deutanTotal})` : null,
+    score.tritanCorrect < score.tritanTotal ? `Biru-Kuning/Tritan (${score.tritanCorrect}/${score.tritanTotal})` : null,
   ].filter(Boolean) as string[] : [];
 
   const dynamicStatus: IndicativeStatus | undefined = !score ? undefined : !score.controlPassed ? 'monitor' : score.outcome === 'no_indication' ? 'normal' : 'consult';
   const dynamicInterpretation = !score ? undefined : !score.controlPassed
-    ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru / night shift, lalu ulangi.'
+    ? 'Gambar kontrol belum terbaca dengan benar, jadi hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
     : score.outcome === 'no_indication'
-      ? `Seluruh sumbu persepsi warna uji (${score.testCorrect}/${score.testTotal} plat) terbaca konsisten (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}). Tetap gunakan pemeriksaan buku Ishihara/D-15 resmi bila diperlukan.`
-      : `Ditemukan kekeliruan pada sumbu: ${missedAxes.join(', ')}. Hasil layar bersifat indikatif non-diagnostik dan dipengaruhi profil warna layar; lakukan pemeriksaan Ishihara atau Farnsworth D-15 di dokter mata.`;
+      ? `Semua kelompok warna (${score.testCorrect}/${score.testTotal} gambar) terbaca dengan benar (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}). Bila perlu hasil resmi, tetap lakukan tes buta warna dengan buku Ishihara/D-15 di dokter mata.`
+      : `Ada jawaban yang keliru pada kelompok warna: ${missedAxes.join(', ')}. Hasil dari layar ini perkiraan awal, bukan diagnosis, dan dipengaruhi pengaturan warna layar. Lakukan tes buta warna resmi (Ishihara atau Farnsworth D-15) di dokter mata.`;
 
   return { plates, answers, seed, started, score, saving, saveError, history, stage, activePlate, choices, start, answer, persistScore, loadHistory, missedAxes, dynamicStatus, dynamicInterpretation, measurementId, setSaveError };
 }

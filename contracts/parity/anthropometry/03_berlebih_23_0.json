@@ -1,0 +1,17 @@
+{
+  "description": "berlebih 23,0",
+  "input": {
+    "weight_kg": 58.9,
+    "height_cm": 160,
+    "waist_cm": null,
+    "sex": null
+  },
+  "expected": {
+    "bmi": 23,
+    "category": "overweight",
+    "category_label": "Berat Badan Berlebih (23,0–24,9)",
+    "central_obesity": null,
+    "status": "monitor",
+    "summary": "Indeks berat badan (IMT) 23 kg/m² (Berat Badan Berlebih (23,0–24,9))."
+  }
+}

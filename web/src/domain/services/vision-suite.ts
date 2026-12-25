@@ -1,3 +1,4 @@
+import { createMulberry32 } from './seeded-random';
 export const CONTRAST_LOG_CS_LEVELS = [
   0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 1.95,
 ] as const;
@@ -21,16 +22,6 @@ export function contrastGrayChannel(logCs: number): number {
   return Math.min(254, Math.max(0, Math.round(255 * srgb)));
 }
 
-function createMulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function buildContrastLetterChoices(target: string, seed: number): string[] {
   const rnd = createMulberry32(seed);
@@ -372,13 +363,15 @@ export function summarizeVisualField(
       tot > 0 ? Number(((tot - missedByQuadrant[q]) / tot).toFixed(2)) : 1;
   }
 
+  // Median baku (rata-rata dua nilai tengah bila genap); null bila tidak ada respons.
   rts.sort((a, b) => a - b);
-  let medianRtMs: number | null = null;
-  if (rts.length > 0) {
-    const mid = Math.floor(rts.length / 2);
-    const val = rts[mid];
-    if (val !== undefined) medianRtMs = val;
-  }
+  const mid = Math.floor(rts.length / 2);
+  const medianRtMs =
+    rts.length === 0
+      ? null
+      : rts.length % 2 === 1
+        ? (rts[mid] ?? null)
+        : Math.round(((rts[mid - 1] ?? 0) + (rts[mid] ?? 0)) / 2);
 
   const reliabilityGrade: VisualFieldSummary['reliabilityGrade'] =
     falsePositives <= 1 && fixationLosses === 0

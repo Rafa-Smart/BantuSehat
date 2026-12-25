@@ -14,15 +14,15 @@ describe('CognitiveScreeningScreen', () => {
   it('renders non-diagnostic disclaimer, demographic context, and all 8 cognitive tasks', () => {
     const html = renderToString(<CognitiveScreeningScreen />);
     expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
-    expect(html).toContain('Latihan &amp; Pemantauan Kognitif (Non-Diagnostik)');
-    expect(html).toContain('Bukan instrumen Mini-Cog');
-    expect(html).toContain('Mulai Tugas Reaksi');
-    expect(html).toContain('Memori 5 Kata');
-    expect(html).toContain('TMT-A (15)');
-    expect(html).toContain('TMT-B (16)');
-    expect(html).toContain('Stroop (24)');
-    expect(html).toContain('Digit Span');
-    expect(html).toContain('SDMT (90s)');
-    expect(html).toContain('Gambar Jam');
+    expect(html).toContain('Latihan Daya Ingat &amp; Berpikir (Bukan Diagnosis)');
+    expect(html).toContain('Bukan tes Mini-Cog');
+    expect(html).toContain('Mulai Tes Reaksi');
+    expect(html).toContain('Ingat 5 Kata');
+    expect(html).toContain('Sambung Titik A');
+    expect(html).toContain('Sambung Titik B');
+    expect(html).toContain('Warna &amp; Kata');
+    expect(html).toContain('Ingat Angka');
+    expect(html).toContain('Cocokkan Simbol');
+    expect(html).toContain('Menggambar Jam');
   });
 });

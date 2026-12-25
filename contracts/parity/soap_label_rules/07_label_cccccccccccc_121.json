@@ -1,0 +1,11 @@
+{
+  "description": "label \"cccccccccccc…(121)\"",
+  "input": {
+    "value": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "expected": {
+    "normalized": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "group_error": "Nama grup maksimal 80 karakter.",
+    "title_error": "Judul catatan maksimal 120 karakter."
+  }
+}

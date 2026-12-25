@@ -1,0 +1,15 @@
+{
+  "description": "merah tanpa instruksi darurat ditolak",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "red",
+    "is_emergency": true,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": []
+  },
+  "expected": {
+    "error": "Status triase chatbot tidak konsisten."
+  }
+}

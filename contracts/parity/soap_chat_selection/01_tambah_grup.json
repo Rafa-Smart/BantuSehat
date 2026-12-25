@@ -1,0 +1,16 @@
+{
+  "description": "tambah grup",
+  "input": {
+    "kind": "group",
+    "current": [
+      "g1"
+    ],
+    "id": "g2"
+  },
+  "expected": {
+    "result": [
+      "g1",
+      "g2"
+    ]
+  }
+}

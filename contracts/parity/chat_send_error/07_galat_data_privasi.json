@@ -1,0 +1,9 @@
+{
+  "description": "galat \"Data privasi\"",
+  "input": {
+    "message": "Data privasi"
+  },
+  "expected": {
+    "text": "Anda perlu menyetujui kebijakan privasi sebelum memakai fitur kesehatan. Buka halaman /consent untuk memberi persetujuan pengolahan data kesehatan Anda."
+  }
+}

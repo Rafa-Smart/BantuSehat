@@ -956,33 +956,11 @@ class _ReminderScreenState extends State<ReminderScreen>
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: HealtyAppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              leading: IconButton(
-                tooltip: 'Kembali',
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.navy800,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              title: Semantics(
-                header: true,
-                child: Text(
-                  'Jadwal & Pengingat',
-                  style: AppTypography.headlineMedium.copyWith(
-                    color: AppColors.navy800,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              title: 'Jadwal & Pengingat',
               actions: [
                 IconButton(
                   tooltip: 'Unduh jadwal (.ics)',
-                  icon: const Icon(
-                    Icons.event_available_outlined,
-                    color: AppColors.navy800,
-                  ),
+                  icon: const Icon(Icons.event_available_outlined),
                   onPressed: _exportCalendar,
                 ),
                 IconButton(
@@ -997,10 +975,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                             child: SkeletonAction(),
                           ),
                         )
-                      : const Icon(
-                          Icons.sync_rounded,
-                          color: AppColors.navy800,
-                        ),
+                      : const Icon(Icons.sync_rounded),
                   onPressed: widget.appState.isSyncingReminders
                       ? null
                       : () async {

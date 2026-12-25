@@ -18,7 +18,7 @@ export function TinnitusPitchSection({ tinnitusPitchHz, setTinnitusPitchHz, tinn
   return (
     <div className="space-y-2">
       <p className="text-xs font-bold text-navy-800">
-        1. Fine Pitch Matching Logaritmik: {tinnitusPitchHz} Hz
+        1. Cocokkan Nada Dengingan: {tinnitusPitchHz} Hz
       </p>
       <input
         type="range"

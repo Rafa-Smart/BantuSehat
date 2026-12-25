@@ -1,0 +1,16 @@
+{
+  "description": "konteks gula tak dikenal",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "lain",
+      "glucose_mg_dl": 100
+    }
+  },
+  "expected": {
+    "headline": "Hasil pengukuran mandiri",
+    "meaning": "Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.",
+    "next_step": "Bawa riwayat ini saat konsultasi dengan dokter."
+  }
+}

@@ -341,35 +341,9 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: HealtyAppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.textMain,
-          tooltip: 'Kembali',
-          onPressed: _onPreviousQuestion,
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.moduleTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.titleLarge.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'Pertanyaan ke-$_questionIndex',
-              style: AppTypography.caption.copyWith(
-                color: AppColors.sky600,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
+        title: widget.moduleTitle,
+        subtitle: 'Pertanyaan ke-$_questionIndex',
+        onBack: _onPreviousQuestion,
         actions: [
           IconButton(
             icon: const Icon(Icons.close_rounded, size: 22),
@@ -550,7 +524,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 if (q.hasPlainRewrite) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Istilah medis: ${q.textDoctorStyle}',
+                    'Istilah dokter: ${q.textDoctorStyle}',
                     style: const TextStyle(
                       fontSize: 12,
                       height: 1.4,

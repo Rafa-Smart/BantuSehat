@@ -1,0 +1,48 @@
+{
+  "description": "lab normal dipangkas",
+  "input": {
+    "items": [
+      {
+        "test_name": " Hemoglobin ",
+        "loinc_code": " 718-7 ",
+        "extracted_value": 12,
+        "unit": " g/dL ",
+        "status": "normal",
+        "is_panic": false,
+        "ref_min": 12,
+        "ref_max": 15.5
+      }
+    ],
+    "total_tests": 1,
+    "abnormal_count": 0,
+    "panic_count": 0,
+    "has_panic_alert": false,
+    "clinical_summary": "  Hasil dalam batas normal.  ",
+    "record_ids": [
+      "lab-1"
+    ],
+    "citations": []
+  },
+  "expected": {
+    "record_id": "lab-1",
+    "summary": "Hasil dalam batas normal.",
+    "has_panic": false,
+    "panic_alerts": [],
+    "cited_guidelines": [],
+    "citation_count": 0,
+    "reported_percentages": [],
+    "biomarkers": [
+      {
+        "name": "Hemoglobin",
+        "code": "718-7",
+        "value": 12,
+        "unit": "g/dL",
+        "status": "normal",
+        "ref_low": 12,
+        "ref_high": 15.5,
+        "description": null,
+        "reference_source": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Pedoman Kemenkes\"",
+  "input": {
+    "prefill": "Pedoman Kemenkes"
+  },
+  "expected": {
+    "source": "Rujukan Skrining Mandiri Kemenkes"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "description": "jawaban all",
+  "input": {
+    "seed": 42,
+    "answers": "all"
+  },
+  "expected": {
+    "testCorrect": 10,
+    "testTotal": 10,
+    "controlPassed": true,
+    "controlCorrect": 2,
+    "controlTotal": 2,
+    "protanCorrect": 4,
+    "protanTotal": 4,
+    "deutanCorrect": 4,
+    "deutanTotal": 4,
+    "tritanCorrect": 2,
+    "tritanTotal": 2,
+    "outcome": "no_indication",
+    "platesTotal": 12,
+    "platesCorrect": 12
+  }
+}

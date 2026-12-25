@@ -1,0 +1,14 @@
+{
+  "description": "krisis dari diastolik",
+  "input": {
+    "systolic": 150,
+    "diastolic": 120
+  },
+  "expected": {
+    "band": "crisis",
+    "status": "consult",
+    "is_crisis": true,
+    "label": "Sangat Tinggi, Darurat (≥180/120)",
+    "summary": "Tekanan darah Anda sangat tinggi (krisis hipertensi). Ukur ulang 5 menit lagi dalam keadaan tenang. Bila ada nyeri dada, sesak napas, sakit kepala hebat, atau satu sisi tubuh terasa lemah, segera ke IGD."
+  }
+}

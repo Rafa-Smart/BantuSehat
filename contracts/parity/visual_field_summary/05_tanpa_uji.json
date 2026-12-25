@@ -1,0 +1,28 @@
+{
+  "description": "tanpa uji",
+  "input": {
+    "trials": [],
+    "fp": 0,
+    "fix": 2
+  },
+  "expected": {
+    "totalTrials": 0,
+    "missedCount": 0,
+    "missedByQuadrant": {
+      "upper_left": 0,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 0
+    },
+    "seenRatioByQuadrant": {
+      "upper_left": 1,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 1
+    },
+    "medianRtMs": null,
+    "falsePositives": 0,
+    "fixationLosses": 2,
+    "reliabilityGrade": "low"
+  }
+}

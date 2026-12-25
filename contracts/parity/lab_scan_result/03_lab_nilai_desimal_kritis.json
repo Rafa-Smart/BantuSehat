@@ -1,0 +1,50 @@
+{
+  "description": "lab nilai desimal kritis",
+  "input": {
+    "items": [
+      {
+        "test_name": "Kalium",
+        "loinc_code": "2823-3",
+        "extracted_value": 7.25,
+        "unit": "mmol/L",
+        "status": "PANIC",
+        "is_panic": true,
+        "ref_min": 3.5,
+        "ref_max": 5.1
+      }
+    ],
+    "total_tests": 1,
+    "abnormal_count": 1,
+    "panic_count": 1,
+    "has_panic_alert": true,
+    "clinical_summary": "  Hasil dalam batas normal.  ",
+    "record_ids": [
+      "lab-1"
+    ],
+    "citations": []
+  },
+  "expected": {
+    "record_id": "lab-1",
+    "summary": "Hasil dalam batas normal.",
+    "has_panic": true,
+    "panic_alerts": [
+      "Kalium: 7.25 mmol/L"
+    ],
+    "cited_guidelines": [],
+    "citation_count": 0,
+    "reported_percentages": [],
+    "biomarkers": [
+      {
+        "name": "Kalium",
+        "code": "2823-3",
+        "value": 7.25,
+        "unit": "mmol/L",
+        "status": "panic",
+        "ref_low": 3.5,
+        "ref_high": 5.1,
+        "description": null,
+        "reference_source": null
+      }
+    ]
+  }
+}

@@ -67,7 +67,7 @@ describe('DermaResultsView Component', () => {
     const html = renderToString(<DermaResultsView result={dummyResult} />);
 
     expect(html).toContain('PERLU PENILAIAN SEGERA');
-    expect(html).toContain('Sinyal model ini perlu segera ditinjau tenaga kesehatan');
+    expect(html).toContain('Hasil pemindaian ini perlu segera ditinjau tenaga kesehatan');
     expect(html).toContain('Cari fasilitas kesehatan');
   });
 

@@ -1,0 +1,21 @@
+{
+  "description": "pembulatan setengah ke atas",
+  "input": {
+    "readings": [
+      {
+        "systolic": 130,
+        "diastolic": 85
+      },
+      {
+        "systolic": 131,
+        "diastolic": 86
+      }
+    ]
+  },
+  "expected": {
+    "count": 2,
+    "avg_systolic": 131,
+    "avg_diastolic": 86,
+    "band": "hypertension_home"
+  }
+}

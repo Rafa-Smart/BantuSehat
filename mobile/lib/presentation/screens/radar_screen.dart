@@ -622,7 +622,7 @@ class _RadarScreenState extends State<RadarScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'IGD 24 JAM TERDEKAT (KODE MERAH)',
+                  'IGD 24 JAM TERDEKAT (GAWAT DARURAT)',
                   style: AppTypography.eyebrow.copyWith(
                     color: AppColors.rose500,
                     fontWeight: FontWeight.w800,

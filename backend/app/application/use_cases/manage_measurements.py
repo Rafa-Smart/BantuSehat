@@ -387,5 +387,5 @@ class ManageMeasurementsUseCase:
                 }
         return {
             "summaries": list(latest_by_instrument.values()),
-            "disclaimer": "Ringkasan pengukuran mandiri bersifat indikatif/non-diagnostik dan hanya untuk konteks percakapan atau rujukan.",
+            "disclaimer": "Ringkasan pengukuran mandiri bersifat sebagai perkiraan awal/non-diagnostik dan hanya untuk konteks percakapan atau rujukan.",
         }

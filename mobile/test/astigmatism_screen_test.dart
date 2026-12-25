@@ -20,12 +20,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Astigmatic Clock Dial'), findsOneWidget);
+      expect(find.text('Pola Garis Memancar'), findsOneWidget);
       await tester.tap(find.text('Mulai Tes Mata Kanan'));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)'),
+        find.text('Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)'),
         findsOneWidget,
       );
       await tester.tap(find.text('Ada garis lebih gelap'));
@@ -37,20 +37,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Langkah 2/2 · Tutup Mata Kanan (Uji Mata Kiri)'),
+        find.text('Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Lihat Hasil Indikatif'));
+      await tester.tap(find.text('Lihat Hasil'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hasil Tugas Persepsi Garis Radial'), findsOneWidget);
-      expect(find.textContaining('Pemeriksaan refraksi'), findsWidgets);
+      expect(find.text('Hasil Tes Pola Garis'), findsOneWidget);
+      expect(find.textContaining('ukuran kacamata (refraksi)'), findsWidgets);
       expect(
-        find.textContaining('Mata kanan: garis jam 3 ditandai lebih tegas'),
+        find.textContaining('Mata kanan: garis jam 3 tampak lebih tegas'),
         findsOneWidget,
       );
       expect(
-        find.textContaining('Mata kiri: tidak ada garis dominan yang ditandai'),
+        find.textContaining('Mata kiri: semua garis tampak sama tegas'),
         findsOneWidget,
       );
     },

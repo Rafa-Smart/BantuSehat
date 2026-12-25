@@ -106,11 +106,7 @@ class _ImageFocusScreenState extends State<ImageFocusScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: HealtyAppBar(
-        title: Text(_title),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-      ),
+      appBar: HealtyAppBar(title: _title, tone: HeaderTone.dark),
       body: SafeArea(
         child: Column(
           children: [

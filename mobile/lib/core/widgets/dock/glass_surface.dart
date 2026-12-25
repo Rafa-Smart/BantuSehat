@@ -1,10 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import 'dock_style.dart';
 
-/// Permukaan kaca: blur latar belakang, isi semi-transparan, dan bayangan lembut.
+/// Permukaan dock: isian gelap pekat, garis tepi, dan bayangan lembut.
 /// Bayangan ditaruh di luar [ClipRRect] agar tidak terpotong.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
@@ -42,11 +40,10 @@ class GlassSurface extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: DockStyle.blurSigma,
-            sigmaY: DockStyle.blurSigma,
-          ),
+        // Tanpa BackdropFilter: blur sigma 24 dihitung ulang tiap frame saat
+        // konten di-scroll di bawah dock (mahal di HP kelas bawah), padahal isian
+        // dock sudah hampir buram sehingga blur nyaris tak terlihat.
+        child: RepaintBoundary(
           child: Container(
             constraints: constraintsWidth == null
                 ? null

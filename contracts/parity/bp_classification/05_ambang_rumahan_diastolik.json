@@ -1,0 +1,14 @@
+{
+  "description": "ambang rumahan diastolik",
+  "input": {
+    "systolic": 120,
+    "diastolic": 85
+  },
+  "expected": {
+    "band": "hypertension_home",
+    "status": "consult",
+    "is_crisis": false,
+    "label": "Tekanan Darah Tinggi (≥135/85)",
+    "summary": "Rata-rata tekanan darah Anda di rumah melewati batas normal (≥135/85 mmHg, setara ≥140/90 bila diukur di klinik). Ukur 2× sehari selama 7 hari, lalu bawa catatannya ke dokter."
+  }
+}

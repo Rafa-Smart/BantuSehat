@@ -1,0 +1,15 @@
+{
+  "description": "J14 seed 5",
+  "input": {
+    "seed": 5,
+    "level": 14
+  },
+  "expected": {
+    "choices": [
+      "pantai barat",
+      "kebun teh",
+      "pasar pagi",
+      "hutan pinus"
+    ]
+  }
+}

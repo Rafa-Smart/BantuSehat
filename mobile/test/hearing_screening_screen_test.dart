@@ -30,14 +30,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('bukan dB HL'), findsOneWidget);
-      expect(find.text('Uji Stereo Telinga Kanan (1000 Hz)'), findsOneWidget);
+      expect(find.text('Cek Suara Telinga Kanan (1000 Hz)'), findsOneWidget);
 
       await tester.tap(find.text('Terdengar di Kanan'));
       await tester.tap(find.text('Saya memakai earphone/headphone kiri & kanan dengan benar'));
-      await tester.tap(find.text('Saya berada di ruangan yang relatif tenang'));
+      await tester.tap(find.text('Saya berada di ruangan yang cukup tenang'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Mulai Skrining Telinga Kanan'));
+      await tester.tap(find.text('Mulai Tes Telinga Kanan'));
       await tester.pumpAndSettle();
 
       expect(find.text('Langkah 1/2 · Telinga Kanan'), findsOneWidget);
@@ -50,20 +50,20 @@ void main() {
         guard++;
       }
 
-      expect(find.text('Hasil Indikatif Skrining Pendengaran'), findsOneWidget);
-      expect(find.text('Kurva Ambang Relatif'), findsOneWidget);
+      expect(find.text('Hasil Tes Nada Pendengaran (Perkiraan Awal)'), findsOneWidget);
+      expect(find.text('Batas Dengar per Nada (Perkiraan)'), findsOneWidget);
       expect(calls, contains('stopTone'));
 
       // Switch to Digits-in-Noise tab
-      await tester.tap(find.text('Digits-in-Noise'));
+      await tester.tap(find.text('Angka dalam Bising'));
       await tester.pumpAndSettle();
-      expect(find.text('Tes Digits-in-Noise (DIN) Bahasa Indonesia'), findsOneWidget);
-      expect(find.text('Mulai Tes Digits-in-Noise (12 Triplet)'), findsOneWidget);
+      expect(find.text('Tes Angka dalam Bising (Digits-in-Noise)'), findsOneWidget);
+      expect(find.text('Mulai Tes Angka dalam Bising (12 Set)'), findsOneWidget);
 
       // Switch to Tinnitus THI-25 tab
-      await tester.tap(find.text('Tinnitus THI-25'));
+      await tester.tap(find.text('Telinga Berdenging'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Kuesioner THI-25'), findsOneWidget);
+      expect(find.textContaining('Kuesioner Dampak (THI-25)'), findsOneWidget);
     },
   );
 }

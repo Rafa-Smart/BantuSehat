@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/data/datasources/medical_remote_datasource.dart';
+import 'package:healty_mobile/data/mappers/radar_nearby_mapper.dart';
 import 'package:healty_mobile/data/repositories/radar_repository_impl.dart';
 
 class _RadarDatasource extends MedicalRemoteDataSource {
@@ -87,16 +88,19 @@ void main() {
   );
 
   test(
-    'Radar rejects invalid facility rows instead of silently hiding them',
+    'Radar hides invalid facility rows and says so instead of failing the list',
     () async {
       final repository = RadarRepositoryImpl(
         _RadarDatasource(response(facilities: [facility()..remove('address')])),
       );
 
-      await expectLater(
-        repository.getNearbyFacilities(latitude: -6.2, longitude: 106.8),
-        throwsFormatException,
+      final result = await repository.getNearbyFacilities(
+        latitude: -6.2,
+        longitude: 106.8,
       );
+
+      expect(result.facilities, isEmpty);
+      expect(result.dataWarnings, contains(hiddenFacilitiesWarning));
     },
   );
 

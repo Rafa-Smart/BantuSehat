@@ -16,11 +16,9 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/visual_acuity_staircase.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
-import '../widgets/screening_charts.dart';
+import '../widgets/visual_acuity/visual_acuity_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -142,7 +140,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final ok = dir == _currentDirection;
     if (!ok) {
       setState(() {
-        _practiceFeedback = 'Belum tepat — lihat arah bukaan simbol lalu tekan panah yang sama.';
+        _practiceFeedback = 'Belum tepat. Lihat arah bukaan huruf, lalu tekan panah yang sama.';
       });
       return;
     }
@@ -273,13 +271,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Tes Ketajaman Mata',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.visualAcuity)],
-        title: Text(
-          'Ketajaman Penglihatan',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: Container(
         color: AppColors.canvasBg,
@@ -317,12 +310,12 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'TUMBLING E & LANDOLT C · ADAPTIVE STAIRCASE',
+                'HURUF E & C · UKURAN MENYESUAIKAN JAWABAN',
                 style: AppTypography.eyebrow,
               ),
               const SizedBox(height: 4),
               Text(
-                'Persiapan Pengukuran (Jarak 2 Meter)',
+                'Persiapan Tes (Jarak 2 Meter)',
                 style: AppTypography.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -336,10 +329,10 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               ),
               const _PrepBullet(
                 icon: Icons.visibility_off_outlined,
-                text: 'Uji mata kanan dan kiri bergantian; tutup mata lain tanpa menekannya.',
+                text: 'Tes mata kanan dan kiri bergantian; tutup mata lainnya tanpa menekan kelopak.',
               ),
               const SizedBox(height: 12),
-              Text('Pilihan Optotype', style: AppTypography.titleMedium),
+              Text('Pilih Bentuk Huruf', style: AppTypography.titleMedium),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -361,9 +354,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _crowdingBars,
                 onChanged: (v) => setState(() => _crowdingBars = v),
-                title: const Text('Aktifkan bingkai optotipe (opsional)'),
+                title: const Text('Tampilkan bingkai di sekitar huruf (opsional)'),
                 subtitle: const Text(
-                  'Bingkai ini mengubah tampilan stimulus; belum divalidasi untuk aplikasi ini.',
+                  'Bingkai ini mengubah tampilan huruf dan belum diuji untuk aplikasi ini.',
                 ),
               ),
               SwitchListTile.adaptive(
@@ -385,13 +378,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Kalibrasi Kartu 85,6 mm',
+                    'Atur Layar dengan Kartu 85,6 mm',
                     style: AppTypography.titleMedium,
                   ),
                   if (calibrated)
                     TextButton(
                       onPressed: () => setState(() => _showRecalibrate = true),
-                      child: const Text('Kalibrasi Ulang'),
+                      child: const Text('Atur Ulang Layar'),
                     ),
                 ],
               ),
@@ -415,7 +408,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Layar terkalibrasi (${_logicalPixelsPerMm!.toStringAsFixed(2)} dp/mm) & tersimpan otomatis untuk semua tes mata.',
+                          'Layar sudah diatur (${_logicalPixelsPerMm!.toStringAsFixed(2)} dp/mm) & tersimpan otomatis untuk semua tes mata.',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.triageGreen,
                           ),
@@ -432,7 +425,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 ),
               ] else ...[
                 Text(
-                  'Tempelkan kartu ATM/KTP (lebar 85,6 mm) ke layar, lalu geser slider sampai kotak biru sama panjang.',
+                  'Tempelkan kartu ATM/KTP (lebar 85,6 mm) ke layar, lalu geser penggeser sampai kotak biru sama panjang dengan kartu.',
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: 14),
@@ -464,7 +457,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 FilledButton.icon(
                   onPressed: () => _saveCalibration(maxWidth - 68),
                   icon: const Icon(Icons.check_circle_outline_rounded),
-                  label: const Text('Simpan Kalibrasi Layar'),
+                  label: const Text('Simpan Pengaturan Layar'),
                 ),
               ],
             ],
@@ -480,7 +473,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
       children: [
         ScreeningPracticeBanner(
           message:
-              'Percobaan ${_practiceDone + 1}/2: Pilih arah bukaan simbol di bawah.',
+              'Latihan ${_practiceDone + 1}/2: pilih arah bukaan huruf di bawah.',
           onSkip: _startActiveSession,
         ),
         const SizedBox(height: 12),
@@ -528,14 +521,14 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             const SizedBox(height: 8),
             Text(
               'Tetap pada jarak 2 meter. Tutup mata $coverEye dengan telapak tangan tanpa menekan kelopak mata. '
-              'Jika simbol terlihat buram/tidak jelas, tekan tombol "Buram" di tengah — jangan menebak.',
+              'Jika huruf terlihat buram atau tidak jelas, tekan tombol "Buram" di tengah. Jangan menebak.',
               style: AppTypography.bodyMedium,
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
               onPressed: () => setState(() => _eyeReady = true),
               icon: const Icon(Icons.visibility_rounded),
-              label: Text('Mulai Uji $eyeName'),
+              label: Text('Mulai Tes $eyeName'),
             ),
           ],
         ),
@@ -562,7 +555,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 ),
               ),
               Text(
-                'Uji #${sc.trialCount + 1} · Rev ${sc.reversalCount}/4',
+                'Tes #${sc.trialCount + 1} · Titik balik ${sc.reversalCount}/4',
                 style: AppTypography.caption,
               ),
             ],
@@ -725,137 +718,26 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
   Widget _buildResultStage() {
     final r = _rightSummary ?? _rightStaircase.summarize();
     final l = _leftSummary ?? _leftStaircase.summarize();
-    final worst = max(r.estimatedLogMar, l.estimatedLogMar);
-    final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
-        ? ReliabilityGrade.low
-        : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
-        ? ReliabilityGrade.medium
-        : ReliabilityGrade.high;
-    final status = worst >= 0.30
-        ? IndicativeStatus.consult
-        : (worst < 0.20 && rel != ReliabilityGrade.low)
-        ? IndicativeStatus.normal
-        : IndicativeStatus.monitor;
-
-    final trendValues = _history
-        .map((e) => (e.result['right_logmar_estimate'] as num?)?.toDouble())
-        .whereType<double>()
-        .toList()
-        .reversed
-        .toList();
-
-    final interpretation = switch (status) {
-      IndicativeStatus.normal => 'Ketajaman relatif pada kedua mata berada di rentang baik (< 0.20 logMAR, setara ≥ 6/9.5) dengan konsistensi memadai. Tetap lakukan pemeriksaan mata rutin bila ada keluhan.',
-      IndicativeStatus.monitor =>
-        'Salah satu mata mencatat estimasi ${worst.toStringAsFixed(2)} logMAR atau keandalan sesi belum tinggi. Ulangi skrining pada jarak dan pencahayaan stabil atau jadwalkan pengecekan refraksi.',
-      IndicativeStatus.consult =>
-        'Estimasi pada salah satu mata (${worst.toStringAsFixed(2)} logMAR) mencapai atau melewati ambang tindak lanjut 6/12 (0.30 logMAR). Lakukan pemeriksaan mata lengkap di Puskesmas, optik tepercaya, atau dokter mata.',
-    };
-
-    final summaryText =
-        'BantuSehat · Ketajaman Penglihatan (Indikatif Non-Diagnostik)\n'
-        'Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR, ${r.reversals} reversal)\n'
-        'Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR, ${l.reversals} reversal)\n'
-        'Optotype: $_optotype · Crowding bars: ${_crowdingBars ? "Ya" : "Tidak"}';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ScreeningResultCard(
-          title: 'Hasil Ketajaman Penglihatan Adaptif',
-          status: status,
-          reliability: rel,
-          reliabilityNote:
-              'Konsistensi respons sesi · reversal Ka ${r.reversals}, Ki ${l.reversals}',
-          metrics: [
-            ScreeningMetricTile(
-              label: 'Mata Kanan',
-              value: r.snellenEquivalent,
-              sublabel: '${r.estimatedLogMar.toStringAsFixed(2)} logMAR',
-              accentColor: r.estimatedLogMar >= 0.30
-                  ? AppColors.triageRed
-                  : r.estimatedLogMar < 0.20
-                  ? AppColors.kemenkesGreen
-                  : AppColors.amber600,
-            ),
-            ScreeningMetricTile(
-              label: 'Mata Kiri',
-              value: l.snellenEquivalent,
-              sublabel: '${l.estimatedLogMar.toStringAsFixed(2)} logMAR',
-              accentColor: l.estimatedLogMar >= 0.30
-                  ? AppColors.triageRed
-                  : l.estimatedLogMar < 0.20
-                  ? AppColors.kemenkesGreen
-                  : AppColors.amber600,
-            ),
-            ScreeningMetricTile(
-              label: 'Total Percobaan',
-              value: '${r.trials + l.trials}',
-              sublabel: 'Buram: ${r.unsureCount + l.unsureCount}',
-            ),
-          ],
-          chart: Column(
-            children: [
-              BarComparisonChart(
-                title: 'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
-                items: [
-                  BarChartItem(
-                    label: 'Mata Kanan (${r.snellenEquivalent})',
-                    value: (1.1 - r.estimatedLogMar).clamp(0.1, 1.2),
-                    maxValue: 1.2,
-                    valueText: '${r.estimatedLogMar.toStringAsFixed(2)} logMAR',
-                    color: AppColors.sky600,
-                  ),
-                  BarChartItem(
-                    label: 'Mata Kiri (${l.snellenEquivalent})',
-                    value: (1.1 - l.estimatedLogMar).clamp(0.1, 1.2),
-                    maxValue: 1.2,
-                    valueText: '${l.estimatedLogMar.toStringAsFixed(2)} logMAR',
-                    color: AppColors.navy700,
-                  ),
-                ],
-              ),
-              if (trendValues.length >= 2) ...[
-                const SizedBox(height: 10),
-                SparklineTrendChart(
-                  title: 'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
-                  values: trendValues,
-                  unit: 'logMAR',
-                ),
-              ],
-            ],
-          ),
-          interpretation: interpretation,
-          whenToSeeDoctor: 'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
-          shareableSummary: summaryText,
-          saving: _saving,
-          saveError: _saveError,
-          onRetrySave: () => _saveResult(r, l),
-          onRetake: () => setState(() {
-            _rightSummary = null;
-            _leftSummary = null;
-            _measurementId = null;
-            _saveError = null;
-            _stage = ScreeningStage.prepare;
-          }),
-          onConsultAi: () {
-            widget.appState.attachScanToJourney(
-              tab: 'visual_acuity',
-              label:
-                  'Ketajaman Mata: Ka ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR)',
-            );
-            widget.appState.prepareChatDraft(
-              'Saya baru menyelesaikan tes Ketajaman Penglihatan Adaptif. Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR), Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR). Mohon jelaskan arti hasil ini dan langkah pemeriksaan lanjutan yang disarankan.',
-              resultContext: ChatResultContext.of(
-                'Ketajaman Penglihatan Adaptif',
-                SoapSources(measurementRecordIds: [?_measurementId]),
-              ),
-            );
-            widget.appState.setTabIndex(1);
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
-        ),
-      ],
+    return VisualAcuityResultView(
+      history: _history,
+      leftStaircase: _leftStaircase,
+      leftSummary: _leftSummary,
+      measurementId: _measurementId,
+      optotype: _optotype,
+      rightStaircase: _rightStaircase,
+      rightSummary: _rightSummary,
+      saveError: _saveError,
+      saving: _saving,
+      usesLens: _usesLens,
+      onRetrySave: () => _saveResult(r, l),
+      onRetake: () => setState(() {
+        _rightSummary = null;
+        _leftSummary = null;
+        _measurementId = null;
+        _saveError = null;
+        _stage = ScreeningStage.prepare;
+      }),
+      appState: widget.appState,
     );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Ukuran dan warna dock kaca. Semua nilai visual dock ada di sini.
 abstract final class DockStyle {
-  static const Color glassFill = Color(0xD91B2433);
+  static const Color glassFill = Color(0xF21B2433);
   static const Color glassFillHighContrast = Color(0xFF111827);
   static const Color glassBorder = Color(0x26FFFFFF);
   static const Color glassShadow = Color(0x66000000);
@@ -16,7 +16,6 @@ abstract final class DockStyle {
   static const double menuItemHeight = 56;
   static const double menuGap = 14;
   static const double menuSpacing = 10;
-  static const double blurSigma = 24;
 
   static const Duration openDuration = Duration(milliseconds: 420);
   static const Duration closeDuration = Duration(milliseconds: 280);

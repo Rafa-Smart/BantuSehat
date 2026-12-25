@@ -1,0 +1,74 @@
+{
+  "description": "draf pengingat: jam valid, unik, terurut; terverifikasi bila ada BPOM",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": [],
+    "reminder_drafts": [
+      {
+        "name": " Amlodipin ",
+        "matched_name": "Amlodipine Besylate",
+        "bpom_ref": "GKL123",
+        "times": [
+          "20:00",
+          "07:00",
+          "07:00",
+          "25:00",
+          7
+        ],
+        "missing": [
+          "dose",
+          3
+        ]
+      },
+      {
+        "name": ""
+      },
+      {
+        "name": "Parasetamol",
+        "times": []
+      }
+    ]
+  },
+  "expected": {
+    "text": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "crisis_detected": false,
+    "deepen_round": 0,
+    "citations": [],
+    "follow_up": [],
+    "thinking": [],
+    "reminder_drafts": [
+      {
+        "name": "Amlodipin",
+        "matched_name": "Amlodipine Besylate",
+        "bpom_ref": "GKL123",
+        "times": [
+          "07:00",
+          "20:00"
+        ],
+        "missing": [
+          "dose"
+        ],
+        "verified": true
+      },
+      {
+        "name": "Parasetamol",
+        "matched_name": null,
+        "bpom_ref": null,
+        "times": [],
+        "missing": [],
+        "verified": false
+      }
+    ],
+    "suggested_action_count": 0
+  }
+}

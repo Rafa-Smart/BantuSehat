@@ -97,6 +97,9 @@ class SoapEntryEntity {
   final String plainSummary;
   final List<SoapEntryBasisEntity> basis;
 
+  /// Jenis sumber entri (`consultation`, `lab`, ...); setara `entry.sources` web.
+  final List<String> sourceTypes;
+
   const SoapEntryEntity({
     required this.entryId,
     required this.createdAt,
@@ -107,6 +110,7 @@ class SoapEntryEntity {
     this.aiStatus = 'ai',
     this.plainSummary = '',
     this.basis = const [],
+    this.sourceTypes = const [],
   });
 
   bool get isFallback => aiStatus == 'fallback';

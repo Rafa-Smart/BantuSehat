@@ -30,19 +30,19 @@ function ScreeningMethodologyPanel({
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-xl border border-sky-200/70 bg-white p-3">
-          <p className="text-xs font-bold text-navy-800">Protokol</p>
+          <p className="text-xs font-bold text-navy-800">Cara Tes</p>
           <p className="mt-1 text-xs leading-relaxed text-text-body">
             {methodology.protocolSummary}
           </p>
         </div>
         <div className="rounded-xl border border-sky-200/70 bg-white p-3">
-          <p className="text-xs font-bold text-navy-800">Metrik & Skoring</p>
+          <p className="text-xs font-bold text-navy-800">Cara Menghitung Hasil</p>
           <p className="mt-1 text-xs leading-relaxed text-text-body">
             {methodology.metricNotes}
           </p>
         </div>
         <div className="rounded-xl border border-sky-200/70 bg-white p-3">
-          <p className="text-xs font-bold text-navy-800">Batasan Non-Diagnostik</p>
+          <p className="text-xs font-bold text-navy-800">Batas Hasil (Bukan Diagnosis)</p>
           <p className="mt-1 text-xs leading-relaxed text-text-body">
             {methodology.limitations}
           </p>
@@ -50,14 +50,14 @@ function ScreeningMethodologyPanel({
       </div>
       {methodology.validationStatus ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <p className="text-xs font-bold text-amber-900">Status bukti untuk versi BantuSehat</p>
+          <p className="text-xs font-bold text-amber-900">Seberapa Teruji Versi BantuSehat</p>
           <p className="mt-1 text-xs leading-relaxed text-amber-900">
             {methodology.validationStatus}
           </p>
         </div>
       ) : null}
       <div>
-        <p className="text-xs font-bold text-navy-800">Referensi Ilmiah</p>
+        <p className="text-xs font-bold text-navy-800">Sumber Ilmiah</p>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-text-muted">
           {methodology.citations.map((c) => (
             <li key={c}>{c}</li>
@@ -82,12 +82,12 @@ export function ScreeningStageStepper({
     ? [
         { id: 'prepare', label: 'Siap' },
         { id: 'practice', label: 'Latihan' },
-        { id: 'active', label: 'Uji' },
+        { id: 'active', label: 'Tes' },
         { id: 'result', label: 'Hasil' },
       ]
     : [
         { id: 'prepare', label: 'Siap' },
-        { id: 'active', label: 'Uji' },
+        { id: 'active', label: 'Tes' },
         { id: 'result', label: 'Hasil' },
       ];
   const currentIdx = steps.findIndex((s) => s.id === current);
@@ -136,7 +136,7 @@ export function ScreeningStageStepper({
             onClick={() => setShowMethod((v) => !v)}
             className="rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200"
           >
-            {showMethod ? 'Tutup Metodologi' : 'Metodologi & Referensi'}
+            {showMethod ? 'Tutup Penjelasan' : 'Cara Kerja & Sumber'}
           </button>
         ) : null}
       </div>

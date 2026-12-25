@@ -1,119 +1,51 @@
 import { describe, expect, it } from 'vitest';
+import { parseGeocodeResponse, parseMedicineSearchResponse } from '@/data/radar/radar-mappers';
 import {
-  parseRadarNearbyResponse,
-  parseGeocodeResponse,
-  parseMedicineSearchResponse,
-} from '@/data/radar/radar-mappers';
+  HIDDEN_FACILITIES_WARNING, RADAR_INCONSISTENT_RESPONSE, REMOVED_EMERGENCY_WARNING, parseRadarNearbyResponse,
+} from '@/data/radar/radar-nearby-mapper';
 
 describe('Radar & BPOM Medicine Mappers', () => {
   describe('parseRadarNearbyResponse', () => {
-    it('parses complete backend response with facilities and emergency room', () => {
-      const raw = {
-        user_latitude: -6.175,
-        user_longitude: 106.827,
-        radius_km: 5.0,
-        total_found: 2,
-        facilities: [
-          {
-            id: 'faskes-1',
-            name: 'RSUD Tarakan',
-            type: 'hospital',
-            address: 'Jl. Kyai Caringin No.7',
-            city: 'Jakarta Pusat',
-            latitude: -6.172,
-            longitude: 106.81,
-            distance_km: 1.2,
-            is_24_hours: true,
-            has_emergency_room: true,
-            phone_number: '021-3842959',
-            estimated_duration_mins: 8,
-            google_maps_url: 'https://maps.google.com/?q=-6.172,106.81',
-            emergency_phone_url: 'tel:0213842959',
-            source: 'openstreetmap',
-          },
-        ],
-        emergency_facility: {
-          id: 'faskes-1',
-          name: 'RSUD Tarakan',
-          type: 'hospital',
-          address: 'Jl. Kyai Caringin No.7',
-          city: 'Jakarta Pusat',
-          latitude: -6.172,
-          longitude: 106.81,
-          distance_km: 1.2,
-          is_24_hours: true,
-          has_emergency_room: true,
-          phone_number: '021-3842959',
-          estimated_duration_mins: 8,
-          google_maps_url: 'https://maps.google.com/?q=-6.172,106.81',
-          emergency_phone_url: 'tel:0213842959',
-          source: 'openstreetmap',
-        },
-        recommended_medicines: [
-          {
-            generic_name: 'Paracetamol',
-            brand_names: ['Panadol', 'Sanmol'],
-            drug_class: 'Bebas',
-            can_purchase_online: true,
-            is_prescription_required: false,
-            regulatory_notice: 'Dapat dibeli tanpa resep dokter.',
-            k24klik_url: 'https://k24klik.com/p/paracetamol',
-            goapotik_url: 'https://goapotik.com/p/paracetamol',
-            bpom_registration_number: 'DBL8804505804A1',
-            source_url: 'https://pionas.pom.go.id',
-            verified_at: '2026-01-10',
-            registration_expires_at: '2029-01-10',
-          },
-        ],
-        data_warnings: ['Beberapa puskesmas mungkin belum memperbarui jadwal buka.'],
-      };
+    const request = { latitude: -6.175, longitude: 106.827, radiusKm: 5 };
+    const facility = {
+      id: 'faskes-1', name: ' RSUD Tarakan ', type: 'hospital', address: 'Jl. Kyai Caringin No.7', city: 'Jakarta Pusat',
+      latitude: -6.172, longitude: 106.81, distance_km: 1.2, is_24_hours: true, has_emergency_room: true,
+      phone_number: '021-3842959', estimated_duration_mins: 8, google_maps_url: 'javascript:alert(1)',
+      emergency_phone_url: 'tel:0213842959', source: 'Terverifikasi Kemenkes; https://kemkes.go.id/x; diperiksa 2026-12-01',
+    };
+    const envelope = (extra: Record<string, unknown>) => ({
+      user_latitude: -6.175, user_longitude: 106.827, radius_km: 5, total_found: 1,
+      facilities: [facility], recommended_medicines: [], data_warnings: ['Jadwal puskesmas bisa berubah.'], ...extra,
+    });
 
-      const result = parseRadarNearbyResponse(raw);
-      expect(result.userLatitude).toBe(-6.175);
-      expect(result.userLongitude).toBe(106.827);
-      expect(result.radiusKm).toBe(5.0);
-      expect(result.totalFound).toBe(2);
-      expect(result.facilities).toHaveLength(1);
+    it('memetakan fasilitas sah; rute dibangun dari koordinat, bukan URL server', () => {
+      const result = parseRadarNearbyResponse(envelope({ emergency_facility: facility }), request);
       expect(result.facilities[0]?.name).toBe('RSUD Tarakan');
-      expect(result.facilities[0]?.hasEmergency).toBe(true);
+      expect(result.facilities[0]?.googleMapsUrl).toBe('https://www.google.com/maps/dir/?api=1&destination=-6.172%2C106.81');
+      expect(result.facilities[0]?.emergencyPhoneUrl).toBeNull();
       expect(result.emergencyFacility?.id).toBe('faskes-1');
-      expect(result.recommendedMedicines).toHaveLength(1);
-      expect(result.recommendedMedicines[0]?.genericName).toBe('Paracetamol');
-      expect(result.recommendedMedicines[0]?.drugClass).toBe('bebas');
-      expect(result.dataWarnings[0]).toContain('jadwal buka');
+      expect(result.dataWarnings).toEqual(['Jadwal puskesmas bisa berubah.']);
     });
 
-    it('falls back safely when fields are missing or unexpected types', () => {
-      const raw = {
-        facilities: [
-          {
-            id: 123,
-            name: null,
-            latitude: 'invalid',
-          },
-        ],
-      };
-
-      const result = parseRadarNearbyResponse(raw);
-      expect(result.userLatitude).toBe(0);
-      expect(result.userLongitude).toBe(0);
-      expect(result.radiusKm).toBe(5.0);
+    it('menyembunyikan fasilitas tanpa koordinat sah alih-alih mengisi 0,0', () => {
+      const broken = { id: 123, name: null, latitude: 'invalid' };
+      const result = parseRadarNearbyResponse(envelope({ total_found: 2, facilities: [facility, broken] }), request);
+      expect(result.facilities).toHaveLength(1);
       expect(result.totalFound).toBe(1);
-      expect(result.facilities[0]?.id).toBe('123');
-      expect(result.facilities[0]?.name).toBe('Fasilitas Kesehatan');
-      expect(result.facilities[0]?.latitude).toBe(0);
-      expect(result.emergencyFacility).toBeNull();
-      expect(result.recommendedMedicines).toEqual([]);
-      expect(result.dataWarnings).toEqual([]);
+      expect(result.dataWarnings).toContain(HIDDEN_FACILITIES_WARNING);
     });
 
-    it('throws when payload is not an object', () => {
-      expect(() => parseRadarNearbyResponse(null)).toThrow(
-        'Format data fasilitas terdekat dari server tidak valid.',
-      );
-      expect(() => parseRadarNearbyResponse('invalid string')).toThrow(
-        'Format data fasilitas terdekat dari server tidak valid.',
-      );
+    it('menghapus penanda IGD yang tidak terverifikasi Kemenkes', () => {
+      const osm = { ...facility, source: 'OpenStreetMap (data komunitas)' };
+      const result = parseRadarNearbyResponse(envelope({ facilities: [osm], emergency_facility: osm }), request);
+      expect(result.emergencyFacility).toBeNull();
+      expect(result.dataWarnings).toContain(REMOVED_EMERGENCY_WARNING);
+    });
+
+    it('menolak respons yang tidak konsisten dengan permintaan', () => {
+      expect(() => parseRadarNearbyResponse(null, request)).toThrow(RADAR_INCONSISTENT_RESPONSE);
+      expect(() => parseRadarNearbyResponse(envelope({ user_latitude: 0 }), request)).toThrow(RADAR_INCONSISTENT_RESPONSE);
+      expect(() => parseRadarNearbyResponse(envelope({ total_found: 3 }), request)).toThrow(RADAR_INCONSISTENT_RESPONSE);
     });
   });
 
@@ -159,9 +91,9 @@ describe('Radar & BPOM Medicine Mappers', () => {
             online_search_query: 'Amoxicillin 500mg',
             is_prescription_required: true,
             bpom_registration_number: 'GKL9804512301A1',
-            source_url: 'https://pionas.pom.go.id/obat/amoxicillin',
-            verified_at: '2026-02-01',
-            registration_expires_at: '2029-02-01',
+            source_url: 'https://cekbpom.pom.go.id/produk/EREG10013212300042/1/detail',
+            verified_at: new Date(Date.now() - 86_400_000).toISOString(),
+            registration_expires_at: '2099-02-01',
           },
         ],
       };
@@ -174,6 +106,16 @@ describe('Radar & BPOM Medicine Mappers', () => {
       expect(result.items[0]?.drugClass).toBe('keras');
       expect(result.items[0]?.isPrescriptionRequired).toBe(true);
       expect(result.items[0]?.bpomRegistrationNumber).toBe('GKL9804512301A1');
+    });
+
+    it('menyembunyikan produk tanpa provenance Cek BPOM yang berlaku', () => {
+      const result = parseMedicineSearchResponse({
+        query: 'x', total_found: 1,
+        items: [{ generic_name: 'X', brand_names: [], drug_class: 'Bebas', can_purchase_online: false, is_prescription_required: false,
+          bpom_registration_number: 'DBL1', source_url: 'https://pionas.pom.go.id', verified_at: '2026-01-01', registration_expires_at: '2029-01-01' }],
+      });
+      expect(result.items).toEqual([]);
+      expect(result.totalFound).toBe(1);
     });
 
     it('throws when medicine payload is invalid', () => {

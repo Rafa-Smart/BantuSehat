@@ -1,0 +1,14 @@
+{
+  "description": "pencarian tidak peka huruf",
+  "input": {
+    "show_requests": false,
+    "search": "DR."
+  },
+  "expected": {
+    "ids": [
+      "1",
+      "3"
+    ],
+    "request_count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "kulit kepercayaan tidak valid",
+  "input": {
+    "kind": "skin",
+    "value": {
+      "predicted_class": "Nevus",
+      "risk_level": "low",
+      "confidence": 2
+    }
+  },
+  "expected": {
+    "error": "Temuan DermaScan dalam SOAP tidak lengkap."
+  }
+}

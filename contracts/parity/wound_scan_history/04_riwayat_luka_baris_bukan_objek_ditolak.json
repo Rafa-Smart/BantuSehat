@@ -1,0 +1,9 @@
+{
+  "description": "riwayat luka baris bukan objek ditolak",
+  "input": [
+    "x"
+  ],
+  "expected": {
+    "error": "Baris riwayat WoundScan tidak valid."
+  }
+}

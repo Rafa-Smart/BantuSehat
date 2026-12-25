@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"skin\"",
+  "input": {
+    "source_type": "skin"
+  },
+  "expected": {
+    "label": "Scan kulit"
+  }
+}

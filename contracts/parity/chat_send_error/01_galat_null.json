@@ -1,0 +1,9 @@
+{
+  "description": "galat null",
+  "input": {
+    "message": null
+  },
+  "expected": {
+    "text": "Pesan belum terkirim karena ada gangguan koneksi atau server. Silakan coba lagi."
+  }
+}

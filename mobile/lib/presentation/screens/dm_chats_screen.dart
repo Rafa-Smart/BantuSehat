@@ -11,6 +11,7 @@ import '../../core/widgets/glass_segmented_control.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
+import '../../domain/services/dm_threads.dart';
 import '../controllers/dm_messages_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/healty_app_bar.dart';
@@ -26,7 +27,8 @@ class DmChatsScreen extends StatefulWidget {
 
 class _DmChatsScreenState extends State<DmChatsScreen> {
   List<DmThreadEntity> _threads = const [];
-  String _filter = 'active';
+  bool _showRequests = false;
+  String _search = '';
   bool _loading = true;
   String? _error;
 
@@ -55,22 +57,18 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final activeThreads = _threads
-        .where((t) => t.status == 'active')
-        .toList(growable: false);
-    final pendingThreads = _threads
-        .where((t) => t.status == 'pending')
-        .toList(growable: false);
-    final shown = _filter == 'pending' ? pendingThreads : activeThreads;
+    // Aturan tab & pencarian sama dengan web (domain/services/dm_threads.dart).
+    final shown = filterDmThreads(
+      _threads,
+      showRequests: _showRequests,
+      search: _search,
+    );
+    final requestCount = countDmRequests(_threads);
 
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text('Pesan Langsung (DM)', style: AppTypography.titleLarge),
-        ),
+        appBar: HealtyAppBar(title: 'Pesan Langsung (DM)'),
         body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
@@ -78,18 +76,26 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
             children: [
               GlassSegmentedControl(
                 items: [
+                  (label: 'Semua', icon: Icons.chat_bubble_outline_rounded),
                   (
-                    label: 'Aktif (${activeThreads.length})',
-                    icon: Icons.chat_bubble_outline_rounded,
-                  ),
-                  (
-                    label: 'Permintaan (${pendingThreads.length})',
+                    label: requestCount > 0
+                        ? 'Permintaan ($requestCount)'
+                        : 'Permintaan',
                     icon: Icons.mark_chat_unread_outlined,
                   ),
                 ],
-                selectedIndex: _filter == 'pending' ? 1 : 0,
-                onChanged: (idx) =>
-                    setState(() => _filter = idx == 1 ? 'pending' : 'active'),
+                selectedIndex: _showRequests ? 1 : 0,
+                onChanged: (idx) => setState(() => _showRequests = idx == 1),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('dm-search'),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search_rounded),
+                  hintText: 'Cari nama anggota',
+                  isDense: true,
+                ),
+                onChanged: (value) => setState(() => _search = value),
               ),
               const SizedBox(height: 14),
               if (_error != null)
@@ -113,7 +119,11 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(18),
                   child: Text(
-                    _filter == 'pending' ? 'Tidak ada permintaan pesan masuk.' : 'Belum ada percakapan DM aktif. Buka profil anggota/dokter di Komunitas untuk memulai.',
+                    _search.isNotEmpty
+                        ? 'Tidak ada hasil. Coba nama anggota lain.'
+                        : _showRequests
+                        ? 'Belum ada permintaan. Permintaan chat baru akan tampil di sini.'
+                        : 'Belum ada percakapan. Mulai dari profil anggota di komunitas.',
                     style: AppTypography.bodyMedium,
                   ),
                 )
@@ -327,17 +337,14 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
     final needsDecision =
         t != null && t.status == 'pending' && !t.requestedByMe;
     final blocked = t != null && (t.blockedByMe || t.blockedByPeer);
+    // Sama dengan web: hanya percakapan aktif tanpa blokir yang bisa dikirimi pesan.
+    final canSend = canSendToThread(hasDraftPeer: false, active: t);
 
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(
-            t?.peer.displayName ?? 'Percakapan',
-            style: AppTypography.titleLarge,
-          ),
+          title: t?.peer.displayName ?? 'Percakapan',
           actions: [
             if (t != null)
               PopupMenuButton<String>(
@@ -491,9 +498,9 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
                 color: Colors.white.withValues(alpha: 0.94),
                 border: const Border(top: BorderSide(color: AppColors.sky200)),
               ),
-              child: blocked
+              child: !canSend
                   ? Text(
-                      'Percakapan diblokir.',
+                      blocked ? 'Percakapan diblokir.' : 'Pesan tidak dapat dikirim sebelum permintaan chat disetujui.',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.triageRed,
                       ),

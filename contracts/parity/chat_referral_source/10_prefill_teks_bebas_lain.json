@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Teks bebas lain\"",
+  "input": {
+    "prefill": "Teks bebas lain"
+  },
+  "expected": {
+    "source": "Rujukan Data Klinis Terlampir"
+  }
+}

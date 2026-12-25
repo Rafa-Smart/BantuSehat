@@ -61,24 +61,24 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
     return const BpClassification(
       band: BpBand.crisis,
       status: IndicativeStatus.consult,
-      label: 'Krisis Tekanan Darah (≥180/120)',
-      summary: 'Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD.',
+      label: 'Sangat Tinggi, Darurat (≥180/120)',
+      summary: 'Tekanan darah Anda sangat tinggi (krisis hipertensi). Ukur ulang 5 menit lagi dalam keadaan tenang. Bila ada nyeri dada, sesak napas, sakit kepala hebat, atau satu sisi tubuh terasa lemah, segera ke IGD.',
     );
   }
   if (systolic >= 135 || diastolic >= 85) {
     return const BpClassification(
       band: BpBand.hypertensionHome,
       status: IndicativeStatus.consult,
-      label: 'Tinggi untuk Pengukuran Rumah (≥135/85)',
-      summary: 'Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.',
+      label: 'Tekanan Darah Tinggi (≥135/85)',
+      summary: 'Rata-rata tekanan darah Anda di rumah melewati batas normal (≥135/85 mmHg, setara ≥140/90 bila diukur di klinik). Ukur 2× sehari selama 7 hari, lalu bawa catatannya ke dokter.',
     );
   }
   if (systolic >= 125 || diastolic >= 80) {
     return const BpClassification(
       band: BpBand.elevated,
       status: IndicativeStatus.monitor,
-      label: 'Meningkat / Perlu Dipantau',
-      summary: 'Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala.',
+      label: 'Sedikit Tinggi, Perlu Dipantau',
+      summary: 'Tekanan darah Anda mendekati batas atas normal. Batasi garam (paling banyak 5 g atau 1 sendok teh sehari), rutin berolahraga, dan ukur secara berkala.',
     );
   }
   if (systolic < 90 || diastolic < 60) {
@@ -86,13 +86,49 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
       band: BpBand.low,
       status: IndicativeStatus.monitor,
       label: 'Tekanan Darah Rendah (<90/60)',
-      summary: 'Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.',
+      summary: 'Tekanan darah Anda di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau keringat dingin, duduk atau berbaring lalu segera periksa ke dokter. Bila tidak ada keluhan, ukur ulang dan terus pantau.',
     );
   }
   return const BpClassification(
     band: BpBand.normal,
     status: IndicativeStatus.normal,
-    label: 'Dalam Rentang Normal Rumahan',
-    summary: 'Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg).',
+    label: 'Normal untuk Pengukuran di Rumah',
+    summary: 'Tekanan darah Anda masih di bawah batas tinggi untuk pengukuran di rumah (<135/85 mmHg).',
+  );
+}
+
+/// Ringkasan rata-rata riwayat; setara `summarizeBpSeries` di web.
+/// Pembulatan meniru `Math.round` JavaScript (setengah dibulatkan ke atas).
+class BpSeriesSummary {
+  final int count;
+  final int? avgSystolic;
+  final int? avgDiastolic;
+  final BpClassification? classification;
+
+  const BpSeriesSummary({
+    required this.count,
+    this.avgSystolic,
+    this.avgDiastolic,
+    this.classification,
+  });
+}
+
+int _jsRound(double value) => (value + 0.5).floor();
+
+BpSeriesSummary summarizeBpSeries(
+  List<({int systolic, int diastolic})> readings,
+) {
+  if (readings.isEmpty) return const BpSeriesSummary(count: 0);
+  final sys = _jsRound(
+    readings.fold<int>(0, (a, r) => a + r.systolic) / readings.length,
+  );
+  final dia = _jsRound(
+    readings.fold<int>(0, (a, r) => a + r.diastolic) / readings.length,
+  );
+  return BpSeriesSummary(
+    count: readings.length,
+    avgSystolic: sys,
+    avgDiastolic: dia,
+    classification: classifyBloodPressure(sys, dia),
   );
 }

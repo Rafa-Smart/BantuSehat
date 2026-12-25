@@ -164,7 +164,7 @@ async function pvtTrial(d: Driver, label: string, reactMs: number): Promise<void
 async function playPvtCorrect(d: Driver): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.click('Mulai Tugas Reaksi', 'mulai PVT');
+  await d.click('Mulai Tes Reaksi', 'mulai PVT');
   for (let i = 1; i <= 2; i += 1) await pvtTrial(d, `latihan ${i}`, 180 + i * 7);
   for (let i = 1; i <= 10; i += 1) await pvtTrial(d, `percobaan ${i}`, 200 + i * 13);
 }
@@ -172,7 +172,7 @@ async function playPvtCorrect(d: Driver): Promise<void> {
 async function playPvtWrong(d: Driver): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.click('Mulai Tugas Reaksi', 'mulai PVT');
+  await d.click('Mulai Tes Reaksi', 'mulai PVT');
   await d.clickEl(pvtTarget(d.root), 'latihan · terlalu cepat');
   await d.click('Lewati Latihan', 'lewati latihan');
   for (let i = 1; i <= 3; i += 1) {
@@ -194,9 +194,9 @@ function currentRecallSet(root: HTMLElement) {
 }
 
 async function playRecall(d: Driver, correct: boolean): Promise<void> {
-  await d.click('Mulai Tugas Ingat 5 Kata', 'mulai memori');
+  await d.click('Mulai Tes Ingat 5 Kata', 'mulai memori');
   const set = currentRecallSet(d.root);
-  await d.click('Sudah Hafal, Lanjut Pengalih', 'lanjut pengalih');
+  await d.click('Sudah Hafal, Lanjut ke Soal Pengalih', 'lanjut pengalih');
   for (const [i, q] of set.mathDistractors.entries()) {
     const choice = correct ? q.answer : q.choices.find((c) => c !== q.answer)!;
     await d.click(String(choice), `pengalih ${i + 1}`);
@@ -229,19 +229,19 @@ async function tapTrail(d: Driver, seq: readonly string[], gapMs: number, wrongF
 async function playTrailCorrect(d: Driver): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('TMT-A (15)');
+  await d.selectTask('Sambung Titik A');
   await d.click('Latihan 4 Titik', 'mulai latihan TMT-A');
   await tapTrail(d, ['1', '2', '3', '4'], 600, false, 'latihan A');
   await tapTrail(d, TMT_A_SEQ_15, 800, false, 'TMT-A');
-  await d.selectTask('TMT-B (16)');
-  await d.click('Mulai TMT-B (16 Titik)', 'mulai TMT-B');
+  await d.selectTask('Sambung Titik B');
+  await d.click('Mulai Sambung Titik B (16 Titik)', 'mulai TMT-B');
   await tapTrail(d, TMT_B_SEQ_16, 1100, false, 'TMT-B');
 }
 
 async function playTrailWrong(d: Driver): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('TMT-B (16)');
+  await d.selectTask('Sambung Titik B');
   await d.click('Latihan 4 Titik', 'mulai latihan TMT-B');
   await d.click('A', 'latihan salah ketuk');
   await d.click('Lewati Latihan', 'lewati latihan TMT-B');
@@ -263,8 +263,8 @@ function stroopInk(root: HTMLElement): number {
 async function playStroop(d: Driver, correct: boolean): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('Stroop (24)');
-  await d.click('Mulai Stroop (Latihan + 24 Trial)', 'mulai Stroop');
+  await d.selectTask('Warna & Kata');
+  await d.click('Mulai Tes Warna & Kata (Latihan + 24 Kali)', 'mulai Stroop');
   for (let i = 0; i < 27; i += 1) {
     await d.advance(650 + (i % 5) * 90);
     const ink = stroopInk(d.root);
@@ -293,14 +293,14 @@ async function typeDigits(d: Driver, digits: string, label?: string): Promise<vo
 async function playDigitSpan(d: Driver, correct: boolean): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('Digit Span');
-  await d.click('Mulai Digit Span', 'mulai Digit Span');
+  await d.selectTask('Ingat Angka');
+  await d.click('Mulai Tes Ingat Angka', 'mulai Digit Span');
   for (let trial = 1; trial <= 40; trial += 1) {
     if (!d.has('Kirim') && !query(d.root, 'div.h-28')) {
       await d.rec.step('Digit Span selesai');
       return;
     }
-    const backward = (d.root.textContent ?? '').includes('FASE MUNDUR');
+    const backward = (d.root.textContent ?? '').includes('URUTAN MUNDUR');
     const seq = await readDigitSequence(d, trial === 1);
     const answer = backward ? [...seq].reverse().join('') : seq;
     const typed = correct ? answer : `${answer}1`;
@@ -323,7 +323,7 @@ function sdmtSymbolIndex(root: HTMLElement): number {
 async function playSdmt(d: Driver, correct: boolean): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('SDMT (90s)');
+  await d.selectTask('Cocokkan Simbol');
   await d.click('Latihan (6 Item)', 'mulai latihan SDMT');
   for (let i = 1; i <= 6; i += 1) await d.click(String(i), i <= 2 || i === 6 ? `latihan SDMT ${i}` : undefined);
   for (let i = 1; i <= 80 && d.has('9'); i += 1) {
@@ -338,8 +338,8 @@ async function playSdmt(d: Driver, correct: boolean): Promise<void> {
 async function playSdmtTimeout(d: Driver): Promise<void> {
   await d.flushMount();
   await d.confirmAge();
-  await d.selectTask('SDMT (90s)');
-  await d.click('Mulai SDMT (90s)', 'mulai SDMT tanpa latihan');
+  await d.selectTask('Cocokkan Simbol');
+  await d.click('Mulai Tes Simbol (90 Detik)', 'mulai SDMT tanpa latihan');
   await d.advance(1000, 'tik 1 detik');
   await d.advance(59000, 'sisa 30 detik');
   await d.advance(29000, 'sisa 1 detik');
@@ -384,7 +384,7 @@ async function playClock(d: Driver): Promise<void> {
   try {
     await d.flushMount();
     await d.confirmAge();
-    await d.selectTask('Gambar Jam');
+    await d.selectTask('Menggambar Jam');
     await d.rec.step('titik saja', () => {
       fireEvent.pointerDown(canvas(d.root), { clientX: 40, clientY: 40 });
       fireEvent.pointerUp(canvas(d.root));
@@ -394,7 +394,7 @@ async function playClock(d: Driver): Promise<void> {
     await stroke(d, arc(0, 360, 24), 'goresan lingkaran');
     await stroke(d, [[135, 135], [120, 95], [110, 70]], 'goresan jarum jam');
     await stroke(d, [[200, 40], [220, 60]], 'goresan salah');
-    await d.click('Undo Goresan', 'undo goresan');
+    await d.click('Batalkan Goresan', 'undo goresan');
     await stroke(d, [[135, 135], [170, 110], [200, 90]]);
     for (const [i, [x, y]] of [[135, 45], [225, 135], [135, 225], [45, 135]].entries()) {
       await stroke(d, [[x!, y!], [x! + 4, y! + 6]], i === 3 ? 'angka kuadran' : undefined);
@@ -456,7 +456,7 @@ export const SCENARIOS: Scenario[] = [
       await d.click('Usia 45-59', 'pilih usia 45-59');
       await d.click('Pend. Menengah', 'pilih pendidikan menengah');
       await d.confirmAge();
-      await d.selectTask('Memori 5 Kata');
+      await d.selectTask('Ingat 5 Kata');
       await playRecall(d, true);
       await d.click('Konsultasikan Hasil Ini ke Chat AI →', 'konsultasi chat AI');
       await d.click('Ulangi Tes', 'ulangi tes');
@@ -474,7 +474,7 @@ export const SCENARIOS: Scenario[] = [
       });
       await d.flushMount();
       await d.confirmAge();
-      await d.selectTask('Memori 5 Kata');
+      await d.selectTask('Ingat 5 Kata');
       await playRecall(d, false);
       await d.rec.step('simpan selesai', () => pending.release?.());
     },
@@ -494,26 +494,26 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.flushMount();
       await d.confirmAge();
-      await d.click('Mulai Tugas Reaksi', 'mulai PVT');
+      await d.click('Mulai Tes Reaksi', 'mulai PVT');
       await d.advance(4500, 'PVT stimulus');
-      await d.selectTask('Memori 5 Kata');
+      await d.selectTask('Ingat 5 Kata');
       await d.advance(5000, 'timer PVT tidak berjalan lagi');
-      await d.click('Mulai Tugas Ingat 5 Kata', 'mulai memori');
-      await d.selectTask('Digit Span');
-      await d.click('Mulai Digit Span', 'mulai Digit Span');
+      await d.click('Mulai Tes Ingat 5 Kata', 'mulai memori');
+      await d.selectTask('Ingat Angka');
+      await d.click('Mulai Tes Ingat Angka', 'mulai Digit Span');
       await d.advance(950, 'digit kedua');
-      await d.selectTask('SDMT (90s)');
+      await d.selectTask('Cocokkan Simbol');
       await d.advance(5000, 'timer digit berhenti');
-      await d.click('Mulai SDMT (90s)', 'mulai SDMT');
+      await d.click('Mulai Tes Simbol (90 Detik)', 'mulai SDMT');
       await d.advance(3000, 'SDMT 3 detik');
-      await d.selectTask('Stroop (24)');
+      await d.selectTask('Warna & Kata');
       await d.advance(95000, 'timer SDMT berhenti');
-      await d.click('Mulai Stroop (Latihan + 24 Trial)', 'mulai Stroop');
-      await d.selectTask('TMT-A (15)');
-      await d.click('Mulai TMT-A (15 Titik)', 'mulai TMT-A');
-      await d.selectTask('TMT-B (16)');
-      await d.selectTask('SDMT (90s)');
-      await d.click('Mulai SDMT (90s)', 'mulai SDMT lagi');
+      await d.click('Mulai Tes Warna & Kata (Latihan + 24 Kali)', 'mulai Stroop');
+      await d.selectTask('Sambung Titik A');
+      await d.click('Mulai Sambung Titik A (15 Titik)', 'mulai TMT-A');
+      await d.selectTask('Sambung Titik B');
+      await d.selectTask('Cocokkan Simbol');
+      await d.click('Mulai Tes Simbol (90 Detik)', 'mulai SDMT lagi');
       await d.advance(2000);
       await d.rec.step('unmount di tengah SDMT', () => d.rec.unmount());
       await d.advance(95000, 'timer sesudah unmount');
