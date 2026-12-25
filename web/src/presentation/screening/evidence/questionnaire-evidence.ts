@@ -2,7 +2,7 @@ import type { InterviewEvidenceCatalog } from './interview-evidence-types';
 
 export const questionnaireEvidence = {
   phq9: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Seberapa sering sembilan keluhan muncul selama dua minggu, dan satu pertanyaan tambahan tentang dampaknya pada kegiatan Anda.',
     rationale: 'Seberapa sering keluhan muncul membantu menggambarkan beratnya. Dampak pada kegiatan dan perlu tidaknya pemeriksaan keselamatan memberi gambaran di luar total skor.',
@@ -15,7 +15,7 @@ export const questionnaireEvidence = {
     }],
   },
   gad7: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Seberapa sering Anda mengalami tujuh keluhan cemas, seperti khawatir, sulit santai, gelisah, dan rasa takut.',
     rationale: 'Seberapa sering keluhan muncul memberi gambaran tentang beratnya rasa cemas, sehingga pembicaraan berikutnya lebih terarah.',
@@ -28,7 +28,7 @@ export const questionnaireEvidence = {
     }],
   },
   srq20: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan kegiatan sehari-hari dalam 30 hari terakhir.',
     rationale: 'SRQ-20 menggabungkan beberapa jenis keluhan yang sering muncul bersamaan saat seseorang tertekan secara batin. Pertanyaan keselamatan mendapat perhatian khusus.',
@@ -41,7 +41,7 @@ export const questionnaireEvidence = {
     }],
   },
   epds: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Sepuluh jawaban tentang suasana hati, rasa senang, cemas, dan keselamatan selama tujuh hari terakhir.',
     rationale: 'EPDS dibuat untuk membantu mengenali kemungkinan depresi setelah melahirkan lewat pertanyaan singkat tentang perasaan Anda akhir-akhir ini.',
@@ -80,7 +80,7 @@ export const questionnaireEvidence = {
     }],
   },
   ibs_rome4: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Kapan keluhan mulai, seberapa sering nyeri perut, hubungannya dengan BAB atau perubahan tinja, dan tanda bahaya.',
     rationale: 'Panduan Rome IV melihat apakah nyeri perut yang berulang berhubungan dengan BAB, perubahan frekuensi, atau bentuk tinja. Tanda bahaya menjadi alasan mencari penyebab lain.',

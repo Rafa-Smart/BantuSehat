@@ -3,7 +3,7 @@
   "title": "Skrining Faktor Risiko dan Pemantauan Tekanan Darah",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "monitor_heart_outlined",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "review_status": "evidence_reviewed_public_preview",
   "sources": [
     "Kemenkes RI — KMK HK.01.07/MENKES/303/2026, PNPK Tata Laksana Hipertensi Dewasa: https://www.kemkes.go.id/id/pnpk-hipertensi-dewasa-kemenkes-2026",
@@ -12,7 +12,7 @@
     "WHO — Hypertension fact sheet, diagnosis dengan pengukuran pada hari berbeda: https://www.who.int/news-room/fact-sheets/detail/hypertension",
     "International Society of Hypertension — 2020 Global Hypertension Practice Guidelines: https://doi.org/10.1097/HJH.0000000000002453"
   ],
-  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Hipertensi sering tidak bergejala dan diagnosis memerlukan pengukuran yang benar serta umumnya pengulangan pada hari berbeda. Gejala stroke, nyeri dada, atau sesak berat memerlukan pertolongan segera berapa pun hasil tensinya.",
+  "disclaimer": "Wawancara ini masih versi pratinjau berbasis pedoman klinis, bukan diagnosis, dan belum melalui tinjauan akhir dokter spesialis. Hipertensi sering tidak bergejala dan diagnosis memerlukan pengukuran yang benar serta umumnya pengulangan pada hari berbeda. Gejala stroke, nyeri dada, atau sesak berat memerlukan pertolongan segera berapa pun hasil tensinya.",
   "questions": [
     {
       "id": "age_bracket",

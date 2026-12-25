@@ -1,7 +1,7 @@
 {
   "anemia": {
     "title": "Skrining Risiko Anemia & Kekurangan Zat Besi (WHO & Kemenkes)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Rasa lelah, pusing, pucat, sesak, pola makan, kehilangan darah, dan apakah Anda punya hasil tes hemoglobin (Hb).",
     "rationale": "Keluhan ini menjadi alasan untuk memikirkan kurang darah (anemia). Riwayat haid, pola makan, atau perdarahan membantu menebak penyebabnya.",
@@ -17,7 +17,7 @@
   },
   "asthma": {
     "title": "Skrining Asma Bronkial & Kontrol Gejala (GINA 2024)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Bunyi napas mengi, sesak, keluhan siang dan malam, pemakaian obat pereda, kegiatan yang terganggu, pemicu, dan riwayat serangan.",
     "rationale": "Empat pertanyaan tentang seberapa terkendali asma Anda dalam empat minggu terakhir mengikuti panduan GINA. Riwayat serangan dan sulit bernapas membantu melihat risiko di luar keluhan harian.",
@@ -71,7 +71,7 @@
   },
   "common_cold": {
     "title": "Skrining Batuk, Pilek & ISPA (Centor & Sinusitis)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Lama pilek atau batuk, suhu tubuh, keluhan tenggorokan, sesak, dan kondisi yang membuat Anda lebih rentan.",
     "rationale": "Lama dan pola keluhan membantu menyusun riwayat infeksi saluran napas. Sesak, demam yang tidak turun, atau kondisi yang makin buruk membuat pemeriksaan perlu lebih cepat.",
@@ -103,7 +103,7 @@
   },
   "dengue": {
     "title": "Skrining Demam Berdarah Dengue (DBD — WHO 2009)",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "basis": "Panduan triase",
     "inputs": "Hari ke berapa demam, keluhan lain, lingkungan sekitar, perdarahan, nyeri perut, muntah terus-menerus, tanda syok, dan apakah Anda punya hasil lab.",
     "rationale": "Hari sakit dan perubahan saat demam turun membantu mengetahui fase penyakit. Tanda bahaya membantu membedakan keluhan biasa dari kondisi yang bisa memburuk dan perlu segera diperiksa.",
@@ -141,7 +141,7 @@
   },
   "diabetes": {
     "title": "Skrining Faktor Risiko Diabetes Tipe 2",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "basis": "Panduan dan instrumen",
     "inputs": "Usia, indeks berat badan (IMT), lingkar perut, aktivitas, pola makan, obat tekanan darah, riwayat gula tinggi, riwayat keluarga, keluhan, dan luka di kaki.",
     "rationale": "Sebagian pertanyaan mengikuti cara FINDRISC untuk memperkirakan risiko diabetes di masa depan. Keluhan, luka, dan hasil lab sebelumnya ditanyakan terpisah untuk menentukan langkah berikutnya.",
@@ -179,7 +179,7 @@
   },
   "diarrhea": {
     "title": "Skrining Diare Akut & Derajat Dehidrasi (WHO)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Berapa kali dan berapa lama BAB cair, darah pada tinja, muntah, kemampuan minum, dan tanda kekurangan cairan.",
     "rationale": "Diare dan muntah bisa membuat tubuh kekurangan cairan (dehidrasi). Kemampuan minum, kesadaran, dan tanda kekurangan cairan membantu menentukan apakah perlu segera diperiksa.",
@@ -195,7 +195,7 @@
   },
   "dyspepsia": {
     "title": "Skrining Dispepsia, Sakit Maag & GERD (Rome IV & PGI)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Letak dan pemicu keluhan di ulu hati, lamanya, obat yang diminum, perdarahan, sulit menelan, dan nyeri dada.",
     "rationale": "Riwayat obat dan ciri keluhan memberi gambaran. Perdarahan dan tanda bahaya lain dipisahkan dari keluhan lambung biasa karena perlu penanganan berbeda.",
@@ -211,7 +211,7 @@
   },
   "epds": {
     "title": "Skrining Depresi Perinatal (EPDS)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Sepuluh jawaban tentang suasana hati, rasa senang, cemas, dan keselamatan selama tujuh hari terakhir.",
     "rationale": "EPDS dibuat untuk membantu mengenali kemungkinan depresi setelah melahirkan lewat pertanyaan singkat tentang perasaan Anda akhir-akhir ini.",
@@ -265,7 +265,7 @@
   },
   "gad7": {
     "title": "Skrining Kecemasan (GAD-7)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Seberapa sering Anda mengalami tujuh keluhan cemas, seperti khawatir, sulit santai, gelisah, dan rasa takut.",
     "rationale": "Seberapa sering keluhan muncul memberi gambaran tentang beratnya rasa cemas, sehingga pembicaraan berikutnya lebih terarah.",
@@ -329,7 +329,7 @@
   },
   "hypertension": {
     "title": "Skrining Faktor Risiko dan Pemantauan Tekanan Darah",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "basis": "Panduan triase",
     "inputs": "Hasil tensi terakhir Anda, riwayat obat, penyakit lain, kebiasaan, tanda bahaya, dan ada tidaknya alat tensi.",
     "rationale": "Angka tensi membantu menentukan perlu tidaknya ukur ulang. Keluhan yang bisa berarti gangguan pada organ dinilai terpisah dari faktor risiko jangka panjang.",
@@ -345,7 +345,7 @@
   },
   "ibs_rome4": {
     "title": "Skrining Sindrom Usus Iritabel (Rome IV)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Kapan keluhan mulai, seberapa sering nyeri perut, hubungannya dengan BAB atau perubahan tinja, dan tanda bahaya.",
     "rationale": "Panduan Rome IV melihat apakah nyeri perut yang berulang berhubungan dengan BAB, perubahan frekuensi, atau bentuk tinja. Tanda bahaya menjadi alasan mencari penyebab lain.",
@@ -415,7 +415,7 @@
   },
   "malaria": {
     "title": "Skrining Demam dan Paparan Malaria",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "basis": "Panduan triase",
     "inputs": "Riwayat tinggal atau bepergian ke daerah malaria, waktu paparan, demam, riwayat malaria, tanda berat, dan ada tidaknya tes cepat (RDT) atau tes darah.",
     "rationale": "Paparan membantu memperkirakan kemungkinan awal. Tanda berat dan ketersediaan tes memengaruhi langkah pemeriksaan berikutnya.",
@@ -431,7 +431,7 @@
   },
   "osteoporosis_osta": {
     "title": "Risiko Osteoporosis (OSTA Asia)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Kelompok usia, kelompok berat badan, riwayat patah tulang, dan pemakaian obat steroid.",
     "rationale": "Usia dan berat badan dipilih karena dipakai dalam alat ukur OSTA. Patah tulang dan steroid menambah gambaran.",
@@ -447,7 +447,7 @@
   },
   "phq9": {
     "title": "Skrining Depresi (PHQ-9)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Seberapa sering sembilan keluhan muncul selama dua minggu, dan satu pertanyaan tambahan tentang dampaknya pada kegiatan Anda.",
     "rationale": "Seberapa sering keluhan muncul membantu menggambarkan beratnya. Dampak pada kegiatan dan perlu tidaknya pemeriksaan keselamatan memberi gambaran di luar total skor.",
@@ -479,7 +479,7 @@
   },
   "skin_allergy": {
     "title": "Skrining Alergi Kulit, Biduran & Tanda Anafilaksis (WAO & PERDOSKI)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Bentuk dan lama ruam, gatal, pemicu, obat baru, keluhan napas, dan keluhan di mulut atau mata.",
     "rationale": "Riwayat paparan membantu memahami urutan munculnya keluhan. Sesak napas atau bengkak di saluran napas perlu dipisahkan dari keluhan kulit biasa.",
@@ -495,7 +495,7 @@
   },
   "sleep_apnea_stopbang": {
     "title": "Risiko Henti Napas Saat Tidur (STOP-Bang)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Mendengkur, mengantuk, napas berhenti saat tidur yang dilihat orang lain, tekanan darah tinggi, IMT, usia, lingkar leher, jenis kelamin, dan mengantuk saat menyetir.",
     "rationale": "Keluhan dan ciri tubuh adalah bagian dari cara STOP-Bang untuk memilah risiko henti napas saat tidur (apnea tidur). Mengantuk saat menyetir menambah pertimbangan keselamatan.",
@@ -511,7 +511,7 @@
   },
   "srq20": {
     "title": "Skrining Kesehatan Jiwa (SRQ-20)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "basis": "Adaptasi instrumen",
     "inputs": "Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan kegiatan sehari-hari dalam 30 hari terakhir.",
     "rationale": "SRQ-20 menggabungkan beberapa jenis keluhan yang sering muncul bersamaan saat seseorang tertekan secara batin. Pertanyaan keselamatan mendapat perhatian khusus.",
@@ -543,7 +543,7 @@
   },
   "tension_headache": {
     "title": "Skrining Sakit Kepala (ICHD-3: Tegang, Migrain & SNOOP10)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan triase",
     "inputs": "Ciri nyeri, seberapa sering, berapa lama, keluhan lain, pemakaian obat pereda nyeri, cedera, dan gangguan saraf.",
     "rationale": "Pola nyeri membantu menggambarkan keluhan. Nyeri yang datang tiba-tiba, gangguan saraf, atau pola yang berubah membantu mengenali kapan ada penyebab lain yang perlu diperiksa.",
@@ -565,7 +565,7 @@
   },
   "typhoid": {
     "title": "Skrining Demam Tifoid / Tipes (Skor Nelwan & Kemenkes)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan dan instrumen",
     "inputs": "Lama dan pola demam, keluhan pencernaan, makanan yang dikonsumsi, antibiotik sebelumnya, tanda komplikasi, dan riwayat tes.",
     "rationale": "Riwayat demam dan keluhan pencernaan membantu menyusun dugaan awal, tetapi banyak penyebab demam punya pola yang mirip.",
@@ -587,7 +587,7 @@
   },
   "uti": {
     "title": "Skrining Infeksi Saluran Kemih (ISK — ACSS: Sistitis vs Pielonefritis)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "basis": "Panduan dan instrumen",
     "inputs": "Nyeri saat buang air kecil, sering BAK, rasa ingin BAK yang mendesak, keluhan perut bawah, demam, nyeri pinggang, dan faktor risiko.",
     "rationale": "Keluhan saat BAK membantu menilai infeksi saluran kemih bagian bawah. Demam atau nyeri pinggang bisa berarti infeksi yang lebih berat dan perlu penilaian berbeda.",

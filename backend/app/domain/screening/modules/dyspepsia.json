@@ -3,14 +3,14 @@
   "title": "Skrining Dispepsia, Sakit Maag & GERD (Rome IV & PGI)",
   "category": "Penyakit Gastrointestinal Fungsional Ringan",
   "icon": "restaurant_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "Konsensus Nasional Penatalaksanaan Dispepsia & Infeksi Helicobacter pylori Indonesia (PGI)",
     "Rome IV Functional Dyspepsia Criteria & GERD-Q Screening Framework",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer"
   ],
-  "disclaimer": "Hasil skrining ini menilai pola dispepsia/GERD dan menapis tanda bahaya (alarm signs) saluran cerna maupun jantung secara indikatif, bukan diagnosis medis final.",
+  "disclaimer": "Hasil skrining ini menilai pola dispepsia/GERD dan mendeteksi tanda bahaya (alarm signs) saluran cerna maupun jantung sebagai perkiraan awal, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "pain_location",

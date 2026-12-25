@@ -71,6 +71,6 @@ async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIt
     knowledge_detail = (
         f"Menemukan {len(state.matched_chunks)} rujukan klinis yang relevan."
         if state.matched_chunks
-        else "Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi."
+        else "Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi."
     )
     yield state.make_step("knowledge", _STEP_LABEL, "done", knowledge_detail)

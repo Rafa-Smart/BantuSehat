@@ -126,7 +126,7 @@ def _undetermined_action(inp: TriageEvaluationInput) -> str:
     return (
         "Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti "
         "bahwa kondisi aman. " + detail
-        + "Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila "
+        + "Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila "
         "keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, "
         "atau penurunan kesadaran, segera hubungi 119 atau menuju IGD."
     )

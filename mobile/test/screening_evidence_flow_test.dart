@@ -68,7 +68,7 @@ void main() {
             appState: appState,
             moduleId: 'common_cold',
             moduleTitle: 'Batuk dan pilek',
-            moduleVersion: '2.0.0',
+            moduleVersion: '2.1.0',
           ),
         ),
       );

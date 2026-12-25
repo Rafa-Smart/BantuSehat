@@ -3,14 +3,14 @@
   "title": "Skrining Infeksi Saluran Kemih (ISK — ACSS: Sistitis vs Pielonefritis)",
   "category": "Penyakit Saluran Kemih & Infeksi Primer",
   "icon": "water_damage_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "Acute Cystitis Symptom Score (ACSS) Validated Primary-Care Questionnaire",
     "Ikatan Ahli Urologi Indonesia (IAUI) — Panduan Penatalaksanaan Infeksi Saluran Kemih & IDSA/EAU Guidelines",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (ISK)"
   ],
-  "disclaimer": "Hasil skrining ini membantu membedakan kemungkinan ISK bawah (sistitis) dari infeksi ginjal atas (pielonefritis) secara indikatif, bukan diagnosis medis final. Pengobatan antibiotik hanya boleh berdasarkan resep dokter.",
+  "disclaimer": "Hasil skrining ini membantu membedakan kemungkinan ISK bawah (sistitis) dari infeksi ginjal atas (pielonefritis) sebagai perkiraan awal, bukan diagnosis medis final. Pengobatan antibiotik hanya boleh berdasarkan resep dokter.",
   "questions": [
     {
       "id": "dysuria_pain",

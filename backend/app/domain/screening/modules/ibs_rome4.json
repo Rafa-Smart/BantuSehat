@@ -3,7 +3,7 @@
   "title": "Skrining Sindrom Usus Iritabel (Rome IV)",
   "category": "Pencernaan",
   "icon": "local_pharmacy_outlined",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "review_status": "approved_clinical",
   "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
   "sources": [
@@ -155,8 +155,8 @@
   "outcomes": {
     "low": {
       "risk_level": "low",
-      "title": "Belum Memenuhi Pola Rome IV",
-      "message": "Keluhan belum memenuhi kriteria durasi/frekuensi Rome IV.",
+      "title": "Belum Memenuhi Pola Keluhan Usus Kronis",
+      "message": "Keluhan Anda belum memenuhi pola durasi/frekuensi yang khas keluhan usus kronis (kriteria Rome IV).",
       "next_steps": [
         "Pantau pemicu makanan dan serat"
       ],

@@ -70,13 +70,13 @@ def test_public_preview_modules_have_traceable_primary_sources_and_preview_discl
     engine = ScreeningEngine()
     for module_id in ("diabetes", "dengue", "hypertension", "malaria"):
         module = engine.get_module(module_id)
-        assert module["version"] == "2.2.0"
+        assert module["version"] == "2.3.0"
         assert len(module["sources"]) >= 5
         assert any("who.int" in source.lower() for source in module["sources"])
         assert any("kemkes.go.id" in source.lower() for source in module["sources"])
         assert all("https://" in source for source in module["sources"])
         assert "bukan diagnosis" in module["disclaimer"].lower()
-        assert "reviewer klinis" in module["disclaimer"].lower()
+        assert "tinjauan akhir dokter spesialis" in module["disclaimer"].lower()
 
 
 def test_screening_evaluation_diabetes_high_risk():

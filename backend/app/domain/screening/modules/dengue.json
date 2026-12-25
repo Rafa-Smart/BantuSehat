@@ -3,7 +3,7 @@
   "title": "Skrining Demam Berdarah Dengue (DBD — WHO 2009)",
   "category": "Penyakit Tular Vektor & Infeksi Akut",
   "icon": "thermostat_rounded",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "review_status": "evidence_reviewed_public_preview",
   "sources": [
     "WHO — Dengue: Guidelines for Diagnosis, Treatment, Prevention and Control (2009), Figure 1.4: https://www.who.int/publications/i/item/9789241547871",
@@ -12,7 +12,7 @@
     "Kemenkes RI — KMK HK.01.07/MENKES/1186/2022, Panduan Praktik Klinis Fasilitas Pelayanan Kesehatan Tingkat Pertama: https://jdih.kemkes.go.id/",
     "WHO — Dengue and severe dengue fact sheet: https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"
   ],
-  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Kuesioner tidak dapat memastikan atau menyingkirkan dengue/DBD karena gejalanya tumpang tindih dengan penyakit lain. Tanda bahaya memerlukan penilaian langsung tenaga kesehatan.",
+  "disclaimer": "Wawancara ini masih versi pratinjau berbasis pedoman klinis, bukan diagnosis, dan belum melalui tinjauan akhir dokter spesialis. Kuesioner tidak dapat memastikan atau menyingkirkan dengue/DBD karena gejalanya tumpang tindih dengan penyakit lain. Tanda bahaya memerlukan penilaian langsung tenaga kesehatan.",
   "questions": [
     {
       "id": "fever_day",
@@ -187,7 +187,7 @@
       },
       "risk_level": "high",
       "points": 5,
-      "explanation": "Terdapat Warning Sign WHO 2009 (nyeri perut, muntah persisten, atau urin berkurang) yang memerlukan evaluasi dokter dan observasi cairan hari ini.",
+      "explanation": "Terdapat tanda bahaya WHO 2009 (nyeri perut, muntah persisten, atau urin berkurang) yang memerlukan evaluasi dokter dan observasi cairan hari ini.",
       "handoff": ["lab", "handshake", "radar"]
     },
     {

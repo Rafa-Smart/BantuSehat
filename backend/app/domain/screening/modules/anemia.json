@@ -3,14 +3,14 @@
   "title": "Skrining Risiko Anemia & Kekurangan Zat Besi (WHO & Kemenkes)",
   "category": "Penyakit Hematologi & Gizi Primer",
   "icon": "bloodtype_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "WHO Guideline on Haemoglobin Cutoffs to Define Anaemia in Individuals and Populations (2024)",
     "Kemenkes RI — Pedoman Pencegahan dan Penanggulangan Anemia pada Remaja Putri & Ibu Hamil",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Anemia Defisiensi Besi)"
   ],
-  "disclaimer": "Hasil skrining ini menilai gejala klinis 5L dan faktor risiko anemia secara indikatif, bukan diagnosis medis final. Penegakan anemia wajib melalui pemeriksaan Hemoglobin (Hb) darah lengkap di faskes.",
+  "disclaimer": "Hasil skrining ini menilai gejala 5L (Lemah, Letih, Lesu, Lelah, Lalai) dan faktor risiko anemia sebagai perkiraan awal, bukan diagnosis medis final. Penegakan anemia wajib melalui pemeriksaan Hemoglobin (Hb) darah lengkap di faskes.",
   "questions": [
     {
       "id": "fatigue_5l_symptoms",

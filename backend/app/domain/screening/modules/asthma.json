@@ -3,14 +3,14 @@
   "title": "Skrining Asma Bronkial & Kontrol Gejala (GINA 2024)",
   "category": "Penyakit Respiratori Kronis",
   "icon": "air_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "Global Initiative for Asthma (GINA 2024) — Symptom Control Assessment & Exacerbation Criteria",
     "Perhimpunan Dokter Paru Indonesia (PDPI) — Pedoman Diagnosis dan Penatalaksanaan Asma di Indonesia",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Asma Bronkial)"
   ],
-  "disclaimer": "Hasil skrining ini menilai pola gejala asma, tingkat kontrol 4 minggu (GINA), serta tanda bahaya serangan asma akut secara indikatif, bukan diagnosis medis final. Konfirmasi asma memerlukan pemeriksaan spirometri/APE oleh dokter.",
+  "disclaimer": "Hasil skrining ini menilai pola gejala asma, tingkat kontrol 4 minggu (GINA), serta tanda bahaya serangan asma akut sebagai perkiraan awal, bukan diagnosis medis final. Konfirmasi asma memerlukan pemeriksaan spirometri/APE oleh dokter.",
   "questions": [
     {
       "id": "recurrent_wheeze_tightness",

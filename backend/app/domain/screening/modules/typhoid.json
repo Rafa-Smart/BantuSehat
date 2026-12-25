@@ -3,14 +3,14 @@
   "title": "Skrining Demam Tifoid / Tipes (Skor Nelwan & Kemenkes)",
   "category": "Penyakit Infeksi Akut & Pencernaan",
   "icon": "device_thermostat",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "Nelwan Clinical Scoring System for Typhoid Fever in Indonesian Primary Care (PLOS ONE / FKUI-RSCM)",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Demam Tifoid)",
     "WHO Guidelines for the Diagnosis, Treatment and Prevention of Typhoid Fever"
   ],
-  "disclaimer": "Hasil skrining ini menilai probabilitas klinis demam tifoid (terinspirasi Skor Nelwan) dan tanda komplikasi secara indikatif, bukan diagnosis medis final. Konfirmasi memerlukan pemeriksaan dokter dan tes laboratorium.",
+  "disclaimer": "Hasil skrining ini memperkirakan kemungkinan demam tifoid (mengacu pada Skor Nelwan) dan tanda komplikasi sebagai perkiraan awal, bukan diagnosis medis final. Konfirmasi memerlukan pemeriksaan dokter dan tes laboratorium.",
   "questions": [
     {
       "id": "fever_duration_days",

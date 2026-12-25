@@ -945,7 +945,7 @@
   },
   "unknown_missing_both": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -954,7 +954,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
       },
       null
      ],
@@ -966,7 +966,7 @@
   },
   "unknown_missing_pain": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -975,7 +975,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=3, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=3, pain_scale=None)"
       },
       null
      ],
@@ -987,7 +987,7 @@
   },
   "unknown_missing_duration": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -996,7 +996,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=2)"
+       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=2)"
       },
       null
      ],
@@ -1008,7 +1008,7 @@
   },
   "unknown_complete_zero": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1017,7 +1017,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=0, pain_scale=0)"
+       "__repr__": "TriageFinding(chief_complaint='batuk pilek', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=0, pain_scale=0)"
       },
       null
      ],
@@ -1029,7 +1029,7 @@
   },
   "unknown_complete_high_pain": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='nyeri perut', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='nyeri perut', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1038,7 +1038,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='nyeri perut', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=30, pain_scale=10)"
+       "__repr__": "TriageFinding(chief_complaint='nyeri perut', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=30, pain_scale=10)"
       },
       null
      ],
@@ -1050,7 +1050,7 @@
   },
   "unknown_negated_red_flag": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='tidak sesak napas', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='tidak sesak napas', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1059,7 +1059,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='tidak sesak napas', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=1)"
+       "__repr__": "TriageFinding(chief_complaint='tidak sesak napas', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=1)"
       },
       null
      ],
@@ -1071,7 +1071,7 @@
   },
   "unknown_negated_after": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='nyeri dada tidak ada', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='nyeri dada tidak ada', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1080,7 +1080,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='nyeri dada tidak ada', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='nyeri dada tidak ada', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=None)"
       },
       null
      ],
@@ -1092,7 +1092,7 @@
   },
   "unknown_with_additional": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1101,7 +1101,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=1)"
+       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=1)"
       },
       null
      ],
@@ -1113,7 +1113,7 @@
   },
   "unknown_empty_additional": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1122,7 +1122,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=1)"
+       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=1)"
       },
       null
      ],
@@ -1134,7 +1134,7 @@
   },
   "unknown_with_consultation": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1143,7 +1143,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=1, pain_scale=None)"
       },
       "c-9"
      ],
@@ -1155,7 +1155,7 @@
   },
   "unknown_repo_none": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id=None)"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id=None)"
    },
    "calls": [
     [
@@ -1164,7 +1164,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
       },
       null
      ],
@@ -1184,7 +1184,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='batuk', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
       },
       null
      ],
@@ -1196,7 +1196,7 @@
   },
   "unknown_empty_complaint": {
    "result": {
-    "__repr__": "TriageEvaluationOutput(chief_complaint='', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
+    "__repr__": "TriageEvaluationOutput(chief_complaint='', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', session_id='sess-1')"
    },
    "calls": [
     [
@@ -1205,7 +1205,7 @@
      [
       "user-1",
       {
-       "__repr__": "TriageFinding(chief_complaint='', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
+       "__repr__": "TriageFinding(chief_complaint='', urgency=<TriageUrgency.UNKNOWN: 'unknown'>, is_emergency=False, emergency_instruction=None, cited_guidelines=[], recommended_action='Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti bahwa kondisi aman. Informasi yang belum disampaikan: skala nyeri 0–10, atau nyatakan bila tidak ada nyeri; berapa hari keluhan dirasakan. Tingkat kegawatan belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, atau penurunan kesadaran, segera hubungi 119 atau menuju IGD.', duration_days=None, pain_scale=None)"
       },
       null
      ],

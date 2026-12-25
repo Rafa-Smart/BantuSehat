@@ -76,14 +76,14 @@ def build_safe_fallback_reply(inp: ClinicalChatInput, triage_res, limitation: st
         f"Terima kasih sudah menceritakan keluhan Anda. {limitation}\n\n"
         f"{screening_line}"
         f"**Keluhan yang dicatat:** {inp.message.strip()}\n"
-        f"**Status triase awal:** {urgency_label}\n\n"
+        f"**Status kegawatan awal:** {urgency_label}\n\n"
         "**Langkah aman sementara di rumah:**\n"
         "- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n"
         "- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n"
         "- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n"
         "**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, "
         "penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n"
-        "*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*"
+        "*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*"
     )
 
 
@@ -156,14 +156,14 @@ async def _compose_reply(uc: "ConductClinicalChatUseCase", state: ChatTurnState)
             limitation = (
                 "Rujukan klinis belum dapat dimuat saat ini."
                 if state.retrieval_unavailable
-                else "Panduan sementara disusun dari data triase yang tersedia."
+                else "Panduan sementara disusun dari data awal yang tersedia."
             )
             state.ai_reply = build_safe_fallback_reply(state.inp, state.triage_res, limitation)
             state.used_chunks = []
     except Exception as exc:
         logger.info("Jawaban berbasis AI tidak tersedia (%s); memakai panduan triase aman.", type(exc).__name__)
         limitation = (
-            "Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti."
+            "Layanan analisis AI sedang sibuk; berikut panduan awal yang tetap aman untuk Anda ikuti."
         )
         state.ai_reply = build_safe_fallback_reply(state.inp, state.triage_res, limitation)
         state.used_chunks = []

@@ -2,7 +2,7 @@ import type { InterviewEvidenceCatalog } from './interview-evidence-types';
 
 export const triageEvidence = {
   common_cold: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Lama pilek atau batuk, suhu tubuh, keluhan tenggorokan, sesak, dan kondisi yang membuat Anda lebih rentan.',
     rationale: 'Lama dan pola keluhan membantu menyusun riwayat infeksi saluran napas. Sesak, demam yang tidak turun, atau kondisi yang makin buruk membuat pemeriksaan perlu lebih cepat.',
@@ -15,7 +15,7 @@ export const triageEvidence = {
     }],
   },
   dyspepsia: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Letak dan pemicu keluhan di ulu hati, lamanya, obat yang diminum, perdarahan, sulit menelan, dan nyeri dada.',
     rationale: 'Riwayat obat dan ciri keluhan memberi gambaran. Perdarahan dan tanda bahaya lain dipisahkan dari keluhan lambung biasa karena perlu penanganan berbeda.',
@@ -28,7 +28,7 @@ export const triageEvidence = {
     }],
   },
   diarrhea: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Berapa kali dan berapa lama BAB cair, darah pada tinja, muntah, kemampuan minum, dan tanda kekurangan cairan.',
     rationale: 'Diare dan muntah bisa membuat tubuh kekurangan cairan (dehidrasi). Kemampuan minum, kesadaran, dan tanda kekurangan cairan membantu menentukan apakah perlu segera diperiksa.',
@@ -41,7 +41,7 @@ export const triageEvidence = {
     }],
   },
   skin_allergy: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Bentuk dan lama ruam, gatal, pemicu, obat baru, keluhan napas, dan keluhan di mulut atau mata.',
     rationale: 'Riwayat paparan membantu memahami urutan munculnya keluhan. Sesak napas atau bengkak di saluran napas perlu dipisahkan dari keluhan kulit biasa.',
@@ -54,7 +54,7 @@ export const triageEvidence = {
     }],
   },
   tension_headache: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Ciri nyeri, seberapa sering, berapa lama, keluhan lain, pemakaian obat pereda nyeri, cedera, dan gangguan saraf.',
     rationale: 'Pola nyeri membantu menggambarkan keluhan. Nyeri yang datang tiba-tiba, gangguan saraf, atau pola yang berubah membantu mengenali kapan ada penyebab lain yang perlu diperiksa.',
@@ -72,7 +72,7 @@ export const triageEvidence = {
     }],
   },
   uti: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan dan instrumen',
     inputs: 'Nyeri saat buang air kecil, sering BAK, rasa ingin BAK yang mendesak, keluhan perut bawah, demam, nyeri pinggang, dan faktor risiko.',
     rationale: 'Keluhan saat BAK membantu menilai infeksi saluran kemih bagian bawah. Demam atau nyeri pinggang bisa berarti infeksi yang lebih berat dan perlu penilaian berbeda.',

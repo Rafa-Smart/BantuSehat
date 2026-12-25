@@ -3,14 +3,14 @@
   "title": "Skrining Diare Akut & Derajat Dehidrasi (WHO)",
   "category": "Penyakit Gastrointestinal Akut Ringan",
   "icon": "opacity_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "WHO Guidelines for the Treatment of Diarrhoea (Plan A / B / C Dehydration Assessment)",
     "Buku Saku Petugas Kesehatan: Lintas Diare Kemenkes RI",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Diare Akut)"
   ],
-  "disclaimer": "Hasil skrining ini menilai derajat dehidrasi dan risiko infeksi invasif pada diare secara indikatif, bukan diagnosis medis final. Segera ke IGD bila muncul tanda dehidrasi berat.",
+  "disclaimer": "Hasil skrining ini menilai derajat dehidrasi dan risiko infeksi invasif pada diare sebagai perkiraan awal, bukan diagnosis medis final. Segera ke IGD bila muncul tanda dehidrasi berat.",
   "questions": [
     {
       "id": "stool_frequency",

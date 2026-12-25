@@ -42,8 +42,8 @@ EXPECTED['a_normal_turn'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Skrining Skrining Pencernaan (risiko sedang), 1 jawaban klarifikasi, 3 pesan sebelumnya'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 3 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -135,7 +135,7 @@ EXPECTED['a_normal_turn'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -332,8 +332,8 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Risiko awal rendah (pemantauan mandiri).'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Risiko awal rendah (pemantauan mandiri).'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -422,7 +422,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Risiko awal rendah (pemantauan mandiri).',
                     ),
@@ -574,8 +574,8 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -653,7 +653,7 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -721,8 +721,8 @@ EXPECTED['a_follow_up_block_invalid_json'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 2 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -803,7 +803,7 @@ EXPECTED['a_follow_up_block_invalid_json'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -870,8 +870,8 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -949,7 +949,7 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -1017,8 +1017,8 @@ EXPECTED['a_more_than_four_questions'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -1123,7 +1123,7 @@ EXPECTED['a_more_than_four_questions'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -1190,8 +1190,8 @@ EXPECTED['b_red_flag_emergency'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -1245,7 +1245,7 @@ EXPECTED['b_red_flag_emergency'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.',
                     ),
@@ -1304,8 +1304,8 @@ EXPECTED['b_red_flag_save_failure'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -1359,7 +1359,7 @@ EXPECTED['b_red_flag_save_failure'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.',
                     ),
@@ -1428,7 +1428,7 @@ EXPECTED['c_crisis'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
         step('triage', 'Memeriksa keselamatan & tanda krisis darurat', 'done', 'Terdeteksi indikasi krisis keselamatan diri — prioritas dukungan darurat 119 (tekan 8).'),
         {
             'type': 'final',
@@ -1542,7 +1542,7 @@ EXPECTED['c_crisis_save_failure_deepen'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
         step('triage', 'Memeriksa keselamatan & tanda krisis darurat', 'done', 'Terdeteksi indikasi krisis keselamatan diri — prioritas dukungan darurat 119 (tekan 8).'),
         {
             'type': 'final',
@@ -1666,10 +1666,10 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Hasil Deteksi Dini: Deteksi Dini Kulit'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
-        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.'),
+        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
@@ -1678,7 +1678,7 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
             'type': 'final',
             'output': ClinicalChatOutput(
                 consultation_id=None,
-                reply='Terima kasih sudah menceritakan keluhan Anda. Rujukan klinis belum dapat dimuat saat ini.\n\n**Konteks Hasil Deteksi Dini:** Deteksi Dini Kulit\n**Keluhan yang dicatat:** Muncul bercak gatal di lengan\n**Status triase awal:** Evaluasi dokter dalam 24 jam bila keluhan menetap/memburuk\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
+                reply='Terima kasih sudah menceritakan keluhan Anda. Rujukan klinis belum dapat dimuat saat ini.\n\n**Konteks Hasil Deteksi Dini:** Deteksi Dini Kulit\n**Keluhan yang dicatat:** Muncul bercak gatal di lengan\n**Status kegawatan awal:** Evaluasi dokter dalam 24 jam bila keluhan menetap/memburuk\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 urgency=TriageUrgency.YELLOW,
                 is_emergency=False,
                 emergency_instruction=None,
@@ -1749,7 +1749,7 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -1757,7 +1757,7 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
                         id='knowledge',
                         label='Mencari rujukan klinis Kemenkes & WHO',
                         status='done',
-                        detail='Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.',
+                        detail='Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.',
                     ),
                     ChatThinkingStep(
                         id='analysis',
@@ -1835,10 +1835,10 @@ EXPECTED['d_rag_failure_legacy_ai'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Skrining Skrining Pencernaan (risiko sedang)'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
-        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.'),
+        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
@@ -1912,7 +1912,7 @@ EXPECTED['d_rag_failure_legacy_ai'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -1920,7 +1920,7 @@ EXPECTED['d_rag_failure_legacy_ai'] = Expected(
                         id='knowledge',
                         label='Mencari rujukan klinis Kemenkes & WHO',
                         status='done',
-                        detail='Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.',
+                        detail='Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.',
                     ),
                     ChatThinkingStep(
                         id='analysis',
@@ -2043,10 +2043,10 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Skrining Skrining Anemia (risiko rendah)'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Tidak ada tanda darurat; menggali detail gejala.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Tidak ada tanda darurat; menggali detail gejala.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
-        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.'),
+        step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
@@ -2056,11 +2056,11 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
             'output': ClinicalChatOutput(
                 consultation_id='sess-u',
                 reply=(
-                    'Terima kasih sudah menceritakan keluhan Anda. Panduan sementara disusun dari data triase yang tersedia.\n'
+                    'Terima kasih sudah menceritakan keluhan Anda. Panduan sementara disusun dari data awal yang tersedia.\n'
                     '\n'
                     '**Konteks Skrining Aktif:** Skrining Anemia (Risiko: rendah)\n'
                     '**Keluhan yang dicatat:** Badan terasa tidak enak\n'
-                    '**Status triase awal:** Pemantauan awal (lengkapi pertanyaan singkat di bawah agar analisis lebih tepat)\n'
+                    '**Status kegawatan awal:** Pemantauan awal (lengkapi pertanyaan singkat di bawah agar analisis lebih tepat)\n'
                     '\n'
                     '**Langkah aman sementara di rumah:**\n'
                     '- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n'
@@ -2069,7 +2069,7 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
                     '\n'
                     '**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n'
                     '\n'
-                    '*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
+                    '*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
                 ),
                 urgency=TriageUrgency.UNKNOWN,
                 is_emergency=False,
@@ -2149,7 +2149,7 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Tidak ada tanda darurat; menggali detail gejala.',
                     ),
@@ -2157,7 +2157,7 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
                         id='knowledge',
                         label='Mencari rujukan klinis Kemenkes & WHO',
                         status='done',
-                        detail='Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi.',
+                        detail='Belum ada rujukan spesifik; menyusun panduan awal yang aman & pertanyaan klarifikasi.',
                     ),
                     ChatThinkingStep(
                         id='analysis',
@@ -2237,11 +2237,11 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
                 'consultation_id': 'sess-u',
                 'sender': 'ai',
                 'message_text': (
-                    'Terima kasih sudah menceritakan keluhan Anda. Panduan sementara disusun dari data triase yang tersedia.\n'
+                    'Terima kasih sudah menceritakan keluhan Anda. Panduan sementara disusun dari data awal yang tersedia.\n'
                     '\n'
                     '**Konteks Skrining Aktif:** Skrining Anemia (Risiko: rendah)\n'
                     '**Keluhan yang dicatat:** Badan terasa tidak enak\n'
-                    '**Status triase awal:** Pemantauan awal (lengkapi pertanyaan singkat di bawah agar analisis lebih tepat)\n'
+                    '**Status kegawatan awal:** Pemantauan awal (lengkapi pertanyaan singkat di bawah agar analisis lebih tepat)\n'
                     '\n'
                     '**Langkah aman sementara di rumah:**\n'
                     '- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n'
@@ -2250,7 +2250,7 @@ EXPECTED['d_no_chunks_blank_reply_unknown'] = Expected(
                     '\n'
                     '**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n'
                     '\n'
-                    '*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
+                    '*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
                 ),
                 'citation_metadata': [],
                 'interaction_metadata': {
@@ -2330,8 +2330,8 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', 'Keluhan baru dari pasien siap dianalisis.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Risiko awal rendah (pemantauan mandiri).'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Risiko awal rendah (pemantauan mandiri).'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -2342,7 +2342,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
             'type': 'final',
             'output': ClinicalChatOutput(
                 consultation_id='consult-l',
-                reply='Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status triase awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
+                reply='Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status kegawatan awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 urgency=TriageUrgency.GREEN,
                 is_emergency=False,
                 emergency_instruction=None,
@@ -2413,7 +2413,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Risiko awal rendah (pemantauan mandiri).',
                     ),
@@ -2487,7 +2487,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
             {
                 'consultation_id': 'consult-l',
                 'sender': 'ai',
-                'message_text': 'Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status triase awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
+                'message_text': 'Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status kegawatan awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat sebagai perkiraan awal, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 'citation_metadata': [],
                 'interaction_metadata': {
                     'follow_up_questions': [
@@ -2580,8 +2580,8 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', '3 pesan sebelumnya'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 2)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -2650,7 +2650,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -2817,8 +2817,8 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', '3 pesan sebelumnya'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -2887,7 +2887,7 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),
@@ -3060,8 +3060,8 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
         step('context', 'Membaca konteks keluhan & hasil skrining', 'done', '3 pesan sebelumnya'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
-        step('triage', 'Memeriksa tanda bahaya & triase awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'active', 'Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.'),
+        step('triage', 'Memeriksa tanda bahaya & tingkat kegawatan awal', 'done', 'Perlu perhatian / evaluasi dokter bila menetap.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'active', 'Menyelaraskan keluhan dengan panduan praktik klinis resmi.'),
         step('knowledge', 'Mencari rujukan klinis Kemenkes & WHO', 'done', 'Menemukan 1 rujukan klinis yang relevan.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
@@ -3130,7 +3130,7 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
                     ),
                     ChatThinkingStep(
                         id='triage',
-                        label='Memeriksa tanda bahaya & triase awal',
+                        label='Memeriksa tanda bahaya & tingkat kegawatan awal',
                         status='done',
                         detail='Perlu perhatian / evaluasi dokter bila menetap.',
                     ),

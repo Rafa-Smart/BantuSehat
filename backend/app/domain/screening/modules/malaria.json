@@ -3,7 +3,7 @@
   "title": "Skrining Demam dan Paparan Malaria",
   "category": "Penyakit Tular Vektor Parasiter",
   "icon": "bug_report_outlined",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "review_status": "evidence_reviewed_public_preview",
   "sources": [
     "WHO — Guidelines for malaria, consolidated living guideline (10 September 2026), diagnosis and severe malaria: https://www.who.int/publications/i/item/guidelines-for-malaria",
@@ -12,7 +12,7 @@
     "Kemenkes RI — Permenkes No. 68 Tahun 2015, Jejaring dan Pemantapan Mutu Laboratorium Malaria: https://jdih.kemkes.go.id/storage/documents/pdfs/2015permenkes068.pdf",
     "Kemenkes RI — Pustaka Malaria, diagnosis mikroskopis dan RDT: https://malaria.kemkes.go.id/malaria-consultation"
   ],
-  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Gejala malaria tumpang tindih dengan banyak penyebab demam lain. Diagnosis memerlukan pemeriksaan parasitologis (RDT atau mikroskopis); tanda bahaya membutuhkan pertolongan segera.",
+  "disclaimer": "Wawancara ini masih versi pratinjau berbasis pedoman klinis, bukan diagnosis, dan belum melalui tinjauan akhir dokter spesialis. Gejala malaria tumpang tindih dengan banyak penyebab demam lain. Diagnosis memerlukan pemeriksaan parasitologis (RDT atau mikroskopis); tanda bahaya membutuhkan pertolongan segera.",
   "questions": [
     {
       "id": "travel_endemic",
