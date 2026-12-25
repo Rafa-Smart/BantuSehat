@@ -9,7 +9,9 @@ class RadarValidationException implements Exception {
   String toString() => message;
 }
 
-const radarRadiusDefaultKm = 5.0;
+/// Pilihan radius (km) dari yang terdekat; sama dengan web (`radius-ladder.ts`).
+const radarRadiusOptionsKm = [1.0, 3.0, 5.0, 10.0, 25.0, 50.0];
+const radarRadiusDefaultKm = 1.0;
 const radarRadiusMinKm = 0.5;
 const radarRadiusMaxKm = 50.0;
 
@@ -48,3 +50,9 @@ String validateGeocodeQuery(String query) {
   }
   return trimmed;
 }
+
+/// Radius yang dicoba berurutan: dari pilihan pengguna, lalu naik ke yang lebih jauh.
+List<double> radarRadiusLadderFrom(double startKm) => [
+  startKm,
+  ...radarRadiusOptionsKm.where((radius) => radius > startKm),
+];

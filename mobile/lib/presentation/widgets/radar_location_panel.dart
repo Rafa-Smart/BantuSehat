@@ -199,7 +199,7 @@ class RadarLocationPanel extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 accuracy != null
-                    ? 'Akurasi posisi sekitar ${(accuracy / 1000).round()} km.'
+                    ? 'Posisi hanya perkiraan (akurasi sekitar ${_describeAccuracy(accuracy)}), bisa meleset dari lokasi Anda. Untuk hasil tepat, cari kecamatan atau alamat Anda.'
                     : 'Koordinat perkiraan titik pusat kota; gunakan GPS untuk hasil yang lebih tepat.',
                 style: AppTypography.caption.copyWith(
                   color: highContrast
@@ -308,3 +308,6 @@ class RadarLocationPanel extends StatelessWidget {
     );
   }
 }
+
+String _describeAccuracy(double meters) =>
+    meters >= 1000 ? '${(meters / 1000).round()} km' : '${meters.round()} m';

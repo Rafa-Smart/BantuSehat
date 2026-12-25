@@ -30,7 +30,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     String? locationLabel,
     bool isApproximate = false,
     bool forceCurrentLocation = false,
-    double radiusKm = 5.0,
+    double radiusKm = radarRadiusDefaultKm,
     String? facilityType,
   }) async {
     final requestId = ++_radarRequestId;
@@ -69,7 +69,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     String? locationLabel,
     bool isApproximate = false,
     bool forceCurrentLocation = false,
-    double radiusKm = 5.0,
+    double radiusKm = radarRadiusDefaultKm,
     String? facilityType,
   }) async {
     if ((latitude == null) != (longitude == null)) {
@@ -95,7 +95,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       _userLocation = currentLocation;
     }
     if (requestId != _radarRequestId) return;
-    final result = await _radarUseCase.execute(
+    final result = await _radarUseCase.executeNearestFirst(
       latitude: _userLocation.latitude,
       longitude: _userLocation.longitude,
       radiusKm: radiusKm,
@@ -109,7 +109,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
   Future<void> searchRadarLocation(
     String query, {
     String? facilityType,
-    double radiusKm = 5.0,
+    double radiusKm = radarRadiusDefaultKm,
   }) async {
     final requestId = ++_radarRequestId;
     _isLoadingRadar = true;

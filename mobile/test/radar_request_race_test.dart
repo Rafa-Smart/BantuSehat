@@ -62,8 +62,20 @@ class _TestLocationService implements ILocationService {
   }
 }
 
+const _nearbyFacility = HealthcareFacilityEntity(
+  id: 'f1',
+  name: 'RS Terdekat',
+  facilityType: 'Rumah Sakit',
+  address: '-',
+  latitude: -6.9,
+  longitude: 107.6,
+  distanceKm: 0.4,
+  isOpen24h: null,
+  hasEmergency: null,
+);
+
 RadarNearbyResultEntity _result(String name) => RadarNearbyResultEntity(
-  facilities: const [],
+  facilities: const [_nearbyFacility],
   recommendedMedicines: const [],
   locationName: name,
 );
@@ -83,7 +95,7 @@ void main() {
     expect(state.radarErrorMessage, contains('izin lokasi'));
   });
 
-  test('5 km and 10 km searches reuse the resolved GPS coordinates', () async {
+  test('1 km and 10 km searches reuse the resolved GPS coordinates', () async {
     final repository = _ControlledRadarRepository();
     final gps = _TestLocationService(const UserLocation(-6.9175, 107.6191));
     final state = HealtyAppState(
@@ -110,7 +122,7 @@ void main() {
       107.6191,
       107.6191,
     ]);
-    expect(repository.nearbyCalls.map((call) => call.radiusKm), [5, 10]);
+    expect(repository.nearbyCalls.map((call) => call.radiusKm), [1, 10]);
   });
 
   test('Radar ignores an older nearby result that completes last', () async {

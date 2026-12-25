@@ -14,7 +14,10 @@ import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
 import '../state/healty_app_state.dart';
 import 'consultation_video_screen.dart';
+import '../widgets/community/doctor_booking_flow.dart';
+import '../widgets/community/patient_doctor_finder.dart';
 import '../widgets/healty_app_bar.dart';
+import 'member_profile_screen.dart';
 
 class PatientConsultationsScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -106,6 +109,33 @@ class _PatientConsultationsScreenState
     }
   }
 
+  static const _filters = ['active', 'past', 'finder'];
+
+  int _selectedIndex() => _filters.indexOf(_filter);
+
+  void _openProfile(CommunityMemberEntity doctor) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MemberProfileScreen(
+            appState: widget.appState,
+            memberId: doctor.userId,
+          ),
+        ),
+      );
+
+  Future<void> _openSchedule(CommunityMemberEntity doctor) async {
+    await showDoctorBookingSheet(
+        context,
+        repository: widget.appState.communityRepository,
+        doctor: doctor,
+        onOpenConsultations: () {
+          setState(() => _filter = 'active');
+          unawaited(_load());
+        },
+      );
+    if (mounted) unawaited(_load(background: true));
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = _items
@@ -120,6 +150,7 @@ class _PatientConsultationsScreenState
               a.status == 'no_show',
         )
         .toList(growable: false);
+    final finding = _filter == 'finder';
     final shown = _filter == 'past' ? past : active;
     // Akun dokter memakai layar yang sama, tetapi bukan pemesan: jangan tawarkan "Cari dokter".
     final isDoctorAccount = widget.appState.memberRole == 'doctor';
@@ -141,7 +172,7 @@ class _PatientConsultationsScreenState
           onRefresh: _load,
           child: SectionedLazyList(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-            itemCount: _error == null ? shown.length : 0,
+            itemCount: _error == null && !finding ? shown.length : 0,
             itemBuilder: (_, index) => _buildAppointmentCard(shown[index]),
             header: [
               GlassSegmentedControl(
@@ -154,13 +185,20 @@ class _PatientConsultationsScreenState
                     label: 'Riwayat (${past.length})',
                     icon: Icons.history_rounded,
                   ),
+                  if (!isDoctorAccount)
+                    (label: 'Cari Dokter', icon: Icons.search_rounded),
                 ],
-                selectedIndex: _filter == 'past' ? 1 : 0,
-                onChanged: (idx) =>
-                    setState(() => _filter = idx == 1 ? 'past' : 'active'),
+                selectedIndex: _selectedIndex(),
+                onChanged: (idx) => setState(() => _filter = _filters[idx]),
               ),
               const SizedBox(height: 14),
-              if (_error != null)
+              if (finding)
+                PatientDoctorFinder(
+                  repository: widget.appState.communityRepository,
+                  onOpenProfile: _openProfile,
+                  onOpenSchedule: _openSchedule,
+                )
+              else if (_error != null)
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(14),
                   child: Text(

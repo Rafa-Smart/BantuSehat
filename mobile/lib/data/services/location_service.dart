@@ -8,6 +8,9 @@ import '../../domain/repositories/i_location_service.dart';
 
 export '../../domain/entities/user_location.dart';
 
+/// Akurasi di atas ini dianggap perkiraan (sama dengan web).
+const approximateAccuracyMeters = 500.0;
+
 class LocationService implements ILocationService {
   const LocationService({this.preferPrecise = false});
 
@@ -42,7 +45,7 @@ class LocationService implements ILocationService {
       return UserLocation(
         pos.latitude,
         pos.longitude,
-        isApproximate: pos.accuracy >= 1000,
+        isApproximate: pos.accuracy >= approximateAccuracyMeters,
         accuracyMeters: pos.accuracy,
       );
     } catch (_) {

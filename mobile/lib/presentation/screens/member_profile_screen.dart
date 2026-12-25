@@ -163,7 +163,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: HealtyAppBar(title: m?.displayName ?? 'Profil Anggota'),
+        appBar: HealtyAppBar(
+          title: m?.isDoctor == true ? 'Profil Dokter' : 'Profil Anggota',
+        ),
         body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(

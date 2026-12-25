@@ -5,6 +5,18 @@ import 'package:healty_mobile/domain/repositories/i_radar_repository.dart';
 import 'package:healty_mobile/domain/usecases/find_nearby_facilities_usecase.dart';
 import 'package:healty_mobile/presentation/state/healty_app_state.dart';
 
+const _nearbyFacility = HealthcareFacilityEntity(
+  id: 'f1',
+  name: 'RS Terdekat',
+  facilityType: 'Rumah Sakit',
+  address: '-',
+  latitude: -6.9,
+  longitude: 107.6,
+  distanceKm: 0.4,
+  isOpen24h: null,
+  hasEmergency: null,
+);
+
 class _RecordingRadarRepository implements IRadarRepository {
   final names = <String?>[];
 
@@ -25,7 +37,7 @@ class _RecordingRadarRepository implements IRadarRepository {
   }) async {
     names.add(nameQuery);
     return const RadarNearbyResultEntity(
-      facilities: [],
+      facilities: [_nearbyFacility],
       recommendedMedicines: [],
       locationName: 'Bandung',
     );

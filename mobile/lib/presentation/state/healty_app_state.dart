@@ -54,6 +54,7 @@ import '../../domain/usecases/create_doctor_handshake_usecase.dart';
 import '../../domain/usecases/delete_screening_record_usecase.dart';
 import '../../domain/usecases/evaluate_screening_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
+import '../../domain/services/radar_query_validation.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/get_active_reminders_usecase.dart';

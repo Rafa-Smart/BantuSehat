@@ -15,6 +15,8 @@ import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/facility_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/entities/user_location.dart';
+import '../../domain/repositories/i_radar_repository.dart';
+import '../../domain/services/radar_query_validation.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/facility_map_view.dart';
@@ -38,7 +40,7 @@ class RadarScreen extends StatefulWidget {
 class _RadarScreenState extends State<RadarScreen> {
   int _activeSegment = 0; // 0: Radar Faskes, 1: Direktori Obat BPOM
   String? _selectedFacilityFilter;
-  double _selectedRadiusKm = 5;
+  double _selectedRadiusKm = radarRadiusDefaultKm;
   bool _requestedInitialLocation = false;
   String? _selectedDrugClassFilter;
   HealthcareFacilityEntity? _selectedFacility;
@@ -146,14 +148,19 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  /// Radius hasil bila lebih besar dari pilihan pengguna (pencarian diperluas otomatis).
+  double? _expandedRadiusKm(RadarNearbyResultEntity result) {
+    final used = result.radiusKm;
+    return used != null && used > _selectedRadiusKm ? used : null;
+  }
+
   void _broadenFacilitySearch() {
     setState(() {
       _selectedFacility = null;
       if (_selectedFacilityFilter != null) {
         _selectedFacilityFilter = null;
       } else {
-        const radiusOptions = [5.0, 10.0, 25.0, 50.0];
-        _selectedRadiusKm = radiusOptions.firstWhere(
+        _selectedRadiusKm = radarRadiusOptionsKm.firstWhere(
           (radius) => radius > _selectedRadiusKm,
           orElse: () => _selectedRadiusKm,
         );
@@ -310,6 +317,13 @@ class _RadarScreenState extends State<RadarScreen> {
                             _buildDataWarningCard(warning),
                             const SizedBox(height: 12),
                           ],
+                          if (_expandedRadiusKm(result)
+                              case final expanded?) ...[
+                            _buildDataWarningCard(
+                              'Tidak ada fasilitas dalam ${_selectedRadiusKm.toStringAsFixed(0)} km, jadi pencarian diperluas ke ${expanded.toStringAsFixed(0)} km. Yang terdekat tampil paling atas.',
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                           if (result.emergencyFacility != null) ...[
                             _buildEmergencySpotlight(result.emergencyFacility!),
                             const SizedBox(height: 20),
@@ -318,7 +332,7 @@ class _RadarScreenState extends State<RadarScreen> {
                             userLatitude: widget.appState.userLocation.latitude,
                             userLongitude:
                                 widget.appState.userLocation.longitude,
-                            radiusKm: _selectedRadiusKm,
+                            radiusKm: result.radiusKm ?? _selectedRadiusKm,
                             isApproximateLocation:
                                 widget.appState.userLocation.isApproximate,
                             facilities: result.facilities,
@@ -519,7 +533,7 @@ class _RadarScreenState extends State<RadarScreen> {
 
   Widget _buildRadiusFilter() {
     final highContrast = MediaQuery.highContrastOf(context);
-    const radii = [5.0, 10.0, 25.0, 50.0];
+    const radii = radarRadiusOptionsKm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

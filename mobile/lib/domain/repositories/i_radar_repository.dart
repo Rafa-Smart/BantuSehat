@@ -8,13 +8,27 @@ class RadarNearbyResultEntity {
   final String locationName;
   final List<String> dataWarnings;
 
+  /// Radius (km) yang akhirnya dipakai; null bila tidak diketahui.
+  final double? radiusKm;
+
   const RadarNearbyResultEntity({
     required this.facilities,
     this.emergencyFacility,
     required this.recommendedMedicines,
     required this.locationName,
     this.dataWarnings = const [],
+    this.radiusKm,
   });
+
+  RadarNearbyResultEntity withRadius(double radiusKm) =>
+      RadarNearbyResultEntity(
+        facilities: facilities,
+        emergencyFacility: emergencyFacility,
+        recommendedMedicines: recommendedMedicines,
+        locationName: locationName,
+        dataWarnings: dataWarnings,
+        radiusKm: radiusKm,
+      );
 }
 
 abstract class IRadarRepository {
