@@ -34,8 +34,8 @@ describe('MedicineCard Component', () => {
   it('renders BPOM NIE badge and expiration date', () => {
     const html = renderToString(<MedicineCard medicine={dummyMedicine} />);
 
-    expect(html).toContain('NIE: DBL8804505804A1');
-    expect(html).toContain('Izin s/d 2029-01-10');
+    expect(html).toContain('No. Izin Edar: DBL8804505804A1');
+    expect(html).toContain('Izin edar berlaku s/d 2029-01-10');
   });
 
   it('renders drug classification badge and prescription status correctly', () => {

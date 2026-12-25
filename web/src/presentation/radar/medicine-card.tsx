@@ -100,14 +100,14 @@ export function MedicineCard({
           {medicine.bpomRegistrationNumber && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
               <UiGlyph name="shield" size={13} />
-              <span>{`NIE: ${medicine.bpomRegistrationNumber}`}</span>
+              <span>{`No. Izin Edar: ${medicine.bpomRegistrationNumber}`}</span>
             </span>
           )}
         </div>
 
         {medicine.registrationExpiresAt && (
           <span className="text-[10px] text-text-muted font-medium">
-            {`Izin s/d ${medicine.registrationExpiresAt}`}
+            {`Izin edar berlaku s/d ${medicine.registrationExpiresAt}`}
           </span>
         )}
       </div>
@@ -128,7 +128,7 @@ export function MedicineCard({
       {/* Indication */}
       {medicine.indication && (
         <div className="mt-2.5 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-          <span className="font-bold text-navy-900 block mb-0.5">Indikasi Klinis:</span>
+          <span className="font-bold text-navy-900 block mb-0.5">Untuk Mengatasi:</span>
           <p className="leading-relaxed">{medicine.indication}</p>
         </div>
       )}
@@ -136,7 +136,7 @@ export function MedicineCard({
       {/* Standard Dosage */}
       {medicine.standardDosage && (
         <div className="mt-2 text-xs text-slate-700">
-          <span className="font-semibold text-slate-800">Dosis Acuan: </span>
+          <span className="font-semibold text-slate-800">Dosis Umum: </span>
           <span>{medicine.standardDosage}</span>
         </div>
       )}
