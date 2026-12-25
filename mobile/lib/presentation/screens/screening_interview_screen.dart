@@ -524,7 +524,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 if (q.hasPlainRewrite) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Istilah medis: ${q.textDoctorStyle}',
+                    'Istilah dokter: ${q.textDoctorStyle}',
                     style: const TextStyle(
                       fontSize: 12,
                       height: 1.4,
