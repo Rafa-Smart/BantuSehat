@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FacilityType, RadarNearbyResult } from '@/domain/entities/radar';
 import type { FindNearbyFacilitiesUseCase } from '@/domain/usecases/find-nearby-facilities';
+import { RADAR_DEFAULT_RADIUS_KM, RADAR_RADIUS_OPTIONS } from '@/domain/radar/radius-ladder';
 import type { RadarCoords } from './use-radar-location';
 
 const NO_FACILITIES: RadarNearbyResult['facilities'] = [];
@@ -10,7 +11,7 @@ const NO_FACILITIES: RadarNearbyResult['facilities'] = [];
 export function useRadarFacilities(
   findNearby: FindNearbyFacilitiesUseCase,
   coords: RadarCoords | null,
-  initialRadiusKm = 5,
+  initialRadiusKm: number = RADAR_DEFAULT_RADIUS_KM,
 ) {
   const [selectedCategory, setSelectedCategory] = useState<FacilityType>('all');
   const [selectedRadiusKm, setSelectedRadiusKm] = useState(initialRadiusKm);
@@ -46,7 +47,7 @@ export function useRadarFacilities(
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
-        const result = await findNearby.execute(query);
+        const result = await findNearby.executeNearestFirst(query);
         if (!cancelled) setResponse({ query, retry, result, error: null });
       } catch (error) {
         if (cancelled) return;
@@ -76,6 +77,8 @@ export function useRadarFacilities(
     facilitiesResult,
     facilitiesError: current?.error ?? null,
     facilities: facilitiesResult?.facilities ?? NO_FACILITIES,
+    expandedRadiusKm:
+      facilitiesResult && facilitiesResult.radiusKm > selectedRadiusKm ? facilitiesResult.radiusKm : null,
     emergencyFacility: facilitiesResult?.emergencyFacility,
     recommendedMedicines: facilitiesResult?.recommendedMedicines ?? [],
     dataWarnings: facilitiesResult?.dataWarnings ?? [],
@@ -85,6 +88,6 @@ export function useRadarFacilities(
     handleEmergencyToggle: setOnlyEmergency,
     handleRetryFacilities: () => setRetry((count) => count + 1),
     handleBroadenRadius: () => setSelectedRadiusKm((radius) =>
-      [10, 25, 50].find((next) => next > radius) ?? radius),
+      RADAR_RADIUS_OPTIONS.find((next) => next > radius) ?? radius),
   };
 }

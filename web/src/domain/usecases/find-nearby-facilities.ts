@@ -1,3 +1,4 @@
+import { radiusLadderFrom } from '../radar/radius-ladder';
 import type { RadarNearbyResult } from '../entities/radar';
 import type { IRadarRepository, NearbyFacilitiesQuery } from '../repositories/radar-repository';
 
@@ -32,5 +33,19 @@ export class FindNearbyFacilitiesUseCase {
       ...query,
       radiusKm: radius,
     });
+  }
+
+  /**
+   * Cari dari radius terkecil dulu; bila belum ada fasilitas, coba radius berikutnya.
+   * Hasil memuat radius yang akhirnya dipakai (`radiusKm`).
+   */
+  async executeNearestFirst(query: NearbyFacilitiesQuery): Promise<RadarNearbyResult> {
+    const ladder = radiusLadderFrom(query.radiusKm ?? 5.0);
+    let result = await this.execute({ ...query, radiusKm: ladder[0] });
+    for (const radiusKm of ladder.slice(1)) {
+      if (result.facilities.length > 0) break;
+      result = await this.execute({ ...query, radiusKm });
+    }
+    return result;
   }
 }

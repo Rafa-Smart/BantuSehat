@@ -5,6 +5,13 @@ export type DoctorAppointmentTab = 'requested' | 'confirmed' | 'history';
 
 const HISTORY_STATUSES = ['completed', 'declined', 'cancelled', 'no_show'];
 
+export type DoctorAppointmentAction = 'confirm' | 'decline' | 'cancel' | 'complete';
+
+/** Tab tempat janji berada setelah tindakan, agar kartunya tidak "hilang" dari tab yang sedang dibuka. */
+export function tabAfterAction(action: DoctorAppointmentAction): DoctorAppointmentTab {
+  return action === 'confirm' ? 'confirmed' : 'history';
+}
+
 export function minSlotDateTimeLocal(): string {
   const minDate = new Date(Date.now() + SLOT_MIN_LEAD_MS);
   const offsetMs = minDate.getTimezoneOffset() * 60 * 1000;

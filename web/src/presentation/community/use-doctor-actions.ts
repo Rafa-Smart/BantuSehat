@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  tabAfterAction,
+  type DoctorAppointmentAction,
+  type DoctorAppointmentTab,
+} from '@/domain/community/doctor-appointments';
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { communityJson, communityRequest } from '@/composition/community';
 import type { SlotUpdatePayload } from '@/domain/community/slot-update';
@@ -154,6 +159,7 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
 export function useDoctorAppointmentActions(
   { load, setMessage }: DoctorActionContext,
   doctorNotes: Record<string, string>,
+  showTab: (tab: DoctorAppointmentTab) => void = () => {},
 ) {
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
 
@@ -174,11 +180,12 @@ export function useDoctorAppointmentActions(
     }
   }
 
-  async function act(id: string, action: 'confirm' | 'decline' | 'cancel' | 'complete') {
+  async function act(id: string, action: DoctorAppointmentAction) {
     setMessage('');
     try {
       await communityRequest(`/appointments/${id}/action`, communityJson('POST', { action }));
       await load();
+      showTab(tabAfterAction(action));
       if (action === 'complete') setMessage('Konsultasi ditandai selesai.');
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : 'Permintaan gagal diproses.');

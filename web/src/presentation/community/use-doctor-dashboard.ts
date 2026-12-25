@@ -73,7 +73,7 @@ export function useDoctorDashboard() {
   const context = { load, setMessage, busy, setBusy };
   const application = useDoctorApplication(context, specialty);
   const slotActions = useDoctorSlotActions(context);
-  const appointmentActions = useDoctorAppointmentActions(context, doctorNotes);
+  const appointmentActions = useDoctorAppointmentActions(context, doctorNotes, setApptTab);
 
   async function reload() {
     if (loading || refreshing) return;

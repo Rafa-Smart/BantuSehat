@@ -2,6 +2,16 @@ import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { UiGlyph } from '../components/ui-glyph';
 import { useState } from 'react';
 
+const UNCERTAIN_ACCURACY_METERS = 500;
+
+function isLocationUncertain(accuracyMeters?: number | null): accuracyMeters is number {
+  return accuracyMeters != null && accuracyMeters >= UNCERTAIN_ACCURACY_METERS;
+}
+
+function describeAccuracy(meters: number): string {
+  return meters >= 1000 ? `${Math.round(meters / 1000)} km` : `${Math.round(meters)} m`;
+}
+
 export interface RadarLocationBannerProps {
   isGpsActive: boolean;
   latitude?: number;
@@ -88,8 +98,10 @@ export function RadarLocationBanner({
             <p className="text-sm font-semibold text-navy-900 mt-0.5">
               {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : formattedCoords ? 'Lokasi yang dipilih' : 'Gunakan GPS atau cari kota/alamat.')}
             </p>
-            {accuracyMeters != null && accuracyMeters >= 1000 && (
-              <p className="text-xs text-text-muted">Akurasi posisi sekitar {Math.round(accuracyMeters / 1000)} km.</p>
+            {isLocationUncertain(accuracyMeters) && (
+              <p role="alert" className="mt-1 text-xs font-semibold text-amber-800">
+                {`Posisi hanya perkiraan (akurasi sekitar ${describeAccuracy(accuracyMeters)}), bisa meleset dari lokasi Anda. Untuk hasil tepat, cari kecamatan atau alamat Anda.`}
+              </p>
             )}
           </div>
         </div>

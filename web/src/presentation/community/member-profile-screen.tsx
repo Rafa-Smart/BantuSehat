@@ -8,7 +8,6 @@ import {
   communityJson, communityRequest, getCommunityMember, listCommunityMemberPosts,
   type CommunityMember, type CommunityPost,
 } from '@/composition/community';
-import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
 import { MemberProfileHeader } from './member-profile-header';
 import { MemberPublicPosts } from './member-public-posts';
 import { DoctorScheduleSection } from './doctor-schedule-section';
@@ -82,18 +81,13 @@ export function MemberProfileScreen({ memberId }: { memberId: string }) {
   }
 
   if (loading || !member) {
-    return (
-      <>
-        <WorkspacePageHeader
-          title="Profil anggota komunitas"
-          actions={<Link href="/komunitas" className={workspaceHeaderAction}>← Komunitas</Link>}
-        />
-        {loading ? (
-          <LoadingSkeleton variant="page" label="Memuat profil anggota" className="mx-auto max-w-4xl" />
-        ) : (
-          <p role="alert" className="rounded-2xl border border-slate-200 bg-white p-5">{error || 'Profil tidak ditemukan.'}</p>
-        )}
-      </>
+    return loading ? (
+      <LoadingSkeleton variant="page" label="Memuat profil anggota" className="mx-auto max-w-4xl" />
+    ) : (
+      <div className="space-y-4">
+        <Link href="/komunitas" className="text-xs font-semibold text-sky-700 hover:underline">← Komunitas</Link>
+        <p role="alert" className="rounded-2xl border border-slate-200 bg-white p-5">{error || 'Profil tidak ditemukan.'}</p>
+      </div>
     );
   }
 

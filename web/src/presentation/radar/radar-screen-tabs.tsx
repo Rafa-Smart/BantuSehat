@@ -15,7 +15,7 @@ type FacilityTabProps = Pick<RadarState,
   | 'isSearchingGeocode' | 'geocodeError' | 'handleDetectCurrentLocation' | 'handleSearchManualLocation'
   | 'selectedCategory' | 'handleCategoryChange' | 'selectedRadiusKm' | 'handleRadiusChange'
   | 'onlyOpen24h' | 'handleOpen24hToggle' | 'onlyEmergency' | 'handleEmergencyToggle'
-  | 'isLoadingFacilities' | 'facilitiesError' | 'emergencyFacility' | 'facilities'
+  | 'isLoadingFacilities' | 'expandedRadiusKm' | 'facilitiesError' | 'emergencyFacility' | 'facilities'
   | 'handleBroadenRadius' | 'dataWarnings' | 'handleRetryFacilities' | 'nameQuery' | 'handleNameQueryChange'
 >;
 
@@ -24,7 +24,7 @@ export function RadarFacilityTab({
   isSearchingGeocode, geocodeError, handleDetectCurrentLocation, handleSearchManualLocation,
   selectedCategory, handleCategoryChange, selectedRadiusKm, handleRadiusChange,
   onlyOpen24h, handleOpen24hToggle, onlyEmergency, handleEmergencyToggle,
-  isLoadingFacilities, facilitiesError, emergencyFacility, facilities,
+  isLoadingFacilities, expandedRadiusKm, facilitiesError, emergencyFacility, facilities,
   handleBroadenRadius, dataWarnings, handleRetryFacilities, nameQuery, handleNameQueryChange,
 }: FacilityTabProps) {
   return (
@@ -84,7 +84,7 @@ export function RadarFacilityTab({
             <EmergencyFacilityBanner facility={emergencyFacility} />
           )}
 
-          {coords && <FacilityMapView {...coords} radiusKm={selectedRadiusKm} facilities={facilities} />}
+          {coords && <FacilityMapView {...coords} radiusKm={expandedRadiusKm ?? selectedRadiusKm} facilities={facilities} />}
 
           {/* Facilities List */}
           {!isLoadingFacilities && facilities.length > 0 && (
@@ -93,8 +93,14 @@ export function RadarFacilityTab({
                 <span className="font-bold uppercase tracking-wider">
                   {`Ditemukan ${facilities.length} Fasilitas Kesehatan`}
                 </span>
-                <span>{`Radius ${selectedRadiusKm} km`}</span>
+                <span>{`Radius ${expandedRadiusKm ?? selectedRadiusKm} km`}</span>
               </div>
+
+              {expandedRadiusKm !== null && (
+                <p role="status" className="rounded-xl bg-sky-50 p-3 text-sm text-sky-950">
+                  {`Tidak ada fasilitas dalam ${selectedRadiusKm} km, jadi pencarian diperluas ke ${expandedRadiusKm} km. Yang terdekat tampil paling atas.`}
+                </p>
+              )}
 
               {facilities.map((facility) => (
                 <FacilityCard key={facility.id} facility={facility} />

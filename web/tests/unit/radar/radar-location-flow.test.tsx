@@ -63,7 +63,7 @@ it('waits for GPS and ignores a previous radius when its response arrives late',
   const onPosition = gps.mock.calls[0]![0];
   act(() => onPosition({ coords: { ...bandung, accuracy: 25 } } as GeolocationPosition));
   await waitFor(() => expect(requests).toHaveLength(1));
-  expect(requests[0]!.query).toMatchObject({ ...bandung, radiusKm: 5 });
+  expect(requests[0]!.query).toMatchObject({ ...bandung, radiusKm: 1 });
 
   fireEvent.click(screen.getByRole('button', { name: '10 km' }));
   await waitFor(() => expect(requests).toHaveLength(2));

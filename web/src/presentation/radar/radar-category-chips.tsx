@@ -1,5 +1,6 @@
 import type { FacilityType } from '@/domain/entities/radar';
 import { UiGlyph, type GlyphName } from '../components/ui-glyph';
+import { RADAR_RADIUS_OPTIONS } from '@/domain/radar/radius-ladder';
 
 export interface RadarCategoryChipsProps {
   selectedCategory: FacilityType;
@@ -22,7 +23,6 @@ const CATEGORIES: { id: FacilityType; label: string; icon: GlyphName }[] = [
   { id: 'pharmacy', label: 'Apotek', icon: 'medicine' },
 ];
 
-const RADIUS_OPTIONS = [5, 10, 25, 50];
 
 export function RadarCategoryChips({
   selectedCategory,
@@ -75,7 +75,7 @@ export function RadarCategoryChips({
             Radius:
           </span>
           <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-            {RADIUS_OPTIONS.map((r) => {
+            {RADAR_RADIUS_OPTIONS.map((r) => {
               const isSelected = selectedRadiusKm === r;
               return (
                 <button

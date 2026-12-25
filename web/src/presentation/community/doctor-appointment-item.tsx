@@ -9,15 +9,11 @@ import { VideoRoomLink } from './video-room-link';
 
 export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash: DoctorDashboardState }) {
   const { act, doctorNotes, setDoctorNotes, savingNoteId, saveDoctorNote } = dash;
-                  const timing = getAppointmentTimeState(
-                    item.doctor_slots?.starts_at,
-                    item.doctor_slots?.ends_at,
-                  );
-                  const canComplete =
-                    timing.state === 'ready' || timing.state === 'live' || timing.state === 'ended';
+  const timing = getAppointmentTimeState(item.doctor_slots?.starts_at, item.doctor_slots?.ends_at);
+  const canComplete = timing.state === 'ready' || timing.state === 'live' || timing.state === 'ended';
 
   return (
-    <div key={item.id} className="rounded-2xl border border-sky-100 p-4">
+    <div className="rounded-2xl border border-sky-100 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-bold text-navy-900">
