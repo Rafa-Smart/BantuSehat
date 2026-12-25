@@ -43,7 +43,7 @@ function WoundEmergencyBanner({ result, isEmergency, isUrgentLevel, onNavigateTo
         </h3>
       </div>
       <p className="text-xs sm:text-sm font-medium mb-3 leading-relaxed">
-        {isEmergency ? 'Hasil klasifikasi menunjukkan perlunya evaluasi segera. Hubungi layanan darurat atau menuju IGD; jangan menunggu aplikasi.' : 'Hasil klasifikasi menunjukkan luka perlu dinilai. Foto tidak dapat memastikan tingkat keparahan.'}
+        {isEmergency ? 'Hasil pemindaian menunjukkan perlunya evaluasi segera. Hubungi layanan darurat atau menuju IGD; jangan menunggu aplikasi.' : 'Hasil pemindaian menunjukkan luka perlu dinilai. Foto tidak dapat memastikan tingkat keparahan.'}
       </p>
       {isEmergency ? (
         <a href="tel:119" className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors">

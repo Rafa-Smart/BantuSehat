@@ -133,7 +133,7 @@ extension _ChatBubbleView on _ChatScreenState {
                     ),
                     child: Text(
                       msg.isEmergency
-                          ? 'KODE MERAH • DARURAT'
+                          ? 'DARURAT (KODE MERAH)'
                           : msg.urgency.displayName,
                       style: AppTypography.eyebrow.copyWith(
                         color: urgencyColor,

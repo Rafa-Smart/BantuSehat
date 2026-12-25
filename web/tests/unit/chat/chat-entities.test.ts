@@ -28,10 +28,10 @@ describe('chat domain entities', () => {
 
   describe('getTriageUrgencyDisplayName', () => {
     it('returns exact Indonesian display names matching Flutter mobile client', () => {
-      expect(getTriageUrgencyDisplayName('unknown')).toBe('TRIASE BELUM DINILAI');
-      expect(getTriageUrgencyDisplayName('green')).toBe('KODE HIJAU (STABIL)');
-      expect(getTriageUrgencyDisplayName('yellow')).toBe('KODE KUNING (URGENT)');
-      expect(getTriageUrgencyDisplayName('red')).toBe('KODE MERAH (DARURAT)');
+      expect(getTriageUrgencyDisplayName('unknown')).toBe('TINGKAT URGENSI BELUM DINILAI');
+      expect(getTriageUrgencyDisplayName('green')).toBe('STABIL (KODE HIJAU)');
+      expect(getTriageUrgencyDisplayName('yellow')).toBe('PERLU SEGERA (KODE KUNING)');
+      expect(getTriageUrgencyDisplayName('red')).toBe('DARURAT (KODE MERAH)');
     });
   });
 

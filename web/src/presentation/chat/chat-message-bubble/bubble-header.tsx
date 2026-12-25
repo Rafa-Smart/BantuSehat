@@ -52,7 +52,7 @@ export function BubbleHeader({ isError, isEmergency, isWelcome, urgency }: Bubbl
           <span
             className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${urgencyBadgeStyle}`}
           >
-            {isEmergency ? 'KODE MERAH • DARURAT' : getTriageUrgencyDisplayName(urgency)}
+            {isEmergency ? 'DARURAT (KODE MERAH)' : getTriageUrgencyDisplayName(urgency)}
           </span>
         </div>
       )}
