@@ -33,3 +33,19 @@ Referensi model ancaman lengkap juga tersedia di [`docs/security/threat-model.md
 ```bash
 PYTHONPATH=.:backend .venv/bin/python -m pytest backend/tests/test_patient_security.py backend/tests/test_unauthorized_access_matrix.py -v
 ```
+
+---
+
+## 4. Pemantauan Keamanan Berkelanjutan (bukan hanya klaim statis)
+
+Selain pengujian otomatis di atas, proyek ini diperiksa langsung ke *database linter* Supabase (`get_advisors`, kategori `security`) terhadap project produksi. Hasil terakhir (25 Desember 2026):
+
+| Temuan | Tingkat | Analisis | Tindak Lanjut |
+|---|---|---|---|
+| 28 tabel sensitif (komunitas, DM, consent, janji temu dokter, kunci AI) ber-RLS aktif **tanpa policy eksplisit** | INFO | **Aman secara default**: tanpa policy, Postgres menolak seluruh akses `anon`/`authenticated` langsung ke tabel ini — kepemilikan data pada tabel tersebut ditegakkan sepenuhnya oleh backend (service-role key + `AuthorizePatientAccessUseCase`), bukan celah | Tidak perlu tindakan; sudah sesuai desain *backend-mediated access* |
+| *Leaked Password Protection* (cek sandi bocor via HaveIBeenPwned) belum diaktifkan | WARN | Fitur gratis bawaan Supabase Auth, tidak mengurangi keamanan yang ada, tapi menambah lapisan pencegahan kredential stuffing | Diaktifkan manual lewat Dashboard Supabase (Authentication → Policies) — di luar jangkauan API/MCP otomatis |
+| Ekstensi `vector`, `pg_trgm`, `btree_gist` terpasang di schema `public`, bukan schema terpisah | WARN | Kerapihan skema, bukan vektor eksploitasi yang diketahui untuk ekstensi ini | Dicatat sebagai item teknis, bukan prioritas keamanan |
+
+Tidak ditemukan tabel data medis pasien yang bisa diakses lintas pengguna, kunci rahasia (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, dll.) tidak pernah ter-*commit* ke Git (diverifikasi ke seluruh histori `git log --all -p -- '*.env*'`), dan CORS dibatasi *whitelist* domain (bukan `*`) di [`app/main.py`](../../backend/app/main.py).
+
+> Perintah untuk mengulang pemeriksaan ini: Supabase MCP `get_advisors(type="security")`, atau Dashboard → Advisors → Security.

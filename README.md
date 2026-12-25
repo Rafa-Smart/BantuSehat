@@ -4,6 +4,8 @@
 > Stack: **FastAPI** (Python) · **Next.js** (TypeScript) · **Flutter** (Android/Mobile) · **Supabase** (PostgreSQL + `pgvector` + RLS)
 
 > *English Summary:* BantuSehat is an integrated multi-platform health screening and clinical guidance prototype combining 35 structured clinical interview modules (293 questions with conditional branching), multi-modal early-detection tools (12 web / 9 mobile instruments, 3 AI scanners, camera PPG), RAG-grounded clinical chat with deterministic red-flag triage, Daily video consultations, facility/pharmacy radar, moderated community + DM, Telegram/Web Push medication reminders, and Emergency SOS. See [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md) for the complete evidence map.
+
+> ✅ **Terverifikasi langsung di produksi — 25 Desember 2026:** backend (`/health`, `/ready`) dan web merespons sehat; 35 modul skrining tersinkron end-to-end Kode → Supabase → API publik (versi & isi dicocokkan baris demi baris, bukan diasumsikan); pemeriksaan keamanan *database linter* Supabase dijalankan ulang (nol celah akses lintas pengguna, nol *secret* ter-*commit* ke Git) — detail & metodologi di [`docs/rubric/03-security.md §4`](docs/rubric/03-security.md).
 > **Run it in one command:** `git clone … && docker compose up` starts a local Supabase (Postgres + pgvector, Auth, REST, Storage), applies all 62 migrations, seeds the clinical data, and serves the FastAPI backend and Next.js web. Docker is the only prerequisite (Linux, macOS, Windows).
 
 ---
