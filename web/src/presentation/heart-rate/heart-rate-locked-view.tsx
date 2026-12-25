@@ -39,18 +39,18 @@ function HeartRateLockedFeatureCard({ apkDownloadUrl }: { apkDownloadUrl?: strin
             </div>
             <h2 className="text-lg font-bold text-navy-800">Pengukuran kamera (Contact PPG)</h2>
             <p className="text-sm text-text-body leading-relaxed">
-              Pengukuran contact PPG memerlukan kamera belakang, flash, dan aliran citra yang stabil. Jalur pengukuran aplikasi saat ini tersedia di Android; browser belum menyediakan pipeline perangkat yang konsisten dan tervalidasi.
+              Pengukuran denyut lewat kamera (disebut juga Contact PPG) memerlukan kamera belakang, lampu kilat (flash), dan rekaman gambar yang stabil. Saat ini jalur pengukuran ini tersedia di aplikasi Android; browser belum memiliki cara mengakses kamera yang konsisten dan teruji di semua perangkat.
             </p>
           </div>
         </div>
         <div className="rounded-2xl bg-sky-50/80 border border-sky-200/80 p-4 text-xs text-navy-800 space-y-1.5">
           <p className="font-bold">Kenapa dikunci di browser Web?</p>
           <p className="text-text-muted leading-relaxed">
-            Dukungan torch, eksposur, frame rate, dan lifecycle kamera berbeda antar browser dan perangkat. Karena akurasi jalur browser belum divalidasi, halaman ini hanya menampilkan riwayat dan menerima catatan manual. Pengukuran kamera tersedia di aplikasi Android dengan hasil skrining yang tidak menggantikan EKG.
+            Dukungan lampu kilat, pencahayaan, kecepatan rekam, dan pengaturan kamera berbeda-beda antar browser dan perangkat. Karena akurasi pengukuran lewat browser belum teruji, halaman ini hanya menampilkan riwayat dan menerima catatan manual. Pengukuran dengan kamera tersedia di aplikasi Android, dan hasilnya tetap bukan pengganti EKG.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <LockedFeatureTrigger compact title="Ukur Detak Jantung dengan Kamera (PPG)" buttonLabel="Ukur dengan Kamera (PPG)" description="Pengukuran contact PPG membutuhkan kamera belakang, flash/torch, dan frame rate stabil dari perangkat Android melalui aplikasi Flutter BantuSehat." highlights={['Akses kamera belakang + flash real-time', 'Pipeline sinyal PPG tervalidasi di Android', 'Di Web, Anda tetap dapat mencatat BPM manual di bawah']} apkDownloadUrl={apkDownloadUrl} />
+          <LockedFeatureTrigger compact title="Ukur Detak Jantung dengan Kamera (PPG)" buttonLabel="Ukur dengan Kamera (PPG)" description="Pengukuran denyut lewat kamera membutuhkan kamera belakang, lampu kilat, dan kecepatan rekam yang stabil dari perangkat Android, lewat aplikasi BantuSehat." highlights={['Akses kamera belakang + lampu kilat langsung', 'Sinyal detak jantung dari kamera sudah diuji di Android', 'Di Web, Anda tetap dapat mencatat BPM manual di bawah']} apkDownloadUrl={apkDownloadUrl} />
           {apkDownloadUrl ? (
             <a href={apkDownloadUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-navy-800 px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-navy-700 transition-colors">
               <span>Unduh Aplikasi Android BantuSehat (APK)</span>

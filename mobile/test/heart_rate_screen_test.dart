@@ -43,7 +43,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('74 BPM'), findsOneWidget);
-      expect(find.text('Hasil indikatif'), findsOneWidget);
+      expect(find.text('Perkiraan Awal'), findsOneWidget);
       expect(find.text('Konsultasikan ke Dokter AI'), findsOneWidget);
       expect(appState.latestHeartRate?.bpm, 74);
     },
