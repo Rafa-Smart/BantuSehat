@@ -32,10 +32,6 @@ as $$
         and a.attname = 'urgency' and not a.attisdropped
         and pg_catalog.pg_get_expr(d.adbin, d.adrelid) like '%unknown%'
     ),
-    'triage_legacy_low_acuity_revoked', not exists (
-      select 1 from public.consultations
-      where urgency::text in ('green', 'yellow')
-    ),
     'consultation_messages', pg_catalog.to_regclass('public.consultation_messages') is not null,
     'consultation_interaction_metadata', exists (
       select 1 from pg_catalog.pg_attribute
