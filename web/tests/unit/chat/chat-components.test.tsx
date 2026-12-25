@@ -123,7 +123,7 @@ describe('Chat presentation components', () => {
         />,
       );
       expect(html).toContain('Asisten BantuSehat');
-      expect(html).toContain('KODE HIJAU (STABIL)');
+      expect(html).toContain('STABIL (KODE HIJAU)');
       expect(html).toContain('Minum parasetamol 500mg');
       expect(html).toContain('PIONAS BPOM RI');
       expect(html).not.toContain('Pasang Alarm Obat');
@@ -206,7 +206,7 @@ describe('Chat presentation components', () => {
         />,
       );
       expect(html).toContain('Peringatan darurat');
-      expect(html).toContain('KODE MERAH • DARURAT');
+      expect(html).toContain('DARURAT (KODE MERAH)');
       expect(html).toContain('Segera hubungi 119 atau menuju IGD terdekat.');
     });
   });

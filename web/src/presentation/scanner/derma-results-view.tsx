@@ -41,7 +41,7 @@ function getRiskBadge(category: string): { label: string; classes: string } {
     case 'medium':
       return { label: 'PERLU DIPANTAU', classes: 'bg-amber-50 text-amber-700 border-amber-200' };
     case 'low':
-      return { label: 'SKOR MODEL RENDAH', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { label: 'RISIKO RENDAH', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     default:
       return { label: 'HASIL BELUM DIKETAHUI', classes: 'bg-slate-50 text-slate-700 border-slate-200' };
   }
@@ -84,7 +84,7 @@ function DermaUrgentBanner({ isUrgentRisk, onNavigateToRadar }: { isUrgentRisk: 
         <h3 className="font-heading text-xs sm:text-sm font-extrabold tracking-wide text-rose-700">{isUrgentRisk ? 'PERLU PENILAIAN SEGERA' : 'DISARANKAN PENILAIAN TENAGA KESEHATAN'}</h3>
       </div>
       <p className="text-xs sm:text-sm font-medium text-rose-900 mb-3 leading-relaxed">
-        {isUrgentRisk ? 'Sinyal model ini perlu segera ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak dapat memastikan lesi aman.' : 'Sinyal model ini perlu ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak memastikan jenis lesi.'}
+        {isUrgentRisk ? 'Hasil pemindaian ini perlu segera ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak dapat memastikan lesi aman.' : 'Hasil pemindaian ini perlu ditinjau tenaga kesehatan. Hasil foto bukan diagnosis dan tidak memastikan jenis lesi.'}
       </p>
       {onNavigateToRadar ? (
         <button type="button" onClick={onNavigateToRadar} className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"><LocalHospitalIcon size={18} /><span>Cari fasilitas kesehatan</span></button>
