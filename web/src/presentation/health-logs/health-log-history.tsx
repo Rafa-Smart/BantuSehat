@@ -52,9 +52,9 @@ export function GlucoseHistory({ records }: Records) {
 export function AnthropometryHistory({ records }: Records) {
   return (
     <MeasurementHistoryList
-      emptyText="Belum ada catatan antropometri."
+      emptyText="Belum ada catatan berat, tinggi & lingkar perut."
       records={records}
-      primary={(r) => `BMI ${text(r.result?.bmi)} (${text(r.result?.weight_kg)} kg / ${text(r.result?.height_cm)} cm)`}
+      primary={(r) => `IMT ${text(r.result?.bmi)} (${text(r.result?.weight_kg)} kg / ${text(r.result?.height_cm)} cm)`}
       secondary={(r) => {
         const weightKg = num(r.result?.weight_kg);
         const heightCm = num(r.result?.height_cm);

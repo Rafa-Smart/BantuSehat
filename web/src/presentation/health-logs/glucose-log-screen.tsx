@@ -72,8 +72,8 @@ export function GlucoseLogScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="glucose"
-      title="Log Gula Darah &amp; HbA1c"
-      description="Klasifikasi menurut konsensus PERKENI 2021 &amp; ADA. Bukan pengganti diagnosis laboratorium."
+      title="Catatan Gula Darah &amp; HbA1c"
+      description="Penilaian memakai pedoman PERKENI 2021 &amp; ADA. Ini bukan pengganti pemeriksaan laboratorium."
       backLabel="Kembali"
     >
 
@@ -106,19 +106,18 @@ export function GlucoseLogScreen() {
           reliability="high"
           metrics={[
             { label: GLUCOSE_CONTEXT_LABEL[submitted.ctx], value: `${submitted.val} ${submitted.ctx === 'hba1c' ? '%' : 'mg/dL'}` },
-            { label: 'Kategori', value: cls.band },
           ]}
           chart={<SimpleTrendChart values={trendValues} unit="mg/dL" label="Gula Darah" />}
           interpretation={cls.summary}
           whenToSeeDoctor={
             cls.isHypoglycemia
-              ? 'Segera tangani hipoglikemia; ke IGD jika gejala berat atau kesadaran menurun.'
-              : 'Konsultasikan ke dokter bila melewati ambang prediabetes/diabetes atau ada gejala poliuria/polidipsia.'
+              ? 'Segera tangani gula darah rendah (hipoglikemia); ke IGD jika gejala berat atau kesadaran menurun.'
+              : 'Konsultasikan ke dokter bila melewati batas prediabetes/diabetes atau ada gejala sering haus dan sering buang air kecil (poliuria/polidipsia).'
           }
-          shareableSummary={`Log Gula (${GLUCOSE_CONTEXT_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
+          shareableSummary={`Catatan Gula Darah (${GLUCOSE_CONTEXT_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
           chatHandoff={{
             instrumentTab: 'glucose_log',
-            instrumentLabel: 'Log Gula Darah',
+            instrumentLabel: 'Catatan Gula Darah',
             summary: `${GLUCOSE_CONTEXT_LABEL[submitted.ctx]} ${submitted.val}: ${cls.label}.`,
             measurementId,
           }}
