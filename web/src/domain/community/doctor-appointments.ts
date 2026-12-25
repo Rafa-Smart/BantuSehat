@@ -1,11 +1,12 @@
 import type { Appointment } from '@/domain/entities/community';
+import { SLOT_MIN_LEAD_MS } from './slot-lead';
 
 export type DoctorAppointmentTab = 'requested' | 'confirmed' | 'history';
 
-const HISTORY_STATUSES = ['completed', 'declined', 'cancelled'];
+const HISTORY_STATUSES = ['completed', 'declined', 'cancelled', 'no_show'];
 
 export function minSlotDateTimeLocal(): string {
-  const minDate = new Date(Date.now() + 35 * 60 * 1000);
+  const minDate = new Date(Date.now() + SLOT_MIN_LEAD_MS);
   const offsetMs = minDate.getTimezoneOffset() * 60 * 1000;
   return new Date(minDate.getTime() - offsetMs).toISOString().slice(0, 16);
 }

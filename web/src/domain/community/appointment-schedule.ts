@@ -6,6 +6,7 @@ const APPOINTMENT_STATUS_LABELS: Record<Appointment['status'], string> = {
   declined: 'Ditolak dokter',
   cancelled: 'Dibatalkan',
   completed: 'Selesai',
+  no_show: 'Pasien tidak hadir',
 };
 
 export function formatAppointmentStatus(status: Appointment['status'] | string): string {

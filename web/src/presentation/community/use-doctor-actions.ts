@@ -5,6 +5,12 @@ import { communityJson, communityRequest } from '@/composition/community';
 import type { SlotUpdatePayload } from '@/domain/community/slot-update';
 import { useSlotForm } from './use-slot-form';
 
+/** Hasil tindakan jadwal yang ditampilkan di dalam popup kalender (banner halaman tertutup popup). */
+export interface SlotFeedback {
+  tone: 'success' | 'error';
+  text: string;
+}
+
 export interface DoctorActionContext {
   load: () => Promise<void>;
   setMessage: Dispatch<SetStateAction<string>>;
@@ -86,11 +92,18 @@ export function useDoctorApplication(
 
 export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorActionContext) {
   const form = useSlotForm();
+  const [slotFeedback, setSlotFeedback] = useState<SlotFeedback | null>(null);
+  const succeed = (text: string) => { setMessage(text); setSlotFeedback({ tone: 'success', text }); };
+  const fail = (cause: unknown, fallback: string) => {
+    const text = cause instanceof Error ? cause.message : fallback;
+    setMessage(text);
+    setSlotFeedback({ tone: 'error', text });
+  };
 
   async function addSlots(event: FormEvent) {
     event.preventDefault();
     if (form.starts.length === 0) {
-      setMessage('Tidak ada jadwal yang dapat dibuat dari pilihan ini.');
+      fail(null, 'Tidak ada jadwal yang dapat dibuat: jam sudah lewat atau kurang dari 5 menit lagi.');
       return;
     }
     setBusy(true);
@@ -101,9 +114,9 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
         communityJson('POST', { ...form.payload, starts_at: form.starts.map((d) => d.toISOString()) }),
       );
       await load();
-      setMessage(`${form.starts.length} jadwal ditambahkan ke kalender.`);
+      succeed(`${form.starts.length} jadwal ditambahkan ke kalender.`);
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : 'Jadwal gagal ditambahkan.');
+      fail(cause, 'Jadwal gagal ditambahkan.');
     } finally {
       setBusy(false);
     }
@@ -113,9 +126,9 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
     try {
       await communityRequest(`/doctor/slots/${id}`, { method: 'DELETE' });
       await load();
-      setMessage('Jadwal ditutup.');
+      succeed('Jadwal ditutup.');
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : 'Jadwal gagal ditutup.');
+      fail(cause, 'Jadwal gagal ditutup.');
     }
   }
 
@@ -125,17 +138,17 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
     try {
       await communityRequest(`/doctor/slots/${id}`, communityJson('PATCH', payload));
       await load();
-      setMessage('Jadwal diperbarui.');
+      succeed('Jadwal diperbarui.');
       return true;
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : 'Jadwal gagal diperbarui.');
+      fail(cause, 'Jadwal gagal diperbarui.');
       return false;
     } finally {
       setBusy(false);
     }
   }
 
-  return { slotForm: form, addSlots, closeSlot, updateSlot };
+  return { slotForm: form, addSlots, closeSlot, updateSlot, slotFeedback, clearSlotFeedback: () => setSlotFeedback(null) };
 }
 
 export function useDoctorAppointmentActions(

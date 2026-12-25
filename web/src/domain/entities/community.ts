@@ -52,7 +52,7 @@ export interface DoctorSlot {
 export interface Appointment {
   id: string;
   slot_id?: string;
-  status: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed';
+  status: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'no_show';
   note: string;
   doctor_note?: string;
   doctor_id: string;

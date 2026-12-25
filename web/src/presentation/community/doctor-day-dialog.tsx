@@ -5,6 +5,7 @@ import { formatAppointmentStatus } from '@/domain/community/appointment-schedule
 import { formatClock, formatDayHeading } from '@/domain/community/schedule-calendar';
 import type { Appointment, DoctorSlot } from '@/domain/entities/community';
 import type { SlotUpdatePayload } from '@/domain/community/slot-update';
+import type { SlotFeedback } from './use-doctor-actions';
 import { DoctorSlotEditForm } from './doctor-slot-edit-form';
 import { DoctorSlotForm } from './doctor-slot-form';
 import { SlotKindBadge } from './slot-badge';
@@ -16,6 +17,7 @@ interface DoctorDayDialogProps {
   appointments: Appointment[];
   form: SlotFormState;
   busy: boolean;
+  feedback: SlotFeedback | null;
   onClose: () => void;
   onSubmit: (event: React.FormEvent) => void;
   onCloseSlot: (id: string) => void;
@@ -28,14 +30,19 @@ const BORDER_BY_STATUS: Record<string, string> = {
 };
 
 /** Popup pengelolaan jadwal untuk satu tanggal: daftar slot, tutup slot kosong, dan tambah jadwal baru. */
-export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, onClose, onSubmit, onCloseSlot, onUpdateSlot }: DoctorDayDialogProps) {
+export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, feedback, onClose, onSubmit, onCloseSlot, onUpdateSlot }: DoctorDayDialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     panelRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    feedbackRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [feedback]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -57,6 +64,15 @@ export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, on
         </header>
 
         <div className="space-y-5 overflow-y-auto p-5 sm:p-6">
+          {feedback && (
+            <p
+              ref={feedbackRef}
+              role={feedback.tone === 'error' ? 'alert' : 'status'}
+              className={`rounded-xl p-3 text-sm font-semibold ${feedback.tone === 'error' ? 'bg-rose-50 text-rose-800' : 'bg-teal-50 text-teal-800'}`}
+            >
+              {feedback.text}
+            </p>
+          )}
           <section aria-labelledby={`${titleId}-slots`}>
             <h3 className="text-sm font-bold text-navy-900">Slot terdaftar ({daySlots.length})</h3>
             <div className="mt-3 space-y-2">

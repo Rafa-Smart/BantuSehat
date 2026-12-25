@@ -20,7 +20,7 @@ function Harness({ addSlots, closeSlot = vi.fn(), updateSlot = vi.fn(async () =>
   updateSlot?: (id: string, payload: unknown) => Promise<boolean>;
 }) {
   const slotForm = useSlotForm();
-  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot, updateSlot, appointments: [] };
+  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot, updateSlot, appointments: [], slotFeedback: null, clearSlotFeedback: () => {} };
   return <DoctorSchedulePanel dash={dash as unknown as DoctorDashboardState} />;
 }
 
@@ -48,7 +48,7 @@ it('membuka popup untuk tanggal yang diklik dan mendaftar slot hari itu', () => 
   fireEvent.click(dayButton('2026-12-16'));
 
   expect(dialog()).toBeTruthy();
-  expect(screen.getByText(/09:00–09:20/)).toBeTruthy();
+  expect(screen.getAllByText(/09:00–09:20/).length).toBeGreaterThan(0);
   expect(screen.getByText('9 jadwal akan dibuat.')).toBeTruthy();
 });
 

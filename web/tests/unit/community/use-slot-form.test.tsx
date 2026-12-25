@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { weekdayOfDay } from '@/domain/community/schedule-calendar';
 import { useSlotForm } from '@/presentation/community/use-slot-form';
+
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 10, 8, 0));
+});
+afterAll(() => vi.useRealTimers());
 
 const dayOf = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
@@ -51,4 +57,20 @@ it('clears the repeat date when another day is picked', () => {
   expect(result.current.repeat).toBe(false);
   expect(result.current.repeatUntil).toBe('');
   expect(result.current.weekdays).toEqual([4]);
+});
+
+it('melewati jam yang sudah lewat atau kurang dari 5 menit lagi pada hari ini', () => {
+  vi.setSystemTime(new Date(2026, 11, 10, 9, 41));
+  const { result } = renderHook(() => useSlotForm());
+  act(() => {
+    result.current.setDay('2026-12-10');
+    result.current.setStartTime('09:00');
+    result.current.setEndTime('10:20');
+    result.current.setDurationMinutes(20);
+  });
+
+  // 09:00, 09:20, 09:40 sudah lewat atau < 5 menit; hanya 10:00 yang tersisa.
+  expect(result.current.skipped).toBe(3);
+  expect(result.current.starts).toHaveLength(1);
+  vi.setSystemTime(new Date(2026, 11, 10, 8, 0));
 });

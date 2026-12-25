@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { expandSlotStarts, weekdayOfDay } from '@/domain/community/schedule-calendar';
+import { splitBookableStarts } from '@/domain/community/slot-lead';
 import type { SlotKind } from '@/domain/entities/community';
 
 /** Keadaan form "Tambah jadwal" untuk satu hari terpilih, dengan opsi ulang mingguan. */
@@ -16,9 +17,15 @@ export function useSlotForm() {
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('12:00');
 
-  const starts = useMemo(() => {
-    if (!fromDay) return [];
-    return expandSlotStarts({
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const { valid: starts, skipped } = useMemo(() => {
+    if (!fromDay) return { valid: [], skipped: 0 };
+    const candidates = expandSlotStarts({
       fromDay,
       toDay: repeat && repeatUntil ? repeatUntil : fromDay,
       weekdays,
@@ -26,7 +33,8 @@ export function useSlotForm() {
       endTime,
       durationMinutes,
     });
-  }, [fromDay, repeat, repeatUntil, weekdays, startTime, endTime, durationMinutes]);
+    return splitBookableStarts(candidates, nowMs);
+  }, [fromDay, repeat, repeatUntil, weekdays, startTime, endTime, durationMinutes, nowMs]);
 
   /** Memilih hari baru mengatur ulang pengulangan ke hari-dalam-minggu yang sama. */
   const setDay = (day: string) => {
@@ -49,7 +57,7 @@ export function useSlotForm() {
   return {
     kind, setKind, durationMinutes, setDurationMinutes, location, setLocation,
     fromDay, setDay, repeat, toggleRepeat, repeatUntil, setRepeatUntil, weekdays, toggleWeekday,
-    startTime, setStartTime, endTime, setEndTime, starts,
+    startTime, setStartTime, endTime, setEndTime, starts, skipped,
     payload: { kind, duration_minutes: durationMinutes, location: location.trim() },
   };
 }

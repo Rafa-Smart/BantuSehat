@@ -76,6 +76,7 @@ export function DoctorSlotForm({ form, busy, onSubmit }: DoctorSlotFormProps) {
       )}
       <p className="text-xs text-text-muted">
         {count > 0 ? `${count} jadwal akan dibuat.` : 'Atur jam mulai dan selesai untuk melihat jumlah jadwal.'}
+        {form.skipped > 0 && ` ${form.skipped} jam dilewati karena sudah lewat atau kurang dari 5 menit lagi.`}
       </p>
       <button disabled={busy || count === 0} className="w-full rounded-full bg-navy-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
         Simpan jadwal
