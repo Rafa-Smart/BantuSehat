@@ -310,6 +310,10 @@ class ReminderRepositoryImpl implements IReminderRepository {
               await _localDataSource.upsertReminder(parsed);
             }
           }
+          await _retireRemindersRemovedElsewhere(
+            serverActives,
+            currentPatientId,
+          );
         }
         final doseStates = res['dose_states'];
         if (doseStates is List) {
@@ -356,6 +360,31 @@ class ReminderRepositoryImpl implements IReminderRepository {
     } catch (_) {
       // Offline-first graceful fallback: tetap tersimpan di lokal
       rethrow;
+    }
+  }
+
+  /// Server mengirim daftar lengkap pengingat aktif. Pengingat lokal yang sudah tersinkron
+  /// tetapi tidak ada di daftar itu telah dihapus/dinonaktifkan di perangkat lain (mis. web),
+  /// jadi alarm dibatalkan dan salinan lokal dinonaktifkan agar kedua sisi sama.
+  Future<void> _retireRemindersRemovedElsewhere(
+    List<dynamic> serverActives,
+    String? patientId,
+  ) async {
+    final activeIds = <String>{
+      for (final item in serverActives)
+        if (item is Map<String, dynamic> && item['id'] is String)
+          item['id'] as String,
+    };
+    for (final local in await _localDataSource.getAllReminders()) {
+      final owned = patientId == null || local.patientId == patientId;
+      if (!owned || !local.isActive || !local.synced) continue;
+      if (activeIds.contains(local.id)) continue;
+      for (final time in local.scheduledTimes) {
+        await _alarmService.cancelAlarm('${local.id}_$time');
+      }
+      await _localDataSource.upsertReminder(
+        local.copyWith(isActive: false, synced: true),
+      );
     }
   }
 

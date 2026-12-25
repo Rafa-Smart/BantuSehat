@@ -88,10 +88,7 @@ class _EarlyDetectionSummaryScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'RINGKASAN SEMUA TES',
-                        style: AppTypography.eyebrow,
-                      ),
+                      Text('RINGKASAN SEMUA TES', style: AppTypography.eyebrow),
                       const SizedBox(height: 4),
                       Text(
                         '${recorded.length} dari ${earlyDetectionInstruments.length} tes sudah punya catatan',

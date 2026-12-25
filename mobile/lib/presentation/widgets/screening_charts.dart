@@ -122,7 +122,10 @@ class AudiogramCurveChart extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              Text('Batas Dengar per Nada (Perkiraan)', style: AppTypography.titleMedium),
+              Text(
+                'Batas Dengar per Nada (Perkiraan)',
+                style: AppTypography.titleMedium,
+              ),
               Text(
                 'O Kanan  ·  X Kiri',
                 style: AppTypography.caption.copyWith(

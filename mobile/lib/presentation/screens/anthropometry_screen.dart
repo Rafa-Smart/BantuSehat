@@ -282,10 +282,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
-                    child: SkeletonLabel(
-                      'Hitung & Simpan',
-                      busy: _saving,
-                    ),
+                    child: SkeletonLabel('Hitung & Simpan', busy: _saving),
                   ),
                 ),
               ],

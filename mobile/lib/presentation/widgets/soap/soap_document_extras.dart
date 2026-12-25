@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/widgets/loading/app_skeleton.dart';
 import 'soap_create_flow.dart';
+import 'soap_narrative_section.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
@@ -371,10 +372,10 @@ class SoapNarrativeTimeline extends StatelessWidget {
                       Text(entry.plainSummary),
                     ],
                     const SizedBox(height: 6),
-                    Text('S: ${entry.subjectiveNarrative}'),
-                    Text('O: ${entry.objectiveNarrative}'),
-                    Text('A: ${entry.assessmentNarrative}'),
-                    Text('P: ${entry.planNarrative}'),
+                    SoapNarrativeSection(title: 'Keluhan Anda (S)', text: entry.subjectiveNarrative),
+                    SoapNarrativeSection(title: 'Hasil pemeriksaan (O)', text: entry.objectiveNarrative),
+                    SoapNarrativeSection(title: 'Kesimpulan (A)', text: entry.assessmentNarrative),
+                    SoapNarrativeSection(title: 'Rencana (P)', text: entry.planNarrative),
                     if (entry.basis.isNotEmpty)
                       _SoapEntryBasisTile(entry.basis),
                   ],

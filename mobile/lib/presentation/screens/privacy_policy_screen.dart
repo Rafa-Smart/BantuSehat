@@ -44,7 +44,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const LegalParagraph(
-              'Halaman ini menjelaskan informasi kesehatan yang dipakai HEALTY, alasan pemrosesannya, dan pilihan '
+              'Halaman ini menjelaskan informasi kesehatan yang dipakai BantuSehat, alasan pemrosesannya, dan pilihan '
               'yang tersedia bagi Anda. Data kesehatan termasuk data pribadi yang perlu ditangani dengan hati-hati.',
             ),
             const SizedBox(height: 20),
@@ -108,7 +108,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               title: '3. Penghapusan Akun Berjenjang',
               children: [
                 LegalParagraph(
-                  'Saat Anda mengajukan permohonan hapus akun, HEALTY menghapus data Anda secara otomatis dan '
+                  'Saat Anda mengajukan permohonan hapus akun, BantuSehat menghapus data Anda secara otomatis dan '
                   'permanen dalam 4 tahap berjenjang:',
                 ),
                 LegalInfoCard(

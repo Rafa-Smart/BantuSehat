@@ -17,12 +17,12 @@ import '../controllers/soap_groups_controller.dart';
 import '../../domain/services/soap_group_rules.dart';
 import '../widgets/chat_soap_context_sheet.dart';
 import '../../core/widgets/loading/chat_skeletons.dart';
+import '../widgets/chat/chat_header_actions.dart';
 import '../widgets/chat/chat_history_sheet.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/chat_entity.dart';
-import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/app_route_mapper.dart';
 import '../../domain/services/chat_action_resolver.dart';
@@ -34,7 +34,8 @@ import '../../domain/entities/chat_reminder_draft.dart';
 import '../../domain/entities/medicine_recommendation_entity.dart';
 import '../widgets/medicine_recommendation_sheet.dart';
 import '../widgets/scan_profile_toggle.dart';
-import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/chat/revealing_text.dart';
+import '../widgets/reminder_form/chat_reminder_launcher.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/sos_countdown_sheet.dart';
 import '../widgets/tab_state_builder.dart';
@@ -259,59 +260,47 @@ class _ChatScreenState extends State<ChatScreen> {
                       if (index == 0) {
                         return Column(
                           children: [
-                            Wrap(
-                              alignment: WrapAlignment.end,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
+                            ChatHeaderActions(
+                              hasConsultation:
+                                  widget.appState.consultationId != null,
+                              busy: isLoading || isLoadingHistory,
+                              onHistory: _showChatHistory,
+                              onNewConsultation: _startNewConsultation,
+                              contextPills: [
                                 _buildSoapContextButton(
                                   disabled: isLoading || isLoadingHistory,
                                 ),
-                                IconButton(
-                                  tooltip: 'Riwayat chat',
-                                  onPressed: isLoading || isLoadingHistory
-                                      ? null
-                                      : _showChatHistory,
-                                  icon: const Icon(Icons.history_rounded),
-                                ),
-                                // Setara web: simpan percakapan tersimpan ke SOAP (aktif bila ada consultation_id).
-                                SaveToSoapButton(
-                                  onSaved:
-                                      widget.appState.linkSoapRecordToJourney,
-                                  secondary: true,
-                                  enabled:
-                                      !isLoading &&
-                                      !isLoadingHistory &&
-                                      widget.appState.consultationId != null,
-                                  sources: SoapSources(
-                                    consultationId:
-                                        widget.appState.consultationId,
-                                  ),
-                                  onOpenRecord: (id) => openSavedSoapInApp(
-                                    context,
-                                    widget.appState,
-                                    id,
-                                  ),
-                                ),
-                                IconButton(
+                                ChatActionPill(
+                                  icon: Icons.tune_outlined,
+                                  label: 'Nyeri & durasi',
                                   tooltip:
                                       'Atur Parameter Klinis (Nyeri & Durasi)',
                                   onPressed: _showClinicalParameters,
-                                  icon: const Icon(
-                                    Icons.tune_outlined,
-                                    size: 19,
-                                  ),
                                 ),
-                                IconButton(
-                                  tooltip: 'Konsultasi baru',
-                                  onPressed: isLoading || isLoadingHistory
-                                      ? null
-                                      : _startNewConsultation,
-                                  icon: const Icon(Icons.edit_square),
+                                // Setara web: simpan percakapan tersimpan ke SOAP (aktif bila ada consultation_id).
+                                ChatPillTheme(
+                                  child: SaveToSoapButton(
+                                    onSaved:
+                                        widget.appState.linkSoapRecordToJourney,
+                                    secondary: true,
+                                    enabled:
+                                        !isLoading &&
+                                        !isLoadingHistory &&
+                                        widget.appState.consultationId != null,
+                                    sources: SoapSources(
+                                      consultationId:
+                                          widget.appState.consultationId,
+                                    ),
+                                    onOpenRecord: (id) => openSavedSoapInApp(
+                                      context,
+                                      widget.appState,
+                                      id,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 4),
                             _buildClinicalScopeBanner(),
                             if (widget.appState.isLoadingChatHistory)
                               Semantics(

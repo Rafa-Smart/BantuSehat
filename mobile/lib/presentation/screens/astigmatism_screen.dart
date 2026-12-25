@@ -386,9 +386,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       child: FilledButton(
                         onPressed: _confirmEyeStep,
                         child: Text(
-                          _eye == 0
-                              ? 'Lanjut ke Mata Kiri'
-                              : 'Lihat Hasil',
+                          _eye == 0 ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil',
                         ),
                       ),
                     ),

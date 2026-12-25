@@ -22,7 +22,7 @@ void main() {
       );
       expect(
         message,
-        'DARURAT MEDIS HEALTY: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: '
+        'DARURAT MEDIS BantuSehat: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: '
         'https://maps.google.com/?q=-6.200000,106.816666 (Akurasi: ±12m). '
         'Profil ICE Pasien: Siti Rahma, Golongan Darah: O (Rhesus +), Alergi: Penisilin.',
       );
@@ -33,7 +33,7 @@ void main() {
     final message = buildEmergencyShareMessage(profile: profile);
     expect(
       message,
-      'DARURAT MEDIS HEALTY: Saya membutuhkan bantuan medis segera! '
+      'DARURAT MEDIS BantuSehat: Saya membutuhkan bantuan medis segera! '
       'Profil ICE Pasien: Siti Rahma, Golongan Darah: O (Rhesus +), Alergi: Penisilin.',
     );
   });

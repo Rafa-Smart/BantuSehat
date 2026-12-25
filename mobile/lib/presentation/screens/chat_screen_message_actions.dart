@@ -25,12 +25,10 @@ extension _ChatMessageActions on _ChatScreenState {
           context,
           appState: widget.appState,
           question: question,
-          onRemind: (name) => ReminderSuggestionDialog.show(
+          onRemind: (name) => openChatReminderForName(
             context,
             appState: widget.appState,
-            title: name,
-            type: ReminderType.medication,
-            source: ReminderSource.triageChat,
+            name: name,
           ),
         ),
         icon: const Icon(Icons.medication_outlined, size: 16),
@@ -100,13 +98,10 @@ extension _ChatMessageActions on _ChatScreenState {
                 backgroundColor: AppColors.navy800,
               ),
               onPressed: () {
-                ReminderSuggestionDialog.show(
+                openChatReminderForm(
                   context,
                   appState: widget.appState,
-                  title: draft.title,
-                  type: ReminderType.medication,
-                  initialTimes: draft.times,
-                  source: ReminderSource.triageChat,
+                  draft: draft,
                 );
               },
               icon: const Icon(Icons.alarm_add_rounded, size: 16),

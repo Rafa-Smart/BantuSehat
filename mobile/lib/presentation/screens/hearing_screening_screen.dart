@@ -718,9 +718,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   value: _quietRoomConfirmed,
                   onChanged: (v) =>
                       setState(() => _quietRoomConfirmed = v ?? false),
-                  title: const Text(
-                    'Saya berada di ruangan yang cukup tenang',
-                  ),
+                  title: const Text('Saya berada di ruangan yang cukup tenang'),
                 ),
               ],
             ),
@@ -1285,7 +1283,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   ),
                   const SizedBox(height: 12),
                   BarComparisonChart(
-                    title: 'Skor per Bagian (Aktivitas · Perasaan · Reaksi Berat)',
+                    title:
+                        'Skor per Bagian (Aktivitas · Perasaan · Reaksi Berat)',
                     items: [
                       BarChartItem(
                         label: 'Aktivitas Sehari-hari (11 pertanyaan)',
@@ -1338,10 +1337,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Riwayat Tes Pendengaran',
-            style: AppTypography.titleMedium,
-          ),
+          Text('Riwayat Tes Pendengaran', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_pureToneHistory.isEmpty &&
               _dinHistory.isEmpty &&

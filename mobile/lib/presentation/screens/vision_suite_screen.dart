@@ -524,7 +524,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                       _tabPill(VisionSubTest.contrast, 'Kontras Huruf'),
                       _tabPill(VisionSubTest.amsler, 'Garis Kisi (Amsler)'),
                       _tabPill(VisionSubTest.jaeger, 'Baca Dekat (Jaeger)'),
-                      _tabPill(VisionSubTest.duochrome, 'Merah–Hijau (Duokrom)'),
+                      _tabPill(
+                        VisionSubTest.duochrome,
+                        'Merah–Hijau (Duokrom)',
+                      ),
                       _tabPill(VisionSubTest.visualField, 'Luas Pandangan'),
                     ],
                   ),
@@ -623,10 +626,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Tes Kontras Huruf (Tes Awal)',
-            style: AppTypography.titleLarge,
-          ),
+          Text('Tes Kontras Huruf (Tes Awal)', style: AppTypography.titleLarge),
           const SizedBox(height: 4),
           Text(
             'Mata ${_csEye == 0 ? "Kanan" : "Kiri"} · Tingkat kontras ${logCs.toStringAsFixed(2)} · Huruf ${_csLetterPos + 1}/3',

@@ -71,7 +71,7 @@ class MedicalDisclaimerScreen extends StatelessWidget {
               title: '1. Status Clinical Decision Support System (CDSS)',
               children: const [
                 LegalParagraph(
-                  'HEALTY adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS) '
+                  'BantuSehat adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS) '
                   'yang memanfaatkan kecerdasan buatan untuk membantu skrining awal, memilah tingkat kedaruratan, '
                   'dan edukasi kesehatan masyarakat.',
                 ),
@@ -92,7 +92,7 @@ class MedicalDisclaimerScreen extends StatelessWidget {
               title: '2. Standar Regulasi KMK 1186 & BPOM',
               children: const [
                 LegalParagraph(
-                  'Meskipun HEALTY mengacu secara ketat pada regulasi resmi Kementerian Kesehatan RI:',
+                  'Meskipun BantuSehat mengacu secara ketat pada regulasi resmi Kementerian Kesehatan RI:',
                 ),
                 LegalInfoCard(
                   title: 'KMK No. HK.01.07/MENKES/1186/2022',

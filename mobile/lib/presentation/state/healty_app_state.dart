@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../core/network/api_client.dart';
+import '../controllers/chat_step_pacer.dart';
 import '../../domain/services/chat_send_error.dart';
 import '../../domain/services/soap_group_rules.dart';
 import '../../domain/entities/adherence_log_entity.dart';
@@ -355,6 +356,11 @@ class HealtyAppState extends ChangeNotifier {
   /// The next message is sent without the previous consultation ID.
 
   List<ChatThinkingStepEntity> _activeThinkingSteps = const [];
+  String? _revealingMessageId;
+
+  /// Lama minimum tiap langkah proses AI terlihat; Duration.zero mematikan jeda (dipakai tes).
+  static Duration chatStepActiveDuration = const Duration(milliseconds: 550);
+  static Duration chatStepDoneDuration = const Duration(milliseconds: 220);
 
   // --- Feature 2, 3, 4: Scanner Hub State ---
   // 0: LabScan, 1: DermaScan, 2: WoundScan, 3: Detak Jantung (PPG)

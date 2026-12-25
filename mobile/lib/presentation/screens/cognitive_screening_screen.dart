@@ -843,7 +843,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               ? IndicativeStatus.normal
               : IndicativeStatus.monitor,
           reliability: ReliabilityGrade.high,
-          reliabilityNote: '2 kali coba per jumlah angka (berhenti bila keduanya salah)',
+          reliabilityNote:
+              '2 kali coba per jumlah angka (berhenti bila keduanya salah)',
           metrics: [
             ScreeningMetricTile(
               label: 'Angka Maju',
@@ -1028,7 +1029,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         reliabilityNote:
             'Nilai Shulman (dinilai sendiri): $rubricScore/5 kriteria',
         metrics: [
-          ScreeningMetricTile(label: 'Nilai Gambar (Shulman)', value: '$rubricScore/5'),
+          ScreeningMetricTile(
+            label: 'Nilai Gambar (Shulman)',
+            value: '$rubricScore/5',
+          ),
           ScreeningMetricTile(
             label: 'Kebulatan',
             value: '${(kin.contourCircularity * 100).round()}%',
@@ -1301,10 +1305,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Tes Ingat 5 Kata (Acak)',
-            style: AppTypography.titleMedium,
-          ),
+          Text('Tes Ingat 5 Kata (Acak)', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_recallStep == 0)
             FilledButton(
@@ -1435,7 +1436,9 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                         ? () => _startTmt(isPartB: isPartB, practice: false)
                         : null,
                     child: Text(
-                      isPartB ? 'Mulai Sambung Titik B (16 Titik)' : 'Mulai Sambung Titik A (15 Titik)',
+                      isPartB
+                          ? 'Mulai Sambung Titik B (16 Titik)'
+                          : 'Mulai Sambung Titik A (15 Titik)',
                     ),
                   ),
                 ),

@@ -105,6 +105,7 @@ AnthropometryResult evaluateAnthropometry({
     categoryLabel: categoryLabel,
     centralObesity: centralObesity,
     status: status,
-    summary: 'Indeks berat badan (IMT) ${formatJsNumber(bmi)} kg/m² ($categoryLabel).$waistNote',
+    summary:
+        'Indeks berat badan (IMT) ${formatJsNumber(bmi)} kg/m² ($categoryLabel).$waistNote',
   );
 }

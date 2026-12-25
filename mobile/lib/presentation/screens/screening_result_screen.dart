@@ -223,7 +223,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     try {
       await ServiceLocator.fileShareService().shareText(
         text: buffer.toString(),
-        subject: 'Resume Skrining HEALTY',
+        subject: 'Resume Skrining BantuSehat',
       );
     } catch (_) {
       if (!mounted) return;

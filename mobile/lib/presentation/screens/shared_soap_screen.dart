@@ -272,7 +272,7 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Salinan saat disimpan tetap ada setelah pasien mencabut tautan, namun akan terhapus otomatis jika pasien menghapus akunnya di HEALTY.',
+                'Salinan saat disimpan tetap ada setelah pasien mencabut tautan, namun akan terhapus otomatis jika pasien menghapus akunnya di BantuSehat.',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),

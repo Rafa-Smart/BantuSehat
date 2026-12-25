@@ -312,7 +312,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Tindakan ini menghapus akun, rekam medis, seluruh tautan QR SOAP aktif, dan salinan SOAP pasien ini yang tersimpan di riwayat dokter dalam HEALTY secara permanen. Ketik HAPUS AKUN untuk melanjutkan.',
+              'Tindakan ini menghapus akun, rekam medis, seluruh tautan QR SOAP aktif, dan salinan SOAP pasien ini yang tersimpan di riwayat dokter dalam BantuSehat secara permanen. Ketik HAPUS AKUN untuk melanjutkan.',
             ),
             const SizedBox(height: 12),
             TextField(

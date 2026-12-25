@@ -11,6 +11,9 @@ extension _ChatBubbleView on _ChatScreenState {
     final isWelcomeMessage = msg.id.startsWith('welcome-');
     final highContrast = MediaQuery.highContrastOf(context);
     final isMessageSpeaking = _isSpeaking && _speakingMessageId == msg.id;
+    // Jawaban baru dari server tampil bertahap; tindakan lanjutan menunggu teks selesai.
+    final isRevealing =
+        isAi && !isError && widget.appState.revealingMessageId == msg.id;
 
     // Balasan AI tampil sebagai teks biasa; hanya pesan pengguna dan status
     // khusus (error, darurat) yang memakai kotak.
@@ -149,19 +152,25 @@ extension _ChatBubbleView on _ChatScreenState {
                   steps: msg.thinkingSteps,
                   isStreaming: false,
                 ),
-              ClinicalMarkdownText(
-                data: msg.text,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: isAi
-                      ? highContrast
-                            ? AppColors.textMain
-                            : AppColors.textBody
-                      : Colors.white,
-                  height: 1.5,
-                  fontSize: 14,
+              RevealingText(
+                text: msg.text,
+                animate: isRevealing,
+                onDone: isRevealing ? () => _onRevealDone(msg) : null,
+                builder: (context, visibleText) => ClinicalMarkdownText(
+                  data: visibleText,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: isAi
+                        ? highContrast
+                              ? AppColors.textMain
+                              : AppColors.textBody
+                        : Colors.white,
+                    height: 1.5,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-              if (isEmergency &&
+              if (!isRevealing &&
+                  isEmergency &&
                   (msg.emergencyInstruction?.trim().isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
                 Container(
@@ -191,7 +200,9 @@ extension _ChatBubbleView on _ChatScreenState {
                   ),
                 ),
               ],
-              if (isAi && msg.conversationPersisted == false) ...[
+              if (!isRevealing &&
+                  isAi &&
+                  msg.conversationPersisted == false) ...[
                 const SizedBox(height: 6),
                 Text(
                   'Percakapan ini belum tersimpan; riwayat mungkin tidak tersedia setelah layar ditutup.',
@@ -203,9 +214,10 @@ extension _ChatBubbleView on _ChatScreenState {
                   ),
                 ),
               ],
-              if (isAi && !isError) _buildReminderDrafts(msg),
-              _buildRecommendAction(msg, precedingQuestion),
-              if (isAi &&
+              if (!isRevealing && isAi && !isError) _buildReminderDrafts(msg),
+              if (!isRevealing) _buildRecommendAction(msg, precedingQuestion),
+              if (!isRevealing &&
+                  isAi &&
                   !isError &&
                   (msg.text.trim().isNotEmpty ||
                       msg.emergencyInstruction?.trim().isNotEmpty == true))
@@ -407,6 +419,22 @@ extension _ChatBubbleView on _ChatScreenState {
 
   /// Pill urgensi hanya untuk kuning/merah atau darurat; hijau tidak perlu label.
 
+  /// Teks jawaban selesai tampil: lepaskan status reveal, gulir, dan buka popup pengingat
+  /// bila jawaban membawa draf (form yang sama dengan halaman Pengingat).
+  void _onRevealDone(ChatMessageEntity msg) {
+    widget.appState.finishReveal();
+    if (!mounted) return;
+    _scrollToLatestMessage();
+    if (msg.reminderDrafts.isEmpty) return;
+    unawaited(
+      openChatReminderForm(
+        context,
+        appState: widget.appState,
+        draft: msg.reminderDrafts.first,
+      ),
+    );
+  }
+
   Widget _buildTypingIndicator() {
     final highContrast = MediaQuery.highContrastOf(context);
     return Semantics(
@@ -441,24 +469,29 @@ extension _ChatBubbleView on _ChatScreenState {
                       steps: widget.appState.activeThinkingSteps,
                       isStreaming: true,
                     ),
-                  Row(
-                    children: [
-                      SizedBox(width: 14, height: 14, child: SkeletonAction()),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Menyusun panduan klinis yang aman untuk Anda...',
-                          style: AppTypography.caption.copyWith(
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.textMuted,
-                            fontSize: 12,
-                            fontStyle: FontStyle.italic,
+                  if (widget.appState.activeThinkingSteps.isEmpty)
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: SkeletonAction(),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Menyusun panduan klinis yang aman untuk Anda...',
+                            style: AppTypography.caption.copyWith(
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.textMuted,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),

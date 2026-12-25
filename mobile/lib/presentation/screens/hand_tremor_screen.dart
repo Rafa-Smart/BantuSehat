@@ -232,7 +232,8 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
             'reliability_grade': analysis.sampleJitterRatio <= 0.15
                 ? 'high'
                 : 'medium',
-            'protocol_note': 'Angka getaran tangan ini perkiraan awal, bukan diagnosis.',
+            'protocol_note':
+                'Angka getaran tangan ini perkiraan awal, bukan diagnosis.',
           },
         ),
       );
@@ -295,7 +296,9 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                         snapshot.data ?? const <HealthMeasurementEntity>[];
                     if (records.isEmpty) {
                       return const Center(
-                        child: Text('Belum ada catatan getaran tangan tersimpan.'),
+                        child: Text(
+                          'Belum ada catatan getaran tangan tersimpan.',
+                        ),
                       );
                     }
                     return ListView.builder(
@@ -303,8 +306,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                       itemBuilder: (context, index) {
                         final record = records[index];
                         final time = record.measuredAt.toLocal();
-                        final posture =
-                            record.result['posture'] ?? 'tes awal';
+                        final posture = record.result['posture'] ?? 'tes awal';
                         final hand = record.result['hand_side'] ?? '';
                         return ListTile(
                           leading: const CircleAvatar(

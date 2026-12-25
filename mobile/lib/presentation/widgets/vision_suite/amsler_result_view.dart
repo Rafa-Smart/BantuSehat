@@ -45,7 +45,8 @@ class AmslerResultView extends StatelessWidget {
       title: 'Hasil Tes Garis Kisi untuk Pusat Penglihatan (Amsler 20×20)',
       status: status,
       reliability: ReliabilityGrade.medium,
-      reliabilityNote: 'Berdasarkan tanda yang Anda buat di kisi 20×20, jarak sekitar 30 cm',
+      reliabilityNote:
+          'Berdasarkan tanda yang Anda buat di kisi 20×20, jarak sekitar 30 cm',
       metrics: [
         ScreeningMetricTile(
           label: 'Mata Kanan',

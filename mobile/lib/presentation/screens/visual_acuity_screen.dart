@@ -140,7 +140,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final ok = dir == _currentDirection;
     if (!ok) {
       setState(() {
-        _practiceFeedback = 'Belum tepat. Lihat arah bukaan huruf, lalu tekan panah yang sama.';
+        _practiceFeedback =
+            'Belum tepat. Lihat arah bukaan huruf, lalu tekan panah yang sama.';
       });
       return;
     }
@@ -354,7 +355,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _crowdingBars,
                 onChanged: (v) => setState(() => _crowdingBars = v),
-                title: const Text('Tampilkan bingkai di sekitar huruf (opsional)'),
+                title: const Text(
+                  'Tampilkan bingkai di sekitar huruf (opsional)',
+                ),
                 subtitle: const Text(
                   'Bingkai ini mengubah tampilan huruf dan belum diuji untuk aplikasi ini.',
                 ),

@@ -9,6 +9,9 @@ class HealthMeasurementEntity {
   final Map<String, dynamic> result;
   final Map<String, dynamic> metadata;
 
+  /// Arti hasil berbahasa awam dari backend (sumber tunggal untuk web dan Android); null bila belum ada.
+  final Map<String, String>? interpretation;
+
   const HealthMeasurementEntity({
     required this.id,
     required this.instrumentId,
@@ -19,6 +22,7 @@ class HealthMeasurementEntity {
     this.algorithmVersion = 'tumbling-e-count-0.1',
     required this.result,
     this.metadata = const {},
+    this.interpretation,
   });
 
   factory HealthMeasurementEntity.fromJson(Map<String, dynamic> json) {
@@ -36,6 +40,7 @@ class HealthMeasurementEntity {
       algorithmVersion: json['algorithm_version']?.toString() ?? 'unknown',
       result: rawResult is Map<String, dynamic> ? rawResult : const {},
       metadata: rawMetadata is Map<String, dynamic> ? rawMetadata : const {},
+      interpretation: _parseInterpretation(json['interpretation']),
     );
   }
 
@@ -50,4 +55,12 @@ class HealthMeasurementEntity {
     'result': result,
     'metadata': metadata,
   };
+}
+
+Map<String, String>? _parseInterpretation(Object? raw) {
+  if (raw is! Map) return null;
+  final out = <String, String>{
+    for (final e in raw.entries) e.key.toString(): e.value?.toString() ?? '',
+  };
+  return (out['result'] ?? '').isEmpty ? null : out;
 }

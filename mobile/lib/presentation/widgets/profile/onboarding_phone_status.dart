@@ -8,7 +8,11 @@ import '../../../domain/services/phone_verification_status.dart';
 
 /// Memeriksa nomor yang diketik ke database; tidak menyimpan apa pun.
 class OnboardingPhoneStatus extends StatefulWidget {
-  const OnboardingPhoneStatus({super.key, required this.phone, this.repository});
+  const OnboardingPhoneStatus({
+    super.key,
+    required this.phone,
+    this.repository,
+  });
 
   final String phone;
   final ISosConfigRepository? repository;
@@ -53,9 +57,12 @@ class _OnboardingPhoneStatusState extends State<OnboardingPhoneStatus> {
     _timer = Timer(_debounce, () async {
       try {
         final res = await _repo.validatePhone(phone);
-        _show(phone, res.found
-            ? PhoneVerificationState.verified
-            : PhoneVerificationState.unverified);
+        _show(
+          phone,
+          res.found
+              ? PhoneVerificationState.verified
+              : PhoneVerificationState.unverified,
+        );
       } catch (_) {
         _show(phone, PhoneVerificationState.error);
       }

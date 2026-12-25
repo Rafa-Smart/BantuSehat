@@ -14,11 +14,11 @@ extension _ChatComposer on _ChatScreenState {
           groupIds: widget.appState.chatSoapGroupIds,
           recordIds: widget.appState.chatSoapRecordIds,
         ).length;
-        return TextButton.icon(
+        return ChatActionPill(
           key: const Key('chat-soap-context-button'),
           onPressed: disabled || groups == null ? null : _openSoapContext,
-          icon: const Icon(Icons.library_books_outlined, size: 18),
-          label: Text(covered > 0 ? 'Konteks SOAP · $covered' : 'Konteks SOAP'),
+          icon: Icons.library_books_outlined,
+          label: covered > 0 ? 'Konteks SOAP · $covered' : 'Konteks SOAP',
         );
       },
     );

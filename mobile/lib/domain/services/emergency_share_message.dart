@@ -12,10 +12,10 @@ String buildEmergencyShareMessage({
   final identity =
       'Profil ICE Pasien: ${profile.fullName}, Golongan Darah: ${profile.bloodType}, Alergi: ${profile.allergies}.';
   if (latitude == null || longitude == null) {
-    return 'DARURAT MEDIS HEALTY: Saya membutuhkan bantuan medis segera! $identity';
+    return 'DARURAT MEDIS BantuSehat: Saya membutuhkan bantuan medis segera! $identity';
   }
   final accuracy = accuracyMeters == null
       ? ''
       : ' (Akurasi: ±${accuracyMeters.round()}m)';
-  return 'DARURAT MEDIS HEALTY: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: https://maps.google.com/?q=${latitude.toStringAsFixed(6)},${longitude.toStringAsFixed(6)}$accuracy. $identity';
+  return 'DARURAT MEDIS BantuSehat: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: https://maps.google.com/?q=${latitude.toStringAsFixed(6)},${longitude.toStringAsFixed(6)}$accuracy. $identity';
 }

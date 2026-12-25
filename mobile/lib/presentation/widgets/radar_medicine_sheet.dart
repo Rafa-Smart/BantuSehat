@@ -195,7 +195,9 @@ class _RadarMedicineSheetState extends State<RadarMedicineSheet> {
                       widget.appState.setTabIndex(3);
                     },
                     icon: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text('Buka Peta Apotek & Fasilitas Kesehatan Terdekat'),
+                    label: const Text(
+                      'Buka Peta Apotek & Fasilitas Kesehatan Terdekat',
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.navy800,
                       side: const BorderSide(color: Color(0xFFBAE6FD)),

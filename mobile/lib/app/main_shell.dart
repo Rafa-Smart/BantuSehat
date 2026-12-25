@@ -5,6 +5,7 @@ import '../core/network/api_client.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import 'reminder_auto_sync.dart';
 import '../core/widgets/floating_nav_dock.dart';
 import '../core/widgets/glass_backdrop.dart';
 import '../presentation/screens/admin_dashboard_screen.dart';
@@ -76,6 +77,11 @@ class MainShell extends StatefulWidget {
 class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   final _emergencyService = const AndroidEmergencyService();
   final _alarmService = const ReminderNotificationService();
+  late final ReminderAutoSync _reminderSync = ReminderAutoSync(
+    sync: () async {
+      if (_activeRoleKey == 'patient') await widget.appState.syncReminders();
+    },
+  );
   late List<Widget?> _screens;
   String _activeRoleKey = 'patient';
   int _screenGeneration = 0;
@@ -332,6 +338,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _checkEmergencyIntent();
       _checkWidgetOpenIntent();
       unawaited(widget.appState.loadReminders());
+      _reminderSync.start();
       unawaited(widget.appState.refreshMemberRole());
     });
   }
@@ -352,12 +359,15 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _reminderSync.stop();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _reminderSync.stop();
     if (state == AppLifecycleState.resumed) {
+      _reminderSync.start();
       _checkEmergencyIntent();
       _checkWidgetOpenIntent();
     }
@@ -492,11 +502,12 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// Tab yang layarnya sudah menggambar header sendiri. Shell tidak menambah
   /// header kedua (dulu bertumpuk); kembali & aksi shell lewat [ShellHeaderScope].
-  static bool _tabDrawsOwnHeader(String roleKey, int index) => switch (roleKey) {
-    'admin' => true,
-    'doctor' => index >= 3,
-    _ => index == 0 || index >= 5,
-  };
+  static bool _tabDrawsOwnHeader(String roleKey, int index) =>
+      switch (roleKey) {
+        'admin' => true,
+        'doctor' => index >= 3,
+        _ => index == 0 || index >= 5,
+      };
 
   void _onShellBack() {
     if (!widget.appState.goBackTab()) _backToHome();

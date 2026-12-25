@@ -425,12 +425,12 @@ class ApiClient {
     if (e is ApiException) return e;
     if (e is SocketException) {
       return ApiException(
-        'Tidak dapat terhubung ke layanan Healty. Periksa koneksi internet lalu coba lagi.',
+        'Tidak dapat terhubung ke layanan BantuSehat. Periksa koneksi internet lalu coba lagi.',
       );
     }
     if (e is TimeoutException) {
       return ApiException(
-        'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
+        'Server BantuSehat sedang menyala. Tunggu sebentar lalu coba lagi.',
         isWarmingUp: true,
       );
     }
@@ -475,8 +475,8 @@ class ApiClient {
       401 => 'Sesi login berakhir. Silakan masuk kembali.',
       403 => 'Anda tidak memiliki akses untuk data ini.',
       404 => 'Layanan yang diminta belum tersedia. Coba lagi nanti.',
-      503 => 'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
-      >= 500 => 'Layanan Healty sedang mengalami gangguan. Coba lagi nanti.',
+      503 => 'Server BantuSehat sedang menyala. Tunggu sebentar lalu coba lagi.',
+      >= 500 => 'Layanan BantuSehat sedang mengalami gangguan. Coba lagi nanti.',
       _ => 'Permintaan belum dapat diproses. Periksa data lalu coba lagi.',
     };
     try {

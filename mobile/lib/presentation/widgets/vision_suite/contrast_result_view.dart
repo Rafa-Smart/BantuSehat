@@ -54,7 +54,8 @@ class ContrastResultView extends StatelessWidget {
       title: 'Hasil Tes Kontras Huruf (Tes Awal)',
       status: status,
       reliability: ReliabilityGrade.medium,
-      reliabilityNote: 'Berdasarkan jawaban Anda di layar, bukan pengukuran resmi',
+      reliabilityNote:
+          'Berdasarkan jawaban Anda di layar, bukan pengukuran resmi',
       metrics: [
         ScreeningMetricTile(
           label: 'Mata Kanan',

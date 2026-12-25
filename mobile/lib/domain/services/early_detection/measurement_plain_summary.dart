@@ -24,6 +24,14 @@ class MeasurementPlainSummary {
 /// Memakai pengklasifikasi yang sama dengan layar pencatatan agar konsisten.
 MeasurementPlainSummary plainSummaryFor(HealthMeasurementEntity m) {
   final fallback = _generic(m);
+  final server = m.interpretation;
+  if (server != null) {
+    return MeasurementPlainSummary(
+      headline: server['result']!,
+      meaning: (server['meaning'] ?? '').isEmpty ? fallback.meaning : server['meaning']!,
+      nextStep: (server['next_step'] ?? '').isEmpty ? fallback.nextStep : server['next_step']!,
+    );
+  }
   return switch (m.instrumentId) {
     'blood_pressure_log' => _bloodPressure(m.result) ?? fallback,
     'glucose_log' => _glucose(m.result) ?? fallback,

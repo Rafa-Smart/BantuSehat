@@ -101,7 +101,9 @@ const recallWordSets = <RecallWordSet>[
 ];
 
 String summarizeRecall(int recalled, int total, {int? freeRecalled}) {
-  final freePart = freeRecalled != null ? ' ($freeRecalled diingat sendiri)' : '';
+  final freePart = freeRecalled != null
+      ? ' ($freeRecalled diingat sendiri)'
+      : '';
   return 'Anda mengingat $recalled dari $total kata$freePart setelah soal pengalih. '
       'Ini bukan tes Mini-Cog dan bukan diagnosis gangguan daya ingat.';
 }

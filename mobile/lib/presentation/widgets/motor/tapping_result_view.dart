@@ -48,8 +48,7 @@ class TappingResultView extends StatelessWidget {
       reliability: activeSummary.totalTaps >= 12
           ? ReliabilityGrade.high
           : ReliabilityGrade.medium,
-      reliabilityNote:
-          'Dihitung dari kecepatan ketuk per 2 detik, kelelahan & jeda ragu-ragu',
+      reliabilityNote: 'Dihitung dari kecepatan ketuk per 2 detik, kelelahan & jeda ragu-ragu',
       metrics: [
         ScreeningMetricTile(
           label: 'Jumlah & Kecepatan',

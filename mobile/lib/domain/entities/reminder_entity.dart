@@ -136,7 +136,8 @@ class ReminderEntity {
         : source == ReminderSource.woundScan
         ? 'wound_scan'
         : 'manual',
-    'updated_at': updatedAt.toIso8601String(),
+    // UTC eksplisit: tanpa 'Z' server menganggap jam lokal sebagai UTC sehingga urutan ubah lintas perangkat meleset.
+    'updated_at': updatedAt.toUtc().toIso8601String(),
     'synced': synced,
   };
 

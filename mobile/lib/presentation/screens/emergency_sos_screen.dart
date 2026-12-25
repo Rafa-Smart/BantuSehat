@@ -1203,7 +1203,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             TelegramSosSection(appState: widget.appState),
             const SizedBox(height: 16),
             Text(
-              'Layanan Darurat HEALTY memfasilitasi panggilan ke Sentra Komunikasi 119 Kemenkes RI.\n'
+              'Layanan Darurat BantuSehat memfasilitasi panggilan ke Sentra Komunikasi 119 Kemenkes RI.\n'
               'Data profil ICE disimpan secara privat pada penyimpanan lokal perangkat Anda (UU PDP No. 27/2022).',
               textAlign: TextAlign.center,
               style: AppTypography.caption.copyWith(color: AppColors.textMuted),

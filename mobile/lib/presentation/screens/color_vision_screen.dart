@@ -422,10 +422,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Riwayat Tes Warna',
-                    style: AppTypography.titleMedium,
-                  ),
+                  Text('Riwayat Tes Warna', style: AppTypography.titleMedium),
                   const SizedBox(height: 8),
                   if (_history.isEmpty)
                     Text(

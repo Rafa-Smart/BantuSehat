@@ -16,6 +16,7 @@ class DashboardSummaryGrid extends StatelessWidget {
     required this.onOpenConsultation,
     required this.onOpenScreening,
     required this.loadingHistory,
+    required this.loadingScreening,
     required this.loadingReminders,
     required this.loadingAppointments,
   });
@@ -29,6 +30,7 @@ class DashboardSummaryGrid extends StatelessWidget {
   final VoidCallback onOpenConsultation;
   final VoidCallback onOpenScreening;
   final bool loadingHistory;
+  final bool loadingScreening;
   final bool loadingReminders;
   final bool loadingAppointments;
 
@@ -87,7 +89,7 @@ class DashboardSummaryGrid extends StatelessWidget {
               label: 'Skrining Terakhir',
               value: lastScreeningText,
               onTap: onOpenScreening,
-              loading: loadingHistory,
+              loading: loadingScreening,
             ),
           ),
         ],

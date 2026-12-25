@@ -12,6 +12,12 @@ List<String> _strings(Object? value) => value is List
     ? value.whereType<String>().toList(growable: false)
     : const [];
 
+int? _boundedInt(Object? value, int min, int max) {
+  if (value is! num || value != value.roundToDouble()) return null;
+  final days = value.toInt();
+  return days < min || days > max ? null : days;
+}
+
 /// Setara `mapChatReminderDraft` web: data tidak lengkap diabaikan, jam tidak valid dibuang.
 ChatReminderDraft? mapChatReminderDraft(Object? raw) {
   if (raw is! Map) return null;
@@ -26,6 +32,8 @@ ChatReminderDraft? mapChatReminderDraft(Object? raw) {
     bpomRef: _trimmed(raw['bpom_ref']),
     times: List.unmodifiable(times),
     missing: _strings(raw['missing']),
+    startOffsetDays: _boundedInt(raw['start_offset_days'], 0, 30),
+    durationDays: _boundedInt(raw['duration_days'], 1, 365),
   );
 }
 

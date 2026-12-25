@@ -244,8 +244,8 @@ String formatNextSlot(String iso, DateTime now) {
 /// Durasi slot dalam menit (selisih mulai dan selesai).
 /// Dibulatkan seperti `Math.round` di web (bukan dipotong).
 int slotDurationMinutes(DoctorSlotEntity slot) {
-  final seconds = DateTime.parse(
-    slot.endsAt,
-  ).difference(DateTime.parse(slot.startsAt)).inSeconds;
+  final seconds = DateTime.parse(slot.endsAt)
+      .difference(DateTime.parse(slot.startsAt))
+      .inSeconds;
   return (seconds / 60 + 0.5).floor();
 }

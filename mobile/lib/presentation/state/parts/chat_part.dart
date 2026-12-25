@@ -91,7 +91,7 @@ extension HealtyAppStateChat on HealtyAppState {
       ChatMessageEntity(
         id: 'welcome-001',
         sender: 'ai',
-        text: 'Halo, saya asisten AI Healty. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
+        text: 'Halo, saya asisten AI BantuSehat. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
         timestamp: DateTime.now(),
         urgency: TriageUrgencyLevel.unknown,
         citations: const [],
@@ -120,6 +120,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _painScale = null;
     _durationDays = null;
     _activeThinkingSteps = const [];
+    _revealingMessageId = null;
 
     _labAnalysisRequestId++;
     _selectedLabFile = null;
@@ -262,7 +263,7 @@ extension HealtyAppStateChat on HealtyAppState {
         ChatMessageEntity(
           id: 'welcome-${DateTime.now().microsecondsSinceEpoch}',
           sender: 'ai',
-          text: 'Halo, saya asisten AI Healty. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
+          text: 'Halo, saya asisten AI BantuSehat. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
           timestamp: DateTime.now(),
           urgency: TriageUrgencyLevel.unknown,
           citations: const [],
@@ -274,15 +275,17 @@ extension HealtyAppStateChat on HealtyAppState {
 
   List<ChatThinkingStepEntity> get activeThinkingSteps =>
       List.unmodifiable(_activeThinkingSteps);
-  void _upsertThinkingStep(ChatThinkingStepEntity step) {
-    final next = List<ChatThinkingStepEntity>.from(_activeThinkingSteps);
-    final idx = next.indexWhere((s) => s.id == step.id);
-    if (idx == -1) {
-      next.add(step);
-    } else {
-      next[idx] = step;
-    }
-    _activeThinkingSteps = next;
+  void _setActiveThinkingSteps(List<ChatThinkingStepEntity> steps) {
+    _activeThinkingSteps = steps;
+    notifyListeners();
+  }
+
+  /// Jawaban AI yang sedang ditampilkan bertahap; null bila tidak ada.
+  String? get revealingMessageId => _revealingMessageId;
+
+  void finishReveal() {
+    if (_revealingMessageId == null) return;
+    _revealingMessageId = null;
     notifyListeners();
   }
 
@@ -316,6 +319,15 @@ extension HealtyAppStateChat on HealtyAppState {
       ),
     ];
     notifyListeners();
+    final pacer = ChatStepPacer(
+      (steps) {
+        if (contextGeneration == _patientContextGeneration) {
+          _setActiveThinkingSteps(steps);
+        }
+      },
+      activeFor: HealtyAppState.chatStepActiveDuration,
+      doneFor: HealtyAppState.chatStepDoneDuration,
+    )..push(_activeThinkingSteps.first);
     var sent = false;
 
     try {
@@ -331,16 +343,15 @@ extension HealtyAppStateChat on HealtyAppState {
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
         includeProfile: _includeScanProfile,
-        onThinkingStep: (step) {
-          if (contextGeneration == _patientContextGeneration) {
-            _upsertThinkingStep(step);
-          }
-        },
+        onThinkingStep: pacer.push,
       );
+      // Semua langkah sempat terlihat (loading lalu centang) sebelum jawaban muncul.
+      if (pacer.isBusy) await pacer.drain();
       if (contextGeneration != _patientContextGeneration) return false;
       _consultationId = aiMsg.consultationId;
       linkChatConsultationToJourney(aiMsg.consultationId);
       _invalidateSoapPreview();
+      _revealingMessageId = aiMsg.id;
       _chatMessages.add(aiMsg);
       sent = true;
       if (aiMsg.isEmergency) {
@@ -348,6 +359,7 @@ extension HealtyAppStateChat on HealtyAppState {
         _chatEmergencyInstruction = aiMsg.emergencyInstruction;
       }
     } catch (e) {
+      pacer.cancel();
       if (contextGeneration != _patientContextGeneration) return false;
       final messageText = resolveChatSendErrorText(
         e is ApiException ? e.message : null,

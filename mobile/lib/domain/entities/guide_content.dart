@@ -71,7 +71,8 @@ const guideSections = <GuideSection>[
   GuideSection(
     eyebrow: 'Kenali Fiturnya',
     title: 'Cara Memakai 6 Fitur Utama',
-    intro: 'Berikut cara memakai setiap fitur BantuSehat sesuai kebutuhan Anda:',
+    intro:
+        'Berikut cara memakai setiap fitur BantuSehat sesuai kebutuhan Anda:',
     items: [
       GuideItem(
         tag: 'Bisa dipakai kapan saja, 24 jam',

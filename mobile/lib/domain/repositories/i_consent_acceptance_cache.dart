@@ -5,7 +5,11 @@
 abstract interface class IConsentAcceptanceCache {
   /// Versi pemberitahuan yang tersimpan sebagai disetujui untuk [userId], atau null.
   Future<({String noticeVersion, String? acceptedAt})?> read(String userId);
-  Future<void> remember(String userId, String noticeVersion, String? acceptedAt);
+  Future<void> remember(
+    String userId,
+    String noticeVersion,
+    String? acceptedAt,
+  );
   Future<void> forget(String userId);
 }
 
@@ -14,11 +18,16 @@ class InMemoryConsentAcceptanceCache implements IConsentAcceptanceCache {
   final _entries = <String, ({String noticeVersion, String? acceptedAt})>{};
 
   @override
-  Future<({String noticeVersion, String? acceptedAt})?> read(String userId) async =>
-      _entries[userId];
+  Future<({String noticeVersion, String? acceptedAt})?> read(
+    String userId,
+  ) async => _entries[userId];
 
   @override
-  Future<void> remember(String userId, String noticeVersion, String? acceptedAt) async {
+  Future<void> remember(
+    String userId,
+    String noticeVersion,
+    String? acceptedAt,
+  ) async {
     _entries[userId] = (noticeVersion: noticeVersion, acceptedAt: acceptedAt);
   }
 

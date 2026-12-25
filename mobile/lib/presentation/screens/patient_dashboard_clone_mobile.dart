@@ -74,6 +74,8 @@ class _PatientDashboardCloneMobileState
   bool _agendaOpen = false;
   List<AppointmentEntity> _appointments = const [];
   bool _loadingAppointments = false;
+  bool _loadingScreening = true;
+  DateTime? _lastScreening;
   List<ScreeningModuleEntity> _screeningModules = const [];
 
   HealtyAppState get _state => widget.appState;
@@ -111,7 +113,27 @@ class _PatientDashboardCloneMobileState
       _state.loadReminders(),
       _state.loadSoapHistory(),
       _loadAppointments(),
+      _loadLastScreening(),
     ]);
+  }
+
+  /// Skrining terakhir diambil dari riwayat skrining (sama dengan web), bukan dari catatan SOAP.
+  Future<void> _loadLastScreening() async {
+    try {
+      final records = await _state.getScreeningHistory();
+      DateTime? latest;
+      for (final record in records) {
+        final created = DateTime.tryParse(record.createdAt)?.toLocal();
+        if (created != null && (latest == null || created.isAfter(latest))) {
+          latest = created;
+        }
+      }
+      if (mounted) setState(() => _lastScreening = latest);
+    } catch (_) {
+      // Nilai sebelumnya dipertahankan bila jaringan gagal.
+    } finally {
+      if (mounted) setState(() => _loadingScreening = false);
+    }
   }
 
   Future<void> _loadAppointments() async {
@@ -319,6 +341,7 @@ class _PatientDashboardCloneMobileState
       onOpenConsultation: widget.onConsultation,
       onOpenScreening: widget.onScreeningHome,
       loadingHistory: _state.isLoadingSoapHistory,
+      loadingScreening: _loadingScreening,
       loadingReminders: _state.isLoadingReminders,
       loadingAppointments: _loadingAppointments,
     ),
@@ -423,10 +446,8 @@ class _PatientDashboardCloneMobileState
     return next == null ? 'Belum ada' : '${dashboardDate(next)}, ${hhmm(next)}';
   }
 
-  String _lastScreeningText() {
-    final latest = latestHistoryDate(_state.soapHistoryItems);
-    return latest == null ? 'Belum ada' : dashboardDate(latest);
-  }
+  String _lastScreeningText() =>
+      _lastScreening == null ? 'Belum ada' : dashboardDate(_lastScreening!);
 
   SoapHistoryItemEntity? _latestSoap() =>
       latestSoapItem(_state.soapHistoryItems);
