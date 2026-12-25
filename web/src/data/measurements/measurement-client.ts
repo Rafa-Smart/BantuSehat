@@ -23,6 +23,16 @@ export interface MeasurementRecordDto {
   quality_status: string;
   result: Record<string, unknown>;
   metadata?: Record<string, unknown>;
+  /** Arti hasil berbahasa awam dari backend (sumber tunggal untuk web dan Android). */
+  interpretation?: MeasurementInterpretation;
+}
+
+export interface MeasurementInterpretation {
+  title: string;
+  result: string;
+  meaning: string;
+  next_step: string;
+  level: string;
 }
 
 export function createUuidV4(): string {

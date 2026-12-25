@@ -15,82 +15,6 @@
   box-shadow: 0 16px 44px rgb(27 83 101 / 9%);
 }
 
-.chat-toolbar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-  padding: 7px 12px 7px 18px;
-  border-bottom: 1px solid #e4eef1;
-  background: rgb(255 255 255 / 94%);
-}
-
-.chat-toolbar-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: #305d6b;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.chat-toolbar-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: #3a9f98;
-  box-shadow: 0 0 0 4px #e6f5f2;
-}
-
-.chat-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.chat-toolbar-button {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 8px 12px;
-  border: 1px solid #d6e7ec;
-  border-radius: 12px;
-  background: #f7fbfc;
-  color: #17495c;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 750;
-  white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.chat-toolbar-button:hover {
-  border-color: #a9d5df;
-  background: #eaf6f8;
-}
-
-.chat-toolbar-button:active {
-  transform: translateY(1px);
-}
-
-.chat-toolbar-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.48;
-}
-
-.chat-toolbar-icon {
-  width: 40px;
-  padding: 8px;
-}
-
 .chat-timeline {
   padding: 14px 18px 22px;
   background: #f6fafb;
@@ -129,41 +53,6 @@
     border-radius: 20px;
   }
 
-  .chat-toolbar {
-    display: block;
-    padding: 9px 10px;
-  }
-
-  .chat-toolbar-label {
-    margin: 0 0 8px 4px;
-    font-size: 11px;
-  }
-
-  .chat-toolbar-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 40px minmax(0, 0.8fr);
-    gap: 6px;
-  }
-
-  .chat-toolbar-button,
-  .chat-toolbar-icon {
-    width: 100%;
-    min-height: 38px;
-    padding: 6px;
-    font-size: 11px;
-  }
-
-  .chat-toolbar-soap {
-    min-width: 0;
-    padding-inline: 6px !important;
-    font-size: 10px !important;
-    white-space: nowrap;
-  }
-
-  .chat-toolbar-soap svg {
-    display: none;
-  }
-
   .chat-starter-prompts {
     margin-block: 8px;
     padding: 5px 2px 9px;
@@ -195,14 +84,3 @@
   }
 }
 
-@media (max-width: 360px) {
-
-  .chat-toolbar-label {
-    display: none;
-  }
-
-  .chat-toolbar-actions {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 38px minmax(0, 0.7fr);
-    gap: 4px;
-  }
-}

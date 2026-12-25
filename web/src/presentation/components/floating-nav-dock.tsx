@@ -1,6 +1,11 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useCallback, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { DockActionMenu } from './floating-nav-dock-menu';
+import { DockMoreSheet } from './floating-nav-dock-sheet';
+import { DEFAULT_PRIMARY_LABELS, splitDestinations, splitMenu } from './dock-destinations';
+import './floating-nav-dock.css';
+import './floating-nav-dock-sheet.css';
 import {
   AlarmIcon,
   CameraIcon,
@@ -30,41 +35,69 @@ export interface FloatingNavDockProps {
   currentIndex: number;
   onIndexChanged: (index: number) => void;
   destinations?: NavDestination[];
+  /** Label destinasi yang tampil di pill bila destinasi > 5; sisanya masuk menu "+". */
+  primaryLabels?: readonly string[];
   highContrast?: boolean;
+  /** Tidak dipakai lagi: dock kini satu baris dengan menu "+". Dipertahankan agar pemanggil lama tetap valid. */
   twoRows?: boolean;
   className?: string;
 }
 
+/** Dock navigasi kaca gelap seperti Flutter: pill ikon dengan penanda biru yang bergeser, plus tombol "+". */
 export function FloatingNavDock({
   currentIndex,
   onIndexChanged,
   destinations = DEFAULT_NAV_DESTINATIONS,
+  primaryLabels = DEFAULT_PRIMARY_LABELS,
   highContrast = false,
-  twoRows = false,
   className = '',
 }: FloatingNavDockProps) {
+  const menuId = useId();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const { primary, more } = splitDestinations(destinations, primaryLabels);
+  const { menu, sheet } = splitMenu(more);
+  const activeSlot = primary.findIndex((item) => item.index === currentIndex);
+  const moreActive = more.some((item) => item.index === currentIndex);
+
+  const select = (index: number) => {
+    setMenuOpen(false);
+    setSheetOpen(false);
+    onIndexChanged(index);
+  };
+
   return (
     <nav
       aria-label="Navigasi utama"
-      className={`fixed bottom-0 inset-x-0 z-50 flex justify-center px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] pointer-events-none sm:px-5 ${className}`}
+      data-high-contrast={highContrast || undefined}
+      className={`fnd fixed bottom-0 inset-x-0 z-50 pointer-events-none ${className}`}
     >
-      <div
-        className={`pointer-events-auto w-full max-w-md rounded-[26px] bg-white p-1.5 ${
-          highContrast ? 'border-[1.5px] border-text-main' : 'border border-slate-200 shadow-lg'
-        }`}
-      >
+      {more.length > 0 && (
+        <DockActionMenu
+          id={menuId}
+          open={menuOpen}
+          items={menu}
+          currentIndex={currentIndex}
+          onSelect={select}
+          onClose={closeMenu}
+          onOpenSheet={sheet.length > 0 ? () => { setMenuOpen(false); setSheetOpen(true); } : undefined}
+        />
+      )}
+      {sheet.length > 0 && (
+        <DockMoreSheet open={sheetOpen} items={sheet} currentIndex={currentIndex} onSelect={select} onClose={closeSheet} />
+      )}
+      <div className="fnd-bar">
         <div
           role="tablist"
-          className={
-            twoRows
-              ? `grid ${destinations.length > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5`
-              : 'flex items-center justify-between gap-1'
-          }
+          className="fnd-pill"
+          style={{ '--n': primary.length, '--i': Math.max(activeSlot, 0) } as CSSProperties}
         >
-          {destinations.map((dest, index) => {
+          {activeSlot >= 0 && <span aria-hidden="true" className="fnd-indicator" />}
+          {primary.map(({ dest, index }) => {
             const isSelected = index === currentIndex;
-            const IconComponent = dest.icon;
-
+            const Icon = dest.icon;
             return (
               <button
                 key={dest.label}
@@ -73,30 +106,30 @@ export function FloatingNavDock({
                 aria-selected={isSelected ? 'true' : 'false'}
                 aria-label={dest.label}
                 title={dest.label}
-                onClick={() => onIndexChanged(index)}
-                className={`flex-1 min-w-0 min-h-[52px] rounded-[20px] px-[2px] flex flex-col items-center justify-center transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none cursor-pointer active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-sky-500 ${
-                  isSelected
-                    ? 'bg-sky-100 text-navy-800'
-                    : highContrast
-                    ? 'bg-transparent text-text-main hover:bg-slate-100'
-                    : 'bg-transparent text-text-muted hover:text-text-main'
-                }`}
+                onClick={() => select(index)}
+                className="fnd-tab"
               >
-                <IconComponent
-                  size={21}
-                  className={isSelected ? 'text-navy-800' : highContrast ? 'text-text-main' : 'text-text-muted'}
-                />
-                <span
-                  className={`mt-[4px] text-[10px] text-center leading-none tracking-tight block truncate max-w-full px-1 ${
-                    isSelected ? 'font-bold text-navy-800' : 'font-medium'
-                  }`}
-                >
-                  {dest.label}
-                </span>
+                <Icon size={24} className="fnd-icon" />
               </button>
             );
           })}
         </div>
+        {more.length > 0 && (
+          <button
+            type="button"
+            className="fnd-more"
+            data-active={moreActive || undefined}
+            aria-label="Menu aksi"
+            title="Menu aksi"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" className="fnd-plus">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            </svg>
+          </button>
+        )}
       </div>
     </nav>
   );

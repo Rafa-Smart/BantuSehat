@@ -1,16 +1,22 @@
 'use client';
 
+import type { ChatReminderDraft } from '@/domain/entities/chat';
+import { AddReminderModal } from '../reminders/add-reminder-modal';
 import { MedicineRecommendationPanel } from './chat-recommendation/medicine-recommendation-panel';
-import { ReminderSuggestionDialog, type ReminderData } from './reminder-suggestion-dialog';
+import type { ChatReminder } from './use-chat-reminder';
 import type { useChatDialogs } from './use-chat-dialogs';
 
 interface ChatMedicineDialogsProps {
   dialogs: ReturnType<typeof useChatDialogs>;
-  onSaveReminder: (data: ReminderData) => void;
+  reminder: ChatReminder;
 }
 
-/** Panel rekomendasi obat dan popup pengingat dari chat. */
-export function ChatMedicineDialogs({ dialogs, onSaveReminder }: ChatMedicineDialogsProps) {
+/** Panel rekomendasi obat dan popup pengingat dari chat (formulir yang sama dengan halaman Pengingat). */
+export function ChatMedicineDialogs({ dialogs, reminder }: ChatMedicineDialogsProps) {
+  const openDraftFromPanel = (draft: ChatReminderDraft) => {
+    dialogs.closeRecommendations();
+    reminder.openDraft(draft);
+  };
   return (
     <>
       {/* Panel rekomendasi obat: tanpa dosis, dengan bukti dan produk BPOM berlaku */}
@@ -19,22 +25,11 @@ export function ChatMedicineDialogs({ dialogs, onSaveReminder }: ChatMedicineDia
           key={dialogs.recommendationQuestion}
           question={dialogs.recommendationQuestion}
           onClose={dialogs.closeRecommendations}
-          onOpenReminderDraft={(draft) => {
-            dialogs.closeRecommendations();
-            dialogs.openReminderDraft(draft);
-          }}
+          onOpenReminderDraft={openDraftFromPanel}
         />
       )}
 
-      {/* Popup pengingat dari draf chat: nama dan jam diperiksa pengguna sebelum disimpan */}
-      <ReminderSuggestionDialog
-        key={dialogs.reminderKey}
-        isOpen={dialogs.isReminderOpen}
-        title={dialogs.reminderPopup.title}
-        initialTimes={dialogs.reminderPopup.times}
-        onClose={() => dialogs.setIsReminderOpen(false)}
-        onSave={onSaveReminder}
-      />
+      {reminder.isOpen && <AddReminderModal form={reminder.form} onClose={reminder.close} />}
     </>
   );
 }

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../core/theme/tokens.css";
+@import "./mobile-overrides.css";
 
 @theme inline {
   --font-sans: var(--font-outfit), system-ui, sans-serif;

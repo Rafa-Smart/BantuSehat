@@ -7,7 +7,6 @@ import { AppShellFrame } from './app-shell-frame';
 import { AppShellPlaceholder, MobileDockPlaceholder } from './app-shell-placeholder';
 import { SosCountdownModal } from '../sos/sos-countdown-modal';
 import {
-  DEFAULT_NAV_DESTINATIONS,
   FloatingNavDock,
 } from '../components/floating-nav-dock';
 import {
@@ -94,7 +93,7 @@ export function AppShell({
     : isDoctorRole
     ? DOCTOR_SIDE_DESTINATIONS
     : isPatientRole
-    ? DEFAULT_NAV_DESTINATIONS
+    ? DEFAULT_SIDE_DESTINATIONS
     : [];
 
   const openSos = useCallback(() => setIsSosModalOpen(true), []);
@@ -107,7 +106,7 @@ export function AppShell({
     ? 'Ruang kesehatan Anda'
     : 'Memverifikasi akses…';
 
-  const activeMobileIndex = isRestrictedRole
+  const activeMobileIndex = isRestrictedRole || isPatientRole
     ? findActiveDestinationIndex(mobileDestinations.map((dest) => dest.path), navPath)
     : currentIndex;
 
@@ -149,7 +148,6 @@ export function AppShell({
             currentIndex={activeMobileIndex}
             onIndexChanged={handleMobileIndexChanged}
             destinations={mobileDestinations}
-            twoRows={mobileDestinations.length > 5}
             highContrast={highContrast || savedHighContrast}
           />
         ) : <MobileDockPlaceholder />

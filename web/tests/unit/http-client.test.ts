@@ -63,7 +63,7 @@ describe('HttpClient', () => {
 
   it('5xx mengabaikan detail dan memakai pesan gangguan', async () => {
     const { client } = clientWith(async () => json(500, { detail: 'stack trace rahasia' }));
-    await expect(client.get('/x')).rejects.toThrow('Layanan Healty sedang mengalami gangguan. Coba lagi nanti.');
+    await expect(client.get('/x')).rejects.toThrow('Layanan BantuSehat sedang mengalami gangguan. Coba lagi nanti.');
   });
 
   it('kegagalan jaringan, timeout, dan error lain dipetakan ke pesan Indonesia', async () => {

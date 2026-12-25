@@ -1,0 +1,27 @@
+/* Halaman publik (privasi, disclaimer, panduan, detail komunitas) di HP: teks terbaca, tautan mudah disentuh. */
+@media (max-width: 639px) {
+  .public-detail .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .public-detail [class*="text-[11px]"],
+  .public-detail [class*="text-[10px]"] {
+    font-size: 0.8125rem;
+  }
+  .public-detail h1 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+  .public-detail h2 {
+    line-height: 1.25;
+  }
+  .public-detail main p,
+  .public-detail main li {
+    line-height: 1.7;
+  }
+  .public-detail footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

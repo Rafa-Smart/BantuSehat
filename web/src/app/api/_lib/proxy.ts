@@ -49,11 +49,11 @@ export async function proxyToBackend(
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     } as RequestInit);
     if (response.status >= 300 && response.status < 400) {
-      return jsonResponse({ detail: 'Layanan Healty memberi respons tidak terduga.' }, 502);
+      return jsonResponse({ detail: 'Layanan BantuSehat memberi respons tidak terduga.' }, 502);
     }
     return new Response(response.body, { status: response.status, headers: pick(response.headers, FORWARDED_RESPONSE_HEADERS) });
   } catch (error) {
     if (error instanceof AuthError) return jsonResponse({ detail: error.message }, 503);
-    return jsonResponse({ detail: 'Layanan Healty belum merespons. Periksa koneksi internet lalu coba lagi.' }, 504);
+    return jsonResponse({ detail: 'Layanan BantuSehat belum merespons. Periksa koneksi internet lalu coba lagi.' }, 504);
   }
 }

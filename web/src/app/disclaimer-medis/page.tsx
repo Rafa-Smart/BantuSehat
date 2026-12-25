@@ -57,7 +57,7 @@ export default function DisclaimerMedisPage() {
           1. Status Clinical Decision Support System (CDSS)
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-          HEALTY adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS)
+          BantuSehat adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS)
           yang memanfaatkan kecerdasan buatan untuk membantu skrining awal, memilah tingkat kedaruratan, dan
           edukasi kesehatan masyarakat.
         </p>
@@ -80,7 +80,7 @@ export default function DisclaimerMedisPage() {
           2. Standar Regulasi KMK 1186 &amp; BPOM
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-          Meskipun HEALTY mengacu secara ketat pada regulasi resmi Kementerian Kesehatan RI:
+          Meskipun BantuSehat mengacu secara ketat pada regulasi resmi Kementerian Kesehatan RI:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <WorkspacePanel className="p-5 space-y-2">

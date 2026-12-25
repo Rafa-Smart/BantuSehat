@@ -11,7 +11,7 @@ export function PrivacyAccountDeletion() {
           3. Penghapusan Akun Berjenjang
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-          Saat Anda mengajukan permohonan hapus akun, HEALTY menghapus data Anda secara otomatis
+          Saat Anda mengajukan permohonan hapus akun, BantuSehat menghapus data Anda secara otomatis
           dan permanen dalam 4 tahap berjenjang:
         </p>
 

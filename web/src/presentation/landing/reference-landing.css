@@ -1967,12 +1967,10 @@
   background: #fff;
 }
 .bantusehat-landing .brand-logo img {
-  position: absolute;
-  left: -11px;
-  top: -5px;
-  width: 58px;
-  height: auto;
-  max-width: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .bantusehat-landing .footer-brand {
   display: inline-flex;
@@ -1982,9 +1980,4 @@
 .bantusehat-landing .brand-logo--small {
   width: 28px;
   height: 28px;
-}
-.bantusehat-landing .brand-logo--small img {
-  left: -8px;
-  top: -4px;
-  width: 44px;
 }

@@ -2,6 +2,7 @@
 
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { TuneIcon } from '@/presentation/components/icons';
+import './chat-toolbar.css';
 
 export interface ChatToolbarProps {
   consultationId: string | undefined;
@@ -14,6 +15,7 @@ export interface ChatToolbarProps {
   onOpenSoapContext: () => void;
 }
 
+/** Baris atas: status percakapan + Riwayat / Baru. Baris bawah: chip konteks (SOAP, simpan, parameter). */
 export function ChatToolbar({
   consultationId,
   isLoading,
@@ -26,11 +28,28 @@ export function ChatToolbar({
 }: ChatToolbarProps) {
   return (
     <div className="chat-toolbar">
-      <div className="chat-toolbar-label">
-        <span className="chat-toolbar-dot" aria-hidden="true" />
-        <span>{consultationId ? 'Percakapan aktif' : 'Percakapan baru'}</span>
+      <div className="chat-toolbar-head">
+        <div className="chat-toolbar-label">
+          <span className="chat-toolbar-dot" aria-hidden="true" />
+          <span>{consultationId ? 'Percakapan aktif' : 'Percakapan baru'}</span>
+        </div>
+        <div className="chat-toolbar-actions">
+          <button type="button" onClick={onOpenHistory} disabled={isLoading || isLoadingHistory} className="chat-toolbar-button">
+            Riwayat
+          </button>
+          <button
+            type="button"
+            onClick={onRequestNewConsultation}
+            disabled={isLoading || isLoadingHistory}
+            aria-label="Mulai konsultasi baru"
+            className="chat-toolbar-button chat-toolbar-button--primary"
+          >
+            <span className="sm:hidden">Baru</span>
+            <span className="hidden sm:inline">Konsultasi baru</span>
+          </button>
+        </div>
       </div>
-      <div className="chat-toolbar-actions">
+      <div className="chat-toolbar-chips" role="group" aria-label="Konteks dan penyimpanan">
         <button
           type="button"
           onClick={onOpenSoapContext}
@@ -42,37 +61,20 @@ export function ChatToolbar({
         </button>
         <button
           type="button"
-          onClick={onOpenHistory}
-          disabled={isLoading || isLoadingHistory}
+          onClick={onOpenParameters}
+          aria-label="Atur Parameter Klinis (Nyeri & Durasi)"
           className="chat-toolbar-button"
         >
-          Riwayat
+          <TuneIcon size={15} />
+          <span>Nyeri &amp; durasi</span>
         </button>
         <SaveToSoapButton
           sources={{ consultation_id: consultationId ?? undefined }}
           disabled={!consultationId}
           label="Simpan ke SOAP"
-          className="chat-toolbar-soap !min-h-10 !rounded-xl !bg-[#0b4057] !px-3 !py-2 !text-xs !font-bold hover:!bg-[#14566f]"
+          variant="secondary"
+          className="chat-toolbar-soap"
         />
-        <button
-          type="button"
-          onClick={onOpenParameters}
-          title="Atur Parameter Klinis (Nyeri & Durasi)"
-          aria-label="Atur Parameter Klinis (Nyeri & Durasi)"
-          className="chat-toolbar-button chat-toolbar-icon"
-        >
-          <TuneIcon size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={onRequestNewConsultation}
-          disabled={isLoading || isLoadingHistory}
-          aria-label="Mulai konsultasi baru"
-          className="chat-toolbar-button"
-        >
-          <span className="sm:hidden">Baru</span>
-          <span className="hidden sm:inline">Konsultasi baru</span>
-        </button>
       </div>
     </div>
   );

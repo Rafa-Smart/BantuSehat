@@ -9,6 +9,11 @@ export interface MeasurementPlainSummary {
 }
 
 export interface MeasurementLike {
+  readonly interpretation?: {
+    readonly result: string;
+    readonly meaning: string;
+    readonly next_step: string;
+  };
   readonly instrument_id: string;
   readonly quality_status: string;
   readonly result: Readonly<Record<string, unknown>>;
@@ -107,6 +112,14 @@ function anthropometrySummary(result: MeasurementLike['result']): MeasurementPla
 
 /** Mengubah satu catatan pengukuran menjadi kalimat yang mudah dipahami pasien. */
 export function plainSummaryFor(row: MeasurementLike): MeasurementPlainSummary {
+  const server = row.interpretation;
+  if (server?.result) {
+    return {
+      headline: server.result,
+      meaning: server.meaning || genericSummary(row).meaning,
+      nextStep: server.next_step || genericSummary(row).nextStep,
+    };
+  }
   const specific =
     row.instrument_id === 'blood_pressure_log'
       ? bloodPressureSummary(row.result)

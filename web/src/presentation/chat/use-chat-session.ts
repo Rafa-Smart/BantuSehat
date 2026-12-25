@@ -7,14 +7,13 @@ import { createWelcomeChatMessage } from '@/domain/entities/chat';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
 import { ChatRepositoryImpl } from '@/composition/chat';
-import { scheduleLocalReminder, syncRemindersWithCloud } from '@/composition/reminders';
-import type { ReminderData } from './reminder-suggestion-dialog';
 import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
 import { useChatConversation } from './use-chat-conversation';
 import { useChatDialogs } from './use-chat-dialogs';
 import { useChatDraft } from './use-chat-draft';
 import { useChatHistory } from './use-chat-history';
 import { useChatMessageActions } from './use-chat-message-actions';
+import { useChatReminder } from './use-chat-reminder';
 import { useChatResultContext } from './use-chat-result-context';
 import { useChatSoapContext } from './use-chat-soap-context';
 import { useChatAutoSend, useChatSend } from './use-chat-send';
@@ -42,6 +41,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const draft = useChatDraft(prefill);
   const dialogs = useChatDialogs();
   const { feedback, showToast } = useChatToast();
+  const reminder = useChatReminder(showToast);
   const voice = useChatVoice(draft.setText, showToast);
   const messageActions = useChatMessageActions(showToast);
   const resultContext = useChatResultContext();
@@ -59,6 +59,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     setText: draft.setText,
     stopListening: voice.stopListening,
     openCrisisSos: () => dialogs.setIsCrisisSosOpen(true),
+    onReminderDraft: reminder.openDraft,
   });
   const { sendClinicalQuery } = send;
   useChatAutoSend(prefill, shouldSendPrefill && resultContext.ready, sendClinicalQuery);
@@ -128,16 +129,6 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     showToast('Konsultasi baru telah dimulai.');
   };
 
-  const handleSaveReminder = (data: ReminderData) => {
-    try {
-      scheduleLocalReminder(data);
-      void syncRemindersWithCloud();
-      showToast(`Pengingat ${data.title} berhasil dijadwalkan.`);
-    } catch {
-      showToast('Pengingat gagal disimpan di penyimpanan browser.');
-    }
-  };
-
   return {
     prefill,
     feedback,
@@ -146,6 +137,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     conversation,
     draft,
     dialogs,
+    reminder,
     voice,
     messageActions,
     history,
@@ -154,6 +146,5 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     handleSuggestedAction,
     handleCompleteFollowUpWizard,
     handleConfirmNewConsultation,
-    handleSaveReminder,
   };
 }

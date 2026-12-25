@@ -52,7 +52,7 @@ export function InterviewQuestionCard({ currentQuestion }: { currentQuestion: Sc
         </div>
         <div className="space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
-            Pertanyaan dari HEALTY
+            Pertanyaan dari BantuSehat
           </span>
           <p className="text-sm sm:text-base font-extrabold text-navy-800 leading-snug">
             {questionHeadline(currentQuestion)}

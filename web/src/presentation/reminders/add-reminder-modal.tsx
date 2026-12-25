@@ -3,6 +3,7 @@
 import { UiGlyph } from '../components/ui-glyph';
 import type { useReminderForm } from './use-reminder-form';
 import { ReminderDurationField } from './reminder-duration-field';
+import { ReminderStartDateField } from './reminder-start-date-field';
 
 interface AddReminderModalProps {
   form: ReminderForm;
@@ -65,6 +66,8 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
     setNewCategory,
     newInstructions,
     setNewInstructions,
+    newStartDate,
+    setNewStartDate,
     newEndDate,
     setNewEndDate,
     formError,
@@ -143,7 +146,9 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
 
           <TimesField form={form} />
 
-          <ReminderDurationField newEndDate={newEndDate} setNewEndDate={setNewEndDate} />
+          <ReminderStartDateField newStartDate={newStartDate} setNewStartDate={setNewStartDate} />
+
+          <ReminderDurationField newStartDate={newStartDate} newEndDate={newEndDate} setNewEndDate={setNewEndDate} />
 
           <div>
             <label className="block text-navy-900 font-semibold mb-1">

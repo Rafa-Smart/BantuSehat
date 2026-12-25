@@ -42,7 +42,7 @@ describe('AppPage (/app)', () => {
     expect(res.html.match(/data-workspace-header/g)).toHaveLength(1);
     expect(res.html.match(/id="hc-agenda-panel"/g)).toHaveLength(1);
     expect(res.hasText('Mulai skrining')).toBe(true);
-    expect(res.hasText('Fitur BantuSehat lainnya')).toBe(true);
+    expect(res.hasText('Fitur BantuSehat lainnya')).toBe(false);
     expect(res.hasText('RUANG KESEHATAN ANDA')).toBe(false);
   });
 });

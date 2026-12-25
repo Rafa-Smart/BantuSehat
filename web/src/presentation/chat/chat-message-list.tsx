@@ -23,6 +23,10 @@ export interface ChatMessageListProps {
   prefill: string | null | undefined;
   text: string;
   activeThinkingSteps: ChatThinkingStep[];
+  /** Jawaban yang sedang ditampilkan bertahap, bila ada. */
+  revealingMessageId?: string | null;
+  onRevealTick?: () => void;
+  onRevealDone?: () => void;
   speakingMessageId: string | null;
   messagesEndRef: RefObject<HTMLDivElement | null>;
   onRetryHistory: () => void;
@@ -52,6 +56,9 @@ export function ChatMessageList({
   prefill,
   text,
   activeThinkingSteps,
+  revealingMessageId = null,
+  onRevealTick,
+  onRevealDone,
   speakingMessageId,
   messagesEndRef,
   onRetryHistory,
@@ -113,6 +120,9 @@ export function ChatMessageList({
           message={msg}
           isLatestAiMessage={msg.id === latestAiMessageId}
           isSending={isLoading}
+          animateReveal={msg.id === revealingMessageId}
+          onRevealTick={onRevealTick}
+          onRevealDone={onRevealDone}
           isSpeaking={speakingMessageId === msg.id}
           onSpeak={onSpeak}
           onStopSpeak={onStopSpeak}
@@ -130,10 +140,6 @@ export function ChatMessageList({
         <div className="flex justify-start my-2">
           <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
             <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
-            <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-              <BusySkeleton />
-              <span>Menyusun panduan klinis yang aman untuk Anda…</span>
-            </div>
           </div>
         </div>
       )}

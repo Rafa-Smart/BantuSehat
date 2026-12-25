@@ -12,6 +12,7 @@ import { downloadReminderCalendar } from './reminder-calendar-download';
 import { ReminderCardGrid } from './reminder-card-grid';
 import { ReminderFilters } from './reminder-filters';
 import { ReminderAndroidOptions } from './reminder-android-options';
+import { ReminderSyncBanner } from './reminder-sync-banner';
 import { ReminderHeaderSection } from './reminder-header-section';
 import { ReminderTabSwitcher, type ReminderTab } from './reminder-tab-switcher';
 import { useReminderActions } from './use-reminder-actions';
@@ -82,6 +83,8 @@ export function ReminderScreen() {
           <span>{toastMessage}</span>
         </div>
       )}
+
+      <ReminderSyncBanner />
 
       <ReminderHeaderSection
         webNotificationsEnabled={webNotificationsEnabled}

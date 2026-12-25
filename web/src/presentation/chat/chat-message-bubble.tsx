@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import type { ChatMessage, ChatReminderDraft, ChatSuggestedAction } from '@/domain/entities/chat';
+import { useTypewriter } from './use-typewriter';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
 import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
 import { ChatSuggestedActions } from './chat-suggested-actions';
@@ -16,6 +18,10 @@ export interface ChatMessageBubbleProps {
   message: ChatMessage;
   isLatestAiMessage?: boolean;
   isSending?: boolean;
+  /** Tampilkan teks jawaban bertahap (jawaban baru dari server), bukan sekaligus. */
+  animateReveal?: boolean;
+  onRevealTick?: () => void;
+  onRevealDone?: () => void;
   isSpeaking: boolean;
   onSpeak: (message: ChatMessage) => void;
   onStopSpeak: () => void;
@@ -35,6 +41,9 @@ export function ChatMessageBubble({
   message,
   isLatestAiMessage = false,
   isSending = false,
+  animateReveal = false,
+  onRevealTick,
+  onRevealDone,
   isSpeaking,
   onSpeak,
   onStopSpeak,
@@ -48,6 +57,11 @@ export function ChatMessageBubble({
   const isEmergency = message.isEmergency;
   const isError = message.isError ?? false;
   const isWelcome = message.id.startsWith('welcome-');
+  const reveal = useTypewriter(message.text, animateReveal && isAi && !isError, onRevealTick);
+  const revealed = reveal.done;
+  useEffect(() => {
+    if (animateReveal && revealed) onRevealDone?.();
+  }, [animateReveal, revealed, onRevealDone]);
 
   const formattedTime = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
@@ -87,11 +101,13 @@ export function ChatMessageBubble({
 
         <div className="text-xs sm:text-sm leading-relaxed">
           <ClinicalMarkdownText
-            content={message.text}
+            content={reveal.text}
             className={isAi ? 'text-[#1E293B]' : 'text-white'}
           />
         </div>
 
+        {revealed && (
+          <>
         {isEmergency && message.emergencyInstruction && (
           <BubbleEmergencyInstruction instruction={message.emergencyInstruction} />
         )}
@@ -136,6 +152,8 @@ export function ChatMessageBubble({
         )}
 
         {message.citations.length > 0 && <BubbleCitations citations={message.citations} />}
+          </>
+        )}
 
         <BubbleFooter
           message={message}

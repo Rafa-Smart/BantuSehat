@@ -1,0 +1,141 @@
+/* Bilah aksi chat: baris status + aksi percakapan, lalu baris chip konteks. Semua tinggi tombol seragam. */
+.chat-toolbar {
+  flex: none;
+  border-bottom: 1px solid #e4eef1;
+  background: rgb(255 255 255 / 94%);
+}
+
+.chat-toolbar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 8px 18px;
+}
+
+.chat-toolbar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #305d6b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chat-toolbar-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #3a9f98;
+  box-shadow: 0 0 0 4px #e6f5f2;
+}
+
+.chat-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-toolbar-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 10px 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chat-toolbar-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-toolbar-button {
+  display: inline-flex;
+  flex: none;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #d6e7ec;
+  border-radius: 999px;
+  background: #f7fbfc;
+  color: #17495c;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.chat-toolbar-button:hover {
+  border-color: #a9d5df;
+  background: #eaf6f8;
+}
+
+.chat-toolbar-button:active {
+  transform: translateY(1px);
+}
+
+.chat-toolbar-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.chat-toolbar-button--primary {
+  border-color: #0b4057;
+  background: #0b4057;
+  color: #fff;
+}
+
+.chat-toolbar-button--primary:hover {
+  border-color: #14566f;
+  background: #14566f;
+}
+
+/* Tombol "Simpan ke SOAP" memakai komponen bersama; samakan bentuk dengan chip lain. */
+.chat-toolbar-chips .chat-toolbar-soap {
+  min-height: 36px;
+  flex: none;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #d6e7ec;
+  border-radius: 999px;
+  background: #f7fbfc;
+  color: #17495c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.chat-toolbar-chips .chat-toolbar-soap:hover:not(:disabled) {
+  border-color: #a9d5df;
+  background: #eaf6f8;
+}
+
+@media (max-width: 767px) {
+  .chat-toolbar-head {
+    padding: 9px 10px 7px 14px;
+  }
+
+  .chat-toolbar-chips {
+    padding: 0 10px 9px 14px;
+  }
+
+  .chat-toolbar-label {
+    font-size: 11px;
+  }
+
+  .chat-toolbar-button,
+  .chat-toolbar-chips .chat-toolbar-soap {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+}

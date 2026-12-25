@@ -95,7 +95,7 @@ export class DefaultChatClient implements ChatClient {
     });
 
     if (!response.ok) {
-      let errorDetail = 'Layanan Chat HEALTY belum merespons.';
+      let errorDetail = 'Layanan Chat BantuSehat belum merespons.';
       try {
         const body = (await response.json()) as { detail?: string };
         if (typeof body.detail === 'string') {
@@ -129,7 +129,7 @@ export class DefaultChatClient implements ChatClient {
     }
 
     if (!response.ok) {
-      let errorDetail = 'Layanan Chat HEALTY belum merespons.';
+      let errorDetail = 'Layanan Chat BantuSehat belum merespons.';
       try {
         const body = (await response.json()) as { detail?: string };
         if (typeof body.detail === 'string') {

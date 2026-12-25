@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { DashboardSummary } from "@/domain/entities/home-dashboard";
-import { DashboardExtraFeatures } from './dashboard-extra-features';
 import { DashboardSoapPreview } from './dashboard-soap-preview';
 import { DashboardWeekSchedule } from './dashboard-week-schedule';
 import { WorkspacePageHeader, workspacePrimaryAction } from '../workspace/workspace-page-header';
@@ -87,7 +86,6 @@ export function PatientDashboardClone({
           soapCard={<DashboardSoapPreview {...{ soap, soapDate, setSoapOpen, soapOpen, soapRecord }} loading={loadingSoap} />}
           {...{ soapRecord, summary, nextVisit, lastScreening, feature, loadingSummary, loadingAppointments, loadingSoap, loadingScreening }}
         />
-        <DashboardExtraFeatures initialSummary={initialSummary} />
       </div>
     </div>
   );

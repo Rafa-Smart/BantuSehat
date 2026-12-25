@@ -1,0 +1,79 @@
+/* Penyesuaian HP/tablet lintas halaman. Desktop (>=768px) tidak berubah. */
+
+/* Dock navigasi bawah berada DI BAWAH dialog/modal (z-50) agar tombol dialog,
+   mis. "Simpan ke SOAP", tidak tertutup. */
+@media (max-width: 767px) {
+  nav.fixed[aria-label="Navigasi utama"] {
+    z-index: 40;
+  }
+}
+
+/* Input >=16px di HP agar iOS Safari tidak zoom otomatis saat fokus. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Dialog memakai tinggi viewport dinamis (bar alamat HP), bukan 90vh. */
+@media (max-width: 767px) {
+  [role="dialog"][class*="max-h-[90vh]"],
+  [role="dialog"] > [class*="max-h-[90vh]"] {
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
+/* Komponen berlebar tetap: tidak boleh melebihi layar HP. */
+@media (max-width: 639px) {
+  .relative.mx-auto[class*="w-[300px]"] {
+    width: 100%;
+    max-width: 300px;
+  }
+  [class*="w-80"][class*="rounded-3xl"][class*="absolute"] {
+    width: calc(100vw - 2rem);
+    max-width: 24rem;
+  }
+  .fixed[class*="top-5"][class*="right-5"],
+  .fixed[class*="top-4"][class*="left-1/2"] {
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+/* Tablet (768-1023px): sidebar memakan ~14rem, jadi konten sempit. Susun lebih lega. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .chats-workspace {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  }
+  .radar-results-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Perkenalan di HP: satu slide per layar (daftar langkah disembunyikan), tombol penuh seperti Flutter. */
+@media (max-width: 767px) {
+  [data-testid="onboarding-responsive"] ol {
+    display: none;
+  }
+  [data-testid="onboarding-responsive"] nav[aria-label="Langkah perkenalan"] {
+    border-top: 0;
+    padding-top: 0;
+    flex-direction: column-reverse;
+  }
+  [data-testid="onboarding-responsive"] nav[aria-label="Langkah perkenalan"] > * {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Tombol aksi SOAP: teks panjang membungkus, tidak terpotong. */
+@media (max-width: 639px) {
+  .soap-primary-action,
+  .soap-history-action {
+    white-space: normal;
+  }
+}
+

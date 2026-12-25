@@ -65,7 +65,7 @@ export function SharedSoapBundleView({ token }: { token: string }) {
             <section className="rounded-2xl bg-teal-50 p-5 space-y-3">
               <h2 className="font-bold">Simpan semua ke riwayat dokter</h2>
               <p className="text-sm">
-                Salinan saat disimpan tetap ada setelah pasien mencabut QR, namun akan terhapus otomatis jika pasien menghapus akunnya di HEALTY.
+                Salinan saat disimpan tetap ada setelah pasien mencabut QR, namun akan terhapus otomatis jika pasien menghapus akunnya di BantuSehat.
                 Penyimpanan hanya bisa dilakukan oleh akun dokter.
               </p>
               <button

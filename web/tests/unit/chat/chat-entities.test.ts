@@ -66,7 +66,7 @@ describe('chat domain entities', () => {
       expect(msg.isEmergency).toBe(false);
       expect(msg.isError).toBe(false);
       expect(msg.text).toContain('Halo!');
-      expect(msg.text).toContain('HEALTY');
+      expect(msg.text).toContain('BantuSehat');
       expect(msg.citations).toEqual([]);
       expect(msg.timestamp).toBeInstanceOf(Date);
     });

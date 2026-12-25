@@ -73,6 +73,9 @@ export function freezeEnvironment(): () => void {
   const previousTz = process.env.TZ;
   process.env.TZ = 'Asia/Jakarta';
   vi.useFakeTimers({ now: FROZEN_NOW });
+  // Animasi chat (langkah bertahap, teks per kata) dimatikan agar rekaman tetap deterministik.
+  const reduceMotion = vi.fn((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('matchMedia', reduceMotion);
   const random = vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
   const uuid = vi.spyOn(crypto, 'randomUUID').mockImplementation(seededUuid(seededRandom(7)));
   let settle = () => undefined as void;
@@ -81,6 +84,7 @@ export function freezeEnvironment(): () => void {
   return () => {
     if (active === mine) active = null;
     mine.settle();
+    vi.unstubAllGlobals();
     uuid.mockRestore();
     random.mockRestore();
     vi.useRealTimers();

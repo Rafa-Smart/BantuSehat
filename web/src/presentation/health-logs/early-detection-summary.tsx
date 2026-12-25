@@ -15,7 +15,7 @@ function MeasurementCard({ row }: { row: MeasurementRecordDto }) {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold text-navy-800">{getJourneyTabDisplayName(row.instrument_id)}</h3>
+        <h3 className="font-bold text-navy-800">{row.interpretation?.title ?? getJourneyTabDisplayName(row.instrument_id)}</h3>
         <span className="text-xs text-text-muted">{new Date(row.measured_at).toLocaleString('id-ID')}</span>
       </div>
       <p className="text-base font-semibold text-navy-800">{summary.headline}</p>

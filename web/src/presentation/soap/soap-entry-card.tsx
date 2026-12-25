@@ -3,6 +3,7 @@
 import { AlertTriangleIcon, DocumentIcon } from '@/presentation/components/icons';
 import { formatSoapDateIndonesian, type SoapEntry } from '@/domain/entities/soap';
 import { soapSourceLabel } from '@/domain/soap/soap-timeline';
+import { SoapNarrativeSection } from './soap-narrative-section';
 
 function EntryRangkuman({ entry }: { entry: SoapEntry }) {
   if (!entry.plainSummary) return null;
@@ -91,22 +92,10 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
     <EntryBasis entry={entry} />
 
     <div className="grid gap-3 sm:grid-cols-2 text-xs leading-relaxed text-slate-700">
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">Keluhan Anda (S)</p>
-          <p className="whitespace-pre-line">{entry.subjectiveNarrative}</p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">Hasil pemeriksaan (O)</p>
-          <p className="whitespace-pre-line">{entry.objectiveNarrative}</p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">Kesimpulan (A)</p>
-          <p className="whitespace-pre-line">{entry.assessmentNarrative}</p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">Rencana (P)</p>
-          <p className="whitespace-pre-line">{entry.planNarrative}</p>
-        </div>
+        <SoapNarrativeSection title="Keluhan Anda (S)" text={entry.subjectiveNarrative} />
+        <SoapNarrativeSection title="Hasil pemeriksaan (O)" text={entry.objectiveNarrative} />
+        <SoapNarrativeSection title="Kesimpulan (A)" text={entry.assessmentNarrative} />
+        <SoapNarrativeSection title="Rencana (P)" text={entry.planNarrative} />
       </div>
 
       {entry.completenessWarnings.length > 0 && (

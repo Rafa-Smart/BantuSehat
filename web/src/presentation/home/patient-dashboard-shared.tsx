@@ -68,3 +68,11 @@ export function displayDate(value?: string | null) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Belum ada" : shortDate.format(date);
 }
+
+/** Tanggal dan jam konsultasi, mis. "25 Des, 14.30"; sama dengan teks di beranda Android. */
+export function visitLabel(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Belum ada";
+  const time = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return `${shortDate.format(date)}, ${time}`;
+}

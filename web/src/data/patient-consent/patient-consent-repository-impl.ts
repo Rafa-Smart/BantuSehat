@@ -26,7 +26,7 @@ export const FALLBACK_PATIENT_CONSENT: PatientConsent = {
     },
     {
       heading: 'Batasan kesehatan',
-      body: 'HEALTY memberikan informasi dan skrining awal, bukan diagnosis atau pengganti tenaga kesehatan. Jika kondisi darurat atau memburuk, segera hubungi layanan darurat atau fasilitas kesehatan.',
+      body: 'BantuSehat memberikan informasi dan skrining awal, bukan diagnosis atau pengganti tenaga kesehatan. Jika kondisi darurat atau memburuk, segera hubungi layanan darurat atau fasilitas kesehatan.',
     },
   ],
 };

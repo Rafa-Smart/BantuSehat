@@ -5,7 +5,10 @@ import { LandingHeroArt } from "./landing-hero-art";
 import { LandingDay, LandingExplorer, LandingDoctors, LandingVision } from "./landing-sections";
 import { landingFeatures, landingImages, imageSizes } from "./landing-features";
 import "./reference-landing.css";
+import { LandingMobileMenu } from "./landing-mobile-menu";
 import "./landing-story.css";
+import "./landing-mobile-nav.css";
+import "./landing-mobile-sections.css";
 
 function LandingBrandMark({ small = false }: { small?: boolean }) {
   return (
@@ -14,11 +17,11 @@ function LandingBrandMark({ small = false }: { small?: boolean }) {
       aria-hidden="true"
     >
       <Image
-        src="/brand-mark-new.png"
+        src="/brand-mark-centered.png"
         alt=""
-        width={58}
-        height={47}
-        sizes="58px"
+        width={72}
+        height={72}
+        sizes="72px"
       />
     </span>
   );
@@ -55,6 +58,7 @@ function LandingHeader() {
         <Link className="btn dark" href="/app">
           Buka aplikasi <span aria-hidden="true">&rarr;</span>
         </Link>
+        <LandingMobileMenu />
       </div>
     </header>
   );
@@ -131,7 +135,7 @@ function LandingClosing() {
   return (
     <section className="final">
       <div className="wrap">
-        <div style={{ paddingBottom: "96px" }}>
+        <div className="final-copy">
           <h2>Mulai jaga keluarga hari ini.</h2>
           <p>Buat akun untuk menyimpan catatan dan menggunakan fitur BantuSehat.</p>
           <Link className="btn dark" href="/daftar">
@@ -160,7 +164,7 @@ function LandingFooter() {
         <span className="footer-brand">
           <LandingBrandMark small /> &copy; 2026 BantuSehat
         </span>
-        <span>
+        <span className="footer-links">
           <Link href="/privasi">Kebijakan privasi</Link> &nbsp;{" "}
           <Link href="/disclaimer-medis">Batasan medis</Link> &nbsp;{" "}
           <Link href="/panduan">Bantuan</Link> &nbsp;{" "}

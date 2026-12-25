@@ -17,7 +17,7 @@ export default function PrivasiPage() {
       <WorkspacePageHeader
         title="Kebijakan Privasi"
         eyebrow="Regulasi Resmi UU PDP No. 27/2022"
-        description="Halaman ini menjelaskan informasi kesehatan yang dipakai HEALTY, alasan pemrosesannya, dan pilihan yang tersedia bagi Anda. Data kesehatan termasuk data pribadi yang perlu ditangani dengan hati-hati."
+        description="Halaman ini menjelaskan informasi kesehatan yang dipakai BantuSehat, alasan pemrosesannya, dan pilihan yang tersedia bagi Anda. Data kesehatan termasuk data pribadi yang perlu ditangani dengan hati-hati."
       />
       <div className="mx-auto max-w-5xl space-y-8 sm:space-y-10">
       <PrivacyLegalBasis />

@@ -1,0 +1,95 @@
+/* Sheet "Menu lainnya" dock (meniru showModalBottomSheet Flutter). */
+.fnd-sheet {
+  visibility: hidden;
+  transition: visibility 0.3s;
+}
+.fnd-sheet[data-open="true"] {
+  visibility: visible;
+}
+.fnd-sheet[data-open="true"] .fnd-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+.fnd-sheet-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 32rem;
+  margin: 0 auto;
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding: 10px 16px max(16px, env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  color: #082838;
+  box-shadow: 0 -16px 40px rgb(0 0 0 / 0.25);
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.215, 0.61, 0.355, 1);
+  pointer-events: auto;
+  z-index: 2;
+}
+.fnd-sheet .fnd-scrim {
+  z-index: 1;
+}
+.fnd-sheet[data-open="true"] .fnd-sheet-panel {
+  transform: none;
+}
+.fnd-sheet-handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+.fnd-sheet-title {
+  margin: 0 8px 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.fnd-sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fnd-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #07394c;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fnd-sheet-item:active,
+.fnd-sheet-item[aria-current="page"] {
+  background: #eaf5fa;
+}
+.fnd-sheet-item > span:nth-child(2) {
+  flex: 1;
+}
+.fnd-sheet-chevron {
+  font-size: 22px;
+  color: #94a3b8;
+}
+.fnd-sheet-dot {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: #cfe8f2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fnd-sheet-panel {
+    transition: none;
+  }
+}

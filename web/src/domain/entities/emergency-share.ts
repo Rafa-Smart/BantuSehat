@@ -12,6 +12,6 @@ export function buildEmergencyShareMessage(
   profile: EmergencyIceProfile,
 ): string {
   return coords
-    ? `DARURAT MEDIS HEALTY: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: https://maps.google.com/?q=${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)} (Akurasi: ±${coords.accuracy}m). Profil ICE Pasien: ${profile.fullName}, Golongan Darah: ${profile.bloodType}, Alergi: ${profile.allergies}.`
-    : `DARURAT MEDIS HEALTY: Saya membutuhkan bantuan medis segera! Profil ICE Pasien: ${profile.fullName}, Golongan Darah: ${profile.bloodType}, Alergi: ${profile.allergies}.`;
+    ? `DARURAT MEDIS BantuSehat: Saya membutuhkan ambulans/bantuan darurat medis di lokasi ini: https://maps.google.com/?q=${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)} (Akurasi: ±${coords.accuracy}m). Profil ICE Pasien: ${profile.fullName}, Golongan Darah: ${profile.bloodType}, Alergi: ${profile.allergies}.`
+    : `DARURAT MEDIS BantuSehat: Saya membutuhkan bantuan medis segera! Profil ICE Pasien: ${profile.fullName}, Golongan Darah: ${profile.bloodType}, Alergi: ${profile.allergies}.`;
 }

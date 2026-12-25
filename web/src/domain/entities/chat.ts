@@ -102,6 +102,10 @@ export interface ChatReminderDraft {
   readonly times: readonly string[];
   readonly missing: readonly string[];
   readonly verified: boolean;
+  /** Hari dari hari ini sampai pengingat mulai (besok = 1); tidak ada bila tidak disebut. */
+  readonly startOffsetDays?: number;
+  /** Lama pengingat dalam hari; tidak ada bila tidak disebut. */
+  readonly durationDays?: number;
 }
 
 export interface ChatMessage {
@@ -136,7 +140,7 @@ export function createWelcomeChatMessage(): ChatMessage {
   return {
     id: `welcome-${Date.now()}`,
     sender: 'ai',
-    text: 'Halo! Saya Asisten Klinis HEALTY berstandar KMK No. 1186/2022. Ceritakan keluhan atau gejala yang Anda alami, dan saya akan memandu wawancara klinis bertahap serta memberikan panduan awal yang aman.',
+    text: 'Halo! Saya Asisten Klinis BantuSehat berstandar KMK No. 1186/2022. Ceritakan keluhan atau gejala yang Anda alami, dan saya akan memandu wawancara klinis bertahap serta memberikan panduan awal yang aman.',
     timestamp: new Date(),
     urgency: 'unknown',
     isEmergency: false,

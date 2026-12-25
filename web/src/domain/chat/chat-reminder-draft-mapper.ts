@@ -2,6 +2,10 @@ import type { ChatReminderDraft } from '../entities/chat';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+function positiveDays(value: unknown, min: number, max: number): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : undefined;
+}
+
 /** Memetakan satu draf dari API; data yang tidak lengkap diabaikan, bukan ditebak. */
 export function mapChatReminderDraft(raw: unknown): ChatReminderDraft | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -23,6 +27,8 @@ export function mapChatReminderDraft(raw: unknown): ChatReminderDraft | null {
     times: [...new Set(times)].sort(),
     missing,
     verified: bpomRef !== undefined,
+    startOffsetDays: positiveDays(data.start_offset_days, 0, 30),
+    durationDays: positiveDays(data.duration_days, 1, 365),
   };
 }
 

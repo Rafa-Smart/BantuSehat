@@ -1,0 +1,176 @@
+/* Dock navigasi bawah: kaca gelap seperti Flutter (dock_style.dart). Hanya tampil di HP (<768px) lewat shell. */
+.fnd {
+  --fnd-fill: rgb(27 36 51 / 0.95);
+  --fnd-border: rgb(255 255 255 / 0.15);
+  --fnd-active: #2f7cf6;
+  --fnd-idle: rgb(255 255 255 / 0.7);
+  padding: 0 16px max(12px, env(safe-area-inset-bottom));
+}
+.fnd[data-high-contrast] {
+  --fnd-fill: #111827;
+  --fnd-border: #fff;
+  --fnd-idle: #fff;
+}
+.fnd-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.fnd-pill,
+.fnd-more,
+.fnd-row {
+  background: var(--fnd-fill);
+  border: 1px solid var(--fnd-border);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.4);
+  pointer-events: auto;
+}
+.fnd-pill {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 66px;
+  padding: 0 8px;
+  border-radius: 33px;
+}
+.fnd-indicator {
+  position: absolute;
+  top: 7px;
+  left: calc(8px + (100% - 16px) / var(--n) * var(--i) + ((100% - 16px) / var(--n) - 50px) / 2);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--fnd-active);
+  transition: left 0.32s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.fnd-tab {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fnd-tab:focus-visible,
+.fnd-more:focus-visible,
+.fnd-row:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+.fnd-icon {
+  color: var(--fnd-idle);
+  transition: color 0.2s;
+}
+.fnd-tab[aria-selected="true"] .fnd-icon {
+  color: #fff;
+}
+.fnd-more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+.fnd-more[data-active] {
+  border-color: var(--fnd-active);
+}
+.fnd-plus {
+  transition: transform 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.fnd-more[aria-expanded="true"] .fnd-plus {
+  transform: rotate(45deg);
+}
+
+/* Menu "+" */
+.fnd-menu {
+  visibility: hidden;
+  transition: visibility 0.28s;
+}
+.fnd-menu[data-open="true"] {
+  visibility: visible;
+}
+.fnd-scrim {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.35);
+  opacity: 0;
+  transition: opacity 0.28s;
+  pointer-events: none;
+}
+.fnd-menu[data-open="true"] .fnd-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+.fnd-menu-list {
+  position: absolute;
+  right: 16px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px + 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.fnd-menu-list li {
+  opacity: 0;
+  transform: translateY(22px) scale(0.9);
+  transform-origin: right center;
+  transition: opacity 0.28s ease-in, transform 0.28s ease-in;
+}
+.fnd-menu[data-open="true"] li {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.42s cubic-bezier(0.215, 0.61, 0.355, 1), transform 0.42s cubic-bezier(0.215, 0.61, 0.355, 1);
+  transition-delay: calc(var(--rank) * 45ms);
+}
+.fnd-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  max-width: 70vw;
+  padding: 0 20px 0 6px;
+  border-radius: 28px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.fnd-row[aria-current="page"] {
+  border-color: var(--fnd-active);
+}
+.fnd-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.fnd-row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fnd-indicator,
+  .fnd-plus,
+  .fnd-menu-list li,
+  .fnd-scrim {
+    transition: none;
+  }
+}

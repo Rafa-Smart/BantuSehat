@@ -95,6 +95,9 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           prefill={prefill}
           text={draft.text}
           activeThinkingSteps={send.activeThinkingSteps}
+          revealingMessageId={send.revealingMessageId}
+          onRevealTick={send.followReveal}
+          onRevealDone={send.finishReveal}
           speakingMessageId={messageActions.speakingMessageId}
           messagesEndRef={send.messagesEndRef}
           onRetryHistory={history.loadConversationList}
@@ -102,14 +105,14 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onSpeak={messageActions.handleSpeak}
           onStopSpeak={messageActions.handleStopSpeak}
           onCopy={messageActions.handleCopy}
-          onOpenReminderDraft={dialogs.openReminderDraft}
+          onOpenReminderDraft={session.reminder.openDraft}
           recommendationsEnabled={MEDICINE_RECOMMENDATION_ENABLED}
           onOpenRecommendations={dialogs.openRecommendations}
           onSuggestedAction={session.handleSuggestedAction}
           onCompleteFollowUpWizard={session.handleCompleteFollowUpWizard}
         />
 
-        <div className="mb-2">
+        <div className="mb-2 px-3">
           <ChatProfileToggle />
         </div>
 
@@ -150,7 +153,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         onClose={() => dialogs.setIsParametersOpen(false)}
       />
 
-      <ChatMedicineDialogs dialogs={dialogs} onSaveReminder={session.handleSaveReminder} />
+      <ChatMedicineDialogs dialogs={dialogs} reminder={session.reminder} />
 
       {/* Dialog Konfirmasi Konsultasi Baru */}
       {dialogs.isNewConsultationConfirmOpen && (

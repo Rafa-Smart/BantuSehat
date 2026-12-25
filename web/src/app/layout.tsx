@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { OAuthHashHandler } from '@/presentation/auth/oauth-hash-handler';
 import { AndroidLockedAlertHost } from '@/presentation/components/android-locked-alert-host';
@@ -27,6 +27,12 @@ const healtySans = localFont({
   display: 'swap',
   preload: false,
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.bantusehat.web.id'),

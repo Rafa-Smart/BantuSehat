@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import type { Appointment } from '@/composition/community';
 import type { SoapRecord } from '@/domain/entities/soap';
 import type { DashboardSummary } from '@/domain/entities/home-dashboard';
-import { LoadingSkeleton } from '../components/loading-skeleton';
-import { asset, chevron, displayDate } from './patient-dashboard-shared';
+import { DashboardSummaryStats } from './dashboard-summary-stats';
+import { asset, chevron, displayDate, visitLabel } from './patient-dashboard-shared';
 
 interface DashboardOverviewProps {
   week: ReactNode;
@@ -31,44 +31,18 @@ export function DashboardOverview({
       <h2 className="hc-summary-title">
         Ringkasan Kesehatan Anda
       </h2>
-      <div className="hc-stats">
-        <Link href="/app/catatan" className="hc-stat">
-          <span>♡</span>
-          <div>
-            Kondisi Umum
-            <b>
-              {loadingSoap ? <LoadingSkeleton variant="inline" label="Memuat kondisi umum" /> : soapRecord?.assessment.clinicalImpression || 'Belum dinilai'}
-            </b>
-          </div>
-        </Link>
-        <Link href="/app/pengingat" className="hc-stat">
-          <span>◇</span>
-          <div>
-            Pengingat aktif<b>{loadingSummary ? <LoadingSkeleton variant="inline" label="Memuat pengingat aktif" /> : `${summary.activeRemindersCount} jadwal · atur di Pengingat`}</b>
-          </div>
-        </Link>
-        <Link href="/app/konsultasi" className="hc-stat">
-          <span>▦</span>
-          <div>
-            Jadwal Berikutnya
-            <b>
-              {loadingSummary || loadingAppointments
-                ? <LoadingSkeleton variant="inline" label="Memuat jadwal berikutnya" />
-                : nextVisit?.doctor_slots
-                ? displayDate(nextVisit.doctor_slots.starts_at)
-                : summary.nextReminder
-                  ? displayDate(summary.nextReminder.scheduledDateTimeIso)
-                  : "Belum ada"}
-            </b>
-          </div>
-        </Link>
-        <Link href="/app/skrining" className="hc-stat">
-          <span>♧</span>
-          <div>
-            Skrining Terakhir<b>{loadingScreening ? <LoadingSkeleton variant="inline" label="Memuat skrining terakhir" /> : displayDate(lastScreening)}</b>
-          </div>
-        </Link>
-      </div>
+      <DashboardSummaryStats
+        condition={soapRecord?.assessment.clinicalImpression || 'Belum dinilai'}
+        activeRemindersCount={summary.activeRemindersCount}
+        nextVisit={nextVisit?.doctor_slots ? visitLabel(nextVisit.doctor_slots.starts_at) : 'Belum ada'}
+        lastScreening={displayDate(lastScreening)}
+        loading={{
+          condition: loadingSoap,
+          reminders: loadingSummary,
+          nextVisit: loadingAppointments,
+          screening: loadingScreening,
+        }}
+      />
       <section className="hc-activity hc-card">
         <h2>Lanjutkan Aktivitas</h2>
         <Link href="/app/tes-penglihatan">

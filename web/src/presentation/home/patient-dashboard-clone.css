@@ -230,32 +230,6 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
-.hc-stat {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 84px;
-  padding: 12px 15px;
-  border-radius: 18px;
-  background: #eaf2f7;
-  font-size: 16px;
-}
-.hc-stat > span {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #d8ebf4;
-  color: #226b86;
-  font-size: 27px;
-}
-.hc-stat b {
-  display: block;
-  font-size: 22px;
-  line-height: 1.2;
-}
 .hc-activity,
 .hc-doctor,
 .hc-soap {
@@ -442,17 +416,6 @@
   color: #4d6977;
   font-size: 12px;
 }
-.hc-more {
-  margin: 20px auto;
-  color: #226b86;
-}
-.hc-more summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-.hc-more > div {
-  margin-top: 15px;
-}
 .hc-search-results {
   position: absolute;
   z-index: 25;
@@ -474,18 +437,6 @@
 }
 .hc-search-results a:hover {
   background: #eaf5fa;
-}
-.hc-stat b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-.hc-stat {
-  min-width: 0;
-}
-.hc-stat div {
-  min-width: 0;
 }
 
 
@@ -527,8 +478,5 @@
   .hc-week-head { flex-wrap: wrap; }
   .hc-days { gap: .2rem; }
   .hc-days button { padding-inline: .1rem; }
-  .hc-stat { flex-direction: column; align-items: flex-start; gap: .4rem; font-size: .875rem; }
-  .hc-stat > span { width: 2rem; height: 2rem; font-size: 1.2rem; }
-  .hc-stat b { font-size: 1rem; }
   .hc-feature { padding: .5rem; }
 }
