@@ -11,8 +11,8 @@ export function PrivacyAccountDeletion() {
           3. Penghapusan Akun Berjenjang
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-          HEALTY menerapkan mekanisme pemusnahan data otomatis 4 tahap berjenjang ketika Anda
-          mengajukan permohonan hapus akun:
+          Saat Anda mengajukan permohonan hapus akun, HEALTY menghapus data Anda secara otomatis
+          dan permanen dalam 4 tahap berjenjang:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -20,11 +20,11 @@ export function PrivacyAccountDeletion() {
             <div className="flex items-center gap-2">
               <DocumentIcon size={16} className="text-rose-600" />
               <h3 className="font-bold text-sm text-navy-800">
-                Pemusnahan Berkas Scan
+                Penghapusan Berkas Pindaian
               </h3>
             </div>
             <p className="text-xs text-text-muted leading-relaxed">
-              Seluruh file citra hasil scan (LabScan, foto lesi kulit DermaScan, dan WoundScan) dimusnahkan secara permanen dari server bucket terenkripsi.
+              Seluruh foto hasil pindai (hasil lab/LabScan, foto kulit/DermaScan, dan foto luka/WoundScan) dihapus permanen dari penyimpanan terenkripsi kami.
             </p>
           </FrostedGlassCard>
 
@@ -32,11 +32,11 @@ export function PrivacyAccountDeletion() {
             <div className="flex items-center gap-2">
               <DocumentIcon size={16} className="text-indigo-600" />
               <h3 className="font-bold text-sm text-navy-800">
-                Pemusnahan Rekam Medis SOAP
+                Penghapusan Rekam Medis
               </h3>
             </div>
             <p className="text-xs text-text-muted leading-relaxed">
-              Seluruh transkrip konsultasi triase chatbot, ringkasan rekam medis elektronik SOAP, dan jadwal pengingat obat dihapus permanen dari PostgreSQL.
+              Seluruh riwayat percakapan dengan Dokter AI, ringkasan rekam medis (SOAP), dan jadwal pengingat obat dihapus permanen dari basis data kami.
             </p>
           </FrostedGlassCard>
         </div>

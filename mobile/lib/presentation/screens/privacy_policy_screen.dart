@@ -52,13 +52,13 @@ class PrivacyPolicyScreen extends StatelessWidget {
               title: '1. Prinsip Pemrosesan Data Pribadi Kesehatan',
               children: const [
                 LegalParagraph(
-                  'Data medis (rekam konsultasi triase, citra lesi/luka, hasil laboratorium) tergolong sebagai '
-                  'Data Pribadi yang Bersifat Spesifik sesuai Pasal 4 ayat (2) UU PDP. Kami hanya memproses data '
-                  'Anda dengan dasar persetujuan eksplisit yang sah (explicit consent) yang terekam dengan timestamp '
-                  'dan versi persetujuan resmi.',
+                  'Data kesehatan Anda (riwayat keluhan dan pemilahan tingkat darurat, foto kulit/luka, hasil '
+                  'laboratorium) termasuk Data Pribadi yang Bersifat Spesifik sesuai Pasal 4 ayat (2) UU PDP. Kami '
+                  'hanya memproses data Anda setelah Anda menyetujuinya secara jelas (persetujuan eksplisit), dan '
+                  'persetujuan itu kami catat waktunya beserta versinya.',
                 ),
                 LegalInfoCard(
-                  title: 'Sanitasi Log Zero-PII',
+                  title: 'Catatan Sistem Tidak Memuat Data Pribadi',
                   body: 'Log aplikasi dibatasi agar tidak memuat isi keluhan, NIK, atau koordinat mentah.',
                   icon: Icons.check_circle_outline_rounded,
                   accent: AppColors.sky600,
@@ -108,22 +108,22 @@ class PrivacyPolicyScreen extends StatelessWidget {
               title: '3. Penghapusan Akun Berjenjang',
               children: [
                 LegalParagraph(
-                  'HEALTY menerapkan mekanisme pemusnahan data otomatis 4 tahap berjenjang ketika Anda mengajukan '
-                  'permohonan hapus akun:',
+                  'Saat Anda mengajukan permohonan hapus akun, HEALTY menghapus data Anda secara otomatis dan '
+                  'permanen dalam 4 tahap berjenjang:',
                 ),
                 LegalInfoCard(
-                  title: 'Pemusnahan Berkas Scan',
+                  title: 'Penghapusan Berkas Pindaian',
                   body:
-                      'Seluruh file citra hasil scan (LabScan, foto lesi kulit DermaScan, dan WoundScan) dimusnahkan '
-                      'secara permanen dari server bucket terenkripsi.',
+                      'Seluruh foto hasil pindai (hasil lab/LabScan, foto kulit/DermaScan, dan foto luka/WoundScan) '
+                      'dihapus permanen dari penyimpanan terenkripsi kami.',
                   icon: Icons.delete_outline_rounded,
                   accent: AppColors.triageRed,
                 ),
                 LegalInfoCard(
-                  title: 'Pemusnahan Rekam Medis SOAP',
+                  title: 'Penghapusan Rekam Medis',
                   body:
-                      'Seluruh transkrip konsultasi triase chatbot, ringkasan rekam medis elektronik SOAP, dan jadwal '
-                      'pengingat obat dihapus permanen dari PostgreSQL.',
+                      'Seluruh riwayat percakapan dengan Dokter AI, ringkasan rekam medis (SOAP), dan jadwal '
+                      'pengingat obat dihapus permanen dari basis data kami.',
                   icon: Icons.description_outlined,
                   accent: AppColors.navy600,
                 ),

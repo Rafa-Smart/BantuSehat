@@ -11,16 +11,16 @@ export function PrivacyLegalBasis() {
           1. Prinsip Pemrosesan Data Pribadi Kesehatan
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-          Data medis (rekam konsultasi triase, citra lesi/luka, hasil laboratorium) tergolong sebagai
-          <strong> Data Pribadi yang Bersifat Spesifik</strong> sesuai Pasal 4 ayat (2) UU PDP. Kami
-          hanya memproses data Anda dengan dasar persetujuan eksplisit yang sah (explicit consent)
-          yang terekam dengan timestamp dan versi persetujuan resmi.
+          Data kesehatan Anda (riwayat keluhan dan pemilahan tingkat darurat, foto kulit/luka, hasil
+          laboratorium) termasuk <strong>Data Pribadi yang Bersifat Spesifik</strong> sesuai Pasal 4
+          ayat (2) UU PDP. Kami hanya memproses data Anda setelah Anda menyetujuinya secara jelas
+          (persetujuan eksplisit), dan persetujuan itu kami catat waktunya beserta versinya.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <FrostedGlassCard padding="p-5" className="space-y-2">
             <div className="flex items-center gap-2 text-sky-700 font-bold text-sm">
               <CheckIcon size={16} />
-              <span>Sanitasi Log Zero-PII</span>
+              <span>Catatan Sistem Tidak Memuat Data Pribadi</span>
             </div>
             <p className="text-xs text-text-muted leading-relaxed">
               Log aplikasi dibatasi agar tidak memuat isi keluhan, NIK, atau koordinat mentah.

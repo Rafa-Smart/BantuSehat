@@ -58,7 +58,7 @@ export default function DisclaimerMedisPage() {
         </h2>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
           HEALTY adalah sistem pendukung keputusan klinis digital (Clinical Decision Support System / CDSS)
-          yang memanfaatkan model kecerdasan buatan untuk membantu skrining awal, stratifikasi triase, dan
+          yang memanfaatkan kecerdasan buatan untuk membantu skrining awal, memilah tingkat kedaruratan, dan
           edukasi kesehatan masyarakat.
         </p>
         <WorkspacePanel className="p-5 space-y-2 border-l-4 border-l-sky-500">
@@ -66,10 +66,10 @@ export default function DisclaimerMedisPage() {
             Bukan Pengganti Diagnosis Dokter
           </h3>
           <p className="text-xs text-text-muted leading-relaxed font-normal">
-            Seluruh luaran teks chatbot, interpretasi normalisasi laboratorium LabScan, peta panas Grad-CAM
-            DermaScan, dan evaluasi luka WoundScan <strong>BUKAN</strong> merupakan diagnosis medis definitif,
-            prognosis resmi, atau instruksi terapi final. Seluruh analisis bersifat edukatif dan indikatif
-            guna membantu tenaga medis di fasilitas kesehatan primer.
+            Seluruh jawaban chatbot, hasil baca lab (LabScan), tanda area yang diperhatikan pada foto kulit
+            (DermaScan), dan penilaian luka (WoundScan) <strong>BUKAN</strong> diagnosis medis yang pasti,
+            prognosis resmi, atau instruksi pengobatan final. Seluruh hasil hanya bersifat edukasi dan
+            perkiraan awal untuk membantu tenaga medis di fasilitas kesehatan tingkat pertama.
           </p>
         </WorkspacePanel>
       </section>
@@ -89,7 +89,7 @@ export default function DisclaimerMedisPage() {
               <span>KMK No. HK.01.07/MENKES/1186/2022</span>
             </div>
             <p className="text-xs text-text-muted leading-relaxed">
-              Panduan Praktik Klinis Dokter di Faskes Tingkat Pertama (FKTP) digunakan sebagai basis bukti logika triase.
+              Panduan Praktik Klinis Dokter di Fasilitas Kesehatan Tingkat Pertama digunakan sebagai dasar logika pemilahan tingkat kedaruratan.
             </p>
           </WorkspacePanel>
 

@@ -560,7 +560,7 @@ class SpectrumBarChart extends StatelessWidget {
             ],
           ),
           Text(
-            'Sorotan pita 4–6 Hz (oranye) & 6–12 Hz (biru) · Eksploratif non-diagnostik',
+            'Sorotan pita 4–6 Hz (oranye) & 6–12 Hz (biru) · Grafik tes awal, bukan diagnosis',
             style: AppTypography.caption,
           ),
           const SizedBox(height: 10),
