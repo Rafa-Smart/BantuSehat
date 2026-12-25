@@ -15,7 +15,7 @@ export const riskToolEvidence = {
     }],
   },
   sleep_apnea_stopbang: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Mendengkur, mengantuk, napas berhenti saat tidur yang dilihat orang lain, tekanan darah tinggi, IMT, usia, lingkar leher, jenis kelamin, dan mengantuk saat menyetir.',
     rationale: 'Keluhan dan ciri tubuh adalah bagian dari cara STOP-Bang untuk memilah risiko henti napas saat tidur (apnea tidur). Mengantuk saat menyetir menambah pertimbangan keselamatan.',
@@ -67,7 +67,7 @@ export const riskToolEvidence = {
     }],
   },
   osteoporosis_osta: {
-    version: '1.0.0',
+    version: '1.1.0',
     basis: 'Adaptasi instrumen',
     inputs: 'Kelompok usia, kelompok berat badan, riwayat patah tulang, dan pemakaian obat steroid.',
     rationale: 'Usia dan berat badan dipilih karena dipakai dalam alat ukur OSTA. Patah tulang dan steroid menambah gambaran.',

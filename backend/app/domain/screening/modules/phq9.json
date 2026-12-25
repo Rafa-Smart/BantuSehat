@@ -3,7 +3,7 @@
   "title": "Skrining Depresi (PHQ-9)",
   "category": "Kesehatan Jiwa",
   "icon": "sentiment_dissatisfied_outlined",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "review_status": "approved_clinical",
   "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
   "sources": [
@@ -12,7 +12,7 @@
     "Validasi PHQ-9 versi Indonesia pada populasi komunitas/primer (AUC ≈0,92; sensitivitas ≈90%)",
     "Kemenkes RI — Pedoman Pelayanan Kesehatan Jiwa di FKTP (PPK/Permenkes 54/2017)"
   ],
-  "disclaimer": "PHQ-9 adalah alat tapis dan penilaian keparahan, bukan diagnosis depresi. Skor perlu dikonfirmasi tenaga kesehatan.",
+  "disclaimer": "PHQ-9 adalah alat skrining dan penilaian keparahan, bukan diagnosis depresi. Skor perlu dikonfirmasi tenaga kesehatan.",
   "questions": [
     {
       "id": "phq9_1",

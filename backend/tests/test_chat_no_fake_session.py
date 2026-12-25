@@ -207,7 +207,7 @@ class ChatNoFakeSessionTests(unittest.IsolatedAsyncioTestCase):
         result = await use_case.execute(ClinicalChatInput(user_id="user", message="Saya demam"))
         self.assertIsNone(result.consultation_id)
         self.assertFalse(result.conversation_persisted)
-        self.assertIn("panduan triase awal", result.reply)
+        self.assertIn("panduan awal", result.reply)
         self.assertIn("Langkah aman sementara di rumah", result.reply)
         self.assertNotIn("Model AI sedang tidak tersedia", result.reply)
         knowledge.save_chat_message.assert_not_awaited()

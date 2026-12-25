@@ -3,14 +3,14 @@
   "title": "Skrining Alergi Kulit, Biduran & Tanda Anafilaksis (WAO & PERDOSKI)",
   "category": "Penyakit Dermatologi & Alergi Ringan",
   "icon": "spa_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "World Allergy Organization (WAO) Anaphylaxis Guidance 2020",
     "EAACI/GA²LEN/EuroGuiDerm Urticaria Guideline & Panduan Praktis PERDOSKI",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Urtikaria & Dermatitis Kontak)"
   ],
-  "disclaimer": "Hasil skrining ini menilai pola alergi kulit dan menapis tanda bahaya anafilaksis maupun reaksi obat berat (SJS/TEN) secara indikatif, bukan diagnosis medis final.",
+  "disclaimer": "Hasil skrining ini menilai pola alergi kulit dan mendeteksi tanda bahaya anafilaksis maupun reaksi obat berat (SJS/TEN) sebagai perkiraan awal, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "rash_appearance",

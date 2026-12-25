@@ -3,14 +3,14 @@
   "title": "Skrining Sakit Kepala (ICHD-3: Tegang, Migrain & SNOOP10)",
   "category": "Penyakit Neurologis Fungsional Ringan",
   "icon": "psychology_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "The International Classification of Headache Disorders 3rd Edition (ICHD-3)",
     "SNOOP10 Clinical Mnemonic for Secondary Headache Red Flags (Do et al., Neurology)",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Tension-Type Headache & Migraine)"
   ],
-  "disclaimer": "Hasil skrining ini membantu membedakan sakit kepala primer (tegang/migrain) dan menapis tanda bahaya neurologis SNOOP10 secara indikatif, bukan diagnosis medis final.",
+  "disclaimer": "Hasil skrining ini membantu membedakan sakit kepala primer (tegang/migrain) dan mendeteksi tanda bahaya pada saraf (kriteria SNOOP10) sebagai perkiraan awal, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "headache_pattern",

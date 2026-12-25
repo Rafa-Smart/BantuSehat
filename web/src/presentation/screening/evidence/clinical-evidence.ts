@@ -2,7 +2,7 @@ import type { InterviewEvidenceCatalog } from './interview-evidence-types';
 
 export const clinicalEvidence = {
   asthma: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Bunyi napas mengi, sesak, keluhan siang dan malam, pemakaian obat pereda, kegiatan yang terganggu, pemicu, dan riwayat serangan.',
     rationale: 'Empat pertanyaan tentang seberapa terkendali asma Anda dalam empat minggu terakhir mengikuti panduan GINA. Riwayat serangan dan sulit bernapas membantu melihat risiko di luar keluhan harian.',
@@ -15,7 +15,7 @@ export const clinicalEvidence = {
     }],
   },
   anemia: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan triase',
     inputs: 'Rasa lelah, pusing, pucat, sesak, pola makan, kehilangan darah, dan apakah Anda punya hasil tes hemoglobin (Hb).',
     rationale: 'Keluhan ini menjadi alasan untuk memikirkan kurang darah (anemia). Riwayat haid, pola makan, atau perdarahan membantu menebak penyebabnya.',
@@ -28,7 +28,7 @@ export const clinicalEvidence = {
     }],
   },
   dengue: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
     inputs: 'Hari ke berapa demam, keluhan lain, lingkungan sekitar, perdarahan, nyeri perut, muntah terus-menerus, tanda syok, dan apakah Anda punya hasil lab.',
     rationale: 'Hari sakit dan perubahan saat demam turun membantu mengetahui fase penyakit. Tanda bahaya membantu membedakan keluhan biasa dari kondisi yang bisa memburuk dan perlu segera diperiksa.',
@@ -46,7 +46,7 @@ export const clinicalEvidence = {
     }],
   },
   diabetes: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan dan instrumen',
     inputs: 'Usia, indeks berat badan (IMT), lingkar perut, aktivitas, pola makan, obat tekanan darah, riwayat gula tinggi, riwayat keluarga, keluhan, dan luka di kaki.',
     rationale: 'Sebagian pertanyaan mengikuti cara FINDRISC untuk memperkirakan risiko diabetes di masa depan. Keluhan, luka, dan hasil lab sebelumnya ditanyakan terpisah untuk menentukan langkah berikutnya.',
@@ -64,7 +64,7 @@ export const clinicalEvidence = {
     }],
   },
   hypertension: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
     inputs: 'Hasil tensi terakhir Anda, riwayat obat, penyakit lain, kebiasaan, tanda bahaya, dan ada tidaknya alat tensi.',
     rationale: 'Angka tensi membantu menentukan perlu tidaknya ukur ulang. Keluhan yang bisa berarti gangguan pada organ dinilai terpisah dari faktor risiko jangka panjang.',
@@ -77,7 +77,7 @@ export const clinicalEvidence = {
     }],
   },
   malaria: {
-    version: '2.2.0',
+    version: '2.3.0',
     basis: 'Panduan triase',
     inputs: 'Riwayat tinggal atau bepergian ke daerah malaria, waktu paparan, demam, riwayat malaria, tanda berat, dan ada tidaknya tes cepat (RDT) atau tes darah.',
     rationale: 'Paparan membantu memperkirakan kemungkinan awal. Tanda berat dan ketersediaan tes memengaruhi langkah pemeriksaan berikutnya.',
@@ -103,7 +103,7 @@ export const clinicalEvidence = {
     }],
   },
   typhoid: {
-    version: '2.0.0',
+    version: '2.1.0',
     basis: 'Panduan dan instrumen',
     inputs: 'Lama dan pola demam, keluhan pencernaan, makanan yang dikonsumsi, antibiotik sebelumnya, tanda komplikasi, dan riwayat tes.',
     rationale: 'Riwayat demam dan keluhan pencernaan membantu menyusun dugaan awal, tetapi banyak penyebab demam punya pola yang mirip.',

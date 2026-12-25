@@ -3,7 +3,7 @@
   "title": "Skrining Depresi Perinatal (EPDS)",
   "category": "Kesehatan Ibu & Anak",
   "icon": "pregnant_woman_outlined",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "review_status": "approved_clinical",
   "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
   "sources": [
@@ -11,7 +11,7 @@
     "Validasi EPDS versi bahasa Indonesia (titik potong optimal 9/10 untuk skrining ibu hamil/nifas)",
     "Kemenkes RI — Pedoman Pelayanan Antenatal Terpadu & Kesehatan Jiwa Ibu Hamil/Nifas"
   ],
-  "disclaimer": "EPDS adalah alat tapis depresi selama hamil hingga 1 tahun pascamelahirkan, bukan diagnosis.",
+  "disclaimer": "EPDS adalah alat skrining depresi selama hamil hingga 1 tahun pascamelahirkan, bukan diagnosis.",
   "questions": [
     {
       "id": "epds_1",

@@ -3,14 +3,14 @@
   "title": "Skrining Batuk, Pilek & ISPA (Centor & Sinusitis)",
   "category": "Penyakit Respiratori Akut Ringan",
   "icon": "masks_outlined",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "review_status": "approved_clinical",
   "sources": [
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (ISPA & Faringitis)",
     "Modified Centor / McIsaac Clinical Prediction Rule for Group A Streptococcal Pharyngitis",
     "EPOS 2020 Acute Rhinosinusitis Guidelines & WHO Acute Respiratory Infections"
   ],
-  "disclaimer": "Hasil skrining ini membantu membedakan infeksi saluran napas atas ringan (viral) dari kecurigaan infeksi bakteri (faringitis/sinusitis/pneumonia) secara indikatif, bukan diagnosis medis final.",
+  "disclaimer": "Hasil skrining ini membantu membedakan infeksi saluran napas atas ringan (viral) dari kecurigaan infeksi bakteri (faringitis/sinusitis/pneumonia) sebagai perkiraan awal, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "cold_duration",

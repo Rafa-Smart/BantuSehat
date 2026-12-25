@@ -153,7 +153,7 @@ class MeasurementRouterTests(unittest.TestCase):
         body = res.json()
         instruments = {item["instrument_id"] for item in body["summaries"]}
         self.assertEqual(instruments, {"color_vision", "cognitive_screening"})
-        self.assertIn("indikatif/non-diagnostik", body["disclaimer"])
+        self.assertIn("perkiraan awal/non-diagnostik", body["disclaimer"])
 
     def test_v3_vision_motor_cognitive_and_tinnitus_validation(self) -> None:
         cases = [
