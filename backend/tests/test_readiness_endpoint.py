@@ -83,7 +83,6 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             "patient_reminders_rls", "patient_adherence_logs_rls",
             "patient_reminders_owner_policy", "patient_adherence_logs_owner_policy",
             "triage_unknown_urgency", "triage_unknown_default",
-            "triage_legacy_low_acuity_revoked",
             "skin_records", "wound_records", "soap_records", "medical_knowledge",
             "medicines", "healthcare_facilities", "pgvector", "medical_scans_bucket",
             "medical_rag_rpc", "medicine_search_rpc", "facility_search_rpc",
@@ -107,7 +106,6 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
         for check in (
             "triage_unknown_urgency",
             "triage_unknown_default",
-            "triage_legacy_low_acuity_revoked",
             "patient_reminders",
             "patient_adherence_logs",
             "patient_reminders_rls",
@@ -205,12 +203,12 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"patient_reminders_owner_policy":false', response.body)
 
-        stale_triage = {**COMPLETE_SCHEMA, "triage_legacy_low_acuity_revoked": False}
+        missing_metadata = {**COMPLETE_SCHEMA, "consultation_interaction_metadata": False}
         response = await check_readiness(
-            settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=stale_triage)
+            settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=missing_metadata)
         )
         self.assertEqual(response.status_code, 503)
-        self.assertIn(b'"triage_legacy_low_acuity_revoked":false', response.body)
+        self.assertIn(b'"consultation_interaction_metadata":false', response.body)
 
     async def test_supabase_unavailable_or_probe_missing_fails_closed(self):
         for supabase in (

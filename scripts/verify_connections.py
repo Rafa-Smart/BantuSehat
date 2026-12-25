@@ -20,7 +20,6 @@ REQUIRED_SCHEMA_CHECKS = {
     "consultations",
     "triage_unknown_urgency",
     "triage_unknown_default",
-    "triage_legacy_low_acuity_revoked",
     "consultation_messages",
     "lab_records",
     "patient_reminders",
