@@ -16,6 +16,7 @@ Future<ValueNotifier<SlotBatch?>> _open(WidgetTester tester) async {
             onPressed: () async => result.value = await showDoctorSlotForm(
               context,
               initialDay: DateTime(2026, 12, 16),
+              now: DateTime(2026, 12, 10, 8),
             ),
             child: const Text('open'),
           ),

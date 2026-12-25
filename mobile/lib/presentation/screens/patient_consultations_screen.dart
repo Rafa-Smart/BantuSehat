@@ -116,7 +116,8 @@ class _PatientConsultationsScreenState
           (a) =>
               a.status == 'completed' ||
               a.status == 'cancelled' ||
-              a.status == 'declined',
+              a.status == 'declined' ||
+              a.status == 'no_show',
         )
         .toList(growable: false);
     final shown = _filter == 'past' ? past : active;

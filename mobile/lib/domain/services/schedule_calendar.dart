@@ -137,6 +137,23 @@ Map<String, CalendarMark> buildSlotMarks(List<DoctorSlotEntity> slots) {
   };
 }
 
+/// Awal jadwal baru minimal 5 menit dari sekarang (sama dengan server).
+const slotMinLead = Duration(minutes: 5);
+
+/// Memisahkan awal jadwal yang boleh dibuat dari yang sudah lewat atau terlalu dekat,
+/// agar server tidak menolak seluruh kiriman karena satu jam yang lewat.
+({List<DateTime> valid, int skipped}) splitBookableStarts(
+  List<DateTime> starts,
+  DateTime now,
+) {
+  final earliest = now.add(slotMinLead);
+  final valid = [
+    for (final start in starts)
+      if (!start.isBefore(earliest)) start,
+  ];
+  return (valid: valid, skipped: starts.length - valid.length);
+}
+
 /// Waktu mulai tiap slot: pada hari terpilih, slot berurutan dari jam mulai
 /// sampai jam selesai tanpa celah. Dipangkas di batas permintaan server.
 /// [weekdays] memakai 0 = Minggu ... 6 = Sabtu.

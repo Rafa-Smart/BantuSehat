@@ -8,6 +8,8 @@ import '../../../domain/entities/community_entities.dart';
 import '../../../domain/services/schedule_calendar.dart';
 import 'doctor_slot_edit_sheet.dart';
 import 'doctor_slot_form_sheet.dart';
+import 'doctor_upcoming_slots.dart';
+import 'slot_feedback_banner.dart';
 import 'schedule_calendar.dart';
 import 'slot_day_list.dart';
 
@@ -55,28 +57,38 @@ class DoctorCalendarTab extends StatefulWidget {
 
 class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
   String? _selectedDay;
+  SlotFeedback? _feedback;
 
-  Future<void> _run(Future<void> Function() action) async {
+  /// Menjalankan tindakan jadwal; hasilnya tampil di dalam lembar (SnackBar tertutup lembar modal).
+  Future<void> _run(Future<void> Function() action, {String? success}) async {
     try {
       await action();
+      _feedback = success == null ? null : SlotFeedback(success);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      _feedback = SlotFeedback(
+        e.toString().replaceFirst('Exception: ', ''),
+        isError: true,
       );
     }
+    if (mounted) setState(() {});
   }
 
   /// Ketuk tanggal: buka lembar jadwal untuk hari itu (sejalan dengan popup di web).
   Future<void> _openDay(String day) async {
-    setState(() => _selectedDay = day);
+    setState(() {
+      _selectedDay = day;
+      _feedback = null;
+    });
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          Future<void> runAndRefresh(Future<void> Function() action) async {
-            await _run(action);
+          Future<void> runAndRefresh(
+            Future<void> Function() action, {
+            String? success,
+          }) async {
+            await _run(action, success: success);
             if (sheetContext.mounted) setSheetState(() {});
           }
 
@@ -86,7 +98,10 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
               initialDay: DateTime.parse(day),
             );
             if (batch == null || !sheetContext.mounted) return;
-            await runAndRefresh(() => widget.onCreate(batch));
+            await runAndRefresh(
+              () => widget.onCreate(batch),
+              success: '${batch.starts.length} jadwal ditambahkan ke kalender.',
+            );
           }
 
           final daySlots = groupSlotsByDay(widget.slots)[day] ?? const [];
@@ -97,6 +112,8 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (_feedback case final feedback?)
+                    SlotFeedbackBanner(feedback: feedback),
                   DayHeading(dayKeyValue: day, count: daySlots.length),
                   const SizedBox(height: 8),
                   SlotDayList(
@@ -119,6 +136,7 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
                                   }
                                   await runAndRefresh(
                                     () => widget.onUpdate(slot.id, update),
+                                    success: 'Jadwal diperbarui.',
                                   );
                                 },
                                 icon: const Icon(Icons.edit_outlined),
@@ -127,6 +145,7 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
                                 tooltip: 'Tutup slot',
                                 onPressed: () => runAndRefresh(
                                   () => widget.onClose(slot.id),
+                                  success: 'Jadwal ditutup.',
                                 ),
                                 icon: const Icon(
                                   Icons.delete_outline_rounded,
@@ -170,6 +189,12 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
           ),
         ),
         const CalendarLegend(tones: CalendarTone.values),
+        const SizedBox(height: 8),
+        DoctorUpcomingSlots(
+          slots: widget.slots,
+          bookingText: (slot) => _bookingText(slot, widget.appointments),
+          onSelectDay: _openDay,
+        ),
         const SizedBox(height: 8),
         Text(
           selectedDay == null

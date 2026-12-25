@@ -8,16 +8,18 @@ import '../../../domain/services/schedule_calendar.dart';
 Future<SlotBatch?> showDoctorSlotForm(
   BuildContext context, {
   required DateTime initialDay,
+  DateTime? now,
 }) => showModalBottomSheet<SlotBatch>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => _SlotForm(initialDay: initialDay),
+  builder: (_) => _SlotForm(initialDay: initialDay, now: now),
 );
 
 class _SlotForm extends StatefulWidget {
   final DateTime initialDay;
+  final DateTime? now;
 
-  const _SlotForm({required this.initialDay});
+  const _SlotForm({required this.initialDay, this.now});
 
   @override
   State<_SlotForm> createState() => _SlotFormState();
@@ -40,7 +42,12 @@ class _SlotFormState extends State<_SlotForm> {
     super.dispose();
   }
 
-  List<DateTime> get _starts => expandSlotStarts(
+  ({List<DateTime> valid, int skipped}) get _bookable => splitBookableStarts(
+    _candidateStarts,
+    widget.now ?? DateTime.now(),
+  );
+
+  List<DateTime> get _candidateStarts => expandSlotStarts(
     fromDay: _day,
     toDay: _repeat && _until.isAfter(_day) ? _until : _day,
     weekdays: _weekdays,
@@ -75,7 +82,8 @@ class _SlotFormState extends State<_SlotForm> {
 
   @override
   Widget build(BuildContext context) {
-    final starts = _starts;
+    final bookable = _bookable;
+    final starts = bookable.valid;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -163,8 +171,9 @@ class _SlotFormState extends State<_SlotForm> {
           const SizedBox(height: 8),
           Text(
             starts.isEmpty
-                ? 'Belum ada jadwal yang dapat dibuat dari pilihan ini.'
-                : '${starts.length} jadwal akan dibuat.',
+                ? 'Belum ada jadwal yang dapat dibuat: jam sudah lewat atau kurang dari 5 menit lagi.'
+                : '${starts.length} jadwal akan dibuat.'
+                      '${bookable.skipped > 0 ? ' ${bookable.skipped} jam dilewati karena sudah lewat atau kurang dari 5 menit lagi.' : ''}',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),

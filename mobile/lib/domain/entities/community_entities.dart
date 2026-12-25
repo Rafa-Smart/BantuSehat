@@ -424,7 +424,7 @@ class SlotBatch {
 class AppointmentEntity {
   final String id;
   final String
-  status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed'
+  status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'no_show'
   final String note;
   final String doctorNote;
   final String doctorId;
@@ -613,6 +613,7 @@ String formatAppointmentStatusId(String status) => switch (status) {
   'declined' => 'Ditolak dokter',
   'cancelled' => 'Dibatalkan',
   'completed' => 'Selesai',
+  'no_show' => 'Pasien tidak hadir',
   _ => status,
 };
 
