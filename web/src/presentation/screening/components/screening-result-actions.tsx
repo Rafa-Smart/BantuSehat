@@ -102,7 +102,7 @@ export function ScreeningEmergencyActions({
           <span>Tanya Dokter AI (Sambil Menunggu Bantuan Medis)</span>
         </Link>
         <p className="text-[10px] text-text-muted text-center mt-1">
-          ⚠️ Dokter AI hanya pendamping informasi sementara dan tidak menggantikan penanganan darurat langsung di faskes.
+          ⚠️ Dokter AI hanya pendamping informasi sementara dan tidak menggantikan penanganan darurat langsung di fasilitas kesehatan.
         </p>
       </div>
     </div>

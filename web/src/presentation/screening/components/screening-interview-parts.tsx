@@ -59,7 +59,7 @@ export function InterviewQuestionCard({ currentQuestion }: { currentQuestion: Sc
           </p>
           {hasPlainRewrite(currentQuestion) && (
             <p className="text-xs text-text-muted leading-relaxed">
-              Istilah medis: {currentQuestion.textDoctorStyle}
+              Istilah dokter: {currentQuestion.textDoctorStyle}
             </p>
           )}
         </div>
