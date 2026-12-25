@@ -15,9 +15,14 @@ def is_doctor_member(member: dict) -> bool:
     return member.get("role") == "doctor_applicant" and member.get("doctor_status") == "suspended"
 
 
-def appointment_opens_chat(status: str, slot_ends_at: str, now: datetime) -> bool:
-    """Janji menyetujui chat sampai [CHAT_WINDOW] setelah sesi berakhir."""
+def appointment_opens_chat(status: str, slot_ends_at: str, now: datetime, *, actor_is_doctor: bool = False) -> bool:
+    """Janji menyetujui chat; pasien dibatasi [CHAT_WINDOW] setelah sesi berakhir, dokter tidak.
+
+    Dokter tetap perlu bisa menanyakan kabar atau menindaklanjuti pasien yang pernah ia layani.
+    """
     if status not in CHAT_OPENING_STATUSES:
         return False
+    if actor_is_doctor:
+        return True
     ends_at = datetime.fromisoformat(slot_ends_at.replace("Z", "+00:00"))
     return ends_at >= now - CHAT_WINDOW

@@ -242,6 +242,17 @@ class DoctorChatPolicyTests(DoctorFixture):
         await self.assertDenied(self.service.send(self.patient, UUID(thread["id"]), "Telat", uuid4()))
         self.assertEqual(len(await self.service.list_messages(self.patient, UUID(thread["id"]))), 1)
 
+    async def test_doctor_can_still_chat_patient_after_window(self):
+        self._appointment("completed", CHAT_WINDOW + timedelta(days=30))
+        thread = await self.service.start(self.doctor, UUID(self.patient), "Bagaimana kabarnya?", uuid4())
+        self.assertEqual(thread["status"], "active")
+        sent = await self.service.send(self.doctor, UUID(thread["id"]), "Tetap minum obat ya", uuid4())
+        self.assertEqual(sent["body"], "Tetap minum obat ya")
+
+    async def test_patient_is_still_denied_after_window_for_old_appointment(self):
+        self._appointment("completed", CHAT_WINDOW + timedelta(days=30))
+        await self.assertDenied(self.service.start(self.patient, UUID(self.doctor), "Halo", uuid4()))
+
     async def test_two_doctors_can_chat_without_appointment(self):
         thread = await self.service.start(self.doctor, UUID(self.other_doctor), "Rujukan", uuid4())
         self.assertEqual(thread["status"], "pending")

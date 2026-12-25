@@ -5,6 +5,8 @@ from uuid import UUID
 
 from app.application.ports.community_store import StoreRequestError
 from .chat_policy import CHAT_OPENING_STATUSES, appointment_opens_chat, is_doctor_member
+from .no_show_rule import is_no_show
+from .slot_window import validate_slot_window
 from .constants import (
     MAX_SLOTS_PER_REQUEST,
     validate_slot_options,
@@ -44,7 +46,9 @@ class CommunityConsultationsMixin:
         ends_at = {row["id"]: row["ends_at"] for row in slots}
         now = datetime.now(timezone.utc)
         return any(
-            row["slot_id"] in ends_at and appointment_opens_chat(row["status"], ends_at[row["slot_id"]], now)
+            row["slot_id"] in ends_at and appointment_opens_chat(
+                row["status"], ends_at[row["slot_id"]], now, actor_is_doctor=doctor_id == actor,
+            )
             for row in appointments
         )
 
@@ -110,8 +114,7 @@ class CommunityConsultationsMixin:
         utc_starts = sorted({start.astimezone(timezone.utc) for start in starts})
         if not utc_starts or len(utc_starts) > MAX_SLOTS_PER_REQUEST:
             raise CommunityError(f"Pilih 1 sampai {MAX_SLOTS_PER_REQUEST} jadwal sekaligus.")
-        if utc_starts[0] < now + timedelta(minutes=30) or utc_starts[-1] > now + timedelta(days=60):
-            raise CommunityError("Jadwal harus 30 menit sampai 60 hari dari sekarang.")
+        validate_slot_window(utc_starts[0], utc_starts[-1], now)
         length = timedelta(minutes=duration_minutes)
         if any(a + length > b for a, b in zip(utc_starts, utc_starts[1:])):
             raise CommunityError("Ada jadwal yang saling bertumpuk. Atur ulang jam atau durasinya.", 409)
@@ -156,8 +159,7 @@ class CommunityConsultationsMixin:
         validate_slot_options(duration_minutes, kind, location)
         now = datetime.now(timezone.utc)
         start_utc = start.astimezone(timezone.utc)
-        if start_utc < now + timedelta(minutes=30) or start_utc > now + timedelta(days=60):
-            raise CommunityError("Jadwal harus 30 menit sampai 60 hari dari sekarang.")
+        validate_slot_window(start_utc, start_utc, now)
         owned = await self.db.get("doctor_slots", {
             "id": f"eq.{slot_id}", "doctor_id": f"eq.{doctor_id}", "is_open": "eq.true", "limit": 1,
         })
@@ -218,15 +220,26 @@ class CommunityConsultationsMixin:
             raise
         return booked[0] if isinstance(booked, list) else booked
 
+    async def close_if_no_show(self, row: dict) -> dict:
+        """Tutup janji bila pasien tidak masuk 5 menit setelah mulai; `row` memuat `doctor_slots`."""
+        slot = row.get("doctor_slots") or {}
+        if not is_no_show(row["status"], slot.get("starts_at"), row.get("patient_joined_at"), datetime.now(timezone.utc)):
+            return row
+        updated = await self.db.patch("consultation_appointments", {
+            "id": f"eq.{row['id']}", "status": "eq.confirmed",
+        }, {"status": "no_show", "updated_at": datetime.now(timezone.utc).isoformat()})
+        return {**row, "status": "no_show"} if updated else row
+
     async def appointments(self, user_id: str) -> list[dict]:
         member = await self.member(user_id)
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
         rows = await self.db.get("consultation_appointments", {
             field: f"eq.{user_id}", "order": "created_at.desc", "limit": 100,
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,doctor_slots(starts_at,ends_at,kind,location)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
         })
         if not rows:
             return []
+        rows = [await self.close_if_no_show(row) for row in rows]
         participant_ids = sorted({r["patient_id"] for r in rows} | {r["doctor_id"] for r in rows})
         people = await self.db.get("community_members", {
             "user_id": f"in.({','.join(participant_ids)})",
@@ -253,12 +266,12 @@ class CommunityConsultationsMixin:
     async def appointment_detail(self, user_id: str, appointment_id: UUID) -> dict:
         rows = await self.db.get("consultation_appointments", {
             "id": f"eq.{appointment_id}",
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,doctor_slots(starts_at,ends_at,kind,location)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
             "limit": 1,
         })
         if not rows:
             raise CommunityError("Janji tidak ditemukan.", 404)
-        row = rows[0]
+        row = await self.close_if_no_show(rows[0])
         if user_id not in (row["doctor_id"], row["patient_id"]):
             raise CommunityError("Janji ini bukan milik akun Anda.", 403)
         people = await self.db.get("community_members", {
