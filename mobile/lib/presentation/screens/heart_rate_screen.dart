@@ -162,7 +162,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
       _progress = 0.0;
       _liveBpm = null;
       _result = null;
-      _statusMessage = 'Kalibrasi kamera & flash (4 dtk)... Jaga jari tetap diam menutupi lensa.';
+      _statusMessage = 'Menyiapkan kamera & flash (4 dtk)... Jaga jari tetap diam menutupi lensa.';
     });
 
     _progressTimer = Timer.periodic(const Duration(milliseconds: 250), (timer) {
@@ -679,7 +679,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        'Hasil indikatif',
+                        'Perkiraan Awal',
                         style: TextStyle(
                           color: AppColors.navy800,
                           fontWeight: FontWeight.bold,
@@ -693,7 +693,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
                 Text(
                   _result!.isManualEntry
                       ? 'Sumber: Input manual oximeter/smartwatch'
-                      : 'Kualitas teknis sinyal: ${_result!.quality.label} (skor internal bukan probabilitas akurasi)',
+                      : 'Mutu sinyal rekaman: ${_result!.quality.label} (angka ini bukan persentase akurasi)',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textMuted,
                     fontWeight: FontWeight.w600,
@@ -707,7 +707,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'Hasil dari kamera ini bersifat indikatif, bukan diagnosis atau EKG. Rentang denyut dipengaruhi usia, kondisi, aktivitas, obat, dan gejala. Jika disertai nyeri dada, sesak napas, pingsan, atau pusing berat, segera cari pertolongan medis.',
+                    'Hasil dari kamera ini perkiraan awal, bukan diagnosis atau EKG. Rentang denyut dipengaruhi usia, kondisi, aktivitas, obat, dan gejala. Jika disertai nyeri dada, sesak napas, pingsan, atau pusing berat, segera cari pertolongan medis.',
                     style: AppTypography.caption.copyWith(
                       color: AppColors.navy800,
                     ),
