@@ -6,30 +6,30 @@
       "path": "/health",
       "iterations": 30,
       "status_code": 200,
-      "min_ms": 1.934,
-      "p50_ms": 2.226,
-      "p95_ms": 3.323,
-      "max_ms": 3.528
+      "min_ms": 1.425,
+      "p50_ms": 1.595,
+      "p95_ms": 1.989,
+      "max_ms": 2.205
     },
     {
       "method": "GET",
       "path": "/api/v1/screening/modules",
       "iterations": 30,
       "status_code": 200,
-      "min_ms": 2.771,
-      "p50_ms": 3.097,
-      "p95_ms": 3.73,
-      "max_ms": 3.84
+      "min_ms": 5.612,
+      "p50_ms": 6.468,
+      "p95_ms": 7.384,
+      "max_ms": 11.314
     },
     {
       "method": "POST",
       "path": "/api/v1/screening/tbc/next",
       "iterations": 30,
       "status_code": 200,
-      "min_ms": 7.845,
-      "p50_ms": 9.19,
-      "p95_ms": 11.364,
-      "max_ms": 11.891
+      "min_ms": 11.125,
+      "p50_ms": 12.915,
+      "p95_ms": 15.509,
+      "max_ms": 107.464
     }
   ]
 }

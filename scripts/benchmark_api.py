@@ -55,13 +55,19 @@ async def measure_endpoint(
 async def run_benchmark() -> dict:
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
-    from app.presentation.dependencies import get_patient_consent_use_case
+    from app.presentation.dependencies import (
+        get_consume_patient_rate_limit_use_case,
+        get_patient_consent_use_case,
+    )
     from app.presentation.patient_security import get_token_verifier
 
     old_overrides = app.dependency_overrides.copy()
     app.dependency_overrides[get_token_verifier] = lambda: SimpleNamespace(verify=AsyncMock(return_value="bench-user"))
     app.dependency_overrides[get_patient_consent_use_case] = lambda: SimpleNamespace(
         execute=AsyncMock(return_value=SimpleNamespace(notice_version="v1", accepted_at="2026-12-01"))
+    )
+    app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: SimpleNamespace(
+        execute=AsyncMock(return_value=0)
     )
     try:
         transport = httpx.ASGITransport(app=app)

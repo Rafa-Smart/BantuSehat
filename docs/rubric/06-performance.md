@@ -57,16 +57,27 @@ Endpoint publik tidak memakai login, persetujuan, atau bacaan berantai, jadi ang
 harapan. Penghematan B1–B4 berlaku pada endpoint pasien yang login; ukur dengan
 `scripts/measure_latency.py --login --label sesudah-login` (akun uji, password di prompt tersembunyi).
 
+**Diulang langsung ke produksi, 25 Desember 2026** setelah deploy ulang backend
+([`latency_sekarang.json`](../eval/latency_sekarang.json)): `GET /health` 297 ms, `GET /screening/modules`
+298 ms — stabil, tidak ada regresi. `GET /ready` sekarang **200 OK** (sebelumnya 503): pengecekan skema
+usang `triage_legacy_low_acuity_revoked` yang keliru menandai data pasien aktif (urgensi `green`/`yellow`,
+nilai yang masih berlaku, bukan sisa data lama) sebagai "tidak siap" sudah dihapus dari
+[`check_system_readiness.py`](../../backend/app/application/use_cases/check_system_readiness.py). Waktunya
+sendiri tetap ±1,2 dtk — sesuai desain probe yang sengaja selalu segar (§5), bukan regresi performa.
+
 ## 3. Hasil terukur — in-process (overhead aplikasi)
 
-[`scripts/benchmark_api.py`](../../scripts/benchmark_api.py), 30 iterasi setelah warm-up
-([`docs/eval/api_benchmark.json`](../eval/api_benchmark.json)):
+[`scripts/benchmark_api.py`](../../scripts/benchmark_api.py), 30 iterasi setelah warm-up, diulang 25
+Desember 2026 ([`docs/eval/api_benchmark.json`](../eval/api_benchmark.json)). Perbaikan kecil saat
+mengulang: skrip ini belum meng-*override* dependency pembatas laju (`patient_rate_limit`) yang
+ditambahkan belakangan pada endpoint skrining, sehingga baris ketiga gagal dengan "Identitas pasien
+tidak valid" — sudah ditambal dengan mock yang sama seperti dependency lain di skrip ini:
 
 | Endpoint | p50 (ms) | p95 (ms) |
 |---|---|---|
-| `GET /health` | 2,2 | 3,3 |
-| `GET /api/v1/screening/modules` (35 modul, cache memori) | 3,1 | 3,7 |
-| `POST /api/v1/screening/tbc/next` (mesin skrining adaptif) | 9,2 | 11,4 |
+| `GET /health` | 1,6 | 2,0 |
+| `GET /api/v1/screening/modules` (35 modul, cache memori) | 6,5 | 7,4 |
+| `POST /api/v1/screening/tbc/next` (mesin skrining adaptif) | 12,9 | 15,5 |
 
 ---
 
