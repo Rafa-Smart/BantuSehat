@@ -87,6 +87,7 @@ def _reminder_draft_metadata(state: ChatTurnState) -> dict:
             {
                 "name": d.name, "matched_name": d.matched_name, "bpom_ref": d.bpom_ref,
                 "times": list(d.times), "missing": list(d.missing), "verified": d.verified,
+                "start_offset_days": d.start_offset_days, "duration_days": d.duration_days,
             }
             for d in state.reminder_drafts
         ]

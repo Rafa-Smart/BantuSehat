@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import List, Optional
 from app.domain.entities.patient_reminder import (
@@ -15,6 +16,7 @@ from app.application.dtos.reminder_dtos import (
 )
 from app.application.ports.dose_repository import DoseRepository
 from app.domain.repositories.base_reminder_repository import BaseReminderRepository
+from app.domain.services.reminder_conflict_rules import clamp_to_now, is_stale_write, parse_instant
 
 
 def _to_domain_reminder(patient_id: str, r: ReminderItemDTO) -> PatientReminder:
@@ -84,10 +86,29 @@ class SyncPatientRemindersUseCase:
         self._repo = reminder_repo
         self._dose_repo = dose_repo
 
+    async def _drop_stale(self, patient_id: str, reminders: List[PatientReminder]) -> List[PatientReminder]:
+        if not reminders:
+            return reminders
+        stored = await self._repo.get_reminder_updated_at(patient_id, [item.id for item in reminders])
+        now = datetime.now(timezone.utc)
+        fresh: List[PatientReminder] = []
+        for item in reminders:
+            if item.id in stored and is_stale_write(item.updated_at, stored[item.id]):
+                continue
+            sent = parse_instant(item.updated_at)
+            if sent is not None and sent > now:  # jam perangkat melenceng ke masa depan
+                item = replace(item, updated_at=clamp_to_now(sent, now).isoformat())
+            fresh.append(item)
+        return fresh
+
     async def execute(self, patient_id: str, request: ReminderSyncBatchInput) -> ReminderSyncOutput:
         # 1. Transform incoming schema to domain entities
         domain_reminders: List[PatientReminder] = [_to_domain_reminder(patient_id, r) for r in request.reminders]
         domain_logs: List[PatientAdherenceLog] = [_to_domain_log(patient_id, item) for item in request.adherence_logs]
+
+        # Salinan basi (mis. web yang belum tahu pengingat sudah dihapus di Android) dibuang
+        # agar tidak menghidupkan lagi data yang lebih baru di server.
+        domain_reminders = await self._drop_stale(patient_id, domain_reminders)
 
         # 2. Persist batch to repository
         saved_reminders = await self._repo.upsert_reminders(patient_id, domain_reminders)

@@ -11,6 +11,9 @@ class ReminderDraft:
     bpom_ref: Optional[str] = None
     times: List[str] = field(default_factory=list)
     missing: List[str] = field(default_factory=list)
+    # Relatif terhadap hari ini di zona waktu pengguna; None = tidak disebut.
+    start_offset_days: Optional[int] = None
+    duration_days: Optional[int] = None
 
     @property
     def verified(self) -> bool:

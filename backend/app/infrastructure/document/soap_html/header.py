@@ -27,7 +27,7 @@ def render_header(record: SoapMedicalRecord) -> str:
     return f"""<!-- HEADER KOP SURAT MEDIS -->
         <div class="header">
             <div>
-                <div class="header-title">HEALTY / MEDICORE AI — PRATINJAU</div>
+                <div class="header-title">BANTUSEHAT — PRATINJAU</div>
                 <div class="header-subtitle">Ringkasan klinis otomatis — bukan RME resmi atau surat rujukan</div>
             </div>
             <div style="text-align: right;">

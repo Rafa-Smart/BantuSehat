@@ -6,24 +6,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.services.soap_interpretation.titles import INSTRUMENT_TITLES as _INSTRUMENT_TITLES
 from app.domain.services.soap_evidence_validator import (
     build_deidentified_profile,
     validate_evidence_item,
 )
-
-_INSTRUMENT_TITLES: Dict[str, str] = {
-    "visual_acuity": "Ketajaman Penglihatan (Snellen)",
-    "astigmatism": "Skrining Astigmatisma",
-    "color_vision": "Tes Buta Warna (Ishihara)",
-    "hearing_screening": "Skrining Pendengaran Nada Murni",
-    "heart_rate": "Detak Jantung (PPG / Manual)",
-    "hand_tremor": "Analisis Tremor Tangan",
-    "cognitive": "Skrining Kognitif",
-    "motor": "Tes Koordinasi Motorik",
-    "blood_pressure": "Catatan Tekanan Darah",
-    "blood_glucose": "Catatan Gula Darah",
-}
-
 
 @dataclass(frozen=True)
 class SoapSourcesInput:

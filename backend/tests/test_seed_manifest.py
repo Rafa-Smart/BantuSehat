@@ -14,7 +14,8 @@ MANIFEST = json.loads((ROOT / "scripts" / "seed_manifest.json").read_text(encodi
 GROUPS = MANIFEST["groups"]
 
 # Skrip di scripts/ yang bukan seeder basis data (pembuat dataset, impor manual, aset aplikasi).
-NOT_DATABASE_SEEDERS = {"acquire_public_datasets.py", "sync_onboarding_assets.py"}
+# seed_demo_accounts.py: alat manual akun demo (punya subperintah seed/reset), sengaja tidak ikut `db seed` otomatis.
+NOT_DATABASE_SEEDERS = {"acquire_public_datasets.py", "sync_onboarding_assets.py", "seed_demo_accounts.py"}
 
 # Seeder yang sengaja dipensiunkan: katalog obat diambil live dari Cek BPOM, tidak di-seed.
 RETIRED_SEEDERS = {"seed_medicines.py"}

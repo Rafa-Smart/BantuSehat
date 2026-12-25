@@ -3,11 +3,11 @@
 from dataclasses import dataclass, field
 import logging
 import re
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set
 
 from app.domain.entities.soap_evidence import EvidenceBundle
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
-from app.domain.services.soap_basis import describe_item
+from app.domain.services.soap_interpretation import interpretation_payload, synthesis
 from app.domain.services.soap_integrity import to_jsonable
 
 logger = logging.getLogger("healty.generate_soap_narrative")
@@ -173,7 +173,7 @@ class GenerateSoapNarrativeUseCase:
         return {
             "patient_profile_deidentified": to_jsonable(bundle.profile),
             "completeness_warnings": list(bundle.completeness),
-            "evidence_items": [to_jsonable(item) for item in bundle.items],
+            "evidence_items": [{**to_jsonable(item), "interpretation": interpretation_payload(item)} for item in bundle.items],
             "previous_entries": [
                 {
                     "created_at": entry.get("created_at", ""),
@@ -190,34 +190,20 @@ class GenerateSoapNarrativeUseCase:
         verbatim_flags: List[str],
         previous_entries: List[Dict[str, Any]],
     ) -> SoapNarrativeResult:
-        subj_parts, obj_parts, refs = _fallback_evidence_parts(bundle)
-        if not obj_parts:
-            obj_parts.append("Belum ada data pemeriksaan objektif (alat deteksi dini, lab, kulit, atau luka) yang dilampirkan.")
-
-        entry_count = len(previous_entries) + 1
-        unified = (
-            f"Rekam SOAP berisi {entry_count} entri klinis. "
-            f"Entri terbaru mencakup {len(bundle.items)} sumber data terverifikasi. "
-            "Ringkasan disusun dalam mode cadangan deterministik dan memerlukan tinjauan dokter."
+        subj_parts = [_fallback_profile_line(bundle.profile), *synthesis.subjective_lines(bundle)]
+        objective = synthesis.objective_text(bundle) or (
+            "Belum ada data pemeriksaan objektif (alat deteksi dini, lab, kulit, atau luka) yang dilampirkan."
         )
-
         return SoapNarrativeResult(
             subjective_narrative="\n".join(subj_parts),
-            objective_narrative="\n".join(obj_parts),
-            assessment_narrative=_fallback_assessment(bundle, verbatim_flags),
-            plan_narrative=_FALLBACK_PLAN,
-            unified_summary=unified,
-            evidence_refs=refs,
+            objective_narrative=objective,
+            assessment_narrative=_ensure_verbatim_red_flags(synthesis.assessment_text(bundle), verbatim_flags),
+            plan_narrative=synthesis.plan_text(bundle),
+            unified_summary=synthesis.unified_text(bundle, len(previous_entries) + 1),
+            evidence_refs=[f"{i.source_type}:{i.source_id}" for i in bundle.items],
             ai_status="fallback",
             red_flags=verbatim_flags,
         )
-
-
-_FALLBACK_PLAN = (
-    "- Bawa catatan ini saat berkonsultasi dan ceritakan keluhan Anda langsung kepada dokter.\n"
-    "- Beri tahu dokter tentang alergi, penyakit yang sudah ada, dan obat rutin yang Anda minum.\n"
-    "- Bawa hasil pemeriksaan asli (misalnya hasil lab) agar dokter dapat memeriksanya."
-)
 
 
 def _fallback_profile_line(profile: Dict[str, Any]) -> str:
@@ -231,43 +217,3 @@ def _fallback_profile_line(profile: Dict[str, Any]) -> str:
         f"Pasien ({gender_str}, {age_str}). Riwayat alergi: {allergies_str}. "
         f"Penyakit kronis: {chronic_str}. Obat rutin: {meds_str}."
     )
-
-
-def _fallback_evidence_parts(bundle: EvidenceBundle) -> Tuple[List[str], List[str], List[str]]:
-    """Render each evidence item into subjective or objective lines, collecting evidence refs."""
-    subj_parts: List[str] = [_fallback_profile_line(bundle.profile)]
-    obj_parts: List[str] = []
-    refs: List[str] = []
-
-    for item in bundle.items:
-        refs.append(f"{item.source_type}:{item.source_id}")
-        if item.source_type == "consultation":
-            complaint = item.facts.get("chief_complaint") or "-"
-            subj_parts.append(f"Keluhan utama konsultasi ({item.captured_at}): {complaint}.")
-            msgs = item.facts.get("messages") or []
-            for msg in msgs[:6]:
-                subj_parts.append(f"[{msg.get('sender', 'pasien')}] {msg.get('content', '')}")
-        elif item.source_type == "screening":
-            subj_parts.append(
-                f"Skrining ({item.title}, {item.captured_at}): risiko {item.facts.get('risk_level')}, "
-                f"skor {item.facts.get('score')}. Ringkasan: {item.facts.get('summary')}"
-            )
-        elif item.source_type == "manual_note":
-            subj_parts.append(f"Catatan pasien ({item.captured_at}): {item.facts.get('note')}")
-        else:
-            detail = " ".join(describe_item(item))
-            obj_parts.append(f"- {item.title} ({str(item.captured_at)[:10]}, kualitas {item.quality}): {detail}")
-    return subj_parts, obj_parts, refs
-
-
-def _fallback_assessment(bundle: EvidenceBundle, verbatim_flags: List[str]) -> str:
-    completeness_note = ""
-    if bundle.completeness:
-        completeness_note = " Catatan kelengkapan data: " + "; ".join(bundle.completeness[:5]) + "."
-
-    assessment = (
-        "Bagian ini belum berisi penilaian medis. Catatan disusun otomatis dari data yang Anda simpan "
-        "karena layanan AI sedang tidak tersedia. Dokter perlu menilai arti keluhan dan hasil di atas."
-        + completeness_note
-    )
-    return _ensure_verbatim_red_flags(assessment, verbatim_flags)

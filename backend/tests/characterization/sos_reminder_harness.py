@@ -150,6 +150,9 @@ class FakeReminderRepo:
         self.rec.log("reminders", "upsert_reminders", patient_id, reminders)
         return list(reminders)
 
+    async def get_reminder_updated_at(self, patient_id, ids):
+        return {}
+
     async def append_adherence_logs(self, patient_id, logs):
         self.rec.log("reminders", "append_adherence_logs", patient_id, logs)
         return list(logs)[:1]

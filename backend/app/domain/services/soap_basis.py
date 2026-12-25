@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
+from app.domain.services.soap_interpretation import interpret_item
 
 SOURCE_LABELS = {
     "consultation": "Chat AI",
@@ -31,7 +32,6 @@ SECTION_BY_SOURCE = {
 _RISK = {"emergency": "darurat", "high": "tinggi", "medium": "sedang", "moderate": "sedang", "low": "rendah"}
 _URGENCY = {"green": "hijau (pantau mandiri)", "yellow": "kuning (perlu dinilai tenaga kesehatan)", "red": "merah (darurat)"}
 _LAB_STATUS = {"high": "di atas rentang normal", "low": "di bawah rentang normal", "normal": "dalam rentang normal", "panic": "pada nilai kritis"}
-_MAX_METRICS = 6
 _MAX_TEXT = 300
 
 
@@ -73,12 +73,9 @@ def _screening_lines(f: Dict[str, Any]) -> List[str]:
 
 
 def _measurement_lines(item: EvidenceItem) -> List[str]:
-    f = item.facts
-    metrics = f.get("metrics") or {}
-    shown = [f"{name}: {value}" for name, value in list(metrics.items())[:_MAX_METRICS]]
-    lines = [f"Hasil pengukuran {_clean(item.title)}: " + (", ".join(shown) if shown else "tidak ada nilai tercatat") + "."]
-    if str(f.get("quality_status") or "unknown") not in {"unknown", "good", "ok"}:
-        lines.append(f"Kualitas pengukuran: {_clean(f['quality_status'])}; hasil perlu diulang bila meragukan.")
+    lines = [interpret_item(item).result]
+    if str(item.facts.get("quality_status") or "unknown") not in {"unknown", "good", "ok"}:
+        lines.append(f"Kualitas pengukuran: {_clean(item.facts['quality_status'])}; hasil perlu diulang bila meragukan.")
     return lines
 
 
@@ -131,6 +128,11 @@ def describe_item(item: EvidenceItem) -> List[str]:
     return [f"Catatan Anda: {_clean(f.get('note') or 'kosong')}"]
 
 
+def _meaning_lines(item: EvidenceItem) -> List[str]:
+    """Arti dan langkah berikutnya, ditaruh setelah fakta mentah agar pembaca langsung paham."""
+    return interpret_item(item).lines()[1:]
+
+
 def _urgency_source_id(bundle: EvidenceBundle) -> Optional[str]:
     for wanted in ("consultation", "screening"):
         for item in bundle.items:
@@ -155,7 +157,7 @@ def build_basis(bundle: EvidenceBundle) -> List[Dict[str, Any]]:
             "title": _clean(item.title),
             "captured_at": item.captured_at,
             "reason": f"Dimasukkan karena Anda memilih menyimpan {label.lower()} tanggal {str(item.captured_at)[:10]}.",
-            "taken": describe_item(item),
+            "taken": describe_item(item) + _meaning_lines(item),
             "affects": affects,
             "limits": [f"{_clean(m)} belum tercatat." for m in item.missing],
         })
@@ -169,7 +171,8 @@ def build_plain_summary(bundle: EvidenceBundle) -> str:
     lines = [f"Catatan ini disusun dari {len(bundle.items)} sumber yang Anda simpan:"]
     for item in bundle.items:
         label = SOURCE_LABELS.get(item.source_type, item.source_type)
-        lines.append(f"- {label}: {describe_item(item)[0]}")
+        meaning = interpret_item(item).meaning
+        lines.append(f"- {label}: {describe_item(item)[0]}" + (f" {meaning}" if meaning else ""))
     if bundle.completeness:
         lines.append("Belum lengkap: " + "; ".join(_clean(c) for c in bundle.completeness[:5]) + ".")
     lines.append("Ini rangkuman data yang tersimpan, bukan diagnosis. Diagnosis hanya ditetapkan dokter.")

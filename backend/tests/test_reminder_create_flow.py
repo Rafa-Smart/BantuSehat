@@ -32,6 +32,9 @@ class FakeReminderRepo:
             self.rows[r.id] = r
         return reminders
 
+    async def get_reminder_updated_at(self, patient_id, ids):
+        return {i: self.rows[i].updated_at for i in ids if i in self.rows}
+
     async def append_adherence_logs(self, patient_id, logs):
         return logs
 

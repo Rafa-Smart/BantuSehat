@@ -6,6 +6,7 @@ from typing import List, Optional, Tuple
 from app.application.use_cases.catalog_matching import CatalogUnavailableError, pick_single_product, search_catalog
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.domain.entities.reminder_draft import ReminderDraft
+from app.domain.services.reminder_schedule_rules import parse_duration_days, parse_start_offset_days
 from app.domain.services.reminder_draft_rules import (
     catalog_ref_from_source_url,
     catalog_search_term,
@@ -28,6 +29,8 @@ class ProposeReminderDraftUseCase:
         if not names:
             return []
         times, ambiguous_time = parse_times(message)
+        start_offset_days = parse_start_offset_days(message)
+        duration_days = parse_duration_days(message)
         drafts: List[ReminderDraft] = []
         for name in names:
             matched_name, ref, catalog_missing = await self._match_catalog(name)
@@ -43,6 +46,8 @@ class ProposeReminderDraftUseCase:
                     bpom_ref=ref,
                     times=times,
                     missing=missing,
+                    start_offset_days=start_offset_days,
+                    duration_days=duration_days,
                 )
             )
         return drafts

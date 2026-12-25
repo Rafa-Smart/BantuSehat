@@ -185,6 +185,8 @@ class ReminderDraftSchema(BaseModel):
     times: List[str] = Field(default_factory=list)
     missing: List[str] = Field(default_factory=list)
     verified: bool = False
+    start_offset_days: Optional[int] = None
+    duration_days: Optional[int] = None
 
     @classmethod
     def from_domain_list(cls, drafts: Iterable[Any]) -> List["ReminderDraftSchema"]:
@@ -196,6 +198,8 @@ class ReminderDraftSchema(BaseModel):
                 times=list(d.times),
                 missing=list(d.missing),
                 verified=d.verified,
+                start_offset_days=getattr(d, "start_offset_days", None),
+                duration_days=getattr(d, "duration_days", None),
             )
             for d in drafts
         ]

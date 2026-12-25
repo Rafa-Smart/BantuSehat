@@ -90,7 +90,7 @@ ACTIVE_NOTICE = PrivacyNotice(
         PrivacyNoticeSection(
             heading="Batasan kesehatan",
             body=(
-                "HEALTY memberikan informasi dan skrining awal, bukan diagnosis atau "
+                "BantuSehat memberikan informasi dan skrining awal, bukan diagnosis atau "
                 "pengganti tenaga kesehatan. Jika kondisi darurat atau memburuk, segera "
                 "hubungi layanan darurat atau fasilitas kesehatan."
             ),

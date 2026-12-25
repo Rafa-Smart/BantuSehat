@@ -12,6 +12,7 @@ from app.application.use_cases.manage_measurements import (
     MeasurementValidationError,
 )
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.soap_interpretation import interpret_measurement, measurement_title
 from app.presentation.dependencies import get_manage_measurements_use_case
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
@@ -62,10 +63,20 @@ class MeasurementRecord(MeasurementCreate):
     id: str
     user_id: str
     created_at: datetime | None = None
+    interpretation: dict[str, str] | None = None
 
 
 class MeasurementList(BaseModel):
     records: list[MeasurementRecord] = Field(default_factory=list)
+
+
+def _with_interpretation(record: dict[str, Any]) -> dict[str, Any]:
+    """Tambahkan arti hasil berbahasa awam agar web dan Android menampilkan penjelasan yang sama."""
+    instrument = str(record.get("instrument_id") or "")
+    result = record.get("result") if isinstance(record.get("result"), dict) else {}
+    title = measurement_title(instrument)
+    found = interpret_measurement(instrument, result, str(record.get("quality_status") or ""), title)
+    return {**record, "interpretation": {"title": title, **found.as_dict()}}
 
 
 @router.post(
@@ -116,7 +127,7 @@ async def list_measurements(
             limit=limit,
             offset=offset,
         )
-        return {"records": records}
+        return {"records": [_with_interpretation(r) for r in records]}
     except ThirdPartyServiceError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

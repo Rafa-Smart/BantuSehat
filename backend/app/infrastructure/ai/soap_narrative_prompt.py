@@ -22,7 +22,13 @@ SOAP_NARRATIVE_SYSTEM_PROMPT = (
     "dalam kurung (contoh: hipertensi (tekanan darah tinggi)). Hindari singkatan tanpa penjelasan.\n"
     "7. Sebutkan dari sumber mana tiap temuan berasal (chat AI, wawancara/skrining AI, deteksi dini, "
     "lab, kulit, luka, catatan pasien) agar pembaca tahu dasar setiap kalimat.\n"
-    "8. Keluarkan HANYA objek JSON valid tanpa teks tambahan di luar JSON."
+    "8. Setiap item bukti punya 'interpretation' (result, meaning, next_step, level) yang sudah ditetapkan "
+    "oleh aturan skrining. Jadikan itu dasar penjelasan: sampaikan artinya dengan bahasa sendiri, jangan "
+    "bertentangan, dan boleh memakai angka acuan yang tertulis di sana. Level 'segera' harus tampil jelas di "
+    "penilaian dan rencana.\n"
+    "9. Untuk setiap hasil, tulis empat hal: apa yang diukur, hasilnya, artinya bagi pasien, dan langkah berikutnya. "
+    "Jangan hanya menyalin angka.\n"
+    "10. Keluarkan HANYA objek JSON valid tanpa teks tambahan di luar JSON."
 )
 
 

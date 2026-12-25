@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 from typing import List, Optional
 from app.domain.entities.patient_reminder import (
     PatientReminder,
@@ -42,6 +43,7 @@ class SupabaseReminderRepository(BaseReminderRepository):
                 "end_date": r.end_date,
                 "is_active": r.is_active,
                 "source": r.source.value if isinstance(r.source, ReminderSource) else r.source,
+                "updated_at": r.updated_at or datetime.now(timezone.utc).isoformat(),
             }
             try:
                 # Upsert ke PostgREST menggunakan resolution merge-duplicates
@@ -51,6 +53,26 @@ class SupabaseReminderRepository(BaseReminderRepository):
                 logger.warning("Upsert reminder %s gagal (%s).", r.id, type(e).__name__)
                 raise ThirdPartyServiceError("Pengingat gagal disimpan.") from e
         return saved
+
+    async def get_reminder_updated_at(self, patient_id: str, ids: List[str]) -> dict:
+        """Peta id -> updated_at untuk pengingat milik pasien (termasuk yang sudah nonaktif)."""
+        if not ids:
+            return {}
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan pengingat belum tersedia.")
+        try:
+            quoted = ",".join(f'"{item}"' for item in ids)
+            rows = await self._client.get("patient_reminders", {
+                "patient_id": f"eq.{patient_id}",
+                "id": f"in.({quoted})",
+                "select": "id,updated_at",
+            })
+            if not isinstance(rows, list):
+                raise ValueError("Respons versi pengingat tidak valid.")
+            return {row["id"]: row.get("updated_at") for row in rows if isinstance(row, dict) and row.get("id")}
+        except Exception as e:
+            logger.warning("Gagal membaca versi pengingat (%s).", type(e).__name__)
+            raise ThirdPartyServiceError("Pengingat gagal diperiksa.") from e
 
     async def append_adherence_logs(self, patient_id: str, logs: List[PatientAdherenceLog]) -> List[PatientAdherenceLog]:
         """Menambahkan log kepatuhan minum obat / perawatan luka."""

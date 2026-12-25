@@ -8,6 +8,10 @@ class BaseReminderRepository(ABC):
         """Upsert batch of patient reminders in storage."""
         pass
 
+    async def get_reminder_updated_at(self, patient_id: str, ids: List[str]) -> dict:
+        """Peta id -> waktu ubah terakhir (ISO) di penyimpanan, untuk mendeteksi tulisan basi."""
+        return {}
+
     @abstractmethod
     def append_adherence_logs(self, patient_id: str, logs: List[PatientAdherenceLog]) -> List[PatientAdherenceLog]:
         """Append adherence logs for patient."""
