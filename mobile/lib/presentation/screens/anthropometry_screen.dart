@@ -151,7 +151,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
           value: '${formatJsNumber(res.bmi)} kg/m²',
         ),
         ScreeningMetricTile(
-          label: 'Obesitas Sentral',
+          label: 'Lemak Perut Berlebih',
           value: res.centralObesity == null
               ? 'Belum diisi'
               : res.centralObesity!
@@ -160,7 +160,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
         ),
       ],
       interpretation: res.summary,
-      whenToSeeDoctor: 'Bila IMT ≥25 atau ada obesitas sentral, pertimbangkan cek tekanan darah, gula darah, dan profil lipid di Posbindu/Puskesmas.',
+      whenToSeeDoctor: 'Bila IMT ≥25 atau ada lemak perut berlebih, pertimbangkan cek tekanan darah, gula darah, dan kolesterol (profil lipid) di Posbindu/Puskesmas.',
       shareableSummary: res.summary,
       saving: _saving,
       saveError: _saveError,
@@ -174,7 +174,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
       appState: widget.appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'anthropometry',
-        instrumentLabel: 'Antropometri',
+        instrumentLabel: 'Berat, Tinggi & Lingkar Perut',
         summary: res.summary,
         measurementId: _measurementId,
       ),
@@ -202,7 +202,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Antropometri Dewasa (IMT & Lingkar Perut)',
+        title: 'Berat, Tinggi & Lingkar Perut (Antropometri)',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.anthropometry)],
       ),
       body: ListView(
@@ -214,7 +214,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hitung BMI (WHO WPRO Asia-Pasifik)',
+                  'Hitung IMT (WHO WPRO Asia-Pasifik)',
                   style: AppTypography.titleMedium,
                 ),
                 const SizedBox(height: 12),
@@ -262,7 +262,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                 DropdownButtonFormField<BiologicalSex>(
                   initialValue: _sex,
                   decoration: const InputDecoration(
-                    labelText: 'Jenis Kelamin (untuk ambang lingkar perut)',
+                    labelText: 'Jenis Kelamin (untuk batas lingkar perut)',
                   ),
                   items: const [
                     DropdownMenuItem(
@@ -283,7 +283,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
                     child: SkeletonLabel(
-                      'Hitung & Simpan Antropometri',
+                      'Hitung & Simpan',
                       busy: _saving,
                     ),
                   ),
@@ -302,7 +302,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
             const ContentSkeleton(count: 1)
           else if (_history.isEmpty)
             Text(
-              'Belum ada catatan antropometri.',
+              'Belum ada catatan berat, tinggi & lingkar perut.',
               style: AppTypography.bodySmall,
             )
           else
@@ -315,7 +315,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                     color: Color(0xFF0F766E),
                   ),
                   title: Text(
-                    'BMI ${r.result['bmi'] ?? '-'} (${r.result['weight_kg'] ?? '-'} kg / ${r.result['height_cm'] ?? '-'} cm)',
+                    'IMT ${r.result['bmi'] ?? '-'} (${r.result['weight_kg'] ?? '-'} kg / ${r.result['height_cm'] ?? '-'} cm)',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(

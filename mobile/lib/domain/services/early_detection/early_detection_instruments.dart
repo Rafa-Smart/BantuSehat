@@ -11,7 +11,7 @@ const earlyDetectionInstruments =
         topic: EvidenceTopic.glucose,
       ),
       'anthropometry': (
-        title: 'Antropometri & BMI',
+        title: 'Berat, Tinggi & Lingkar Perut',
         topic: EvidenceTopic.anthropometry,
       ),
       'fetal_movement': (

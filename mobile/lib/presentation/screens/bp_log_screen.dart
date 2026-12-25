@@ -166,7 +166,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
           ? 'Segera ke IGD jika ≥180/120 mmHg bertahan atau disertai nyeri dada, sesak, atau lemah separuh tubuh.'
           : 'Bawa catatan 7 hari ke Puskesmas atau dokter bila rata-rata ≥135/85 mmHg.',
       shareableSummary:
-          'Log TD: ${submitted.sys}/${submitted.dia} mmHg (${cls.label})',
+          'Catatan Tensi: ${submitted.sys}/${submitted.dia} mmHg (${cls.label})',
       saving: _saving,
       saveError: _saveError,
       onRetrySave: _measurementId == null
@@ -184,7 +184,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
       appState: widget.appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'blood_pressure_log',
-        instrumentLabel: 'Log Tekanan Darah',
+        instrumentLabel: 'Catatan Tekanan Darah',
         summary:
             'Tekanan darah ${submitted.sys}/${submitted.dia} mmHg (${cls.label}).',
         measurementId: _measurementId,
@@ -197,7 +197,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Log Tekanan Darah',
+        title: 'Catatan Tekanan Darah',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.bloodPressure)],
       ),
       body: ListView(

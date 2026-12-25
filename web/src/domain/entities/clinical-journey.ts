@@ -243,9 +243,9 @@ const JOURNEY_TAB_DISPLAY_NAMES: Record<JourneyScanTab, string> = {
   finger_tapping: 'Ketuk Jari',
   balance_romberg: 'Tes Keseimbangan',
   hand_tremor: 'Getaran Tangan',
-  blood_pressure_log: 'Log Tekanan Darah',
-  glucose_log: 'Log Gula Darah',
-  anthropometry: 'Antropometri (IMT & LP)',
+  blood_pressure_log: 'Catatan Tekanan Darah',
+  glucose_log: 'Catatan Gula Darah',
+  anthropometry: 'Berat, Tinggi & Lingkar Perut',
 };
 
 export function getJourneyTabDisplayName(tab: JourneyScanTab | string): string {

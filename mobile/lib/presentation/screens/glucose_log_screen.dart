@@ -129,7 +129,6 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
           label: submitted.ctx.label,
           value: '$valueText $unit',
         ),
-        ScreeningMetricTile(label: 'Kategori', value: _bandKey(cls.band)),
       ],
       chart: trend.length >= 2
           ? SparklineTrendChart(
@@ -143,10 +142,10 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
             ),
       interpretation: cls.summary,
       whenToSeeDoctor: cls.isHypoglycemia
-          ? 'Segera tangani hipoglikemia; ke IGD jika gejala berat atau kesadaran menurun.'
-          : 'Konsultasikan ke dokter bila melewati ambang prediabetes/diabetes atau ada gejala poliuria/polidipsia.',
+          ? 'Segera tangani gula darah rendah (hipoglikemia); ke IGD jika gejala berat atau kesadaran menurun.'
+          : 'Konsultasikan ke dokter bila melewati batas prediabetes/diabetes atau ada gejala sering haus dan sering buang air kecil (poliuria/polidipsia).',
       shareableSummary:
-          'Log Gula (${submitted.ctx.label}): $valueText (${cls.label})',
+          'Catatan Gula Darah (${submitted.ctx.label}): $valueText (${cls.label})',
       saving: _saving,
       saveError: _saveError,
       onRetrySave: _measurementId == null
@@ -159,18 +158,12 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
       appState: widget.appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'glucose_log',
-        instrumentLabel: 'Log Gula Darah',
+        instrumentLabel: 'Catatan Gula Darah',
         summary: '${submitted.ctx.label} $valueText: ${cls.label}.',
         measurementId: _measurementId,
       ),
     );
   }
-
-  /// Nilai kategori seperti di web (`cls.band`, snake_case).
-  String _bandKey(GlucoseBand band) => switch (band) {
-    GlucoseBand.diabetesRange => 'diabetes_range',
-    _ => band.name,
-  };
 
   String _historyTitle(Map<String, dynamic> result) {
     if (result['context'] == 'hba1c') {
@@ -201,7 +194,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Log Gula Darah & HbA1c',
+        title: 'Catatan Gula Darah & HbA1c',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.glucose)],
       ),
       body: ListView(

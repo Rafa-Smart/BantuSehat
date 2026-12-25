@@ -88,8 +88,8 @@ export function AnthropometryScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="anthropometry"
-      title="Antropometri Dewasa (IMT &amp; Lingkar Perut)"
-      description="Ambang Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) &amp; Kemenkes (lingkar perut ♂≥90 / ♀≥80 cm)."
+      title="Berat, Tinggi &amp; Lingkar Perut (Antropometri)"
+      description="Batas menurut pedoman Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) dan Kemenkes untuk lingkar perut (Laki-laki ≥90 cm / Perempuan ≥80 cm)."
       backLabel="Kembali"
     >
 
@@ -108,7 +108,7 @@ export function AnthropometryScreen() {
             <input type="number" step="0.1" value={waist} onChange={(e) => setWaist(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-semibold text-navy-800">Jenis Kelamin (untuk ambang LP)</span>
+            <span className="font-semibold text-navy-800">Jenis Kelamin (untuk batas lingkar perut)</span>
             <select value={sex} onChange={(e) => setSex(e.target.value as BiologicalSex)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
               <option value="male">Laki-laki (≥90 cm)</option>
               <option value="female">Perempuan (≥80 cm)</option>
@@ -129,10 +129,10 @@ export function AnthropometryScreen() {
           reliability="high"
           metrics={[
             { label: 'IMT', value: `${res.bmi} kg/m²` },
-            { label: 'Obesitas Sentral', value: res.centralObesity === null ? 'Belum diisi' : res.centralObesity ? 'Ya' : 'Tidak' },
+            { label: 'Lemak Perut Berlebih', value: res.centralObesity === null ? 'Belum diisi' : res.centralObesity ? 'Ya' : 'Tidak' },
           ]}
           interpretation={res.summary}
-          whenToSeeDoctor="Bila IMT ≥25 atau ada obesitas sentral, pertimbangkan cek tekanan darah, gula darah, dan profil lipid di Posbindu/Puskesmas."
+          whenToSeeDoctor="Bila IMT ≥25 atau ada lemak perut berlebih, pertimbangkan cek tekanan darah, gula darah, dan kolesterol (profil lipid) di Posbindu/Puskesmas."
           shareableSummary={res.summary}
           chatHandoff={{
             instrumentTab: 'anthropometry',
