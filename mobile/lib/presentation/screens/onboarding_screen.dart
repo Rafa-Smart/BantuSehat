@@ -40,7 +40,7 @@ const _slides = <_OnboardingSlideData>[
     lottieAsset: 'health_welcome.json',
   ),
   _OnboardingSlideData(
-    eyebrow: '02 / TRIASE & SKRINING',
+    eyebrow: '02 / KELUHAN & SKRINING',
     title: 'Ceritakan Keluhanmu',
     description: 'Ceritakan gejala atau mulai skrining mandiri.',
     pose: BinoPose.doctor,

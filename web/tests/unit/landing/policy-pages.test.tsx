@@ -23,8 +23,8 @@ describe('Policy and Regulatory Pages', () => {
 
       // Penghapusan Akun Berjenjang
       expect(res.hasText('Penghapusan Akun Berjenjang')).toBe(true);
-      expect(res.hasText('Pemusnahan Berkas Scan')).toBe(true);
-      expect(res.hasText('Pemusnahan Rekam Medis SOAP')).toBe(true);
+      expect(res.hasText('Penghapusan Berkas Pindaian')).toBe(true);
+      expect(res.hasText('Penghapusan Rekam Medis')).toBe(true);
     });
   });
 
