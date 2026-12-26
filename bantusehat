@@ -154,7 +154,7 @@ HELP_GROUPS = [
     ("Menjalankan", [
         ("up",              "Jalur A. Docker: Supabase lokal + migrasi + seed + backend + web; .env dibuat otomatis"),
         ("up --studio",     "Sama, ditambah Supabase Studio di http://localhost:54323"),
-        ("up (port bentrok)", "BANTUSEHAT_WEB_PORT=3010 BANTUSEHAT_API_PORT=8010 ./bantusehat up"),
+        ("up --ports", "Port ditanyakan saat pertama kali (Enter = bawaan) dan disimpan di .env; ulangi dengan up --ports"),
         ("dev",             "Jalur B. Backend + web tanpa Docker, Supabase cloud dari .env (setup cloud dulu)"),
         ("dev web",         "Hanya tampilan (Next.js :3000); backend mengikuti web/.env.local (bawaan: HF Space)"),
         ("dev api",         "Hanya backend FastAPI lokal di :8000 (ganti: BANTUSEHAT_API_PORT=8010)"),
@@ -236,8 +236,10 @@ def cmd_setup(args):
 def _setup_prod(wizard):
     from bantusehat_setup import diagnose, prod, secrets_sync
     env_now = lambda: read_env()
-    space = secrets_sync.space_id(os.environ.get("HF_SPACE_URL") or env_now().get("HF_SPACE_URL")
-                                  or diagnose.DEFAULT_SPACE_GIT_URL)
+    space_url = _ensure_space_url()
+    if not space_url:
+        return 1
+    space = secrets_sync.space_id(space_url)
     base = lambda: diagnose.backend_url(env_now())
     info(f"Space tujuan  : {space}   (ganti dengan HF_SPACE_URL di .env bila memakai Space sendiri)")
     info(f"Backend publik: {base()}")
@@ -263,6 +265,14 @@ def _setup_prod(wizard):
     )
     return prod.run_prod_setup(wizard.UI(), wizard.Paths(ROOT), actions,
                                interactive=sys.stdin.isatty())
+
+
+def _ensure_space_url():
+    """Space HF milik pengguna: dari .env, atau dibuatkan lewat API (interaktif). Tidak ada Space bawaan."""
+    _setup_pkg()
+    from bantusehat_setup import hf_space
+    ask = input if sys.stdin.isatty() else None
+    return hf_space.ensure_space(ROOT, ask, warn)
 
 
 def _status_get(url, headers):
@@ -540,7 +550,8 @@ def _dev_api():
     if not uvicorn.exists():
         fail("uvicorn tidak ditemukan di .venv. Jalankan: ./bantusehat setup")
         sys.exit(1)
-    port = _port("BANTUSEHAT_API_PORT", "8000")
+    from bantusehat_setup import ports as port_choice
+    port = _pick_ports([port_choice.API])["BANTUSEHAT_API_PORT"]
     if _port_busy(port):
         fail(f"Port {port} sudah dipakai proses lain.")
         info(f"Pakai port lain: BANTUSEHAT_API_PORT=8010 ./bantusehat dev api")
@@ -580,7 +591,8 @@ def _dev_web():
     _setup_pkg()
     from bantusehat_setup import diagnose
     backend = diagnose.backend_url(read_env())
-    web_port = _port("BANTUSEHAT_WEB_PORT", "3000")
+    from bantusehat_setup import ports as port_choice
+    web_port = _pick_ports([port_choice.WEB])["BANTUSEHAT_WEB_PORT"]
     if _port_busy(web_port):
         fail(f"Port {web_port} sudah dipakai proses lain.")
         info("Pakai port lain: BANTUSEHAT_WEB_PORT=3010 ./bantusehat dev web")
@@ -610,8 +622,9 @@ def _dev_all():
     _local_env("cloud")
     _require_supabase_for_dev()
     uvicorn = ROOT / ".venv" / "bin" / "uvicorn"
-    api_port = _port("BANTUSEHAT_API_PORT", "8000")
-    web_port = _port("BANTUSEHAT_WEB_PORT", "3000")
+    from bantusehat_setup import ports as port_choice
+    picked = _pick_ports(port_choice.DEV)
+    api_port, web_port = picked["BANTUSEHAT_API_PORT"], picked["BANTUSEHAT_WEB_PORT"]
     busy = [(port, name, var) for port, name, var in ((api_port, "backend", "BANTUSEHAT_API_PORT"),
                                                       (web_port, "web", "BANTUSEHAT_WEB_PORT")) if _port_busy(port)]
     for port, name, var in busy:
@@ -869,7 +882,9 @@ def cmd_deploy(args):
             sys.exit(1)
         _setup_pkg()
         from bantusehat_setup import diagnose
-        hf_url = os.environ.get("HF_SPACE_URL") or read_env().get("HF_SPACE_URL") or diagnose.DEFAULT_SPACE_GIT_URL
+        hf_url = _ensure_space_url()
+        if not hf_url:
+            sys.exit(1)
         info(f"Target: {DIM}{hf_url}{R}")
         info("Autentikasi: kredensial git, atau login hf (hf auth login) bila git belum punya.")
         try:
@@ -936,6 +951,16 @@ _COMPOSE_PORTS = [
 ]
 
 
+def _pick_ports(ports, force=False):
+    """Tanyakan port (sekali; tersimpan di .env). Tanpa terminal: pakai bawaan dan biarkan pemeriksaan melapor."""
+    _setup_pkg()
+    from bantusehat_setup import ports as port_choice
+    chosen = port_choice.choose(ROOT, ports, _port_busy, input if sys.stdin.isatty() else None,
+                                warn, dict(os.environ), force=force)
+    os.environ.update(chosen)
+    return chosen
+
+
 def _compose_ports_ok():
     """Port bentrok adalah penyebab gagal terbanyak di laptop lain; beri tahu sebelum docker mencoba."""
     running = subprocess.run(["docker", "compose", "ps", "-q"], cwd=ROOT,
@@ -954,6 +979,11 @@ def cmd_up(args):
     step("Up — Supabase lokal + migrasi + seed + backend + web (Docker)")
     extra = ["--profile", "studio"] if "--studio" in args else []
     _require_docker()
+    _local_env("docker")  # .env harus ada sebelum port disimpan ke sana
+    running = subprocess.run(["docker", "compose", "ps", "-q"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if not running:
+        from bantusehat_setup import ports as port_choice
+        _pick_ports(port_choice.STACK, force="--ports" in args)
     if not _compose_ports_ok():  # sebelum menulis .env: port bentrok tidak meninggalkan berkas baru
         sys.exit(1)
     _local_env("docker")

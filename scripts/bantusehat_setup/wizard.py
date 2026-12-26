@@ -188,7 +188,8 @@ def summary(ui: UI, paths: Paths) -> int:
     env = read_env(paths.env)
     ui.title("Ringkasan")
     missing_required = False
-    mode = env.get(MODE_KEY, "")
+    # Mode belum dipilih = jalur bawaan (Docker lokal): Supabase cloud TIDAK wajib, jangan ditandai kurang.
+    mode = env.get(MODE_KEY, "") or _default_mode(env)
     for svc in SERVICES:
         if _filled(svc, env):
             ui.ok(f"{svc.title:<44} aktif")
@@ -204,15 +205,12 @@ def summary(ui: UI, paths: Paths) -> int:
         ui.info("Mulai              : ./bantusehat up   (Supabase lokal + seed + backend + web, lewat Docker)")
     elif mode == MODE_CLOUD:
         ui.info("Mulai              : ./bantusehat dev  (backend + web lokal, Supabase cloud dari .env)")
-    else:
-        ui.info("Semua di laptop    : ./bantusehat up   (Supabase lokal + seed + backend + web)")
-        ui.info("Pakai Supabase cloud: ./bantusehat dev  (backend + web lokal)")
     ui.info("Periksa lingkungan : ./bantusehat doctor   ·   Ke produksi: ./bantusehat setup prod")
     if is_placeholder(env.get("GEMINI_API_KEY")):
         ui.warn("GEMINI_API_KEY kosong: korpus RAG tidak akan terisi saat seed. "
                 "Isi dengan ./bantusehat setup gemini.")
     if missing_required:
-        ui.warn("Layanan wajib belum lengkap; aplikasi belum bisa dipakai penuh.")
+        ui.warn("Mode cloud butuh layanan wajib di atas sebelum ./bantusehat dev bisa jalan.")
     return 1 if missing_required else 0
 
 
@@ -292,7 +290,7 @@ def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | No
         mode = choose_mode(ui, read_env(paths.env))
         if mode == "prod":
             return GO_PROD
-    services = services_for(mode)
+    services = services_for(mode or _default_mode(read_env(paths.env)))
     total = 3 + len(services)
     ui.title(f"Langkah 1 dari {total} · Berkas konfigurasi")
     prepare_files(ui, paths)

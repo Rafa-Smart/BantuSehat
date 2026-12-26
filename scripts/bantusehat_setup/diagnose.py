@@ -8,7 +8,6 @@ from .checks import CHECKS, INVALID, UNKNOWN, VALID, CheckResult, HttpGet, http_
 from .envfile import is_placeholder
 
 DEFAULT_BACKEND_URL = "https://rafa-smart-ai-healty-backend.hf.space"
-DEFAULT_SPACE_GIT_URL = "https://huggingface.co/spaces/rafa-smart-ai/healty-backend"
 GITHUB_SECRETS = ("HEALTY_NOTIFICATION_CRON_SECRET", "HEALTY_WEB_PUSH_DISPATCH_SECRET",
                   "HEALTY_CONSULTATION_DISPATCH_SECRET", "HEALTY_BACKEND_URL")
 _VAPID = ("WEB_PUSH_VAPID_PUBLIC_KEY", "WEB_PUSH_VAPID_PRIVATE_KEY")

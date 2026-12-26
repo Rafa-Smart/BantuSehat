@@ -54,7 +54,7 @@ Backend dijalankan gratis di Hugging Face Spaces menggunakan SDK Gradio (`deploy
 ### Cara Deploy / Update Backend
 Dari root proyek, jalankan:
 ```bash
-./deploy/huggingface/push_to_hf.sh https://huggingface.co/spaces/rafa-smart-ai/healty-backend
+./bantusehat deploy backend   # membuatkan Space milik Anda bila belum ada (butuh: hf auth login)
 ```
 Saat diminta password Git, masukkan **Hugging Face Access Token** dengan role `Write` (dibuat di `https://huggingface.co/settings/tokens`).
 

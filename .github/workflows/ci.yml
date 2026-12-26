@@ -62,6 +62,17 @@ jobs:
             -H "apikey: $(sed -n 's/.*ANON_KEY: &anon-key //p' docker-compose.yml)" \
             -H "Content-Type: application/json" \
             -d '{"email":"pasien.demo@example.com","password":"DemoLokal123!"}' > /dev/null
+      - name: Web di Docker menyala dan terhubung ke backend
+        run: |
+          docker compose up -d --build web
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/ || true)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          test "$code" = "200"
+          # Rute BFF Next.js meneruskan ke backend lewat jaringan Docker.
+          curl -sf localhost:3000/api/healty/ready > /dev/null
       - if: failure()
         run: docker compose logs --tail 200
 

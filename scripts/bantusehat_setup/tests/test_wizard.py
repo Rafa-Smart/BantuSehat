@@ -227,8 +227,16 @@ def test_non_interactive_mode_asks_nothing(root):
     assert (root / ".env").exists() and (root / "web" / ".env.local").exists()
 
 
-def test_status_exits_nonzero_until_required_service_is_filled(root):
+def test_status_without_chosen_mode_defaults_to_local_and_flags_nothing_missing(root):
     (root / ".env").write_text("", encoding="utf-8")
+    io = FakeIO([])
+    assert wizard.run_setup(root, ["status"], ui=io.ui()) == 0
+    assert not any("belum" in line and "Supabase" in line for line in io.lines)
+    assert not any("belum bisa dipakai penuh" in line for line in io.lines)
+
+
+def test_status_exits_nonzero_until_required_service_is_filled(root):
+    (root / ".env").write_text("BANTUSEHAT_MODE=cloud\n", encoding="utf-8")
     assert wizard.run_setup(root, ["status"], ui=FakeIO([]).ui()) == 1
     update_env(root / ".env", {"SUPABASE_URL": SUPA_URL, "SUPABASE_PUBLISHABLE_KEY": SUPA_PUB,
                                "SUPABASE_SECRET_KEY": SUPA_SECRET})

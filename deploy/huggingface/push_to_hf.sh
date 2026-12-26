@@ -16,13 +16,14 @@ if [ -z "$1" ]; then
   echo "  ./deploy/huggingface/push_to_hf.sh <URL_GIT_SPACE_ANDA>"
   echo ""
   echo "Contoh:"
-  echo "  ./deploy/huggingface/push_to_hf.sh https://huggingface.co/spaces/rafa-smart-ai/healty-backend"
+  echo "  ./deploy/huggingface/push_to_hf.sh https://huggingface.co/spaces/<akun-anda>/<nama-space>"
+  echo "Atau pakai ./bantusehat deploy backend (membuatkan Space milik Anda bila belum ada)."
   echo "======================================================================"
   exit 1
 fi
 
 SPACE_URL="$1"
-STAGING_DIR="/tmp/healty_hf_staging"
+STAGING_DIR="${TMPDIR:-/tmp}/healty_hf_staging"
 
 echo "==> 1. Membersihkan staging directory: $STAGING_DIR"
 rm -rf "$STAGING_DIR"
@@ -51,7 +52,11 @@ git commit -m "deploy: update MediCore AI HEALTY backend (Gradio + FastAPI)"
 
 echo "==> 4. Mendorong commit tanpa menimpa perubahan lain di Space..."
 echo ""
-mapfile -t HF_AUTH < <(hf_git_auth_args)
+# Portabel ke bash 3.2 bawaan macOS (tanpa fitur bash 4).
+HF_AUTH=()
+while IFS= read -r line; do
+  if [ -n "$line" ]; then HF_AUTH+=("$line"); fi
+done < <(hf_git_auth_args)
 if [ "${#HF_AUTH[@]}" -gt 0 ]; then
   echo "Memakai login CLI hf untuk autentikasi (token tidak ditampilkan)."
 else
@@ -61,7 +66,11 @@ else
   echo "Atau login sekali: hf auth login"
   echo "----------------------------------------------------------------------"
 fi
-git "${HF_AUTH[@]}" push origin HEAD:main
+if [ "${#HF_AUTH[@]}" -gt 0 ]; then
+  git "${HF_AUTH[@]}" push origin HEAD:main
+else
+  git push origin HEAD:main
+fi
 
 echo ""
 echo "✅ BERHASIL DI-PUSH KE HUGGING FACE SPACES!"
