@@ -1,0 +1,91 @@
+/* Scroll story recreated from clone_healty/index.html. */
+.bantusehat-landing { overflow: clip; }
+.bantusehat-landing .pt .eb2 { display:inline-block;background:#fff;color:var(--deep);font-weight:500;font-size:.85rem;padding:6px 16px;border-radius:99px;margin-bottom:18px; }
+.bantusehat-landing .pt{padding:calc(var(--ov) + 24px) 0 0;background:rgba(10,34,54,0)}
+.bantusehat-landing .pin{position:relative}
+.bantusehat-landing .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:130px 0 70px;border-radius:72px;--tc:#fff;--ln:rgba(255,255,255,.5);--hf:#fff;contain:paint}
+.bantusehat-landing .stick.dy{--tc:var(--navy);--ln:rgba(10,109,179,.5);--hf:#1C8CD8}
+.bantusehat-landing .bgl{position:absolute;inset:0;opacity:0}.bantusehat-landing #b1{background:linear-gradient(180deg,#1b4a78,#5f9ccd 62%,#f4b99a)}.bantusehat-landing #b2{background:linear-gradient(180deg,#4fa3e0,#b9defa)}.bantusehat-landing #b3{background:linear-gradient(180deg,#bfe0f6,#e4f1fa)}.bantusehat-landing #b4{background:linear-gradient(180deg,#cfe6f6,#eaf5fd)}
+.bantusehat-landing .pt .stick{background:linear-gradient(180deg,#061827,#0F3556)}
+.bantusehat-landing .stars{position:absolute;inset:0 0 35%}.bantusehat-landing .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff}.bantusehat-landing .stars i.t{animation:tw2 3s ease-in-out infinite}@keyframes tw2{50%{opacity:.15}}
+.bantusehat-landing .cel{position:absolute;right:9%;top:0;width:clamp(80px,11vw,140px);aspect-ratio:1;pointer-events:none;will-change:transform}
+.bantusehat-landing .cel i{position:absolute;inset:0;border-radius:50%}.bantusehat-landing .moon{background:radial-gradient(circle at 36% 30%,#fff,#d7e2f7 70%,#b7c6e6)}.bantusehat-landing .sun{background:radial-gradient(circle at 36% 30%,#fff7d6,#FFD66B 70%);opacity:0}
+.bantusehat-landing .cel::before{content:"";position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(circle,rgba(190,215,255,.35),transparent 62%)}
+.bantusehat-landing .hl{position:absolute;left:0;bottom:0;height:38%;will-change:transform}.bantusehat-landing .hl path{fill:var(--hf);transition:fill .6s}.bantusehat-landing .h1 path{opacity:.1}.bantusehat-landing .h2 path{opacity:.16}
+.bantusehat-landing .hud{position:absolute;left:56px;right:56px;top:92px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3;pointer-events:none}
+.bantusehat-landing .clk{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--tc);font-variant-numeric:tabular-nums;transition:color .5s}
+.bantusehat-landing .trk{position:relative;height:560px;flex:none;transform-origin:0 50%;will-change:transform;z-index:2}
+.bantusehat-landing .rt{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.bantusehat-landing .rt path{fill:none;stroke-linecap:round}
+.bantusehat-landing #p0{stroke:var(--ln);stroke-width:3;stroke-dasharray:3 12;transition:stroke .5s}.bantusehat-landing #g0{stroke:rgba(255,214,107,.28);stroke-width:14}.bantusehat-landing #p1{stroke:var(--sun);stroke-width:5}
+.bantusehat-landing .lit{will-change:clip-path}
+.bantusehat-landing .in0,.bantusehat-landing .fin{position:absolute;top:0;height:560px;display:flex;flex-direction:column;justify-content:center}
+.bantusehat-landing .in0 h2{color:var(--tc);font-size:clamp(2rem,4.6vw,3.8rem);transition:color .5s}.bantusehat-landing .in0 p{color:var(--tc);opacity:.85;margin-top:18px;max-width:26em;transition:color .5s}
+.bantusehat-landing .hint{margin-top:30px;display:inline-flex;align-items:center;gap:12px;font-weight:600;color:var(--sun)}.bantusehat-landing .hint b{width:26px;height:42px;border:2px solid currentColor;border-radius:99px;position:relative}.bantusehat-landing .hint b::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:9px;background:currentColor;animation:ms 1.6s ease-in-out infinite}@keyframes ms{60%{transform:translateY(14px);opacity:0}}
+.bantusehat-landing .mc2{position:absolute;background:#fff;border-radius:30px;padding:22px 24px 24px;box-shadow:0 22px 34px -22px rgba(2,20,36,.6);opacity:.5;transform:scale(.93);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}.bantusehat-landing .mc2.on{opacity:1;transform:none}
+.bantusehat-landing .mc2 .top2{display:flex;justify-content:space-between;align-items:center}.bantusehat-landing .mc2 .tm{background:var(--navy);color:#fff;font-size:.78rem;font-weight:500;padding:2px 12px;border-radius:99px}
+.bantusehat-landing .md{font-size:.74rem;font-weight:600;padding:3px 12px;border-radius:99px;background:#FFE7B0;color:#8A5200;transition:background .5s,color .5s}.bantusehat-landing .md.ok{background:#D4F3E3;color:#0C6A45}
+.bantusehat-landing .mc2 h3{margin:12px 0 6px}.bantusehat-landing .mc2 .pr{font-size:.9rem}
+.bantusehat-landing .an{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:18px 18px 18px 5px;background:var(--azure);color:#fff;transform:scale(.96);transform-origin:left;opacity:.35;transition:opacity .4s,transform .4s}.bantusehat-landing .mc2.on .an{opacity:1;transform:none}.bantusehat-landing .an i{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--azure);display:grid;place-items:center;font-style:normal;font-weight:700}
+.bantusehat-landing .an small{display:block;font-size:.7rem;opacity:.8}.bantusehat-landing .an .t{position:relative;font-size:.86rem;line-height:1.45}.bantusehat-landing .t .gh{visibility:hidden}.bantusehat-landing .t .ty{position:absolute;left:0;top:0}.bantusehat-landing .ty.cr::after{content:"";display:inline-block;width:2px;height:1em;background:#fff;margin-left:2px;vertical-align:-.15em;animation:cb .7s steps(1) infinite}@keyframes cb{50%{opacity:0}}
+.bantusehat-landing .dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:5px solid var(--azure);transition:transform .4s,background .4s}.bantusehat-landing .dot.on{background:var(--sun);transform:scale(1.3)}.bantusehat-landing .dot.on::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--sun);animation:png 1.6s ease-out infinite}@keyframes png{from{transform:scale(.6);opacity:1}to{transform:scale(1.7);opacity:0}}
+.bantusehat-landing .trv{position:absolute;left:0;top:0;width:74px;margin:-70px 0 0 -37px;z-index:4;pointer-events:none;will-change:transform}
+.bantusehat-landing .fin{align-items:center;flex-direction:row;gap:20px}.bantusehat-landing .fin h2{color:var(--navy);font-size:clamp(2rem,4.2vw,3.3rem)}.bantusehat-landing .fin p{margin:16px 0 28px}.bantusehat-landing .fin .lt{width:230px;flex:none}
+.bantusehat-landing .bar{position:absolute;left:56px;right:56px;bottom:34px;height:4px;border-radius:9px;background:rgba(128,128,128,.28);z-index:3}.bantusehat-landing .bar i{display:block;height:100%;width:100%;border-radius:9px;background:var(--sun);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:700px){.bantusehat-landing .hud{left:24px;right:24px;top:84px}.bantusehat-landing .fin .lt{display:none}.bantusehat-landing .stick{border-radius:48px}}
+
+.bantusehat-landing .panel.pt{padding:calc(var(--ov) + 24px) 0 0;background:rgba(10,34,54,0)}
+.bantusehat-landing .pt .trv,.bantusehat-landing .pt .fin .lt{animation:none}
+.bantusehat-landing .pt .fin .btn{display:inline-flex}
+
+/* Teks manifesto: huruf muncul dari bawah ke atas saat di-scroll. */
+.bantusehat-landing .reveal-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.bantusehat-landing .reveal-c {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.75em);
+  transition:
+    opacity 0.55s ease,
+    transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+  will-change: transform, opacity;
+}
+.bantusehat-landing .reveal-txt[data-shown="true"] .reveal-c {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bantusehat-landing .reveal-c {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Tombol "Unduh APK" di header hanya bila lebar cukup; di layar lain ada di hero, menu, dan penutup. */
+.bantusehat-landing .acts .btn.dl {
+  display: none;
+}
+@media (min-width: 1240px) {
+  .bantusehat-landing .acts .btn.dl {
+    display: inline-flex;
+  }
+}
+
+/* Header tidak boleh memotong kata di lebar 900–1160px. */
+.bantusehat-landing .nav .logo,
+.bantusehat-landing .nav ul a,
+.bantusehat-landing .acts .btn {
+  white-space: nowrap;
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .bantusehat-landing .nav {
+    padding-left: 18px;
+    gap: 10px;
+  }
+  .bantusehat-landing .nav ul {
+    gap: 16px;
+    font-size: 0.88rem;
+  }
+}

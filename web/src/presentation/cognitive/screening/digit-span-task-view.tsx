@@ -26,7 +26,7 @@ export function DigitSpanTaskView({ ageConfirmed, task }: { ageConfirmed: boolea
             Panjang {digitView.currentLength} · Percobaan {digitView.trialAtLength + 1}/2
           </p>
           {digitShowing ? (
-            <div className="flex h-28 items-center justify-center rounded-2xl bg-navy-800 text-5xl font-black text-white">
+            <div className="flex h-44 items-center sm:h-56 justify-center rounded-2xl bg-navy-800 text-7xl font-black text-white">
               {digitView.currentSequence[digitRevealPos] ?? ''}
             </div>
           ) : (

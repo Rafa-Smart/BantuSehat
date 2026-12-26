@@ -23,7 +23,7 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
       <p className="text-xs text-text-muted">
         Fokus pada tanda + di tengah. Klik &quot;Kilat Terlihat!&quot; saat titik muncul di sudut, atau &quot;Tanda + Biru&quot; jika tanda + pusat berkedip biru.
       </p>
-      <div className="relative h-60 rounded-2xl bg-slate-900">
+      <div className="relative h-72 rounded-2xl bg-slate-900 sm:h-96">
         <span
           className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition ${
             vfFixFlash ? 'scale-125 text-cyan-300' : 'text-white'
@@ -33,7 +33,7 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
         </span>
         {vfCurrentItem?.kind === 'stimulus' && vfCurrentItem.quadrant ? (
           <span
-            className={`absolute h-4 w-4 rounded-full bg-amber-300 ${
+            className={`absolute h-6 w-6 rounded-full bg-amber-300 ${
               vfCurrentItem.dimStimulus ? 'opacity-55' : 'opacity-100'
             }`}
             style={{
@@ -65,7 +65,7 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
         <button
           type="button"
           onClick={() => startVisualField(vfEye)}
-          className="w-full rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700"
+          className="w-full rounded-xl bg-navy-800 px-4 py-4 text-base font-bold text-white hover:bg-navy-700"
         >
           {vfEye === 0
             ? 'Mulai Mata Kanan (20 Kali)'
@@ -76,14 +76,14 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
           <button
             type="button"
             onClick={() => tapVisualField(false)}
-            className="col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
+            className="col-span-2 rounded-xl bg-amber-400 px-4 py-4 text-base font-extrabold text-slate-950 hover:bg-amber-300"
           >
             Kilat Terlihat! ({vfTrialIdx + 1}/20)
           </button>
           <button
             type="button"
             onClick={() => tapVisualField(true)}
-            className="rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100"
+            className="rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-4 text-sm font-bold text-cyan-900 hover:bg-cyan-100"
           >
             Tanda + Biru
           </button>

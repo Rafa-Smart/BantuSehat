@@ -26,7 +26,7 @@ export function RecallTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; 
             {currentRecallSet.targets.map((w) => (
               <span
                 key={w}
-                className="rounded-xl bg-sky-100 px-4 py-2 text-base font-extrabold text-navy-800"
+                className="rounded-2xl bg-sky-100 px-6 py-4 text-3xl font-extrabold text-navy-800"
               >
                 {w}
               </span>

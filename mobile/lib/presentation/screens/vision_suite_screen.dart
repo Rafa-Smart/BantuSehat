@@ -663,7 +663,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
           const SizedBox(height: 12),
           Container(
-            height: 152,
+            height: 230,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -673,7 +673,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
             child: Text(
               _csTargetLetter,
               style: TextStyle(
-                fontSize: 78,
+                fontSize: 130,
                 fontWeight: FontWeight.w800,
                 color: Color.fromARGB(255, gray, gray, gray),
               ),
@@ -841,8 +841,8 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           const SizedBox(height: 8),
           Center(
             child: SizedBox(
-              width: 280,
-              height: 280,
+              width: 320,
+              height: 320,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -1145,7 +1145,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
 
     final redPanel = Expanded(
       child: Container(
-        height: 124,
+        height: 180,
         color: const Color(0xFFD32F2F),
         alignment: Alignment.center,
         child: const Text(
@@ -1160,7 +1160,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     );
     final greenPanel = Expanded(
       child: Container(
-        height: 124,
+        height: 180,
         color: const Color(0xFF2E7D32),
         alignment: Alignment.center,
         child: const Text(

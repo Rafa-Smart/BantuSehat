@@ -1308,7 +1308,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             GestureDetector(
               onTap: _tapPvt,
               child: Container(
-                height: 165,
+                height: 240,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _pvtReady ? AppColors.triageGreen : AppColors.navy800,
@@ -1693,7 +1693,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             const SizedBox(height: 12),
             if (_digitShowing)
               Container(
-                height: 108,
+                height: 160,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.navy800,
@@ -1702,7 +1702,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 child: Text(
                   currentDigit,
                   style: const TextStyle(
-                    fontSize: 48,
+                    fontSize: 64,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
@@ -1876,7 +1876,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               ),
               child: Text(
                 sdmtSymbols9[_sdmtCurrentSymIdx],
-                style: const TextStyle(fontSize: 48, color: AppColors.navy800),
+                style: const TextStyle(fontSize: 64, color: AppColors.navy800),
               ),
             ),
             const SizedBox(height: 10),

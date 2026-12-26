@@ -23,19 +23,19 @@ export function DuochromeActiveView({ session, saving }: { session: DuochromeSes
       <div className="grid grid-cols-2 overflow-hidden rounded-2xl">
         {duoSwapped ? (
           <>
-            <div className="flex h-32 items-center justify-center bg-green-700 text-3xl font-extrabold text-black">
+            <div className="flex h-52 items-center sm:h-64 justify-center bg-green-700 text-5xl font-extrabold text-black">
               ◎ E
             </div>
-            <div className="flex h-32 items-center justify-center bg-red-600 text-3xl font-extrabold text-black">
+            <div className="flex h-52 items-center sm:h-64 justify-center bg-red-600 text-5xl font-extrabold text-black">
               ◎ E
             </div>
           </>
         ) : (
           <>
-            <div className="flex h-32 items-center justify-center bg-red-600 text-3xl font-extrabold text-black">
+            <div className="flex h-52 items-center sm:h-64 justify-center bg-red-600 text-5xl font-extrabold text-black">
               ◎ E
             </div>
-            <div className="flex h-32 items-center justify-center bg-green-700 text-3xl font-extrabold text-black">
+            <div className="flex h-52 items-center sm:h-64 justify-center bg-green-700 text-5xl font-extrabold text-black">
               ◎ E
             </div>
           </>

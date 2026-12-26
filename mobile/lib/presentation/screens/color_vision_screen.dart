@@ -259,8 +259,8 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                           child: Semantics(
                             label: 'Gambar warna ${answered + 1}',
                             child: SizedBox(
-                              width: 244,
-                              height: 244,
+                              width: 300,
+                              height: 300,
                               child: CustomPaint(painter: _PlatePainter(plate)),
                             ),
                           ),

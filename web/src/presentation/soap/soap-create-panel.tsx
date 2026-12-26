@@ -15,25 +15,15 @@ export interface SoapTabBarProps {
 /** Tab Terbaru / Grup dan tombol buka-tutup form catatan baru. */
 export function SoapTabBar({ tab, groupCount, createOpen, onSelect, onToggleCreate }: SoapTabBarProps) {
   return (
-      <div role="tablist" aria-label="Isi halaman catatan" className="flex flex-wrap items-center gap-2">
-        {(['latest', 'groups'] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => onSelect(id)}
-            className={`min-h-11 rounded-xl px-5 text-sm font-bold transition ${tab === id ? 'bg-navy-900 text-white' : 'border border-sky-200 bg-white text-navy-800 hover:bg-sky-50'}`}
-          >
-            {id === 'latest' ? 'Terbaru' : `Grup (${groupCount})`}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-expanded={createOpen}
-          onClick={onToggleCreate}
-          className="ml-auto min-h-11 rounded-xl border border-teal-300 bg-teal-50 px-4 text-xs font-bold text-teal-800 hover:bg-teal-100"
-        >
+      <div className="soap-tabs">
+        <div role="tablist" aria-label="Isi halaman catatan" className="soap-tabs__rail">
+          {(['latest', 'groups'] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => onSelect(id)} className="soap-tabs__tab">
+              {id === 'latest' ? 'Terbaru' : `Grup (${groupCount})`}
+            </button>
+          ))}
+        </div>
+        <button type="button" aria-expanded={createOpen} onClick={onToggleCreate} className="soap-tabs__create">
           {createOpen ? 'Tutup form' : '＋ Catatan baru'}
         </button>
       </div>

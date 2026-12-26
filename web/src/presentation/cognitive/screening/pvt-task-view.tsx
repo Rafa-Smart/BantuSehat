@@ -34,7 +34,7 @@ export function PvtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; tas
           <button
             type="button"
             onClick={() => void task.tapPvt()}
-            className={`flex h-40 w-full items-center justify-center rounded-2xl text-lg font-extrabold text-white transition ${
+            className={`flex h-64 w-full sm:h-80 items-center justify-center rounded-2xl text-2xl font-extrabold text-white transition ${
               pvtReady ? 'bg-emerald-600' : 'bg-navy-800'
             }`}
           >

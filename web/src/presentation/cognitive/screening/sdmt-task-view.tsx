@@ -57,7 +57,7 @@ export function SdmtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; ta
               </span>
             </div>
           )}
-          <div className="rounded-2xl border-2 border-sky-200 bg-white py-5 text-center text-5xl text-navy-800">
+          <div className="rounded-2xl border-2 border-sky-200 bg-white py-8 text-center text-6xl text-navy-800">
             {SDMT_SYMBOLS_9[sdmtCurrentIdx]}
           </div>
           <div className="grid grid-cols-3 gap-2">

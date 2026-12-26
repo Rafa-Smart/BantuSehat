@@ -25,9 +25,8 @@ export function EarlyDetectionHub() {
         }
       />
 
-      {/* Satu baris yang dapat digeser di layar kecil (dulu pecah menjadi 3 baris). */}
       <div
-        className="-mx-[var(--workspace-gutter,1rem)] flex gap-2 overflow-x-auto px-[var(--workspace-gutter,1rem)] pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
         role="group"
         aria-label="Kategori deteksi dini"
       >
@@ -40,19 +39,22 @@ export function EarlyDetectionHub() {
               type="button"
               onClick={() => setDomain(id)}
               aria-pressed={isSelected}
-              className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${
+              className={`flex min-h-[4.5rem] flex-col items-start justify-center rounded-2xl border-2 px-4 py-3 text-left transition ${
                 isSelected
-                  ? `${meta.accent} shadow-sm`
-                  : 'border-slate-200 bg-white text-navy-800 hover:border-sky-300 hover:bg-sky-50'
+                  ? `${meta.accent} shadow-md`
+                  : 'border-slate-200 bg-white text-navy-900 hover:border-sky-300 hover:bg-sky-50'
               }`}
             >
-              {meta.label}
+              <span className="text-[15px] font-bold leading-tight">{meta.label.replace(/\s*\(.*\)$/, '')}</span>
+              <span className={`mt-1 text-xs font-medium ${isSelected ? 'text-white/85' : 'text-text-muted'}`}>
+                {meta.modules.length} tes dan catatan
+              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
         {active.modules.map((module) => (
           <EarlyDetectionModuleCard key={module.href} module={module} pill={active.pill} />
         ))}

@@ -14,6 +14,7 @@ import { SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
 import { SoapGroupRecordDetail } from './soap-group-record-detail';
 import { SoapCreatePanel, SoapTabBar, type SoapTab } from './soap-create-panel';
 import './soap-screen.css';
+import './soap-readable.css';
 
 export interface SoapScreenProps {
   repository?: ISoapRepository;

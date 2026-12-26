@@ -840,7 +840,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   children: [
                     Expanded(
                       child: SizedBox(
-                        height: 132,
+                        height: 200,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: _expectedPad == 0
@@ -864,7 +864,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: SizedBox(
-                        height: 132,
+                        height: 200,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: _expectedPad == 1

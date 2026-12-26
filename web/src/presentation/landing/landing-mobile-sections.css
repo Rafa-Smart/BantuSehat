@@ -1,0 +1,97 @@
+/* Rapikan section landing di HP/tablet. Desktop (>900px) tidak berubah. */
+.bantusehat-landing .final-copy {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 900px) {
+  /* Tile "Jelajah": teks tidak tertimpa ilustrasi. */
+  .bantusehat-landing .tl p {
+    max-width: 100%;
+  }
+  .bantusehat-landing .tl:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .bantusehat-landing .tl:active {
+    transform: scale(0.98);
+  }
+  .bantusehat-landing .docs .list {
+    text-align: left;
+  }
+}
+
+@media (max-width: 520px) {
+  .bantusehat-landing .fx {
+    grid-auto-rows: 168px;
+    gap: 12px;
+  }
+  .bantusehat-landing .tl {
+    padding: 18px;
+  }
+  .bantusehat-landing .tl.L {
+    padding: 26px;
+  }
+  .bantusehat-landing .tl h3 {
+    font-size: 1.05rem;
+  }
+  .bantusehat-landing .tl.L h3 {
+    font-size: 1.5rem;
+  }
+  .bantusehat-landing .tl p {
+    font-size: 0.8rem;
+    max-width: 62%;
+  }
+  .bantusehat-landing .tl.L p {
+    max-width: 52%;
+  }
+  .bantusehat-landing .tl .ti {
+    width: 38%;
+  }
+  .bantusehat-landing .tl.L .ti {
+    width: 44%;
+  }
+  .bantusehat-landing .tl .pl2 {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bantusehat-landing .bw {
+    margin-bottom: 44px;
+  }
+}
+
+/* Layar sangat sempit (320px): judul hero tidak menempel ke tepi. */
+@media (max-width: 360px) {
+  .bantusehat-landing .hero h1 {
+    font-size: 2.3rem;
+  }
+  .bantusehat-landing .hi {
+    padding: 9px 14px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Penutup & footer: link besar cukup untuk disentuh. */
+@media (max-width: 700px) {
+  .bantusehat-landing .final-copy {
+    padding-bottom: 56px;
+  }
+  .bantusehat-landing footer .wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .bantusehat-landing .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  .bantusehat-landing .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+}

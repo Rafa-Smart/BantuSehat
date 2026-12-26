@@ -30,13 +30,13 @@ export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, r
         </div>
       </div>
 
-      <div className="rounded-2xl border border-sky-200/80 bg-slate-50/80 px-4 py-6 text-center">
-        <p className="text-sm font-semibold text-navy-800">1. Tekan tombol, lalu dengarkan baik-baik</p>
+      <div className="rounded-2xl border border-sky-200/80 bg-slate-50/80 px-4 py-10 text-center sm:py-14">
+        <p className="text-lg font-semibold text-navy-800">1. Tekan tombol, lalu dengarkan baik-baik</p>
         <button
           type="button"
           disabled={playingTone}
           onClick={playCurrentHwPrompt}
-          className="mt-3 min-h-12 w-full max-w-xs rounded-xl bg-sky-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-sky-700 disabled:opacity-60"
+          className="mt-4 min-h-16 w-full max-w-sm rounded-2xl bg-sky-600 px-6 py-4 text-lg font-bold text-white shadow-xs transition hover:bg-sky-700 disabled:opacity-60"
         >
           {playingTone ? 'Sedang memutar…' : 'Putar Nada'}
         </button>
@@ -44,12 +44,12 @@ export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, r
       </div>
 
       <div className="space-y-3">
-        <p className="text-center text-sm font-semibold text-navy-800">2. Apakah Anda mendengar bunyi?</p>
+        <p className="text-center text-lg font-semibold text-navy-800">2. Apakah Anda mendengar bunyi?</p>
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => void recordHwResponse(false)} className="min-h-12 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-navy-800 transition hover:bg-slate-50">
+          <button type="button" onClick={() => void recordHwResponse(false)} className="min-h-16 rounded-2xl border-2 border-slate-300 bg-white py-4 text-lg font-bold text-navy-800 transition hover:bg-slate-50">
             Tidak Terdengar
           </button>
-          <button type="button" onClick={() => void recordHwResponse(true)} className="min-h-12 rounded-xl bg-navy-800 py-3 text-sm font-bold text-white transition hover:bg-navy-700">
+          <button type="button" onClick={() => void recordHwResponse(true)} className="min-h-16 rounded-2xl bg-navy-800 py-4 text-lg font-bold text-white transition hover:bg-navy-700">
             Terdengar
           </button>
         </div>

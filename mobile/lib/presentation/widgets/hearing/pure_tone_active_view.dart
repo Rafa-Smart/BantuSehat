@@ -68,7 +68,7 @@ class PureToneActiveView extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
             decoration: BoxDecoration(
               color: AppColors.surfaceOff,
               borderRadius: BorderRadius.circular(18),
@@ -79,12 +79,20 @@ class PureToneActiveView extends StatelessWidget {
                 Text(
                   '1. Tekan tombol, lalu dengarkan baik-baik',
                   style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(60),
+                    textStyle: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   onPressed: playingTone ? null : onPlay,
                   icon: Icon(
                     playingTone
@@ -115,6 +123,13 @@ class PureToneActiveView extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(60),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   onPressed: () => onAnswer(false),
                   icon: const Icon(Icons.volume_off_rounded, size: 18),
                   label: const Text('Tidak Terdengar'),
@@ -123,6 +138,13 @@ class PureToneActiveView extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(60),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   onPressed: () => onAnswer(true),
                   icon: const Icon(Icons.hearing_rounded, size: 18),
                   label: const Text('Terdengar'),

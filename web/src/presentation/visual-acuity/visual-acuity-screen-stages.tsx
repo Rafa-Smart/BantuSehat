@@ -67,13 +67,13 @@ function AcuityQuestion({ optotype }: { optotype: 'tumbling_e' | 'landolt_c' }) 
 function AcuityDpad({ onSelect, allowUnsure }: { onSelect: (dir: AcuityDirection | null) => void; allowUnsure: boolean }) {
   return (
     <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
-      <button type="button" onClick={() => onSelect('up')} className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50">↑ Atas</button>
+      <button type="button" onClick={() => onSelect('up')} className="h-16 w-32 rounded-2xl border-2 border-sky-300 bg-white text-lg font-bold text-navy-800 hover:bg-sky-50">↑ Atas</button>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => onSelect('left')} className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50">← Kiri</button>
-        {allowUnsure ? <button type="button" onClick={() => onSelect(null)} className="h-12 w-20 rounded-xl bg-sky-100 text-xs font-bold text-navy-800 hover:bg-sky-200">Buram</button> : <div className="w-20" />}
-        <button type="button" onClick={() => onSelect('right')} className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50">Kanan →</button>
+        <button type="button" onClick={() => onSelect('left')} className="h-16 w-32 rounded-2xl border-2 border-sky-300 bg-white text-lg font-bold text-navy-800 hover:bg-sky-50">← Kiri</button>
+        {allowUnsure ? <button type="button" onClick={() => onSelect(null)} className="h-16 w-28 rounded-2xl bg-sky-100 text-base font-bold text-navy-800 hover:bg-sky-200">Buram</button> : <div className="w-28" />}
+        <button type="button" onClick={() => onSelect('right')} className="h-16 w-32 rounded-2xl border-2 border-sky-300 bg-white text-lg font-bold text-navy-800 hover:bg-sky-50">Kanan →</button>
       </div>
-      <button type="button" onClick={() => onSelect('down')} className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50">↓ Bawah</button>
+      <button type="button" onClick={() => onSelect('down')} className="h-16 w-32 rounded-2xl border-2 border-sky-300 bg-white text-lg font-bold text-navy-800 hover:bg-sky-50">↓ Bawah</button>
     </div>
   );
 }

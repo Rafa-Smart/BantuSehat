@@ -18,7 +18,7 @@ export function AstigmatismActiveStage({ eye, currentUniform, currentAxes, curre
         {eye === 0 ? 'Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)' : 'Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)'}
       </h2>
       <p className="text-xs text-text-muted">Lihat titik tengah. Klik garis yang tampak lebih gelap, atau pilih angka jam.</p>
-      <svg viewBox="0 0 240 240" className="mx-auto h-64 w-64 rounded-full border border-sky-200 bg-white" role="img" aria-label="Astigmatic Clock Dial">
+      <svg viewBox="0 0 240 240" className="mx-auto h-80 w-80 sm:h-[26rem] sm:w-[26rem] rounded-full border border-sky-200 bg-white" role="img" aria-label="Astigmatic Clock Dial">
         {Array.from({ length: 12 }, (_, idx) => {
           const h = idx + 1;
           const angle = ((h * 30 - 90) * Math.PI) / 180;

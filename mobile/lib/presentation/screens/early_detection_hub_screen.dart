@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/catalog/catalog_group.dart';
@@ -75,15 +76,7 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    _filter(label: 'Semua'),
-                    for (final domain in EarlyDetectionDomain.values)
-                      _filter(label: domain.label, domain: domain),
-                  ],
-                ),
+                _domainTiles(),
                 for (final domain in domains) ...[
                   const SizedBox(height: 20),
                   CatalogGroup(
@@ -106,10 +99,75 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
     );
   }
 
-  Widget _filter({required String label, EarlyDetectionDomain? domain}) =>
-      ChoiceChip(
-        label: Text(label),
-        selected: _selectedDomain == domain,
-        onSelected: (_) => setState(() => _selectedDomain = domain),
-      );
+  Widget _domainTiles() {
+    final tiles = <Widget>[
+      _tile(label: 'Semua', count: null),
+      for (final domain in EarlyDetectionDomain.values)
+        _tile(
+          label: domain.label,
+          count: earlyDetectionModules(domain).length,
+          domain: domain,
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = (box.maxWidth - 10) / 2;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final tile in tiles) SizedBox(width: width, child: tile),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _tile({
+    required String label,
+    required int? count,
+    EarlyDetectionDomain? domain,
+  }) {
+    final selected = _selectedDomain == domain;
+    return Material(
+      color: selected ? AppColors.navy900 : AppColors.surfacePure,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: selected ? AppColors.navy900 : AppColors.surfaceLine,
+          width: 1.5,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _selectedDomain = domain),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? Colors.white : AppColors.textMain,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                count == null ? 'Tampilkan semua' : '$count tes dan catatan',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selected ? Colors.white70 : AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

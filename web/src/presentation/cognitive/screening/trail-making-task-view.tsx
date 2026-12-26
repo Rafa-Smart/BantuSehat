@@ -48,13 +48,13 @@ export function TrailMakingTaskView({
               onSkip={() => task.startTmt(partB, false)}
             />
           ) : null}
-          <div className="flex items-center justify-between text-xs font-bold text-navy-800">
+          <div className="flex items-center justify-between text-base font-bold text-navy-800">
             <span className="text-sky-700">Target berikutnya: {tmtTargetSeq[tmtNextIdx]}</span>
             <span>
               {tmtNextIdx}/{tmtTargetSeq.length} · Salah: {tmtErrors}
             </span>
           </div>
-          <div className="relative h-80 w-full overflow-hidden rounded-2xl border border-sky-200 bg-slate-50/90">
+          <div className="relative h-[26rem] w-full overflow-hidden rounded-2xl border border-sky-200 bg-slate-50/90 sm:h-[34rem]">
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
               {tmtNodes.slice(0, tmtNextIdx).map((node, i) => {
                 if (i === 0) return null;
@@ -84,7 +84,7 @@ export function TrailMakingTaskView({
                     top: `${node.ny * 100}%`,
                     transform: 'translate(-50%, -50%)',
                   }}
-                  className={`absolute flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-extrabold shadow-xs transition ${
+                  className={`absolute flex h-14 w-14 items-center justify-center rounded-full border-2 text-base font-extrabold shadow-xs transition ${
                     done
                       ? 'border-emerald-600 bg-emerald-600 text-white'
                       : 'border-navy-800 bg-white text-navy-800 hover:bg-sky-50'

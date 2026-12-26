@@ -1,0 +1,68 @@
+/* Teks dan kartu halaman SOAP dibuat lebih besar dan lega agar mudah dibaca. */
+.soap-page .text-\[10px\] { font-size: 12.5px; }
+.soap-page .text-\[11px\] { font-size: 13.5px; }
+.soap-page .text-xs { font-size: 14.5px; line-height: 1.55; }
+.soap-page .text-sm { font-size: 16px; line-height: 1.6; }
+.soap-page .text-base { font-size: 18px; }
+.soap-page .text-lg { font-size: 21px; }
+
+.soap-record { gap: 22px; }
+.soap-record > .grid { gap: 20px; }
+.soap-record > .grid > article,
+.soap-record > .grid > div > article,
+.soap-record > .grid > div > section { padding: 24px; }
+.soap-record > .grid > article h2 { font-size: 19px; letter-spacing: -.01em; }
+.soap-record > .grid > article > div:first-child > div:first-child { width: 48px; height: 48px; font-size: 18px; }
+.soap-record .soap-record-lead { font-size: 16px; line-height: 1.7; }
+.soap-record ul li, .soap-record ol li { line-height: 1.65; }
+.soap-record button { min-height: 44px; }
+
+/* Tab: kontrol bergeser, satu blok yang jelas mana yang aktif. */
+.soap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.soap-tabs__rail {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #d9e8eb;
+  border-radius: 18px;
+  background: #eef6f7;
+}
+.soap-tabs__tab {
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 14px;
+  color: #3c6674;
+  font-size: 16px;
+  font-weight: 800;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.soap-tabs__tab:hover { color: #0d4f5c; }
+.soap-tabs__tab[aria-selected='true'] {
+  background: #fff;
+  color: #0b4a58;
+  box-shadow: 0 2px 10px rgb(20 68 82 / 14%);
+}
+.soap-tabs__create {
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: #0d6873;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  transition: background .2s;
+}
+.soap-tabs__create:hover { background: #0b5360; }
+
+@media (max-width: 640px) {
+  .soap-tabs__rail { width: 100%; }
+  .soap-tabs__tab { flex: 1; padding: 0 12px; }
+  .soap-tabs__create { width: 100%; margin-left: 0; }
+  .soap-record > .grid > article { padding: 18px; }
+}

@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
-from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.entities.soap_record import (
     AssessmentData,
     ObjectiveData,
@@ -17,6 +15,7 @@ from app.domain.entities.soap_record import (
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.domain.services.soap_integrity import calculate_soap_integrity_hash
+from app.domain.services.soap_reassessment import build_reassessment
 
 MAX_TEXT = 4000
 MAX_ITEMS = 60
@@ -155,19 +154,10 @@ class EditSoapRecordUseCase:
         return await self._persist(record, changes, touched)
 
     async def regenerate_assessment(self, user_id: str, record_id: str) -> SoapMedicalRecord:
+        """Susun ulang A dari isi terbaru. Langsung (tanpa AI), sehingga cepat dan selalu mengikuti editan."""
         record = await self._owned(user_id, record_id)
-        text = _compose_for_regeneration(record)
-        if not text.strip():
+        if not _compose_for_regeneration(record).strip():
             raise ValueError("Isi catatan masih kosong; isi keluhan atau hasil pemeriksaan dulu.")
-        now = datetime.now(timezone.utc).isoformat()
-        item = EvidenceItem(
-            source_type="manual_note",
-            source_id=f"edit-{record.id}",
-            captured_at=now,
-            title="Isi catatan terbaru",
-            facts={"note": text},
-            quality="complete",
-        )
-        narrative = self.narrator.execute(EvidenceBundle(profile={}, items=[item]))
-        assessment = AssessmentData(**{**record.assessment.__dict__, "clinical_summary": narrative.assessment_narrative})
-        return await self._persist(record, {"assessment": assessment, "ai_status": narrative.ai_status}, ["assessment"])
+        summary = build_reassessment(record.subjective, record.objective)
+        assessment = AssessmentData(**{**record.assessment.__dict__, "clinical_summary": summary})
+        return await self._persist(record, {"assessment": assessment, "ai_status": "fallback"}, ["assessment"])

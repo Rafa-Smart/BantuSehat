@@ -49,7 +49,7 @@ export function ColorVisionScreen() {
             <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${Math.round(((answers.length + 1) / plates.length) * 100)}%` }} />
           </div>
           <div className="mx-auto inline-block rounded-2xl bg-slate-800 p-4">
-            <svg viewBox="-1 -1 2 2" className="aspect-square h-auto w-[min(15rem,65vw)]" role="img" aria-label={`Gambar warna ${answers.length + 1}`}>
+            <svg viewBox="-1 -1 2 2" className="aspect-square h-auto w-[min(26rem,82vw)]" role="img" aria-label={`Gambar warna ${answers.length + 1}`}>
               {activePlate.dots.map((d, idx) => <circle key={idx} cx={d.x} cy={d.y} r={d.r} fill={rgbToHex(d.rgb)} />)}
             </svg>
           </div>

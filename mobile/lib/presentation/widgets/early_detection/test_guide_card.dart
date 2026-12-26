@@ -25,30 +25,47 @@ class TestGuideCard extends StatelessWidget {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              const TextSpan(
-                text: 'Untuk apa: ',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-              TextSpan(text: guide.purpose),
-            ],
+        _panel(
+          AppColors.sky100,
+          Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(
+                  text: 'Untuk apa: ',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                TextSpan(text: guide.purpose),
+              ],
+            ),
+            style: AppTypography.bodyMedium.copyWith(height: 1.5),
           ),
-          style: AppTypography.bodyMedium,
         ),
-        _list('Yang perlu disiapkan', guide.prepare, numbered: false),
-        _list('Langkah-langkahnya', guide.steps, numbered: true),
+        _panel(
+          const Color(0xFFE9F7EF),
+          _section('Yang perlu disiapkan', [
+            for (final item in guide.prepare) _checkRow(item),
+          ]),
+        ),
+        _section('Langkah-langkahnya', [
+          for (var i = 0; i < guide.steps.length; i++)
+            _stepRow(i + 1, guide.steps[i]),
+        ], top: 16),
         if (guide.controls.isNotEmpty)
-          _list('Arti tombol dan istilah', guide.controls, numbered: false),
+          _panel(
+            const Color(0xFFFFF4DD),
+            _section('Arti tombol dan istilah', [
+              for (final item in guide.controls) _noteRow(item),
+            ]),
+            top: 16,
+          ),
       ],
     );
 
     if (compact) {
       return Container(
         decoration: BoxDecoration(
-          color: AppColors.sky100,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.surfacePure,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.sky200),
         ),
         child: Theme(
@@ -61,7 +78,8 @@ class TestGuideCard extends StatelessWidget {
             title: Text(
               'Bingung caranya? Lihat panduan ${guide.title}',
               style: AppTypography.bodyMedium.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
               ),
             ),
             children: [body],
@@ -85,7 +103,10 @@ class TestGuideCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(guide.title, style: AppTypography.titleLarge),
+          Text(
+            guide.title,
+            style: AppTypography.titleLarge.copyWith(fontSize: 22),
+          ),
           const SizedBox(height: 4),
           Text(
             guide.summary,
@@ -100,42 +121,103 @@ class TestGuideCard extends StatelessWidget {
     );
   }
 
-  Widget _list(String title, List<String> items, {required bool numbered}) =>
-      Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-                color: AppColors.sky600,
-              ),
-            ),
-            const SizedBox(height: 6),
-            for (var i = 0; i < items.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 22,
-                      child: Text(
-                        numbered ? '${i + 1}.' : '•',
-                        style: AppTypography.bodySmall,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(items[i], style: AppTypography.bodySmall),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+  Widget _panel(Color color, Widget child, {double top = 0}) => Padding(
+    padding: EdgeInsets.only(top: top),
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
+    ),
+  );
+
+  Widget _section(String title, List<Widget> rows, {double top = 0}) => Padding(
+    padding: EdgeInsets.only(top: top),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title.toUpperCase(),
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+            color: AppColors.navy900,
+          ),
         ),
-      );
+        const SizedBox(height: 10),
+        ...rows,
+      ],
+    ),
+  );
+
+  Widget _checkRow(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.check_circle_rounded,
+          size: 20,
+          color: AppColors.emerald600,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.bodyMedium.copyWith(height: 1.45),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _stepRow(int number, String text) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.surfacePure,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.sky200),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 15,
+          backgroundColor: AppColors.navy900,
+          child: Text(
+            '$number.',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              text,
+              style: AppTypography.bodyMedium.copyWith(height: 1.45),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _noteRow(String text) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.only(left: 10),
+    decoration: const BoxDecoration(
+      border: Border(left: BorderSide(color: Color(0xFFF2B84B), width: 4)),
+    ),
+    child: Text(text, style: AppTypography.bodyMedium.copyWith(height: 1.45)),
+  );
 }

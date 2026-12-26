@@ -278,113 +278,120 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         final shouldGuardExit =
             record != null && widget.appState.exportedHtml == null;
 
-        return PopScope<Object?>(
-          canPop: !shouldGuardExit,
-          onPopInvokedWithResult: (didPop, _) async {
-            if (didPop || !shouldGuardExit) return;
-            final leave = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: const Text('Ringkasan SOAP Belum Diekspor'),
-                content: const Text(
-                  'Anda memiliki ringkasan SOAP yang belum diekspor sebagai dokumen RME/HTML. Tetap keluar atau ekspor terlebih dahulu?',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Batal'),
+        // Seluruh isi SOAP diperbesar sedikit agar mudah dibaca.
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(media.textScaler.scale(1) * 1.15),
+          ),
+          child: PopScope<Object?>(
+            canPop: !shouldGuardExit,
+            onPopInvokedWithResult: (didPop, _) async {
+              if (didPop || !shouldGuardExit) return;
+              final leave = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Ringkasan SOAP Belum Diekspor'),
+                  content: const Text(
+                    'Anda memiliki ringkasan SOAP yang belum diekspor sebagai dokumen RME/HTML. Tetap keluar atau ekspor terlebih dahulu?',
                   ),
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Tetap Keluar'),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      Navigator.pop(ctx, false);
-                      unawaited(_handleExport());
-                    },
-                    child: const Text('Ekspor RME'),
-                  ),
-                ],
-              ),
-            );
-            if (leave == true && context.mounted) {
-              Navigator.of(context).pop();
-            }
-          },
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            body: SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  compactWidth ? 16 : 20,
-                  10,
-                  compactWidth ? 16 : 20,
-                  28,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(),
-                    const SizedBox(height: 12),
-                    _buildTabSwitcher(),
-                    const SizedBox(height: 12),
-                    if (_tab == 1) ...[
-                      _buildGroupsTab(),
-                    ] else if (isLoading) ...[
-                      _buildLoadingState(),
-                    ] else if (err != null) ...[
-                      _buildErrorCard(
-                        message: err,
-                        onRetry: () {
-                          widget.appState.loadSoapPreview();
-                        },
-                      ),
-                    ] else if (record != null) ...[
-                      if (_fromGroup) _buildFromGroupBanner(),
-                      _buildRecordNotice(record),
-                      const SizedBox(height: 12),
-                      _buildPatientCard(record.patient),
-                      const SizedBox(height: 16),
-                      _buildSubjectiveSection(record),
-                      const SizedBox(height: 12),
-                      _buildObjectiveSection(record),
-                      const SizedBox(height: 12),
-                      _buildAssessmentSection(record),
-                      const SizedBox(height: 12),
-                      _buildPlanSection(record),
-                      const SizedBox(height: 12),
-                      SoapNarrativeTimeline(record: record),
-                      const SizedBox(height: 12),
-                      _buildIntegrityHashCard(record),
-                      const SizedBox(height: 12),
-                      SoapQuickActions(
-                        key: ValueKey('actions-${record.recordId}'),
-                        record: record,
-                      ),
-                      const SizedBox(height: 20),
-                      SoapShareCard(
-                        key: ValueKey(record.recordId),
-                        recordId: record.recordId,
-                        history: widget.appState.soapHistoryItems,
-                        auth: widget.appState.authRepository!,
-                      ),
-                      const SizedBox(height: 12),
-                      _buildExportAction(),
-                      const SizedBox(height: 12),
-                      SoapCreateCard(appState: widget.appState),
-                      const SizedBox(height: 12),
-                      _buildGroupsEntryCard(),
-                    ] else ...[
-                      SoapCreateCard(appState: widget.appState),
-                      const SizedBox(height: 12),
-                      _buildGroupsEntryCard(),
-                      const SizedBox(height: 12),
-                      _buildEmptyState(),
-                    ],
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Batal'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Tetap Keluar'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        Navigator.pop(ctx, false);
+                        unawaited(_handleExport());
+                      },
+                      child: const Text('Ekspor RME'),
+                    ),
                   ],
+                ),
+              );
+              if (leave == true && context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: SafeArea(
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    compactWidth ? 16 : 20,
+                    10,
+                    compactWidth ? 16 : 20,
+                    28,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(),
+                      const SizedBox(height: 12),
+                      _buildTabSwitcher(),
+                      const SizedBox(height: 12),
+                      if (_tab == 1) ...[
+                        _buildGroupsTab(),
+                      ] else if (isLoading) ...[
+                        _buildLoadingState(),
+                      ] else if (err != null) ...[
+                        _buildErrorCard(
+                          message: err,
+                          onRetry: () {
+                            widget.appState.loadSoapPreview();
+                          },
+                        ),
+                      ] else if (record != null) ...[
+                        if (_fromGroup) _buildFromGroupBanner(),
+                        _buildRecordNotice(record),
+                        const SizedBox(height: 12),
+                        _buildPatientCard(record.patient),
+                        const SizedBox(height: 16),
+                        _buildSubjectiveSection(record),
+                        const SizedBox(height: 12),
+                        _buildObjectiveSection(record),
+                        const SizedBox(height: 12),
+                        _buildAssessmentSection(record),
+                        const SizedBox(height: 12),
+                        _buildPlanSection(record),
+                        const SizedBox(height: 12),
+                        SoapNarrativeTimeline(record: record),
+                        const SizedBox(height: 12),
+                        _buildIntegrityHashCard(record),
+                        const SizedBox(height: 12),
+                        SoapQuickActions(
+                          key: ValueKey('actions-${record.recordId}'),
+                          record: record,
+                        ),
+                        const SizedBox(height: 20),
+                        SoapShareCard(
+                          key: ValueKey(record.recordId),
+                          recordId: record.recordId,
+                          history: widget.appState.soapHistoryItems,
+                          auth: widget.appState.authRepository!,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildExportAction(),
+                        const SizedBox(height: 12),
+                        SoapCreateCard(appState: widget.appState),
+                        const SizedBox(height: 12),
+                        _buildGroupsEntryCard(),
+                      ] else ...[
+                        SoapCreateCard(appState: widget.appState),
+                        const SizedBox(height: 12),
+                        _buildGroupsEntryCard(),
+                        const SizedBox(height: 12),
+                        _buildEmptyState(),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -401,6 +408,10 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         ButtonSegment(value: 0, label: Text('Terbaru')),
         ButtonSegment(value: 1, label: Text('Grup')),
       ],
+      style: SegmentedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+      ),
       selected: {_tab},
       onSelectionChanged: (v) => setState(() => _tab = v.first),
     );

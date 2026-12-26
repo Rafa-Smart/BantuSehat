@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import '../../../domain/services/soap_timeline.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/widgets/loading/app_skeleton.dart';
 import 'soap_create_flow.dart';
-import 'soap_narrative_section.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
@@ -259,7 +257,7 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
   }
 }
 
-/// Ringkasan terpadu + linimasa entri dengan lencana AI/cadangan (web).
+/// Ringkasan terpadu dengan lencana AI/cadangan (web).
 class SoapNarrativeTimeline extends StatelessWidget {
   const SoapNarrativeTimeline({super.key, required this.record});
 
@@ -283,8 +281,7 @@ class SoapNarrativeTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final summary = record.unifiedSummary;
-    final entries = record.entries;
-    if (summary.isEmpty && entries.isEmpty) return const SizedBox.shrink();
+    if (summary.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -320,123 +317,6 @@ class SoapNarrativeTimeline extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(summary, style: AppTypography.bodyMedium),
               ],
-            ),
-          ),
-        if (entries.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Perkembangan catatan (${entries.length})',
-            style: AppTypography.bodyMedium.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          for (final (i, entry) in entries.indexed)
-            Card(
-              margin: const EdgeInsets.only(top: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        Text(
-                          'Catatan ke-${i + 1} • ${formatSoapDateIndonesian(entry.createdAt)}',
-                          style: AppTypography.caption.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        _badge(
-                          entry.isFallback
-                              ? 'Ringkasan sederhana'
-                              : 'Disusun AI',
-                          fallback: entry.isFallback,
-                        ),
-                        if (entry.sourceTypes.isNotEmpty)
-                          Text(
-                            'Dari: ${soapEntrySourceNames(entry.sourceTypes)}',
-                            style: AppTypography.caption,
-                          ),
-                      ],
-                    ),
-                    if (entry.plainSummary.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'Rangkuman',
-                        style: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(entry.plainSummary),
-                    ],
-                    const SizedBox(height: 6),
-                    SoapNarrativeSection(title: 'Keluhan Anda (S)', text: entry.subjectiveNarrative),
-                    SoapNarrativeSection(title: 'Hasil pemeriksaan (O)', text: entry.objectiveNarrative),
-                    SoapNarrativeSection(title: 'Kesimpulan (A)', text: entry.assessmentNarrative),
-                    SoapNarrativeSection(title: 'Rencana (P)', text: entry.planNarrative),
-                    if (entry.basis.isNotEmpty)
-                      _SoapEntryBasisTile(entry.basis),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Penjelasan per sumber: mengapa catatan berisi demikian.
-class _SoapEntryBasisTile extends StatelessWidget {
-  const _SoapEntryBasisTile(this.basis);
-
-  final List<SoapEntryBasisEntity> basis;
-
-  Widget _lines(String heading, List<String> items) {
-    if (items.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          heading,
-          style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
-        ),
-        for (final item in items) Text('• $item'),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      title: Text(
-        'Dari mana isi catatan ini (${basis.length} sumber)',
-        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
-      ),
-      children: [
-        for (final b in basis)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    b.title.isEmpty ? b.label : '${b.label} • ${b.title}',
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (b.reason.isNotEmpty) Text(b.reason),
-                  _lines('Yang diambil', b.taken),
-                  _lines('Memengaruhi', b.affects),
-                  _lines('Batasan', b.limits),
-                ],
-              ),
             ),
           ),
       ],

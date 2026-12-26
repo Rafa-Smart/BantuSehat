@@ -1,0 +1,18 @@
+/* Header dan footer landing dipakai juga di halaman publik lain: wadahnya tidak boleh membawa latar,
+   overflow, atau tinggi halaman landing, supaya isi halaman di antaranya tidak berubah. */
+.bantusehat-landing.landing-chrome {
+  background: transparent;
+  overflow: visible;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.bantusehat-landing.landing-chrome--top {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+.bantusehat-landing.landing-chrome--footer {
+  margin-top: auto;
+  background: #e4f1fa;
+}

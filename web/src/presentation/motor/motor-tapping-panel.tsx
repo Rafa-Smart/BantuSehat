@@ -72,7 +72,7 @@ export function MotorTappingPanel({
               <button
                 type="button"
                 onClick={() => recordTap(0)}
-                className={`h-32 rounded-2xl text-base font-extrabold text-white transition ${
+                className={`h-52 rounded-3xl text-2xl sm:h-64 font-extrabold text-white transition ${
                   expectedPad === 0 ? 'bg-sky-600 ring-4 ring-sky-200' : 'bg-navy-800'
                 }`}
               >
@@ -81,7 +81,7 @@ export function MotorTappingPanel({
               <button
                 type="button"
                 onClick={() => recordTap(1)}
-                className={`h-32 rounded-2xl text-base font-extrabold text-white transition ${
+                className={`h-52 rounded-3xl text-2xl sm:h-64 font-extrabold text-white transition ${
                   expectedPad === 1 ? 'bg-teal-600 ring-4 ring-teal-200' : 'bg-navy-800'
                 }`}
               >

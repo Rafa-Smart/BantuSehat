@@ -1,57 +1,107 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PublicFooter } from "./public-footer";
-import { PublicNavbar } from "./public-navbar";
-import { LandingFeatureList, LandingSteps, LandingDoctors, LandingTrust } from "./landing-blocks";
-
-const CTA_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800";
-const CTA_SECONDARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-navy-900/20 bg-white px-6 text-sm font-semibold text-navy-900 transition-colors hover:border-navy-900/50";
+import { LandingFooter, LandingHeader } from "./landing-chrome";
+import { LandingMotion } from "./landing-motion";
+import { LandingHeroArt } from "./landing-hero-art";
+import { LandingDay, LandingExplorer, LandingDoctors, LandingVision } from "./landing-sections";
+import { landingFeatures, landingImages, imageSizes } from "./landing-features";
+import "./landing-mobile-sections.css";
 
 function LandingHero() {
   return (
-    <section aria-labelledby="landing-title" className="mx-auto grid max-w-[1160px] items-center gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-20">
-      <div>
-        <h1 id="landing-title" className="text-balance text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-navy-900 sm:text-5xl lg:text-[3.4rem]">
-          Catat kesehatan keluarga, tanya AI, dan temui dokter dari satu aplikasi.
+    <section className="hero" aria-labelledby="landing-title">
+      <div className="hero-bg" aria-hidden="true">
+        <i className="orb o1"></i>
+        <i className="orb o2"></i>
+        <canvas className="dots"></canvas>
+      </div>
+      <div className="top">
+        <h1 id="landing-title">
+          Sehat itu dimulai dari <em>rumah kita.</em>
         </h1>
-        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-text-body sm:text-lg">
-          Ceritakan keluhan di Chat AI, atur pengingat obat, lakukan tes awal di ponsel, lalu jadwalkan konsultasi video
-          dengan dokter. Hasilnya saran awal, bukan diagnosis.
+        <p className="lead">
+          Ceritakan keluhan Anda di Chat AI, atur pengingat obat, dan
+          jadwalkan konsultasi video dengan dokter.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/app" className={CTA_PRIMARY}>Buka aplikasi</Link>
-          <Link href="/unduh" className={CTA_SECONDARY}>Unduh untuk Android</Link>
+        <div className="cta">
+          <Link className="btn dark" href="/app">
+            Buka aplikasi <span aria-hidden="true">&rarr;</span>
+          </Link>
+          <Link className="btn ghost" href="/unduh">
+            Unduh aplikasi Android
+          </Link>
+          <Link className="btn ghost" href="#jelajah">
+            Jelajahi fitur
+          </Link>
+        </div>
+          <LandingHeroArt />
+      </div>
+      <figure className="crew">
+        <div className="hi">Kenali karakter BantuSehat</div>
+        <Image
+          src="/landing/doctor-crew.webp"
+          fetchPriority="high"
+          sizes="(max-width: 1064px) 94vw, 1000px"
+          alt="Empat karakter dokter ilustrasi BantuSehat berdiri bersama"
+          decoding="async"
+          width={1300}
+          height={699}
+        />
+      </figure>
+    </section>
+  );
+}
+
+function LandingFeatures() {
+  return (
+    <section className="panel pt" id="fitur" aria-label="Peta fitur kesehatan BantuSehat">
+      <div className="pin" id="pin">
+        <div className="stick" id="stick">
+          {[1, 2, 3, 4].map((number) => <div className="bgl" id={`b${number}`} key={number} />)}
+          <div className="stars" id="stars" aria-hidden="true" />
+          <div className="cel" id="cel" aria-hidden="true"><i className="moon" id="moon" /><i className="sun" id="sun" /></div>
+          <svg className="hl h1" id="h1" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110C200 30 420 40 620 110S1020 190 1200 80V200H0Z" /></svg>
+          <svg className="hl h2" id="h2" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130C240 60 380 150 620 120S980 40 1200 120V200H0Z" /></svg>
+          <div className="hud"><span className="eb2">Peta fitur kesehatan</span><div className="clk" id="clk">01.00</div></div>
+          <div className="trk" id="trk">
+            <svg className="rt" id="rt" aria-hidden="true"><path id="p0" /></svg>
+            <svg className="rt lit" id="rt2" aria-hidden="true"><path id="g0" /><path id="p1" /></svg>
+            <div id="cards" />
+            {/* src diganti imperatif oleh landing-story.js per momen; next/image tidak mendukung pengelolaan src dari luar React. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="trv" id="trv" alt="" />
+          </div>
+          <div className="bar" aria-hidden="true"><i id="bar" /></div>
         </div>
       </div>
-      <Image
-        src="/landing/doctor-crew.webp"
-        alt="Empat karakter dokter ilustrasi BantuSehat berdiri bersama"
-        width={1300}
-        height={699}
-        priority
-        sizes="(max-width: 1024px) 94vw, 540px"
-        className="h-auto w-full"
-      />
     </section>
   );
 }
 
 function LandingClosing() {
   return (
-    <section aria-labelledby="closing-title" className="px-5 pb-16 sm:px-8 lg:pb-24">
-      <div className="mx-auto flex max-w-[1160px] flex-col items-start justify-between gap-6 rounded-[28px] bg-navy-900 px-7 py-10 sm:px-12 sm:py-12 md:flex-row md:items-center">
-        <div className="max-w-[46ch]">
-          <h2 id="closing-title" className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">Mulai dari satu catatan hari ini.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-sky-100/85 sm:text-base">
-            Buat akun untuk menyimpan catatan, pengingat, dan riwayat pemeriksaan keluarga Anda.
-          </p>
+    <section className="final">
+      <div className="wrap">
+        <div className="final-copy">
+          <h2>Mulai jaga keluarga hari ini.</h2>
+          <p>Buat akun untuk menyimpan catatan dan menggunakan fitur BantuSehat.</p>
+          <Link className="btn dark" href="/daftar">
+            Buat akun <span aria-hidden="true">&rarr;</span>
+          </Link>{" "}
+          <Link className="btn ghost" href="/unduh">
+            Unduh APK Android
+          </Link>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/daftar" className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-navy-900 transition-colors hover:bg-sky-50">Buat akun</Link>
-          <Link href="/unduh" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/35 px-6 text-sm font-semibold text-white transition-colors hover:border-white">Unduh APK</Link>
-        </div>
+        <Image
+          className="lt"
+          data-i="p3k"
+          src="/landing/p3k.webp"
+          loading="lazy"
+          decoding="async"
+          alt=""
+          width={366}
+          height={460}
+        />
       </div>
     </section>
   );
@@ -59,20 +109,24 @@ function LandingClosing() {
 
 export function LandingPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas-bg text-text-main">
-      <Link href="#landing-title" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+    <div className="bantusehat-landing">
+      <LandingHeader />
+      <Link className="skip-link" href="#landing-title">
         Lewati ke konten
       </Link>
-      <PublicNavbar />
-      <main className="flex-1">
+      <main>
         <LandingHero />
-        <LandingFeatureList />
-        <LandingSteps />
+        <LandingFeatures />
+        <span id="cara-pakai" className="anchor-alias" aria-hidden="true" />
+        <LandingDay />
+        <LandingExplorer />
         <LandingDoctors />
-        <LandingTrust />
-        <LandingClosing />
+        <span id="keamanan" className="anchor-alias" aria-hidden="true" />
+        <LandingVision />
       </main>
-      <PublicFooter />
+      <LandingClosing />
+      <LandingFooter />
+      <LandingMotion />
     </div>
   );
 }

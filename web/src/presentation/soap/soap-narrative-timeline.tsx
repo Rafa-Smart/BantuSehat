@@ -2,24 +2,18 @@
 
 import React from 'react';
 import { DocumentIcon } from '@/presentation/components/icons';
-import {
-  formatSoapDateIndonesian,
-  type SoapRecord,
-} from '@/domain/entities/soap';
-
-import { SoapEntryCard } from './soap-entry-card';
+import type { SoapRecord } from '@/domain/entities/soap';
 
 interface SoapNarrativeTimelineProps {
   record: SoapRecord;
 }
 
 export function SoapNarrativeTimeline({ record }: SoapNarrativeTimelineProps) {
-  const entries = record.entries ?? [];
   const unifiedSummary = record.unifiedSummary?.trim() ?? '';
   const regularMeds =
     record.regularMedications ?? record.subjective.regularMedications ?? [];
 
-  if (!unifiedSummary && entries.length === 0 && regularMeds.length === 0) {
+  if (!unifiedSummary && regularMeds.length === 0) {
     return null;
   }
 
@@ -69,21 +63,6 @@ export function SoapNarrativeTimeline({ record }: SoapNarrativeTimelineProps) {
         </section>
       )}
 
-      {entries.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-navy-900">
-              Linimasa Entri Klinis ({entries.length} entri)
-            </h3>
-          </div>
-
-          <div className="space-y-3">
-            {entries.map((entry, idx) => (
-              <SoapEntryCard key={entry.entryId || idx} entry={entry} index={idx} />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

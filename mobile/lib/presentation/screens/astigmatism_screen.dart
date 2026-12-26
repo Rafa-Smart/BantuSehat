@@ -292,10 +292,10 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                     ),
                     const SizedBox(height: 16),
                     GestureDetector(
-                      onTapDown: (d) => _handleDialTap(d.localPosition, 248),
+                      onTapDown: (d) => _handleDialTap(d.localPosition, 300),
                       child: Container(
-                        width: 248,
-                        height: 248,
+                        width: 300,
+                        height: 300,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,

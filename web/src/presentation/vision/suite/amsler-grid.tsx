@@ -10,7 +10,7 @@ type Props = Pick<
 
 export function AmslerGrid({ activeAmsler, activeGhost, amslerShowGhost, amslerInverted, toggleAmslerCell }: Props) {
   return (
-    <div className="relative mx-auto w-[300px]">
+    <div className="relative mx-auto w-full max-w-[26rem]">
       <div
         className="grid border border-slate-700"
         style={{ gridTemplateColumns: `repeat(${AMSLER_GRID_DIMENSION}, minmax(0, 1fr))` }}
