@@ -595,6 +595,23 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
+  Future<DmWaitResult> waitDmUpdate(
+    String threadId, {
+    String? after,
+    int ownUnread = 0,
+  }) async {
+    final q = [
+      'own_unread=$ownUnread',
+      if (after != null) 'after=${Uri.encodeComponent(after)}',
+    ].join('&');
+    final raw = await _client.get(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}/wait?$q',
+      authenticated: true,
+    );
+    return DmWaitResult.fromJson(_map(raw));
+  }
+
+  @override
   Future<DmThreadEntity> startDm(
     String memberId,
     String body,

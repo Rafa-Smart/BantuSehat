@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   communityRequest, getCommunityMember, getDmThread, getDmThreadWith, listDmMessages,
-  listDmThreads, markDmRead,
+  listDmThreads, markDmRead, waitDmUpdate,
   type CommunityMember, type DmMessage, type DmThread,
 } from '@/composition/community';
 import { hasMoreDmMessages, mergeRefreshedDmMessages } from '@/domain/community/community-feed-logic';
@@ -26,6 +26,8 @@ export function useChatsScreen(toMemberId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const bottom = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<DmMessage[]>([]);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   const refreshInbox = useCallback(async () => {
     const rows = await listDmThreads();
@@ -82,9 +84,44 @@ export function useChatsScreen(toMemberId: string | undefined) {
       }
     };
     void refresh();
-    const interval = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 3000);
-    return () => { cancelled = true; window.clearInterval(interval); };
-  }, [selectedId, refreshInbox]);
+    // Realtime: long-poll berantai. Server membalas segera begitu ada pesan baru, lalu kita langsung menunggu lagi.
+    const controller = new AbortController();
+    const timers = new Set<number>();
+    const sleep = (ms: number) => new Promise<void>((resolve) => {
+      const id = window.setTimeout(() => { timers.delete(id); resolve(); }, ms);
+      timers.add(id);
+    });
+    const listen = async () => {
+      let failures = 0;
+      while (!cancelled) {
+        if (document.visibilityState !== 'visible') { await sleep(1000); continue; }
+        try {
+          const current = messagesRef.current;
+          const after = current.at(-1)?.created_at ?? null;
+          const ownUnread = current.slice(-50).filter((m) => m.sender_id === me?.user_id && !m.read_at).length;
+          const startedAt = Date.now();
+          const update = await waitDmUpdate(selectedId, after, ownUnread, controller.signal);
+          if (cancelled) return;
+          failures = 0;
+          if (!update.changed && Date.now() - startedAt < 500) await sleep(1000);
+          setSelectedThread(update.thread);
+          if (update.changed) setMessages((existing) => mergeRefreshedDmMessages(existing, update.messages));
+          if (update.thread.unread_count > 0) {
+            await markDmRead(selectedId);
+            if (!cancelled) void refreshInbox().catch(() => {});
+          }
+        } catch {
+          if (cancelled) return;
+          failures += 1;
+          await sleep(Math.min(1000 * failures, 8000));
+        }
+      }
+    };
+    void listen();
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { cancelled = true; controller.abort(); timers.forEach((id) => window.clearTimeout(id)); document.removeEventListener('visibilitychange', onVisible); };
+  }, [selectedId, refreshInbox, me?.user_id]);
 
   const lastMessageId = messages.at(-1)?.id;
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [lastMessageId, selectedId]);

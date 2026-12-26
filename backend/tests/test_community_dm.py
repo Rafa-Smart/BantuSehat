@@ -155,6 +155,23 @@ class CommunityDmTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(next(message for message in await self.service.list_messages(self.bob, UUID(first["id"])) if message["id"] == sent["id"])["read_at"])
         self.assertEqual(sent["body"], "Hai")
 
+    async def test_wait_returns_new_message_immediately_and_empty_on_timeout(self):
+        thread = await self.service.start(self.alice, UUID(self.bob), "Halo", uuid4())
+        tid = UUID(thread["id"])
+        known = await self.service.list_messages(self.bob, tid)
+        after = known[-1]["created_at"]
+        idle = await self.service.wait_for_update(self.bob, tid, after, 0, wait_seconds=0)
+        self.assertFalse(idle["changed"])
+        self.assertEqual(idle["messages"], [])
+        await self.service.decide(self.bob, tid, True)
+        await self.service.send(self.alice, tid, "Ada kabar?", uuid4())
+        # Fake store memberi semua pesan cap waktu sama; pakai kursor lebih lama.
+        fresh = await self.service.wait_for_update(self.bob, tid, "2026-11-30T00:00:00+00:00", 0, wait_seconds=0)
+        self.assertTrue(fresh["changed"])
+        self.assertIn("Ada kabar?", [m["body"] for m in fresh["messages"]])
+        with self.assertRaises(CommunityError):
+            await self.service.wait_for_update(self.stranger, tid, after, 0, wait_seconds=0)
+
     async def test_block_prevents_new_messages(self):
         thread = await self.service.start(self.alice, UUID(self.bob), "Halo", uuid4())
         await self.service.decide(self.bob, UUID(thread["id"]), True)

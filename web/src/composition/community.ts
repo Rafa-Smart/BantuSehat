@@ -20,6 +20,7 @@ export {
   listCommunityMemberPosts,
   listCommunityPosts,
   listDmMessages,
+  waitDmUpdate,
   listDmThreads,
   listFollowedCommunityPosts,
   listLikedCommunityPosts,

@@ -36,16 +36,18 @@ export function useDoctorDashboard() {
 
   const load = useCallback(async () => {
     try {
-      const profile = await communityRequest<CommunityMember>('/me');
+      // Tiga permintaan berjalan paralel; janji dan slot dibuang bila ternyata bukan dokter.
+      const [profile, upcoming, available] = await Promise.all([
+        communityRequest<CommunityMember>('/me'),
+        communityRequest<Appointment[]>('/appointments').catch(() => null),
+        communityRequest<DoctorSlot[]>('/doctor/slots').catch(() => null),
+      ]);
       setMe(profile);
       setDisplayName(profile.display_name);
       setBio(profile.bio ?? '');
       if (profile.specialty) setSpecialty((prev) => prev || profile.specialty || '');
       if (profile.role === 'doctor') {
-        const [upcoming, available] = await Promise.all([
-          communityRequest<Appointment[]>('/appointments'),
-          communityRequest<DoctorSlot[]>('/doctor/slots'),
-        ]);
+        if (!upcoming || !available) throw new Error('Jadwal dan janji belum dapat dimuat.');
         setAppointments(upcoming);
         setDoctorNotes((prev) => {
           const next = { ...prev };

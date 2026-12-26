@@ -40,6 +40,7 @@ const BASE_COMMUNITY_API_EXPORTS = [
   'listCommunityMemberPosts',
   'listCommunityPosts',
   'listDmMessages',
+  'waitDmUpdate',
   'listDmThreads',
   'listFollowedCommunityPosts',
   'listLikedCommunityPosts',
@@ -97,7 +98,7 @@ const API_SOURCES: readonly ReexportSource[] = [
     comments,
     ['buildCommentTree', 'createPostComment', 'listPostComments', 'removeComment', 'reportPostComment', 'toggleCommentLike', 'updateComment'],
   ],
-  [dm, ['decideDm', 'getDmThread', 'getDmThreadWith', 'listDmMessages', 'listDmThreads', 'markDmRead', 'sendDm', 'setDmBlocked', 'startDm']],
+  [dm, ['decideDm', 'getDmThread', 'getDmThreadWith', 'listDmMessages', 'listDmThreads', 'markDmRead', 'sendDm', 'setDmBlocked', 'startDm', 'waitDmUpdate']],
   [doctor, ['formatAppointmentStatus', 'formatCountdown', 'getAppointmentTimeState', 'getCommunityAppointment']],
 ];
 

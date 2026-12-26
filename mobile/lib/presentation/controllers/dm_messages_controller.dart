@@ -41,6 +41,26 @@ class DmMessagesController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Kursor long-poll: waktu pesan terbaru yang sudah dimiliki.
+  String? get newestAt => _messages.isEmpty ? null : _messages.last.createdAt;
+
+  /// Jumlah pesan kita (bukan dari [peerId]) yang belum dibaca lawan, dalam 50 pesan terakhir.
+  int ownUnread(String peerId) => _messages
+      .skip(_messages.length > 50 ? _messages.length - 50 : 0)
+      .where((m) => m.senderId != peerId && m.readAt == null)
+      .length;
+
+  /// Menggabungkan pesan yang datang dari long-poll tanpa mengambil ulang seluruh halaman.
+  void applyIncoming(List<DmMessageEntity> rows) {
+    _messages = mergeRefreshedDmMessages(
+      _messages,
+      rows,
+      id: (m) => m.id,
+      createdAt: (m) => m.createdAt,
+    );
+    notifyListeners();
+  }
+
   Future<void> loadOlder() async {
     if (_messages.isEmpty || _loadingOlder) return;
     _loadingOlder = true;

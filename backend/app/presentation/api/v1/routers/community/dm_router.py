@@ -64,6 +64,17 @@ async def dm_messages(thread_id: UUID, limit: int = Query(50, ge=1, le=50),
         raise translate(exc) from exc
 
 
+@router.get("/dm/threads/{thread_id}/wait")
+async def dm_wait(thread_id: UUID, after: str | None = Query(None, max_length=64),
+                  own_unread: int = Query(0, ge=0, le=50),
+                  user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.wait_for_update(user_id, thread_id, after, own_unread)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
 @router.post("/dm/threads/{thread_id}/messages", status_code=201)
 async def dm_send(thread_id: UUID, payload: DmMessageInput,
                   user_id: str = Depends(get_current_user_id),

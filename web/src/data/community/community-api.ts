@@ -45,6 +45,7 @@ export {
   getDmThread,
   getDmThreadWith,
   listDmMessages,
+  waitDmUpdate,
   listDmThreads,
   markDmRead,
   sendDm,

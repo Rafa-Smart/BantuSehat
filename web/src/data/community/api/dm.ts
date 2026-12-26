@@ -41,6 +41,19 @@ export function listDmMessages(threadId: string, before?: string): Promise<DmMes
   return communityRequest<DmMessage[]>(`/dm/threads/${encodeURIComponent(threadId)}/messages?${params}`);
 }
 
+export interface DmWaitResult {
+  changed: boolean;
+  messages: DmMessage[];
+  thread: DmThread;
+}
+
+/** Long-poll: server menahan permintaan hingga ~8 dtk dan membalas segera saat ada pesan baru/status baca berubah. */
+export function waitDmUpdate(threadId: string, after: string | null, ownUnread: number, signal?: AbortSignal): Promise<DmWaitResult> {
+  const params = new URLSearchParams({ own_unread: String(ownUnread) });
+  if (after) params.set('after', after);
+  return communityRequest<DmWaitResult>(`/dm/threads/${encodeURIComponent(threadId)}/wait?${params}`, { signal });
+}
+
 export function startDm(memberId: string, body: string, nonce: string): Promise<DmThread> {
   return communityRequest<DmThread>('/dm/start', communityJson('POST', { member_id: memberId, body, client_nonce: nonce }));
 }

@@ -237,7 +237,7 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
       before: before,
     ),
   );
-  Timer? _poll;
+  bool _listening = true;
   bool _loading = true;
   bool _sending = false;
 
@@ -249,22 +249,58 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
     _thread = widget.initialThread;
     _dm.addListener(_onMessages);
     unawaited(_load());
-    // Web memperbarui utas tiap 3 detik selama halaman terlihat.
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        unawaited(_load(silent: true));
-      }
-    });
+    unawaited(_listen());
   }
 
   @override
   void dispose() {
-    _poll?.cancel();
+    _listening = false;
     _dm
       ..removeListener(_onMessages)
       ..dispose();
     _msgCtrl.dispose();
     super.dispose();
+  }
+
+  /// Realtime: long-poll berantai. Server membalas segera saat ada pesan baru, lalu kita menunggu lagi.
+  Future<void> _listen() async {
+    var failures = 0;
+    final repo = widget.appState.communityRepository;
+    while (_listening && mounted) {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        continue;
+      }
+      final peerId = _thread?.peer.userId;
+      if (peerId == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        continue;
+      }
+      try {
+        final startedAt = DateTime.now();
+        final update = await repo.waitDmUpdate(
+          widget.threadId,
+          after: _dm.newestAt,
+          ownUnread: _dm.ownUnread(peerId),
+        );
+        if (!_listening || !mounted) return;
+        failures = 0;
+        if (!update.changed &&
+            DateTime.now().difference(startedAt) <
+                const Duration(milliseconds: 500)) {
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+        if (update.changed) _dm.applyIncoming(update.messages);
+        if (!mounted) return;
+        setState(() => _thread = update.thread);
+        if (update.thread.unreadCount > 0) {
+          unawaited(repo.markDmRead(widget.threadId));
+        }
+      } catch (_) {
+        failures += 1;
+        await Future<void>.delayed(Duration(seconds: failures.clamp(1, 8)));
+      }
+    }
   }
 
   void _onMessages() {

@@ -14,6 +14,7 @@ export interface LoginFormProps {
   initialMode?: 'login' | 'register';
   initialRole?: 'patient' | 'doctor';
   initialNotice?: string;
+  initialError?: string;
   redirectTo?: string;
   onSuccess?: () => void;
   className?: string;
@@ -23,6 +24,7 @@ export function LoginForm({
   initialMode = 'login',
   initialRole = 'patient',
   initialNotice,
+  initialError,
   redirectTo = '/app',
   onSuccess,
   className = '',
@@ -33,7 +35,7 @@ export function LoginForm({
     showPassword, setShowPassword,
     isLoading, error, setError, notice,
     handleSubmit, handleGoogleLogin,
-  } = useLoginForm({ initialMode, initialRole, initialNotice, redirectTo, onSuccess });
+  } = useLoginForm({ initialMode, initialRole, initialNotice, initialError, redirectTo, onSuccess });
 
   return (
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>

@@ -118,6 +118,31 @@ class CommunityDmService:
             params["created_at"] = f"lt.{before}"
         return list(reversed(await self.db.get("community_dm_messages", params)))
 
+    async def wait_for_update(self, actor: str, thread_id: UUID, after: str | None,
+                              own_unread: int, wait_seconds: float = 8.0) -> dict:
+        """Long-poll: balas segera saat ada pesan baru atau status baca pesan kita berubah.
+
+        `after` = created_at pesan terbaru yang klien punya; `own_unread` = jumlah pesan kita yang
+        belum dibaca lawan menurut klien. Tanpa perubahan, balas kosong setelah `wait_seconds`.
+        """
+        await self._thread(actor, thread_id)
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + min(max(wait_seconds, 0.0), 20.0)
+        while True:
+            params = {
+                "thread_id": f"eq.{thread_id}",
+                "select": "id,thread_id,sender_id,body,created_at,read_at",
+                "order": "created_at.desc", "limit": 50,
+            }
+            rows = list(reversed(await self.db.get("community_dm_messages", params)))
+            newest = rows[-1]["created_at"] if rows else None
+            unread_now = sum(1 for m in rows if m["sender_id"] == actor and not m.get("read_at"))
+            changed = (newest or "") > (after or "") or unread_now != own_unread
+            if changed or loop.time() >= deadline:
+                thread = await self.get_thread(actor, thread_id)
+                return {"changed": changed, "messages": rows if changed else [], "thread": thread}
+            await asyncio.sleep(1.0)
+
     async def start(self, actor: str, other: UUID, body: str, nonce: UUID) -> dict:
         await self.community.member(actor)
         if actor == str(other):

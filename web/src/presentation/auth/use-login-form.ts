@@ -26,6 +26,7 @@ interface UseLoginFormProps {
   initialMode?: LoginMode;
   initialRole?: LoginRole;
   initialNotice?: string;
+  initialError?: string;
   redirectTo?: string;
   onSuccess?: () => void;
 }
@@ -34,6 +35,7 @@ export function useLoginForm({
   initialMode = 'login',
   initialRole = 'patient',
   initialNotice,
+  initialError,
   redirectTo = '/app',
   onSuccess,
 }: UseLoginFormProps) {
@@ -44,7 +46,7 @@ export function useLoginForm({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
 
   useEffect(() => {

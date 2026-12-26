@@ -311,6 +311,28 @@ class DmThreadEntity {
   );
 }
 
+/// Hasil long-poll chat: `messages` terisi bila `changed` (pesan baru atau status baca berubah).
+class DmWaitResult {
+  final bool changed;
+  final List<DmMessageEntity> messages;
+  final DmThreadEntity thread;
+
+  const DmWaitResult({
+    required this.changed,
+    required this.messages,
+    required this.thread,
+  });
+
+  factory DmWaitResult.fromJson(Map<String, dynamic> json) => DmWaitResult(
+    changed: json['changed'] == true,
+    messages: [
+      for (final m in (json['messages'] as List? ?? const []))
+        if (m is Map) DmMessageEntity.fromJson(_asMap(m)),
+    ],
+    thread: DmThreadEntity.fromJson(_asMap(json['thread'])),
+  );
+}
+
 class DmMessageEntity {
   final String id;
   final String threadId;

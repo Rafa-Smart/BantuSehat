@@ -53,6 +53,9 @@ const MESSAGES: Record<string, DmMessage[]> = {
 };
 
 const host: { toMemberId?: string } = {};
+const waiters: Array<() => void> = [];
+/** Melepas semua long-poll yang menggantung, seolah server menemukan pesan baru. */
+function releaseWait(): void { waiters.splice(0).forEach((release) => release()); }
 let store: { threads: DmThread[]; messages: Record<string, DmMessage[]> };
 
 /** Pembungkus: `toMemberId` berbeda per skenario (props suite tetap satu). */
@@ -77,6 +80,12 @@ function dm(over: { threads?: DmThread[]; messages?: Record<string, DmMessage[]>
     return { read: true };
   };
   state.fns.getDmThreadWith = async () => ({ thread: null });
+  // Server long-poll: menggantung sampai `releaseWait()` dipanggil (deterministik), lalu membalas pesan terbaru.
+  state.fns.waitDmUpdate = (id: string) => new Promise((resolve, reject) => {
+    const current = store.threads.find((item) => item.id === id);
+    if (!current) { reject(new Error('Percakapan tidak ditemukan.')); return; }
+    waiters.push(() => resolve({ changed: true, messages: store.messages[id] ?? [], thread: current }));
+  });
 }
 
 function manyThreads(count: number): DmThread[] {
@@ -115,7 +124,8 @@ export const SCENARIOS: Scenario[] = [
       await d.clickSelector('.chats-thread', 'pilih percakapan dengan pesan belum dibaca', 0);
       await d.advance(0, 'percakapan dimuat');
       store.messages['t-1'] = [...store.messages['t-1']!, message('m-9', 't-1', 'peer-t-1', 'Besok kontrol ya', '2026-01-15T01:30:00.000Z')];
-      await d.advance(3000, 'polling percakapan menambah pesan');
+      releaseWait();
+      await d.advance(0, 'pesan baru tiba lewat long-poll');
       state.visibility = 'hidden';
       await d.advance(8000, 'tab tersembunyi tidak polling');
       state.visibility = 'visible';

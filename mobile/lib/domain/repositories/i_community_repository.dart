@@ -99,6 +99,13 @@ abstract interface class ICommunityRepository {
     String threadId, {
     String? before,
   });
+
+  /// Long-poll: server menahan hingga ~8 dtk dan membalas segera saat ada pesan baru.
+  Future<DmWaitResult> waitDmUpdate(
+    String threadId, {
+    String? after,
+    int ownUnread = 0,
+  });
   Future<DmThreadEntity> startDm(
     String memberId,
     String body,
