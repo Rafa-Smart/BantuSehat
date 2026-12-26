@@ -63,11 +63,8 @@ export function AccountProfileCard({ activeAccount, onLogout, onLogoutAll }: Acc
               {activeAccount?.email || 'pasien@bantusehat.id'}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#294957] bg-[#f3f7f8] px-2.5 py-1 rounded-lg border border-[#e1eaef]">
-                NIK: 3201************
-              </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                Ringkasan Kesehatan: Pratinjau
+                Data identitas tersimpan aman
               </span>
             </div>
           </div>
@@ -76,12 +73,6 @@ export function AccountProfileCard({ activeAccount, onLogout, onLogoutAll }: Acc
 
       <div className="mt-7 pt-4 border-t border-[#edf3f5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-[#526e7b]">
-          <span>
-            UUID Sesi:{' '}
-            <code className="text-[#0b2d3d] font-mono text-[11px] bg-[#f3f7f8] px-1.5 py-0.5 rounded">
-              {activeAccount?.userId || 'session-active'}
-            </code>
-          </span>
           <span>
             Aktivitas Terakhir:{' '}
             <strong className="text-[#0b2d3d] font-bold">

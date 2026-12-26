@@ -12,6 +12,7 @@ import '../../state/healty_app_state.dart';
 import '../../widgets/doctor/doctor_appointment_card.dart';
 import '../../widgets/doctor/doctor_only_notice.dart';
 import '../../widgets/doctor/doctor_workspace_scaffold.dart';
+import '../../widgets/consultation/consultation_note_sheet.dart';
 import '../consultation_video_screen.dart';
 
 /// Menu "Permintaan konsultasi": tinjau dan proses janji pasien.
@@ -50,35 +51,11 @@ class _DoctorRequestsScreenState extends State<DoctorRequestsScreen> {
     }
   }
 
-  Future<void> _editNote(AppointmentEntity appt) async {
-    final ctrl = TextEditingController(text: appt.doctorNote);
-    final note = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Catatan Medis Konsultasi'),
-        content: TextField(
-          controller: ctrl,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Tulis ringkasan anjuran atau tindak lanjut...',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (note == null) return;
-    await _run(() => _ws.saveNote(appt.id, note));
-  }
+  Future<void> _editNote(AppointmentEntity appt) => showConsultationNoteSheet(
+    context,
+    appointment: appt,
+    onSave: (note, share) => _ws.saveNote(appt.id, note, share: share),
+  );
 
   /// Setelah ruang video ditutup, daftar dimuat ulang agar status (mis. selesai) ikut berubah.
   Future<void> _openVideo(AppointmentEntity appt) async {

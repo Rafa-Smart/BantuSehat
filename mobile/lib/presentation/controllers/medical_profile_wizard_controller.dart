@@ -85,6 +85,32 @@ class MedicalProfileWizardController extends ChangeNotifier {
     }
   }
 
+  /// Mode edit di Pengaturan: selalu memuat profil tersimpan, mulai dari langkah 1.
+  Future<void> loadForEdit() async {
+    _step = 0;
+    _error = null;
+    _loading = true;
+    notifyListeners();
+    try {
+      final profile = await repository.get().timeout(
+        const Duration(seconds: 15),
+      );
+      _nik = profile.nik;
+      _draft = MedicalProfileDraft.fromProfile(profile);
+    } catch (_) {
+      // Tetap tampilkan wizard kosong bila profil gagal dimuat.
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Kembali ke langkah pertama setelah data tersimpan.
+  void restart() {
+    _step = 0;
+    notifyListeners();
+  }
+
   void updateDraft(MedicalProfileDraft Function(MedicalProfileDraft) change) {
     _draft = change(_draft);
     notifyListeners();

@@ -9,10 +9,10 @@ import '../../domain/entities/password_policy.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../widgets/auth/auth_fields.dart';
 import '../widgets/auth/auth_google_button.dart';
+import '../widgets/auth/auth_footer_links.dart';
 import '../widgets/auth/auth_hero.dart';
 import '../widgets/auth/auth_message_banner.dart';
 import '../widgets/auth/auth_selectors.dart';
-import '../widgets/server_config_modal.dart';
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -235,11 +235,7 @@ class _LoginScreenState extends State<LoginScreen> {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             children: [
-              AuthHero(
-                compact: compactWidth,
-                onEmergency: widget.onEmergency,
-                onServerSettings: () => showServerConfigModal(context),
-              ),
+              AuthHero(compact: compactWidth, onEmergency: widget.onEmergency),
               Transform.translate(
                 offset: const Offset(0, -32),
                 child: Padding(
@@ -258,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              _AuthFooterLinks(
+              AuthFooterLinks(
                 loading: _loading,
                 onOpenIntro: widget.onOpenIntro,
                 onOpenGuide: widget.onOpenGuide,
@@ -455,39 +451,4 @@ class _SubmitButton extends StatelessWidget {
           )
         : Text(creatingAccount ? 'Buat akun' : 'Masuk'),
   );
-}
-
-class _AuthFooterLinks extends StatelessWidget {
-  final bool loading;
-  final VoidCallback? onOpenIntro;
-  final VoidCallback? onOpenGuide;
-
-  const _AuthFooterLinks({
-    required this.loading,
-    required this.onOpenIntro,
-    required this.onOpenGuide,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (onOpenIntro == null && onOpenGuide == null) {
-      return const SizedBox.shrink();
-    }
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 8,
-      children: [
-        if (onOpenIntro != null)
-          TextButton(
-            onPressed: loading ? null : onOpenIntro,
-            child: const Text('Tentang aplikasi'),
-          ),
-        if (onOpenGuide != null)
-          TextButton(
-            onPressed: loading ? null : onOpenGuide,
-            child: const Text('Panduan'),
-          ),
-      ],
-    );
-  }
 }

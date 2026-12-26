@@ -19,8 +19,8 @@ export function PatientDoctorFinder() {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Nama atau spesialisasi…"
-        aria-label="Cari nama atau spesialisasi dokter"
+        placeholder="Nama, username, atau spesialisasi…"
+        aria-label="Cari nama, username, atau spesialisasi dokter"
         className="mt-3 min-h-11 w-full rounded-xl border border-sky-200 px-3 text-sm outline-none focus:border-sky-500"
       />
       <div className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto">
@@ -40,6 +40,7 @@ export function PatientDoctorFinder() {
             </span>
             <span className="min-w-0">
               <strong className="block truncate text-sm text-navy-900">{doctor.display_name}</strong>
+              {doctor.username && <small className="block text-text-muted">@{doctor.username}</small>}
               <small className="block text-text-muted">{doctor.specialty || 'Dokter terverifikasi'}</small>
               <small className={`block font-semibold ${doctor.next_slot_at ? 'text-teal-700' : 'text-slate-400'}`}>
                 {doctor.next_slot_at ? `Terdekat: ${formatNextSlot(doctor.next_slot_at, now)}` : 'Belum ada jadwal'}

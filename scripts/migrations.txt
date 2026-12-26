@@ -70,3 +70,4 @@ migration_ai_provider_keys.sql
 migration_rate_limit_buckets_restore.sql
 migration_rls_initplan_and_fk_indexes.sql
 migration_consultation_no_show.sql
+migration_consultation_note_sharing.sql

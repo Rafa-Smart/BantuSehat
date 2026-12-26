@@ -29,6 +29,7 @@ export function useVideoCall(appointmentId: string) {
   const [me, setMe] = useState<CommunityMember | null>(null);
   const [completing, setCompleting] = useState(false);
   const [doctorNote, setDoctorNote] = useState('');
+  const [shareNote, setShareNote] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
   const [remoteOnline, setRemoteOnline] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -83,7 +84,10 @@ export function useVideoCall(appointmentId: string) {
         const detail = await getCommunityAppointment(appointmentId);
         if (cancelled) return;
         setDetailError('');
-        if (!loaded) setDoctorNote(detail.doctor_note ?? '');
+        if (!loaded) {
+          setDoctorNote(detail.doctor_note ?? '');
+          setShareNote(Boolean(detail.doctor_note_shared));
+        }
         const serverNow = Date.parse(detail.server_now ?? '');
         if (Number.isFinite(serverNow)) clockOffset.current = serverNow - Date.now();
         setNowMs(Date.now() + clockOffset.current);
@@ -153,7 +157,7 @@ export function useVideoCall(appointmentId: string) {
     attempts, detailError, retryDetails: () => setDetailRevision((revision) => revision + 1),
     container, callRef, remoteJoinedOnceRef, message, setMessage, joining, setJoining, active, setActive,
     expiresAt, setExpiresAt, startsAt, setStartsAt, appointment, setAppointment, me, completing, setCompleting,
-    doctorNote, setDoctorNote, savingNote, setSavingNote, remoteOnline, setRemoteOnline, nowMs, leave,
+    doctorNote, setDoctorNote, shareNote, setShareNote, savingNote, setSavingNote, remoteOnline, setRemoteOnline, nowMs, leave,
   };
 }
 

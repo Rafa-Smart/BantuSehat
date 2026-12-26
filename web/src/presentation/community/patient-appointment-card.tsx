@@ -1,12 +1,16 @@
 import { LocalHospitalIcon, PhoneInTalkIcon } from '../components/icons';
 import { formatAppointmentStatus, formatCountdown, getAppointmentTimeState, type Appointment } from '@/composition/community';
 import { SlotKindBadge } from './slot-badge';
+import { PatientSharedNote } from './patient-shared-note';
 import { VideoRoomLink } from './video-room-link';
 
 const formatDateTime = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
-export function AppointmentCard({ item, nowMs, onCancel }: { item: Appointment; nowMs: number; onCancel: (id: string) => void }) {
+export function AppointmentCard({ item, nowMs, onCancel, onToggleSaved }: {
+  item: Appointment; nowMs: number; onCancel: (id: string) => void;
+  onToggleSaved: (id: string, saved: boolean) => void | Promise<void>;
+}) {
   const timing = getAppointmentTimeState(item.doctor_slots?.starts_at, item.doctor_slots?.ends_at, nowMs);
   const canJoin = item.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live');
   const canCancel = (item.status === 'requested' || item.status === 'confirmed') && timing.state === 'upcoming';
@@ -35,12 +39,7 @@ export function AppointmentCard({ item, nowMs, onCancel }: { item: Appointment; 
         </p>
       )}
 
-      {item.doctor_note && (
-        <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3 text-sm text-teal-950">
-          <p className="text-xs font-bold uppercase tracking-wide text-teal-800">Catatan Klinis Dokter</p>
-          <p className="mt-1 whitespace-pre-wrap leading-relaxed">{item.doctor_note}</p>
-        </div>
-      )}
+      <PatientSharedNote item={item} onToggleSaved={onToggleSaved} />
 
       {item.status === 'confirmed' && (
         <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center">

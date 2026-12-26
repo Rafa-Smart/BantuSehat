@@ -4,11 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets/loading/app_skeleton.dart';
 
-import 'package:mobile_scanner/mobile_scanner.dart';
-
 import '../../core/di/service_locator.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/soap/qr_scanner_panel.dart';
 
 class DoctorSoapScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -150,13 +149,11 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
           label: Text(_scanning ? 'Tutup kamera' : 'Pindai QR'),
         ),
         if (_scanning)
-          SizedBox(
-            height: 260,
-            child: MobileScanner(
-              onDetect: (capture) {
-                if (!_scanning || capture.barcodes.isEmpty) return;
-                final value = capture.barcodes.first.rawValue;
-                if (value != null) _open(value);
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: QrScannerPanel(
+              onValue: (value) {
+                if (_scanning && !_busy) _open(value);
               },
             ),
           ),

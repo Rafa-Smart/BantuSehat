@@ -5,6 +5,7 @@ from uuid import UUID
 
 from app.application.ports.community_store import StoreRequestError
 from .chat_policy import CHAT_OPENING_STATUSES, appointment_opens_chat, is_doctor_member
+from .consultation_notes import hide_unshared_note
 from .no_show_rule import is_no_show
 from .slot_window import validate_slot_window
 from .constants import (
@@ -235,11 +236,11 @@ class CommunityConsultationsMixin:
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
         rows = await self.db.get("consultation_appointments", {
             field: f"eq.{user_id}", "order": "created_at.desc", "limit": 100,
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,doctor_note_shared,doctor_note_shared_at,patient_note_saved_at,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
         })
         if not rows:
             return []
-        rows = [await self.close_if_no_show(row) for row in rows]
+        rows = [hide_unshared_note(await self.close_if_no_show(row), user_id) for row in rows]
         participant_ids = sorted({r["patient_id"] for r in rows} | {r["doctor_id"] for r in rows})
         people = await self.db.get("community_members", {
             "user_id": f"in.({','.join(participant_ids)})",
@@ -266,7 +267,7 @@ class CommunityConsultationsMixin:
     async def appointment_detail(self, user_id: str, appointment_id: UUID) -> dict:
         rows = await self.db.get("consultation_appointments", {
             "id": f"eq.{appointment_id}",
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,doctor_note_shared,doctor_note_shared_at,patient_note_saved_at,daily_room_name,daily_room_expires_at,created_at,patient_joined_at,doctor_slots(starts_at,ends_at,kind,location)",
             "limit": 1,
         })
         if not rows:
@@ -274,6 +275,7 @@ class CommunityConsultationsMixin:
         row = await self.close_if_no_show(rows[0])
         if user_id not in (row["doctor_id"], row["patient_id"]):
             raise CommunityError("Janji ini bukan milik akun Anda.", 403)
+        row = hide_unshared_note(row, user_id)
         people = await self.db.get("community_members", {
             "user_id": f"in.({row['patient_id']},{row['doctor_id']})",
             "select": "user_id,display_name,specialty",
@@ -320,19 +322,4 @@ class CommunityConsultationsMixin:
         }, {"status": next_status, "updated_at": datetime.now(timezone.utc).isoformat()})
         if not updated:
             raise CommunityError("Status janji sudah berubah. Muat ulang halaman.", 409)
-        return updated[0]
-
-    async def save_appointment_note(self, user_id: str, appointment_id: UUID, doctor_note: str) -> dict:
-        await self.require_role(user_id, "doctor")
-        row = await self.appointment(user_id, appointment_id)
-        if user_id != row["doctor_id"]:
-            raise CommunityError("Hanya dokter penanggung jawab yang dapat mencatat ringkasan.", 403)
-        if row["status"] not in ("confirmed", "completed"):
-            raise CommunityError("Catatan hanya dapat disimpan pada janji terkonfirmasi atau selesai.", 409)
-        updated = await self.db.patch("consultation_appointments", {
-            "id": f"eq.{appointment_id}", "doctor_id": f"eq.{user_id}",
-        }, {"doctor_note": doctor_note.strip(), "updated_at": datetime.now(timezone.utc).isoformat()})
-        if not updated:
-            raise CommunityError("Janji tidak ditemukan.", 404)
-        return updated[0]
-
+        return hide_unshared_note(updated[0], user_id)

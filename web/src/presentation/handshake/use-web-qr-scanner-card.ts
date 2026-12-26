@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-interface DetectedBarcode { rawValue?: string; }
-interface BarcodeDetectorLike { detect(source: ImageBitmapSource): Promise<DetectedBarcode[]>; }
-interface BarcodeDetectorCtor { new(options?: { formats?: string[] }): BarcodeDetectorLike; }
+import { createQrDecoder } from './qr-frame-decoder';
 
 function parseHandshakeQrPayload(raw: string): { sessionId: string; pin: string } | null {
   const trimmed = raw.trim();
@@ -26,12 +24,6 @@ function parseHandshakeQrPayload(raw: string): { sessionId: string; pin: string 
   const [firstPart, secondPart] = trimmed.split(/[:|]/).map((item) => item.trim()).filter(Boolean);
   if (firstPart && secondPart && /^\d{4,8}$/.test(secondPart)) return { sessionId: firstPart, pin: secondPart };
   return null;
-}
-
-function getDetectorCtor(): BarcodeDetectorCtor | null {
-  if (typeof window === 'undefined') return null;
-  const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
-  return typeof ctor === 'function' ? ctor : null;
 }
 
 export function useWebQrScannerCard(onDetected: (sessionId: string, pin: string) => void) {
@@ -64,8 +56,6 @@ export function useWebQrScannerCard(onDetected: (sessionId: string, pin: string)
 
   const startCamera = useCallback(async (mode: 'environment' | 'user') => {
     setErrorMessage(null); setStatusMessage(null);
-    const Detector = getDetectorCtor();
-    if (!Detector) { setErrorMessage('Browser ini belum mendukung pemindai QR kamera bawaan (BarcodeDetector). Gunakan Chrome/Edge atau masukkan ID Sesi & PIN di atas.'); return; }
     if (!navigator.mediaDevices?.getUserMedia) { setErrorMessage('Akses kamera tidak tersedia pada browser/konteks ini (pastikan HTTPS).'); return; }
     stopCamera();
     try {
@@ -73,15 +63,14 @@ export function useWebQrScannerCard(onDetected: (sessionId: string, pin: string)
       streamRef.current = stream; setCameraActive(true);
       const video = videoRef.current; if (!video) return;
       video.srcObject = stream; await video.play();
-      const detector = new Detector({ formats: ['qr_code'] }); let scanning = false;
+      const decoder = createQrDecoder(); let scanning = false;
       const tick = async () => {
         if (!streamRef.current || !videoRef.current) return;
         if (!scanning && videoRef.current.readyState >= 2) {
           scanning = true;
           try {
-            const codes = await detector.detect(videoRef.current);
-            const first = codes.find((c) => Boolean(c.rawValue));
-            if (first?.rawValue && handleDecodedValue(first.rawValue)) return;
+            const value = await decoder.decode(videoRef.current);
+            if (value && handleDecodedValue(value)) return;
           } catch { /* Abaikan frame gagal */ } finally { scanning = false; }
         }
         rafRef.current = requestAnimationFrame(tick);
@@ -101,15 +90,11 @@ export function useWebQrScannerCard(onDetected: (sessionId: string, pin: string)
   const handleImageUpload = async (file: File | null) => {
     if (!file) return;
     setErrorMessage(null); setStatusMessage('Memindai gambar QR…');
-    const Detector = getDetectorCtor();
-    if (!Detector) { setStatusMessage(null); setErrorMessage('Browser ini belum mendukung pembacaan QR gambar bawaan (BarcodeDetector). Gunakan Chrome/Edge atau masukkan ID Sesi & PIN di atas.'); return; }
     try {
       const bitmap = await createImageBitmap(file);
-      const detector = new Detector({ formats: ['qr_code'] });
-      const codes = await detector.detect(bitmap); bitmap.close();
-      const first = codes.find((c) => Boolean(c.rawValue));
-      if (!first?.rawValue) { setStatusMessage(null); setErrorMessage('QR Code tidak ditemukan pada gambar tersebut. Pastikan gambar jelas dan tidak terpotong.'); return; }
-      handleDecodedValue(first.rawValue);
+      const value = await createQrDecoder().decode(bitmap); bitmap.close();
+      if (!value) { setStatusMessage(null); setErrorMessage('QR Code tidak ditemukan pada gambar tersebut. Pastikan gambar jelas dan tidak terpotong.'); return; }
+      handleDecodedValue(value);
     } catch { setStatusMessage(null); setErrorMessage('Gagal membaca gambar QR. Coba unggah foto/tangkapan layar yang lebih jelas.'); }
   };
 

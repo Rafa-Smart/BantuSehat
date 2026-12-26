@@ -9,6 +9,7 @@ from app.presentation.patient_security import get_current_user_id
 from .shared import (
     AppointmentAction,
     AppointmentNoteInput,
+    PatientNoteSavedInput,
     BookingInput,
     DoctorInput,
     DoctorStatusInput,
@@ -261,7 +262,18 @@ async def save_appointment_note(appointment_id: UUID, payload: AppointmentNoteIn
                                 user_id: str = Depends(get_current_user_id),
                                 use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.save_appointment_note(user_id, appointment_id, payload.doctor_note)
+        return await use_case.save_appointment_note(
+            user_id, appointment_id, payload.doctor_note, payload.share_with_patient)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.patch("/appointments/{appointment_id}/note-saved")
+async def save_note_for_patient(appointment_id: UUID, payload: PatientNoteSavedInput,
+                                user_id: str = Depends(get_current_user_id),
+                                use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.save_note_for_patient(user_id, appointment_id, payload.saved)
     except Exception as exc:
         raise translate(exc) from exc
 

@@ -155,7 +155,7 @@ void main() {
             of: find.byType(ProfileSettingsScreen),
             matching: find.byType(Scrollable),
           )
-          .first,
+          .last,
     );
     await tester.tap(find.text('Keluar dari Akun Aktif'));
     await _pumpUi(tester);

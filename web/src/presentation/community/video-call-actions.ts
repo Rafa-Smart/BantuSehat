@@ -1,18 +1,16 @@
 import { communityJson, communityRequest, type Appointment } from '@/composition/community';
+import { saveConsultationNote } from './consultation-note-actions';
 import type { VideoCallSession } from './use-video-call';
 
 export async function saveDoctorNote(session: VideoCallSession, appointmentId: string) {
-  const { savingNote, setSavingNote, setMessage, doctorNote, setAppointment } = session;
+  const { savingNote, setSavingNote, setMessage, doctorNote, shareNote, setAppointment } = session;
   if (savingNote) return;
   setSavingNote(true);
   setMessage('');
   try {
-    const updated = await communityRequest<Appointment>(
-      `/appointments/${appointmentId}/note`,
-      communityJson('PATCH', { doctor_note: doctorNote }),
-    );
-    setAppointment((prev) => (prev ? { ...prev, doctor_note: updated.doctor_note } : prev));
-    setMessage('Catatan klinis tersimpan.');
+    const updated = await saveConsultationNote(appointmentId, doctorNote, shareNote);
+    setAppointment((prev) => (prev ? { ...prev, doctor_note: updated.doctor_note, doctor_note_shared: updated.doctor_note_shared } : prev));
+    setMessage(shareNote ? 'Catatan tersimpan dan dikirim ke pasien.' : 'Catatan klinis tersimpan.');
   } catch (cause) {
     setMessage(cause instanceof Error ? cause.message : 'Catatan klinis gagal disimpan.');
   } finally {

@@ -38,7 +38,16 @@ void main() {
     expect(find.text('Budi Santoso'), findsNWidgets(2));
     expect(find.text('budi.santoso@gmail.com'), findsNWidgets(2));
     expect(find.textContaining('Tambahkan Akun Google'), findsOneWidget);
+    expect(find.byKey(const Key('settings-tab-medical')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-tab-privacy')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Mode Kontras Tinggi'), findsOneWidget);
     expect(find.textContaining('Hak Data Pasien'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-tab-notifications')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Notifikasi In-App Sistem'), findsOneWidget);
+    expect(find.text('Analisis'), findsNothing);
   });
 }

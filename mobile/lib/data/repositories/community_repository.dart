@@ -188,12 +188,25 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<void> saveAppointmentNote(
     String appointmentId,
-    String doctorNote,
-  ) async {
+    String doctorNote, {
+    bool? shareWithPatient,
+  }) async {
     await _client.patch(
       '$_base/appointments/$appointmentId/note',
       authenticated: true,
-      body: {'doctor_note': doctorNote},
+      body: {
+        'doctor_note': doctorNote,
+        'share_with_patient': ?shareWithPatient,
+      },
+    );
+  }
+
+  @override
+  Future<void> setNoteSaved(String appointmentId, bool saved) async {
+    await _client.patch(
+      '$_base/appointments/$appointmentId/note-saved',
+      authenticated: true,
+      body: {'saved': saved},
     );
   }
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Profil Anggota Komunitas — BantuSe
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <PublicDetailLayout>
+    <PublicDetailLayout navbar={false}>
       <MemberProfileScreen memberId={id} />
     </PublicDetailLayout>
   );

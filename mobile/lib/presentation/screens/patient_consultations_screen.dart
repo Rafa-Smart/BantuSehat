@@ -109,30 +109,51 @@ class _PatientConsultationsScreenState
     }
   }
 
-  static const _filters = ['active', 'past', 'finder'];
+  static const _filters = ['active', 'past', 'saved', 'finder'];
 
   int _selectedIndex() => _filters.indexOf(_filter);
 
-  void _openProfile(CommunityMemberEntity doctor) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => MemberProfileScreen(
-            appState: widget.appState,
-            memberId: doctor.userId,
+  Future<void> _toggleSaved(AppointmentEntity item, bool saved) async {
+    try {
+      await widget.appState.communityRepository.setNoteSaved(item.id, saved);
+      await _load(background: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? 'Hasil konsultasi disimpan di tab Hasil.'
+                : 'Hasil konsultasi dilepas dari simpanan.',
           ),
         ),
       );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  void _openProfile(CommunityMemberEntity doctor) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MemberProfileScreen(
+        appState: widget.appState,
+        memberId: doctor.userId,
+      ),
+    ),
+  );
 
   Future<void> _openSchedule(CommunityMemberEntity doctor) async {
     await showDoctorBookingSheet(
-        context,
-        repository: widget.appState.communityRepository,
-        doctor: doctor,
-        onOpenConsultations: () {
-          setState(() => _filter = 'active');
-          unawaited(_load());
-        },
-      );
+      context,
+      repository: widget.appState.communityRepository,
+      doctor: doctor,
+      onOpenConsultations: () {
+        setState(() => _filter = 'active');
+        unawaited(_load());
+      },
+    );
     if (mounted) unawaited(_load(background: true));
   }
 
@@ -150,8 +171,15 @@ class _PatientConsultationsScreenState
               a.status == 'no_show',
         )
         .toList(growable: false);
+    final saved = _items
+        .where((a) => a.noteSavedByPatient)
+        .toList(growable: false);
     final finding = _filter == 'finder';
-    final shown = _filter == 'past' ? past : active;
+    final shown = switch (_filter) {
+      'past' => past,
+      'saved' => saved,
+      _ => active,
+    };
     // Akun dokter memakai layar yang sama, tetapi bukan pemesan: jangan tawarkan "Cari dokter".
     final isDoctorAccount = widget.appState.memberRole == 'doctor';
 
@@ -185,6 +213,11 @@ class _PatientConsultationsScreenState
                     label: 'Riwayat (${past.length})',
                     icon: Icons.history_rounded,
                   ),
+                  if (!isDoctorAccount)
+                    (
+                      label: 'Hasil (${saved.length})',
+                      icon: Icons.bookmark_border_rounded,
+                    ),
                   if (!isDoctorAccount)
                     (label: 'Cari Dokter', icon: Icons.search_rounded),
                 ],
@@ -221,6 +254,8 @@ class _PatientConsultationsScreenState
                   child: Text(
                     _filter == 'past'
                         ? 'Belum ada riwayat konsultasi.'
+                        : _filter == 'saved'
+                        ? 'Belum ada hasil tersimpan. Saat dokter membagikan catatan, tekan "Simpan hasil konsultasi".'
                         : isDoctorAccount
                         ? 'Belum ada janji aktif. Pasien yang memesan jadwal Anda akan muncul di sini.'
                         : 'Belum ada jadwal konsultasi aktif. Pilih dokter di Direktori Komunitas untuk memesan sesi.',
@@ -322,11 +357,46 @@ class _PatientConsultationsScreenState
                   color: AppColors.sky100,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  'Catatan Dokter: ${item.doctorNote}',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.navy800,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Catatan Dokter',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.navy800,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        item.noteSavedByPatient
+                            ? FilledButton.icon(
+                                key: Key('note-saved-${item.id}'),
+                                onPressed: () => _toggleSaved(item, false),
+                                icon: const Icon(Icons.check_rounded, size: 16),
+                                label: const Text('Tersimpan'),
+                              )
+                            : OutlinedButton.icon(
+                                key: Key('note-save-${item.id}'),
+                                onPressed: () => _toggleSaved(item, true),
+                                icon: const Icon(
+                                  Icons.bookmark_add_outlined,
+                                  size: 16,
+                                ),
+                                label: const Text('Simpan hasil'),
+                              ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.doctorNote,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.navy800,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

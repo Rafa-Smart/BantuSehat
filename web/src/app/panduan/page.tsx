@@ -1,6 +1,6 @@
 import { WorkspacePanel } from '@/presentation/workspace/workspace-panel';
 import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
-import { WorkspacePageHeader } from '@/presentation/workspace/workspace-page-header';
+import { LegalHero } from '@/presentation/legal/legal-hero';
 import { AlertTriangleIcon, CameraIcon, ChatIcon, CheckIcon, DocumentIcon, LocationIcon, RefreshIcon, PhoneIcon, ArrowRightIcon } from '@/presentation/components/icons';
 
 export const metadata = {
@@ -126,11 +126,13 @@ function PanduanEmergencyCta() {
 export default function PanduanPage() {
   return (
     <PublicDetailLayout footer>
-      <WorkspacePageHeader
-        title="Panduan Penggunaan BantuSehat"
-        eyebrow="Pusat Panduan &amp; Edukasi Kesehatan"
-        description="Langkah praktis memakai 6 fitur utama, tips memotret untuk pemindai (hasil lab, kulit, dan luka), serta arti warna tingkat darurat sesuai standar Kemenkes (KMK No. HK.01.07/MENKES/1186/2022)."
-      />
+      <div className="mx-auto mb-6 max-w-7xl sm:mb-8">
+        <LegalHero
+          eyebrow="Pusat Panduan & Edukasi Kesehatan"
+          title="Panduan Penggunaan BantuSehat"
+          intro="Langkah praktis memakai 6 fitur utama, tips memotret untuk pemindai (hasil lab, kulit, dan luka), serta arti warna tingkat darurat sesuai standar Kemenkes (KMK No. HK.01.07/MENKES/1186/2022)."
+        />
+      </div>
       <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
       <PanduanTriaseSection />
       <PanduanModulesSection />

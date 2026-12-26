@@ -68,7 +68,7 @@ class _PatientDoctorFinderState extends State<PatientDoctorFinder> {
           key: const Key('doctor-finder-search'),
           onChanged: (value) => setState(() => _query = value),
           decoration: const InputDecoration(
-            hintText: 'Cari nama atau spesialisasi dokter',
+            hintText: 'Cari nama, username, atau spesialisasi',
             prefixIcon: Icon(Icons.search_rounded),
           ),
         ),

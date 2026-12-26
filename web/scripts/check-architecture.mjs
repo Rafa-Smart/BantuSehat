@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 // lottie-react renders the onboarding animation; native DOM code would duplicate its player.
 // Daily renders the authorized 1:1 consultation inside the web application.
-export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet', 'lottie-react', '@daily-co/daily-js', 'qrcode'];
+export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet', 'lottie-react', '@daily-co/daily-js', 'qrcode', 'jsqr'];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g;
 const FETCH_RE = /\bfetch\s*\(/;

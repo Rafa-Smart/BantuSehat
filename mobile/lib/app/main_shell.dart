@@ -14,6 +14,7 @@ import '../presentation/screens/community_screen.dart';
 import '../presentation/screens/dm_chats_screen.dart';
 import '../presentation/screens/doctor_dashboard_screen.dart';
 import '../presentation/screens/doctor/doctor_calendar_screen.dart';
+import '../presentation/screens/doctor/doctor_notes_screen.dart';
 import '../presentation/screens/doctor/doctor_requests_screen.dart';
 import '../presentation/screens/home_screen.dart';
 import '../presentation/screens/patient_consultations_screen.dart';
@@ -124,6 +125,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
         NavDockItem(Icons.medical_services_outlined, 'Portal Dokter'),
         NavDockItem(Icons.assignment_outlined, 'Permintaan'),
         NavDockItem(Icons.calendar_month_outlined, 'Kalender'),
+        NavDockItem(Icons.note_alt_outlined, 'Catatan'),
         NavDockItem(Icons.mark_chat_unread_outlined, 'Chats'),
         NavDockItem(Icons.tune_outlined, 'Pengaturan'),
       ],
@@ -152,15 +154,16 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
         0 => DoctorDashboardScreen(key: key, appState: widget.appState),
         1 => DoctorRequestsScreen(key: key, appState: widget.appState),
         2 => DoctorCalendarScreen(key: key, appState: widget.appState),
-        3 => DmChatsScreen(key: key, appState: widget.appState),
-        4 => ProfileSettingsScreen(
+        3 => DoctorNotesScreen(key: key, appState: widget.appState),
+        4 => DmChatsScreen(key: key, appState: widget.appState),
+        5 => ProfileSettingsScreen(
           key: key,
           appState: widget.appState,
           onSignOut: widget.onSignOut,
           onDeleteAccount: widget.onDeleteAccount,
           onSignOutAll: widget.onSignOutAll,
         ),
-        _ => throw RangeError.range(index, 0, 4, 'index'),
+        _ => throw RangeError.range(index, 0, 5, 'index'),
       };
     }
     return switch (index) {
@@ -185,7 +188,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// Tab yang ditampilkan di dock pasien, sesuai urutan [FloatingNavDock.defaultPatientItems].
   static const _patientDockTabs = [0, 1, 8, 4];
-  static const _doctorDockTabs = [0, 1, 2, 3, 4];
+  static const _doctorDockTabs = [0, 1, 2, 3, 4, 5];
   static const _adminDockTabs = [0, 1, 2];
 
   List<int> _dockTabsFor(String roleKey) => switch (roleKey) {
@@ -197,7 +200,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   /// Jumlah tab yang dibangun untuk tiap peran (bisa lebih banyak dari dock).
   int _tabCount(String roleKey) => switch (roleKey) {
     'admin' => 3,
-    'doctor' => 5,
+    'doctor' => 6,
     _ => 9,
   };
 

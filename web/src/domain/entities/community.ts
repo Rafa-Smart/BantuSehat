@@ -55,6 +55,11 @@ export interface Appointment {
   status: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'no_show';
   note: string;
   doctor_note?: string;
+  /** Dokter memilih membagikan catatan; bila false pasien tidak menerima isi catatan. */
+  doctor_note_shared?: boolean;
+  doctor_note_shared_at?: string | null;
+  /** Waktu pasien menyimpan hasil konsultasi; null bila belum disimpan. */
+  patient_note_saved_at?: string | null;
   doctor_id: string;
   patient_id: string;
   patient_name?: string;

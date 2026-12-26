@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/button_in_button.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
 import '../../../domain/entities/community_entities.dart';
 import 'doctor_next_slot_badge.dart';
@@ -46,10 +45,12 @@ class CommunityDoctorCard extends StatelessWidget {
               ],
             ),
           ),
-          ButtonInButton(
-            label: 'Jadwal',
-            icon: Icons.calendar_month_rounded,
+          // Tombol ber-ukuran sendiri: ButtonInButton memakai Expanded dan
+          // meledak (layout error, kartu kosong) di dalam Row tanpa lebar tetap.
+          FilledButton.icon(
             onPressed: onOpenSchedule,
+            icon: const Icon(Icons.calendar_month_rounded, size: 18),
+            label: const Text('Jadwal'),
           ),
         ],
       ),

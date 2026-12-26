@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/services/soap_share_token_parser.dart';
 import '../controllers/doctor_application_controller.dart';
 import '../controllers/doctor_workspace_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/doctor/doctor_dashboard_widgets.dart';
 import '../widgets/doctor/doctor_workspace_scaffold.dart';
 import '../widgets/doctor_application_card.dart';
 import 'community_screen.dart';
@@ -145,43 +145,35 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
             ),
           ],
           children: [
-            FrostedGlassCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('RUANG PRAKTIK DOKTER', style: AppTypography.eyebrow),
-                  const SizedBox(height: 4),
-                  Text(
-                    me?.displayName ?? 'Dokter BantuSehat',
-                    style: AppTypography.titleLarge,
-                  ),
-                  if (me?.specialty?.isNotEmpty == true)
-                    Text(me!.specialty!, style: AppTypography.bodySmall),
-                  const SizedBox(height: 12),
-                  ButtonInButton(
-                    label: 'Periksa PIN Handshake Pasien (/periksa)',
-                    onPressed: () => _push(
-                      DoctorHandshakeReviewScreen(appState: widget.appState),
-                    ),
-                  ),
-                  if (canUseSoap) ...[
-                    const SizedBox(height: 8),
-                    ButtonInButton(
-                      label: 'Pindai QR dan riwayat SOAP',
-                      onPressed: () => _push(
-                        DoctorSoapScreen(auth: widget.appState.authRepository!),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ButtonInButton(
-                      label: 'Buka SOAP dari tautan pasien',
-                      onPressed: _openSharedSoapDialog,
-                    ),
-                  ],
-                ],
-              ),
+            DoctorHeroCard(
+              name: me?.displayName ?? 'Dokter BantuSehat',
+              specialty: me?.specialty,
+              verified: isDoctor,
             ),
+            const SizedBox(height: 14),
+            DoctorToolTile(
+              icon: Icons.qr_code_scanner_rounded,
+              title: 'Periksa PIN Handshake Pasien',
+              subtitle: 'Verifikasi PIN pasien sebelum membuka data.',
+              onTap: () =>
+                  _push(DoctorHandshakeReviewScreen(appState: widget.appState)),
+            ),
+            if (canUseSoap) ...[
+              DoctorToolTile(
+                icon: Icons.history_edu_rounded,
+                title: 'Pindai QR dan riwayat SOAP',
+                subtitle: 'Buka catatan pemeriksaan yang dibagikan pasien.',
+                onTap: () => _push(
+                  DoctorSoapScreen(auth: widget.appState.authRepository!),
+                ),
+              ),
+              DoctorToolTile(
+                icon: Icons.link_rounded,
+                title: 'Buka SOAP dari tautan pasien',
+                subtitle: 'Tempel tautan yang dikirim pasien.',
+                onTap: _openSharedSoapDialog,
+              ),
+            ],
             const SizedBox(height: 14),
             if (_ws.error != null)
               FrostedGlassCard(
@@ -199,33 +191,21 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                 child: ContentSkeleton(count: 2),
               ),
             if (isDoctor) ...[
-              FrostedGlassCard(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('RINGKASAN HARI INI', style: AppTypography.eyebrow),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Permintaan menunggu: ${_count('requested')} · '
-                      'Terkonfirmasi: ${_count('confirmed')} · '
-                      'Slot terbuka: ${_ws.slots.where((s) => s.bookingStatus == null).length}',
-                      style: AppTypography.bodySmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Kelola di menu Permintaan dan Kalender pada navigasi bawah.',
-                      style: AppTypography.caption,
-                    ),
-                  ],
-                ),
+              DoctorStatGrid(
+                requested: _count('requested'),
+                confirmed: _count('confirmed'),
+                openSlots: _ws.slots
+                    .where((s) => s.bookingStatus == null)
+                    .length,
+                completed: _count('completed'),
               ),
               const SizedBox(height: 14),
             ],
-            ButtonInButton(
-              label: 'Buka komunitas dokter',
-              onPressed: () =>
-                  _push(CommunityScreen(appState: widget.appState)),
+            DoctorToolTile(
+              icon: Icons.forum_outlined,
+              title: 'Buka komunitas dokter',
+              subtitle: 'Diskusi dan profil publik Anda.',
+              onTap: () => _push(CommunityScreen(appState: widget.appState)),
             ),
             if (me != null) ...[
               const SizedBox(height: 14),

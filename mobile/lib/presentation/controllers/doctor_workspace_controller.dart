@@ -76,8 +76,16 @@ class DoctorWorkspaceController extends ChangeNotifier {
     await load();
   }
 
-  Future<void> saveNote(String appointmentId, String note) async {
-    await repository.saveAppointmentNote(appointmentId, note);
+  Future<void> saveNote(
+    String appointmentId,
+    String note, {
+    bool? share,
+  }) async {
+    await repository.saveAppointmentNote(
+      appointmentId,
+      note,
+      shareWithPatient: share,
+    );
     await load();
   }
 

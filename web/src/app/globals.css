@@ -27,6 +27,16 @@ html {
   scroll-behavior: smooth;
 }
 
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='tab'],
+summary,
+select:not(:disabled),
+input[type='checkbox'],
+input[type='radio'] {
+  cursor: pointer;
+}
+
 section[id] {
   scroll-margin-top: 7rem;
 }

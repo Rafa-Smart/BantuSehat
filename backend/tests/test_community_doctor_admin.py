@@ -166,6 +166,34 @@ class CommunityDoctorAdminTests(unittest.IsolatedAsyncioTestCase):
         # Doctor can save clinical note on completed appointment
         noted = await svc.save_appointment_note(doc_id, UUID(appt_id), "Edukasi istirahat cukup & parasetamol.")
         self.assertEqual(noted["doctor_note"], "Edukasi istirahat cukup & parasetamol.")
+        self.assertFalse(noted["doctor_note_shared"])
+
+        # Belum dibagikan: pasien tidak melihat isi catatan, tidak bisa menyimpannya.
+        self.assertEqual((await svc.appointments(patient_id))[0]["doctor_note"], "")
+        with self.assertRaises(CommunityError) as ctx:
+            await svc.save_note_for_patient(patient_id, UUID(appt_id), True)
+        self.assertEqual(ctx.exception.status_code, 409)
+
+        # Dokter tidak bisa membagikan catatan kosong.
+        with self.assertRaises(CommunityError) as ctx:
+            await svc.save_appointment_note(doc_id, UUID(appt_id), "  ", True)
+        self.assertEqual(ctx.exception.status_code, 422)
+
+        # Dibagikan: pasien membaca dan menyimpannya; dokter bukan pemilik tidak bisa menyimpan.
+        await svc.save_appointment_note(doc_id, UUID(appt_id), "Edukasi istirahat cukup & parasetamol.", True)
+        seen = (await svc.appointments(patient_id))[0]
+        self.assertEqual(seen["doctor_note"], "Edukasi istirahat cukup & parasetamol.")
+        with self.assertRaises(CommunityError) as ctx:
+            await svc.save_note_for_patient(doc_id, UUID(appt_id), True)
+        self.assertEqual(ctx.exception.status_code, 403)
+        saved = await svc.save_note_for_patient(patient_id, UUID(appt_id), True)
+        self.assertIsNotNone(saved["patient_note_saved_at"])
+
+        # Dokter menarik pembagian: catatan kembali tersembunyi dan simpanan pasien dibersihkan.
+        await svc.save_appointment_note(doc_id, UUID(appt_id), "Edukasi istirahat cukup & parasetamol.", False)
+        hidden = (await svc.appointments(patient_id))[0]
+        self.assertEqual(hidden["doctor_note"], "")
+        self.assertIsNone(hidden["patient_note_saved_at"])
 
     async def test_admin_comment_report_moderation_hides_comment(self):
         db = FakeAdminStore()

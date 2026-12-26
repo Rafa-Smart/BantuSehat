@@ -27,3 +27,10 @@ describe('tabAfterAction', () => {
     expect(tabAfterAction('complete')).toBe('history');
   });
 });
+
+describe('searchDoctors by username', () => {
+  it('menemukan dokter lewat username', () => {
+    const list = [{ ...doc('Anggota 75d1d1ef', 'wertyui'), username: 'udin1' }, doc('dr. Budi', 'Umum')];
+    expect(searchDoctors(list, 'udin1').map((d) => d.display_name)).toEqual(['Anggota 75d1d1ef']);
+  });
+});

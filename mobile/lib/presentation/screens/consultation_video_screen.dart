@@ -10,6 +10,7 @@ import '../../domain/services/consultation_timing.dart';
 import '../controllers/consultation_media_session.dart';
 import '../state/healty_app_state.dart';
 import '../../core/di/service_locator.dart';
+import '../widgets/consultation/consultation_side_panel.dart';
 import '../widgets/healty_app_bar.dart';
 
 class ConsultationVideoScreen extends StatefulWidget {
@@ -342,47 +343,55 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     };
   }
 
-  Future<void> _openDoctorNoteDialog() async {
-    final controller = TextEditingController(
-      text: _appointment?['doctor_note']?.toString() ?? '',
-    );
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Catatan Klinis Dokter'),
-        content: TextField(
-          controller: controller,
-          maxLength: 5000,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Tulis ringkasan anamnesis atau edukasi pasien…',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    );
-    final note = controller.text.trim();
-    controller.dispose();
-    if (saved != true) return;
+  Future<void> _saveNote(String note, bool share) async {
     try {
-      await _repository.saveAppointmentNote(widget.appointmentId, note);
+      await _repository.saveAppointmentNote(
+        widget.appointmentId,
+        note,
+        shareWithPatient: share,
+      );
       if (!mounted) return;
       setState(() {
-        _appointment = {...?_appointment, 'doctor_note': note};
-        _status = 'Catatan klinis tersimpan.';
+        _appointment = {
+          ...?_appointment,
+          'doctor_note': note,
+          'doctor_note_shared': share,
+        };
+        _status = share
+            ? 'Catatan tersimpan dan dikirim ke pasien.'
+            : 'Catatan klinis tersimpan.';
       });
     } catch (error) {
       if (mounted) setState(() => _status = 'Catatan gagal disimpan: $error');
+      rethrow;
     }
+  }
+
+  Widget _sidePanel() => ConsultationSidePanel(
+    complaint: _appointment?['note']?.toString() ?? '',
+    doctorNote: _appointment?['doctor_note']?.toString() ?? '',
+    noteShared: _appointment?['doctor_note_shared'] == true,
+    isDoctorOwner: _isDoctorOwner,
+    canWriteNote: ['confirmed', 'completed'].contains(_appointment?['status']),
+    onSave: _saveNote,
+  );
+
+  /// Layar sempit: panel keluhan & catatan dibuka sebagai sheet agar video tetap lega.
+  void _openSidePanelSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.7,
+          child: _sidePanel(),
+        ),
+      ),
+    );
   }
 
   String _remainingText() => formatCountdown(_timing.msUntilEnd);
@@ -412,19 +421,19 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
         : isDoctorOwner
         ? 'Pasien: ${_appointment!['patient_name'] ?? 'Pasien'}'
         : 'Dokter: ${_appointment!['doctor_name'] ?? 'Dokter'}';
-    final complaint = _appointment?['note']?.toString() ?? '';
+    final wide = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
       backgroundColor: AppColors.navy950,
       appBar: HealtyAppBar(
         title: peerTitle,
         actions: [
-          if (isDoctorOwner &&
-              ['confirmed', 'completed'].contains(_appointment?['status']))
+          if (_appointment != null && !wide)
             IconButton(
-              tooltip: 'Catatan klinis',
-              onPressed: _openDoctorNoteDialog,
-              icon: const Icon(Icons.note_alt_outlined),
+              key: const Key('consultation-open-panel'),
+              tooltip: 'Keluhan & catatan',
+              onPressed: _openSidePanelSheet,
+              icon: const Icon(Icons.assignment_outlined),
             ),
         ],
         tone: HeaderTone.dark,
@@ -432,205 +441,213 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              if (complaint.isNotEmpty)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.navy900,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    'Keluhan: $complaint',
-                    style: const TextStyle(
-                      color: AppColors.sky100,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: ColoredBox(
-                    color: AppColors.navy900,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: _media.joined
-                              ? VideoView(
-                                  controller: _media.remoteVideo,
-                                  fit: VideoViewFit.cover,
-                                )
-                              : _media.busy || loadingDetails
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 96,
-                                    child: SkeletonBlock(
-                                      height: 64,
-                                      inverse: true,
+          child: _withPanel(
+            wide,
+            Column(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: ColoredBox(
+                      color: AppColors.navy900,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: _media.joined
+                                ? VideoView(
+                                    controller: _media.remoteVideo,
+                                    fit: VideoViewFit.cover,
+                                  )
+                                : _media.busy || loadingDetails
+                                ? const Center(
+                                    child: SizedBox(
+                                      width: 96,
+                                      child: SkeletonBlock(
+                                        height: 64,
+                                        inverse: true,
+                                      ),
+                                    ),
+                                  )
+                                : const Center(
+                                    child: Icon(
+                                      Icons.video_call_rounded,
+                                      color: AppColors.sky300,
+                                      size: 68,
                                     ),
                                   ),
-                                )
-                              : const Center(
-                                  child: Icon(
-                                    Icons.video_call_rounded,
-                                    color: AppColors.sky300,
-                                    size: 68,
+                          ),
+                          if (_media.joined)
+                            Positioned(
+                              right: 12,
+                              top: 12,
+                              width: 116,
+                              height: 156,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: ColoredBox(
+                                  color: AppColors.navy800,
+                                  child: VideoView(
+                                    controller: _media.localVideo,
+                                    fit: VideoViewFit.cover,
                                   ),
                                 ),
+                              ),
+                            ),
+                          if (_media.joined &&
+                              (_media.expiresAt ?? _expiresAt) != null)
+                            Positioned(
+                              left: 12,
+                              top: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: ValueListenableBuilder<String>(
+                                  valueListenable: _remainingLabel,
+                                  builder: (_, remaining, _) => Text(
+                                    'Sisa $remaining',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (loadingDetails)
+                  Semantics(
+                    label: 'Memuat detail janji konsultasi',
+                    liveRegion: true,
+                    child: const SkeletonBlock(
+                      width: 180,
+                      height: 12,
+                      inverse: true,
+                    ),
+                  )
+                else
+                  Text(
+                    _status ?? _lobbyStatus(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.sky100),
+                  ),
+                if (_detailError != null)
+                  TextButton(
+                    onPressed: _loadMetadata,
+                    child: const Text('Muat ulang detail'),
+                  ),
+                if (_media.joined)
+                  Text(
+                    _media.peerOnline
+                        ? 'Lawan bicara terhubung'
+                        : 'Menunggu lawan bicara…',
+                    style: const TextStyle(color: AppColors.sky100),
+                  ),
+                if (_media.joined)
+                  TextButton.icon(
+                    onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
+                    icon: const Icon(Icons.description_outlined),
+                    label: Text(
+                      isDoctorOwner
+                          ? 'SOAP pasien (${_sessionSoaps.length})'
+                          : 'Kirim SOAP',
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                if (!_media.joined)
+                  FilledButton.icon(
+                    onPressed: _media.busy || !_canJoin ? null : _media.join,
+                    icon: const Icon(Icons.video_call_rounded),
+                    label: SkeletonLabel('Masuk konsultasi', busy: _media.busy),
+                  ),
+                if (_media.busy && !_media.joined)
+                  TextButton(
+                    onPressed: () => _media.leave(
+                      reason: 'Masuk ke ruang video dibatalkan.',
+                    ),
+                    child: const Text('Batal masuk'),
+                  ),
+                if (_media.joined)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton.filledTonal(
+                        onPressed: _media.toggleCamera,
+                        tooltip: _media.cameraEnabled
+                            ? 'Matikan kamera'
+                            : 'Nyalakan kamera',
+                        icon: Icon(
+                          _media.cameraEnabled
+                              ? Icons.videocam_rounded
+                              : Icons.videocam_off_rounded,
                         ),
-                        if (_media.joined)
-                          Positioned(
-                            right: 12,
-                            top: 12,
-                            width: 116,
-                            height: 156,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: ColoredBox(
-                                color: AppColors.navy800,
-                                child: VideoView(
-                                  controller: _media.localVideo,
-                                  fit: VideoViewFit.cover,
-                                ),
-                              ),
-                            ),
-                          ),
-                        if (_media.joined &&
-                            (_media.expiresAt ?? _expiresAt) != null)
-                          Positioned(
-                            left: 12,
-                            top: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: ValueListenableBuilder<String>(
-                                valueListenable: _remainingLabel,
-                                builder: (_, remaining, _) => Text(
-                                  'Sisa $remaining',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (loadingDetails)
-                Semantics(
-                  label: 'Memuat detail janji konsultasi',
-                  liveRegion: true,
-                  child: const SkeletonBlock(
-                    width: 180,
-                    height: 12,
-                    inverse: true,
-                  ),
-                )
-              else
-                Text(
-                  _status ?? _lobbyStatus(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.sky100),
-                ),
-              if (_detailError != null)
-                TextButton(
-                  onPressed: _loadMetadata,
-                  child: const Text('Muat ulang detail'),
-                ),
-              if (_media.joined)
-                Text(
-                  _media.peerOnline
-                      ? 'Lawan bicara terhubung'
-                      : 'Menunggu lawan bicara…',
-                  style: const TextStyle(color: AppColors.sky100),
-                ),
-              if (_media.joined)
-                TextButton.icon(
-                  onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
-                  icon: const Icon(Icons.description_outlined),
-                  label: Text(
-                    isDoctorOwner
-                        ? 'SOAP pasien (${_sessionSoaps.length})'
-                        : 'Kirim SOAP',
-                  ),
-                ),
-              const SizedBox(height: 16),
-              if (!_media.joined)
-                FilledButton.icon(
-                  onPressed: _media.busy || !_canJoin ? null : _media.join,
-                  icon: const Icon(Icons.video_call_rounded),
-                  label: SkeletonLabel('Masuk konsultasi', busy: _media.busy),
-                ),
-              if (_media.busy && !_media.joined)
-                TextButton(
-                  onPressed: () =>
-                      _media.leave(reason: 'Masuk ke ruang video dibatalkan.'),
-                  child: const Text('Batal masuk'),
-                ),
-              if (_media.joined)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton.filledTonal(
-                      onPressed: _media.toggleCamera,
-                      tooltip: _media.cameraEnabled
-                          ? 'Matikan kamera'
-                          : 'Nyalakan kamera',
-                      icon: Icon(
-                        _media.cameraEnabled
-                            ? Icons.videocam_rounded
-                            : Icons.videocam_off_rounded,
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    IconButton.filledTonal(
-                      onPressed: _media.toggleMicrophone,
-                      tooltip: _media.microphoneEnabled
-                          ? 'Bisukan'
-                          : 'Nyalakan mikrofon',
-                      icon: Icon(
-                        _media.microphoneEnabled
-                            ? Icons.mic_rounded
-                            : Icons.mic_off_rounded,
+                      const SizedBox(width: 10),
+                      IconButton.filledTonal(
+                        onPressed: _media.toggleMicrophone,
+                        tooltip: _media.microphoneEnabled
+                            ? 'Bisukan'
+                            : 'Nyalakan mikrofon',
+                        icon: Icon(
+                          _media.microphoneEnabled
+                              ? Icons.mic_rounded
+                              : Icons.mic_off_rounded,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilledButton.icon(
-                      onPressed: () => unawaited(_media.leave()),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.rose600,
+                      const SizedBox(width: 10),
+                      FilledButton.icon(
+                        onPressed: () => unawaited(_media.leave()),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.rose600,
+                        ),
+                        icon: const Icon(Icons.call_end_rounded),
+                        label: const Text('Keluar'),
                       ),
-                      icon: const Icon(Icons.call_end_rounded),
-                      label: const Text('Keluar'),
-                    ),
-                  ],
-                ),
-              if (canComplete)
-                TextButton(
-                  onPressed: _completing ? null : _complete,
-                  child: const Text('Tandai konsultasi selesai'),
-                ),
-              const SizedBox(height: 12),
-            ],
+                    ],
+                  ),
+                if (canComplete)
+                  TextButton(
+                    onPressed: _completing ? null : _complete,
+                    child: const Text('Tandai konsultasi selesai'),
+                  ),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  /// Layar lebar: video di kiri, keluhan & catatan di kanan agar dokter bisa menelepon sambil mencatat.
+  Widget _withPanel(bool wide, Widget call) {
+    if (!wide || _appointment == null) return call;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: call),
+        const SizedBox(width: 16),
+        SizedBox(
+          width: 380,
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: _sidePanel(),
+          ),
+        ),
+      ],
     );
   }
 }

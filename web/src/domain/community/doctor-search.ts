@@ -1,12 +1,12 @@
 import type { CommunityMember } from '@/domain/entities/community';
 
-/** Saring dokter menurut nama atau spesialisasi; dokter dengan jadwal terdekat tampil lebih dulu. */
+/** Saring dokter menurut nama, username, atau spesialisasi; dokter dengan jadwal terdekat tampil lebih dulu. */
 export function searchDoctors(doctors: CommunityMember[], query: string): CommunityMember[] {
   const needle = query.trim().toLowerCase();
   const matches = needle
     ? doctors.filter((doctor) =>
-        doctor.display_name.toLowerCase().includes(needle) ||
-        (doctor.specialty ?? '').toLowerCase().includes(needle))
+        [doctor.display_name, doctor.username, doctor.specialty].some(
+          (field) => (field ?? '').toLowerCase().includes(needle)))
     : doctors;
   return [...matches].sort(compareByNextSlot);
 }

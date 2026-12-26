@@ -423,10 +423,15 @@ class SlotBatch {
 
 class AppointmentEntity {
   final String id;
-  final String
-  status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'no_show'
+  final String status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'no_show'
   final String note;
   final String doctorNote;
+
+  /// Dokter memilih membagikan catatan; bila false pasien tidak menerima isinya.
+  final bool doctorNoteShared;
+
+  /// Waktu pasien menyimpan hasil konsultasi; null bila belum disimpan.
+  final String? patientNoteSavedAt;
   final String doctorId;
   final String patientId;
   final String? patientName;
@@ -440,6 +445,8 @@ class AppointmentEntity {
     required this.status,
     this.note = '',
     this.doctorNote = '',
+    this.doctorNoteShared = false,
+    this.patientNoteSavedAt,
     required this.doctorId,
     required this.patientId,
     this.patientName,
@@ -456,6 +463,8 @@ class AppointmentEntity {
       status: _str(json['status'], 'requested'),
       note: _str(json['note']),
       doctorNote: _str(json['doctor_note']),
+      doctorNoteShared: json['doctor_note_shared'] == true,
+      patientNoteSavedAt: json['patient_note_saved_at']?.toString(),
       doctorId: _str(json['doctor_id']),
       patientId: _str(json['patient_id']),
       patientName: json['patient_name']?.toString(),
@@ -465,6 +474,9 @@ class AppointmentEntity {
       slot: slotMap is Map ? DoctorSlotEntity.fromJson(_asMap(slotMap)) : null,
     );
   }
+
+  bool get noteSavedByPatient =>
+      patientNoteSavedAt != null && doctorNote.isNotEmpty;
 }
 
 class AdminApplicationEntity {

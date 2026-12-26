@@ -29,7 +29,12 @@ abstract interface class ICommunityRepository {
   Future<void> uploadDoctorProof(File file);
   Future<Uint8List> doctorProof(String doctorId);
   Future<void> book(String slotId, {String note = ''});
-  Future<void> saveAppointmentNote(String appointmentId, String doctorNote);
+  Future<void> saveAppointmentNote(
+    String appointmentId,
+    String doctorNote, {
+    bool? shareWithPatient,
+  });
+  Future<void> setNoteSaved(String appointmentId, bool saved);
   Future<void> applyDoctor(String specialty, String license);
   Future<void> createSlots(SlotBatch batch);
   Future<void> closeSlot(String id);

@@ -14,6 +14,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/community/community_post_card.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/member_profile_actions.dart';
+import '../widgets/community/member_profile_header_card.dart';
 import 'dm_chats_screen.dart';
 import 'patient_consultations_screen.dart';
 import 'post_detail_screen.dart';
@@ -192,77 +193,22 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                   ),
                 )
               else if (m != null) ...[
-                FrostedGlassCard(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 28,
-                            backgroundColor: m.isDoctor
-                                ? AppColors.teal50
-                                : AppColors.sky100,
-                            child: Icon(
-                              m.isDoctor
-                                  ? Icons.verified_user_rounded
-                                  : Icons.person_outline_rounded,
-                              size: 28,
-                              color: m.isDoctor
-                                  ? AppColors.teal700
-                                  : AppColors.navy800,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m.displayName,
-                                  style: AppTypography.titleLarge,
-                                ),
-                                if (m.isDoctor)
-                                  Text(
-                                    'Dokter Terverifikasi · ${m.specialty ?? 'Umum'}',
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: AppColors.teal700,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  )
-                                else
-                                  Text(
-                                    'Anggota Komunitas',
-                                    style: AppTypography.caption,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (m.bio.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(m.bio, style: AppTypography.bodyMedium),
-                      ],
-                      MemberProfileActions(
-                        member: m,
-                        onToggleFollow: _toggleFollow,
-                        onChat: _openDm,
-                        onSchedule: () => showDoctorBookingSheet(
-                          context,
-                          repository: widget.appState.communityRepository,
-                          doctor: m,
-                          onOpenConsultations: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => PatientConsultationsScreen(
-                                appState: widget.appState,
-                              ),
-                            ),
-                          ),
+                MemberProfileHeaderCard(member: m),
+                MemberProfileActions(
+                  member: m,
+                  onToggleFollow: _toggleFollow,
+                  onChat: _openDm,
+                  onSchedule: () => showDoctorBookingSheet(
+                    context,
+                    repository: widget.appState.communityRepository,
+                    doctor: m,
+                    onOpenConsultations: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PatientConsultationsScreen(
+                          appState: widget.appState,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),

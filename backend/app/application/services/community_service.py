@@ -18,6 +18,7 @@ from app.application.services.community.constants import (  # noqa: F401
     CommunityError,
 )
 from app.application.services.community.consultations_mixin import CommunityConsultationsMixin
+from app.application.services.community.consultation_notes import ConsultationNotesMixin
 from app.application.services.community.core_mixin import CommunityCoreMixin
 from app.application.services.community.members_search_mixin import CommunityMembersSearchMixin
 from app.application.services.community.moderation_mixin import CommunityModerationMixin
@@ -30,6 +31,7 @@ class CommunityService(
     CommunityCommentsMixin,
     CommunityModerationMixin,
     CommunityConsultationsMixin,
+    ConsultationNotesMixin,
     CommunityMembersSearchMixin,
 ):
     def __init__(self, db: CommunityStore):

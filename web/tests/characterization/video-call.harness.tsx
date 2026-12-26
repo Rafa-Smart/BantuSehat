@@ -198,12 +198,13 @@ export const SCENARIOS: Scenario[] = [
     setup: () => video(appt(), DOCTOR, { 'PATCH /appointments/a-1/note': { doctor_note: 'Kontrol 3 hari lagi.' }, 'POST /appointments/a-1/action': { status: 'completed' } }),
     play: async (d) => {
       await d.advance(0, 'detail dimuat');
+      await d.click('Catatan', 'buka tab catatan');
       await d.select('textarea[maxlength="5000"]', 'Kontrol 3 hari lagi.', 'ubah catatan');
-      await d.click('Simpan Catatan Klinis', 'simpan catatan');
+      await d.click('Simpan Catatan', 'simpan catatan');
       state.routes['PATCH /appointments/a-1/note'] = new Error('Catatan terkunci.');
-      await d.click('Simpan Catatan Klinis', 'simpan catatan gagal');
+      await d.click('Simpan Catatan', 'simpan catatan gagal');
       state.fns.communityRequest = async () => Promise.reject('putus');
-      await d.click('Simpan Catatan Klinis', 'simpan catatan gagal bukan Error');
+      await d.click('Simpan Catatan', 'simpan catatan gagal bukan Error');
       state.confirms = [false, true, true];
       await d.click('Tandai Konsultasi Selesai', 'tandai selesai dibatalkan konfirmasi');
       await d.click('Tandai Konsultasi Selesai', 'tandai selesai gagal bukan Error');
@@ -223,6 +224,7 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.advance(0, 'detail dimuat');
       await d.click('Masuk konsultasi', 'dokter join');
+      await d.click('SOAP', 'buka tab SOAP');
       await d.advance(5000, 'SOAP sesi dimuat berkala');
       await d.click('Tandai Konsultasi Selesai', 'tandai selesai saat aktif');
     },

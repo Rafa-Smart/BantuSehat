@@ -81,6 +81,11 @@ class DoctorStatusInput(BaseModel):
 
 class AppointmentNoteInput(BaseModel):
     doctor_note: str = Field(default="", max_length=5000)
+    share_with_patient: bool | None = None
+
+
+class PatientNoteSavedInput(BaseModel):
+    saved: bool
 
 
 class SlotInput(BaseModel):

@@ -1,6 +1,6 @@
 import '../entities/community_entities.dart';
 
-/// Menyaring dokter menurut nama atau spesialisasi (tanpa membedakan huruf besar/kecil),
+/// Menyaring dokter menurut nama, username, atau spesialisasi (tanpa membedakan huruf besar/kecil),
 /// sama dengan pencarian di tab "Dokter Aktif" versi web.
 List<CommunityMemberEntity> filterDoctorsByQuery(
   List<CommunityMemberEntity> doctors,
@@ -10,8 +10,8 @@ List<CommunityMemberEntity> filterDoctorsByQuery(
   if (q.isEmpty) return doctors;
   return [
     for (final doc in doctors)
-      if (doc.displayName.toLowerCase().contains(q) ||
-          (doc.specialty ?? '').toLowerCase().contains(q))
+      if (_searchableFields(doc)
+          .any((field) => field.toLowerCase().contains(q)))
         doc,
   ];
 }
@@ -35,3 +35,9 @@ int _compareByNextSlot(CommunityMemberEntity a, CommunityMemberEntity b) {
   if (nextB != null) return 1;
   return a.displayName.compareTo(b.displayName);
 }
+
+Iterable<String> _searchableFields(CommunityMemberEntity doc) => [
+  doc.displayName,
+  doc.username,
+  doc.specialty ?? '',
+];
