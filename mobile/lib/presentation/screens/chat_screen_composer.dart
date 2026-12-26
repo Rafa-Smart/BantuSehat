@@ -167,7 +167,8 @@ extension _ChatComposer on _ChatScreenState {
                       enabled: !isLoadingHistory,
                       style: const TextStyle(
                         color: AppColors.textMain,
-                        fontSize: 14,
+                        fontSize: 16,
+                        height: 1.4,
                       ),
                       minLines: 1,
                       maxLines: maxLines,
@@ -192,7 +193,10 @@ extension _ChatComposer on _ChatScreenState {
                           color: highContrast
                               ? AppColors.textMain
                               : AppColors.textSubtle,
-                          fontSize: 13,
+                          fontSize: 15,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
                         ),
                         border: InputBorder.none,
                       ),

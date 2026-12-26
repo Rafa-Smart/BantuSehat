@@ -11,6 +11,7 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/pill_tab_bar.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
@@ -1090,17 +1091,20 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _taskChip(CognitiveTaskType.reaction, 'Kecepatan Reaksi'),
-              _taskChip(CognitiveTaskType.recall, 'Ingat 5 Kata'),
-              _taskChip(CognitiveTaskType.trail, 'Sambung Titik A'),
-              _taskChip(CognitiveTaskType.tmtB, 'Sambung Titik B'),
-              _taskChip(CognitiveTaskType.stroop, 'Warna & Kata'),
-              _taskChip(CognitiveTaskType.digitSpan, 'Ingat Angka'),
-              _taskChip(CognitiveTaskType.sdmt, 'Cocokkan Simbol'),
+          PillTabBar<CognitiveTaskType>(
+            selected: _selectedTask,
+            onSelected: _selectTask,
+            tabs: const [
+              PillTab(
+                value: CognitiveTaskType.reaction,
+                label: 'Kecepatan Reaksi',
+              ),
+              PillTab(value: CognitiveTaskType.recall, label: 'Ingat 5 Kata'),
+              PillTab(value: CognitiveTaskType.trail, label: 'Sambung Titik A'),
+              PillTab(value: CognitiveTaskType.tmtB, label: 'Sambung Titik B'),
+              PillTab(value: CognitiveTaskType.stroop, label: 'Warna & Kata'),
+              PillTab(value: CognitiveTaskType.digitSpan, label: 'Ingat Angka'),
+              PillTab(value: CognitiveTaskType.sdmt, label: 'Cocokkan Simbol'),
             ],
           ),
           const SizedBox(height: 14),
@@ -1170,18 +1174,12 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     );
   }
 
-  Widget _taskChip(CognitiveTaskType task, String label) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: _selectedTask == task,
-      onSelected: (_) {
-        _stopAllRunningTasks();
-        setState(() {
-          _selectedTask = task;
-          _resultView = null;
-        });
-      },
-    );
+  void _selectTask(CognitiveTaskType task) {
+    _stopAllRunningTasks();
+    setState(() {
+      _selectedTask = task;
+      _resultView = null;
+    });
   }
 
   Widget _buildPvtCard() {

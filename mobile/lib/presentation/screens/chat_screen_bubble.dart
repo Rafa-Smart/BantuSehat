@@ -57,9 +57,9 @@ extension _ChatBubbleView on _ChatScreenState {
         constraints: BoxConstraints(
           maxWidth: isPlainAi
               ? double.infinity
-              : MediaQuery.of(context).size.width * 0.84,
+              : MediaQuery.sizeOf(context).width * 0.84,
         ),
-        margin: EdgeInsets.symmetric(vertical: isPlainAi ? 10 : 6),
+        margin: EdgeInsets.symmetric(vertical: isPlainAi ? 12 : 6),
         child: FrostedGlassCard(
           useRepaintBoundary: false,
           borderRadius: BorderRadius.only(
@@ -166,8 +166,8 @@ extension _ChatBubbleView on _ChatScreenState {
                               ? AppColors.textMain
                               : AppColors.textBody
                         : AppColors.textMain,
-                    height: 1.55,
-                    fontSize: 15,
+                    height: 1.6,
+                    fontSize: 16,
                   ),
                 ),
               ),
@@ -330,7 +330,7 @@ extension _ChatBubbleView on _ChatScreenState {
                               constraints: BoxConstraints(
                                 minHeight: 48,
                                 maxWidth:
-                                    MediaQuery.of(context).size.width * 0.72,
+                                    MediaQuery.sizeOf(context).width * 0.72,
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
