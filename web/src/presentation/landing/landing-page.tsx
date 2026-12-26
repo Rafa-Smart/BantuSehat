@@ -49,6 +49,9 @@ function LandingHeader() {
         </li>
       </ul>
       <div className="acts">
+        <Link className="btn lite dl" href="/unduh">
+          Unduh APK
+        </Link>
         <Link className="btn txt" href="/masuk">
           Masuk
         </Link>
@@ -84,6 +87,9 @@ function LandingHero() {
           <Link className="btn dark" href="/app">
             Buka aplikasi <span aria-hidden="true">&rarr;</span>
           </Link>
+          <Link className="btn ghost" href="/unduh">
+            Unduh aplikasi Android
+          </Link>
           <Link className="btn ghost" href="#jelajah">
             Jelajahi fitur
           </Link>
@@ -95,6 +101,7 @@ function LandingHero() {
         <Image
           src="/landing/doctor-crew.webp"
           fetchPriority="high"
+          sizes="(max-width: 1064px) 94vw, 1000px"
           alt="Empat karakter dokter ilustrasi BantuSehat berdiri bersama"
           decoding="async"
           width={1300}
@@ -140,6 +147,9 @@ function LandingClosing() {
           <p>Buat akun untuk menyimpan catatan dan menggunakan fitur BantuSehat.</p>
           <Link className="btn dark" href="/daftar">
             Buat akun <span aria-hidden="true">&rarr;</span>
+          </Link>{" "}
+          <Link className="btn ghost" href="/unduh">
+            Unduh APK Android
           </Link>
         </div>
         <Image

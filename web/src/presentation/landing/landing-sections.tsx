@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { landingFeatures, landingImages, imageSizes } from "./landing-features";
+import { RevealText } from "./reveal-text";
 
 export function LandingDay() {
   return (
@@ -213,8 +214,11 @@ export function LandingVision() {
   return (
     <section className="visi" id="visi">
       <div className="wrap">
+        <noscript>
+          <style>{".bantusehat-landing .reveal-c{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <p className="mani">
-          Kami percaya{" "}
+          <RevealText text="Kami percaya" />{" "}
           <span className="cap c-a">
             <Image
               className="hd"
@@ -227,7 +231,7 @@ export function LandingVision() {
               height={197}
             />
           </span>{" "}
-          kesehatan bukan hak istimewa, tapi hak{" "}
+          <RevealText text="kesehatan bukan hak istimewa, tapi hak" startIndex={11} />{" "}
           <span className="cap c-b">
             <Image
               className="hd"
@@ -240,10 +244,12 @@ export function LandingVision() {
               height={200}
             />
           </span>{" "}
-          setiap keluarga, di mana pun mereka tinggal.{" "}
+          <RevealText text="setiap keluarga, di mana pun mereka tinggal." startIndex={44} />{" "}
           <span className="dim">
-            BantuSehat menyediakan tes kesehatan awal, catatan kesehatan, dan akses
-            konsultasi dokter sesuai jadwal yang tersedia.
+            <RevealText
+              text="BantuSehat menyediakan tes kesehatan awal, catatan kesehatan, dan akses konsultasi dokter sesuai jadwal yang tersedia."
+              startIndex={82}
+            />
           </span>
         </p>
         <div className="steps">

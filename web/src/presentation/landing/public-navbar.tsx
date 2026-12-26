@@ -16,6 +16,7 @@ const links = [
   { label: 'Cara kerja', href: '/#cara-pakai' },
   { label: 'Batasan medis', href: '/#keamanan' },
   { label: 'Panduan', href: '/panduan' },
+  { label: 'Unduh Android', href: '/unduh' },
 ];
 
 export function PublicNavbar({ highContrast = false, className = '' }: PublicNavbarProps) {
@@ -29,7 +30,7 @@ export function PublicNavbar({ highContrast = false, className = '' }: PublicNav
           <span className="text-[17px] font-bold tracking-[-0.05em] text-navy-900">BantuSehat</span>
         </Link>
         <nav aria-label="Navigasi publik" className="hidden items-center gap-7 lg:flex">
-          {links.map(({ label, href }) => <Link key={href} href={href} className="text-sm font-medium text-text-body transition-colors duration-300 hover:text-navy-900">{label}</Link>)}
+          {links.map(({ label, href }) => <Link key={href} href={href} className="whitespace-nowrap text-sm font-medium text-text-body transition-colors duration-300 hover:text-navy-900">{label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/komunitas" className="hidden rounded-full bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-100 lg:inline-flex">Komunitas</Link>

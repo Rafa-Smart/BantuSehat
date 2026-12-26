@@ -36,3 +36,39 @@
 .bantusehat-landing .panel.pt{padding:calc(var(--ov) + 24px) 0 0;background:rgba(10,34,54,0)}
 .bantusehat-landing .pt .trv,.bantusehat-landing .pt .fin .lt{animation:none}
 .bantusehat-landing .pt .fin .btn{display:inline-flex}
+
+/* Teks manifesto: huruf muncul dari bawah ke atas saat di-scroll. */
+.bantusehat-landing .reveal-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.bantusehat-landing .reveal-c {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.75em);
+  transition:
+    opacity 0.55s ease,
+    transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+  will-change: transform, opacity;
+}
+.bantusehat-landing .reveal-txt[data-shown="true"] .reveal-c {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bantusehat-landing .reveal-c {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Tombol "Unduh APK" di header hanya bila lebar cukup; di layar lain ada di hero, menu, dan penutup. */
+.bantusehat-landing .acts .btn.dl {
+  display: none;
+}
+@media (min-width: 1240px) {
+  .bantusehat-landing .acts .btn.dl {
+    display: inline-flex;
+  }
+}

@@ -8,6 +8,7 @@ const menuLinks = [
   { href: "#hari", label: "Sehari bersama BantuSehat" },
   { href: "#jelajah", label: "Jelajah" },
   { href: "#dokter", label: "Dokter" },
+  { href: "/unduh", label: "Unduh aplikasi Android" },
 ];
 
 /** Menu hamburger landing; hanya terlihat ≤900px (lihat landing-mobile-nav.css). */

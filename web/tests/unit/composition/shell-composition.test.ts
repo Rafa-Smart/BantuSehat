@@ -17,12 +17,14 @@ describe('composition shell', () => {
   it('meneruskan store onboarding dan URL APK Android yang sama persis', () => {
     expect(composition.markOnboardingSeen).toBe(onboarding.markOnboardingSeen);
     expect(composition.ANDROID_APK_URL).toBe(apkUrl.ANDROID_APK_URL);
+    expect(composition.GITHUB_RELEASES_URL).toBe(apkUrl.GITHUB_RELEASES_URL);
   });
 
   it('tidak mengekspor nama lain', () => {
     expect(Object.keys(composition).sort()).toEqual([
       'ANDROID_APK_URL',
       'CONTRAST_CHANGED_EVENT',
+      'GITHUB_RELEASES_URL',
       'SessionGateUnauthenticated',
       'claimReminderSync',
       'clearSessionGate',
