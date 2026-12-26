@@ -280,8 +280,8 @@ export function LandingVision() {
               height={192}
             />
             <b>02</b>
-            <h3>Tes awal terpandu</h3>
-            <p>Jawab pertanyaan sesuai keluhan dan baca saran awalnya.</p>
+            <h3>Wawancara</h3>
+            <p>35 wawancara, 293 pertanyaan: pilih sesuai keluhan dan baca langkah awalnya.</p>
           </div>
           <div className="st rv">
             <Image
@@ -295,8 +295,8 @@ export function LandingVision() {
               height={203}
             />
             <b>03</b>
-            <h3>Tes pancaindra</h3>
-            <p>Coba tes penglihatan, tes buta warna, dan tes pendengaran.</p>
+            <h3>Deteksi dini</h3>
+            <p>26 tes dan catatan: mata, telinga, daya ingat, gerak tangan, dan tubuh.</p>
           </div>
           <div className="st rv">
             <Image
