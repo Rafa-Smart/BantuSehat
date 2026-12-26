@@ -70,6 +70,8 @@ class ClinicalChatInput:
     deepen_round: int = 0
     clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)
     include_profile: bool = False
+    # Data pribadi yang diminta pesan ini (profil, pengingat, SOAP, hasil); dimuat server, bukan klien.
+    personal_data: Optional[str] = None
 
 @dataclass(frozen=True)
 class ChatSuggestedAction:

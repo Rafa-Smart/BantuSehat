@@ -1,5 +1,6 @@
 import json
 import logging
+from dataclasses import replace
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
@@ -11,7 +12,9 @@ from app.application.use_cases.authorize_patient_access import AuthorizePatientA
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.load_latest_clinical_chat_history import LoadLatestClinicalChatHistoryUseCase
+from app.composition.clinical import get_personal_data_loader
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.personal_data_intent import detect_personal_topics
 from app.domain.entities.clinical_sources import OFFICIAL_CLINICAL_SOURCES
 from app.presentation.api.v1.schemas.chat_schemas import (
     ChatHistoryResponse,
@@ -64,6 +67,18 @@ def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> Clinical
             for item in payload.clarification_answers
         ],
     )
+
+
+async def _attach_personal_data(inp: ClinicalChatInput) -> ClinicalChatInput:
+    """Bila pesan meminta data pribadi (siapa saya, pengingat, SOAP, hasil tes), baca dari akun pengguna."""
+    if not detect_personal_topics(inp.message):
+        return inp
+    try:
+        text = await get_personal_data_loader().execute(inp.user_id, inp.message)
+    except Exception as exc:  # noqa: BLE001 - chat tetap jalan tanpa data pribadi
+        logger.warning("Data pribadi untuk chat gagal dimuat (%s).", type(exc).__name__)
+        return inp
+    return replace(inp, personal_data=text)
 
 
 @router.post(
@@ -120,7 +135,7 @@ async def clinical_chat(
 ):
     """Wawancara klinis RAG KMK 1186/2022 dengan sitasi transparan (<40 baris)."""
     await authorize_patient(access, authenticated_user, payload.user_id, payload.consultation_id)
-    inp = _build_chat_input(payload, authenticated_user)
+    inp = await _attach_personal_data(_build_chat_input(payload, authenticated_user))
     try:
         output = await use_case.execute(inp)
     except PermissionError as exc:
@@ -182,7 +197,7 @@ async def clinical_chat_stream(
 ):
     """Streaming NDJSON langkah berpikir bertahap + respons akhir wawancara klinis (<20 baris)."""
     await authorize_patient(access, authenticated_user, payload.user_id, payload.consultation_id)
-    inp = _build_chat_input(payload, authenticated_user)
+    inp = await _attach_personal_data(_build_chat_input(payload, authenticated_user))
     return StreamingResponse(
         _ndjson_chat_stream(use_case, inp),
         media_type="application/x-ndjson",

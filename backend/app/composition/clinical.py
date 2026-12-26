@@ -167,3 +167,12 @@ async def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
 
 def get_loinc_dictionary_use_case() -> GetLoincDictionaryUseCase:
     return GetLoincDictionaryUseCase(entries=LOINC_KEMENKES_MASTER)
+
+
+def get_personal_data_loader():
+    """Pembaca data pribadi untuk chat (profil, pengingat, SOAP, hasil); hanya dipakai bila pesan memintanya."""
+    from app.application.use_cases.personal_data_context import LoadPersonalDataContextUseCase
+    from app.composition.notifications import get_reminder_repository
+    from app.composition.soap import get_soap_repository
+
+    return LoadPersonalDataContextUseCase(get_soap_repository(), get_reminder_repository())

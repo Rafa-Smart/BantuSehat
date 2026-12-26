@@ -97,6 +97,14 @@ def format_clinical_context_block(clinical_context: Optional[dict]) -> str:
             "pertimbangkan alergi, obat rutin, kondisi kronis, usia, dan jenis kelamin saat menilai dan menyarankan):\n"
             + profile_text
         )
+    personal_text = str(clinical_context.get("personal_data") or "").strip()
+    if personal_text:
+        lines.append(
+            "DATA PRIBADI PENGGUNA YANG DIMINTA DI PESAN INI (dibaca langsung dari akun pengguna; "
+            "JAWAB memakai data ini dengan jelas dan runtut, jangan mengaku tidak punya akses; "
+            "bila ada bagian 'belum diisi' atau 'tidak dapat dimuat', katakan apa adanya):\n"
+            + personal_text
+        )
     clarifications = clinical_context.get("clarification_answers") or []
     if clarifications:
         lines.append(

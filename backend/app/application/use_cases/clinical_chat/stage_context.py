@@ -210,3 +210,10 @@ async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIt
     yield state.make_step("context", _STEP_LABEL, "done", _context_detail(inp, state.history))
     if inp.include_profile:
         yield state.make_step("profile", _PROFILE_LABEL, "done", _profile_detail(state))
+    if inp.personal_data:
+        yield state.make_step(
+            "personal_data",
+            "Membaca data pribadi Anda",
+            "done",
+            "Sesuai permintaan Anda, AI membaca profil, pengingat, SOAP, atau hasil tes dari akun Anda.",
+        )

@@ -109,6 +109,7 @@ def _clinical_context_payload(state: ChatTurnState) -> dict:
         ],
         "previous_ai_reply": state.previous_ai_reply if state.is_deepen else None,
         **_profile_payload(state),
+        **({"personal_data": state.inp.personal_data} if state.inp.personal_data else {}),
     }
 
 
