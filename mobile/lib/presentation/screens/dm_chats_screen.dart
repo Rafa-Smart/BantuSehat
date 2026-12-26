@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/security/cooldown_guard.dart';
+import '../../core/security/escalating_cooldown.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
@@ -230,6 +232,7 @@ class DmThreadDetailScreen extends StatefulWidget {
 
 class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
   final _msgCtrl = TextEditingController();
+  final _sendGuard = CooldownGuard('dm-send', policy: CooldownPolicy.action);
   DmThreadEntity? _thread;
   late final DmMessagesController _dm = DmMessagesController(
     fetch: (before) => widget.appState.communityRepository.listDmMessages(
@@ -329,6 +332,13 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
   Future<void> _send() async {
     final text = _msgCtrl.text.trim();
     if (text.isEmpty || _sending) return;
+    if (!await _sendGuard.guard(
+      context,
+      title: 'Terlalu cepat mengirim pesan',
+    )) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _sending = true);
     try {
       await widget.appState.communityRepository.sendDm(

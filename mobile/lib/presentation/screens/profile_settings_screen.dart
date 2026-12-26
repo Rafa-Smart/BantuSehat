@@ -7,9 +7,10 @@ import '../widgets/settings/settings_account_tab.dart';
 import '../widgets/settings/settings_medical_tab.dart';
 import '../widgets/settings/settings_notifications_tab.dart';
 import '../widgets/settings/settings_privacy_tab.dart';
+import '../widgets/settings/settings_security_tab.dart';
 import '../widgets/settings/settings_tab_bar.dart';
 
-/// Pengaturan pasien: empat tab (Akun, Profil Medis, Notifikasi, Privasi), seperti web.
+/// Pengaturan pasien: lima tab (Akun, Profil Medis, Notifikasi, Privasi, Keamanan); Keamanan khusus aplikasi.
 class ProfileSettingsScreen extends StatefulWidget {
   final HealtyAppState appState;
   final VoidCallback? onSignOut;
@@ -48,6 +49,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           appState: widget.appState,
           onDeleteAccount: widget.onDeleteAccount,
         );
+      case SettingsTab.security:
+        return const SettingsSecurityTab();
     }
   }
 

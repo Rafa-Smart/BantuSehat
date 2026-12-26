@@ -17,6 +17,7 @@ import {
 } from '@/composition/community';
 import { clearDoctorIntent, writeDoctorIntent } from '@/composition/doctor-intent';
 import { getMedicalProfile } from '@/composition/profile';
+import { useCooldownGuard } from '@/presentation/security/use-cooldown-guard';
 import { resolveLoginLandingPath, resolveLoginRedirect } from '@/domain/community/doctor-intent';
 
 export type LoginMode = 'login' | 'register';
@@ -40,6 +41,7 @@ export function useLoginForm({
   onSuccess,
 }: UseLoginFormProps) {
   const router = useRouter();
+  const cooldown = useCooldownGuard('auth');
   const [mode, setMode] = useState<LoginMode>(initialMode);
   const [registerRole, setRegisterRole] = useState<LoginRole>(initialRole);
   const [email, setEmail] = useState('');
@@ -76,6 +78,7 @@ export function useLoginForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
+    if (!cooldown.guard()) return;
     const trimmedEmail = email.trim();
     if (!isValidEmail(trimmedEmail)) { setError('Masukkan alamat email yang valid.'); return; }
     // Masuk memakai batas longgar agar akun lama tidak terkunci; daftar wajib sesuai kebijakan sandi.
@@ -88,6 +91,7 @@ export function useLoginForm({
     try {
       if (mode === 'login') {
         await signInWithEmail(trimmedEmail, password);
+        cooldown.reset();
         rememberChosenRole();
         if (onSuccess) { onSuccess(); return; }
         let targetPath = redirectTo;
@@ -145,6 +149,6 @@ export function useLoginForm({
     showPassword, setShowPassword,
     isLoading, error, setError, notice,
     handleSubmit, handleGoogleLogin,
-    chosenRedirect,
+    chosenRedirect, cooldown,
   };
 }

@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/security/cooldown_guard.dart';
+import '../../../core/security/escalating_cooldown.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/repositories/i_community_repository.dart';
 import 'booking_calendar_sheet.dart';
+
+final CooldownGuard _bookGuard = CooldownGuard(
+  'book-appointment',
+  policy: CooldownPolicy.action,
+);
 
 String _message(Object error) =>
     error.toString().replaceFirst('Exception: ', '');
@@ -51,6 +58,10 @@ Future<void> showDoctorBookingSheet(
     ),
   );
   if (request == null) return;
+  if (!context.mounted ||
+      !await _bookGuard.guard(context, title: 'Terlalu cepat memesan')) {
+    return;
+  }
 
   try {
     await repository.book(request.$1.id, note: request.$2);

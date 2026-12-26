@@ -7,7 +7,8 @@ enum SettingsTab {
   account('Akun', Icons.person_outline_rounded),
   medical('Profil Medis', Icons.medical_information_outlined),
   notifications('Notifikasi', Icons.notifications_none_rounded),
-  privacy('Privasi', Icons.shield_outlined);
+  privacy('Privasi', Icons.shield_outlined),
+  security('Keamanan', Icons.fingerprint_rounded);
 
   const SettingsTab(this.label, this.icon);
   final String label;

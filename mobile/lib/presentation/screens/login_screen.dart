@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/security/cooldown_guard.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/glass_backdrop.dart';
@@ -52,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _guard = CooldownGuard('auth');
   bool _loading = false;
   bool _creatingAccount = false;
   bool _registerAsDoctor = false;
@@ -89,6 +91,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     if (_loading || !_form.currentState!.validate()) return;
+    if (!await _guard.guard(context)) return;
+    if (!mounted) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
@@ -118,6 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       } else {
         await widget.auth.signIn(_email.text.trim(), _password.text);
+        _guard.reset();
         if (mounted) {
           TextInput.finishAutofillContext(shouldSave: true);
           _password.clear();
@@ -146,6 +151,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _recoverPassword() async {
     if (_loading) return;
+    if (!await _guard.guard(context)) return;
+    if (!mounted) return;
     final email = _email.text.trim();
     if (!_isValidEmail(email)) {
       setState(() {
@@ -181,6 +188,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _signInWithGoogle() async {
     if (_loading) return;
+    if (!await _guard.guard(context)) return;
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;

@@ -1,5 +1,7 @@
 'use client';
 
+import { CooldownDialog } from '@/presentation/security/cooldown-dialog';
+
 import { useLoginForm } from './use-login-form';
 import {
   LoginBrandHeader,
@@ -34,7 +36,7 @@ export function LoginForm({
     email, setEmail, password, setPassword,
     showPassword, setShowPassword,
     isLoading, error, setError, notice,
-    handleSubmit, handleGoogleLogin,
+    handleSubmit, handleGoogleLogin, cooldown,
   } = useLoginForm({ initialMode, initialRole, initialNotice, initialError, redirectTo, onSuccess });
 
   return (
@@ -63,6 +65,8 @@ export function LoginForm({
         isLoading={isLoading}
         onSubmit={handleSubmit}
       />
+
+      <CooldownDialog waitMs={cooldown.waitMs} onClose={cooldown.dismiss} />
 
       <LoginFooter mode={mode} initialMode={initialMode} onSwitchMode={(m) => { setMode(m); setError(null); }} />
     </div>

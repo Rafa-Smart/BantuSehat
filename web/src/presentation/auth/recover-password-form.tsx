@@ -6,6 +6,8 @@ import { AccountFormHeading } from './account-form-heading';
 import Link from 'next/link';
 import { useState } from 'react';
 import { requestPasswordRecovery } from '@/composition/account';
+import { CooldownDialog } from '@/presentation/security/cooldown-dialog';
+import { useCooldownGuard } from '@/presentation/security/use-cooldown-guard';
 
 export interface RecoverPasswordFormProps {
   className?: string;
@@ -20,6 +22,7 @@ export function RecoverPasswordForm({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const cooldown = useCooldownGuard('recover');
 
   const isValidEmail = (val: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -27,6 +30,7 @@ export function RecoverPasswordForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
+    if (!cooldown.guard()) return;
 
     const trimmedEmail = email.trim();
     if (!isValidEmail(trimmedEmail)) {
@@ -54,6 +58,7 @@ export function RecoverPasswordForm({
 
   return (
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>
+      <CooldownDialog waitMs={cooldown.waitMs} onClose={cooldown.dismiss} />
       <AccountFormHeading title="Pemulihan Kata Sandi" description="Masukkan alamat email untuk menerima tautan pemulihan akun BantuSehat." />
 
       {/* Notice Banner */}

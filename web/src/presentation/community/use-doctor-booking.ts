@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { ACTION_COOLDOWN } from '@/domain/security/escalating-cooldown';
+import { useCooldownGuard } from '@/presentation/security/use-cooldown-guard';
 import { communityJson, communityRequest, type DoctorSlot } from '@/composition/community';
 
 const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
@@ -13,6 +15,7 @@ export function useDoctorBooking(doctorId: string, onBooked?: () => void) {
   const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const cooldown = useCooldownGuard('book-appointment', ACTION_COOLDOWN, false);
   const [booked, setBooked] = useState(false);
 
   const fetchSlots = useCallback(async () => {
@@ -42,6 +45,7 @@ export function useDoctorBooking(doctorId: string, onBooked?: () => void) {
 
   const book = useCallback(async () => {
     if (!selectedSlot || busy) return;
+    if (!cooldown.guard()) return;
     setBusy(true);
     setError('');
     try {
@@ -58,9 +62,9 @@ export function useDoctorBooking(doctorId: string, onBooked?: () => void) {
     } finally {
       setBusy(false);
     }
-  }, [selectedSlot, busy, note, onBooked, fetchSlots]);
+  }, [selectedSlot, busy, note, onBooked, fetchSlots, cooldown]);
 
-  return { slots, loading, error, selectedSlot, setSelectedSlot, note, setNote, busy, booked, book };
+  return { slots, loading, error, selectedSlot, setSelectedSlot, note, setNote, busy, booked, book, cooldown };
 }
 
 export type DoctorBookingState = ReturnType<typeof useDoctorBooking>;

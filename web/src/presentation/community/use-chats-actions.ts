@@ -5,6 +5,8 @@ import {
   decideDm, listDmMessages, listDmThreads, sendDm, setDmBlocked, startDm, getDmThread,
   type CommunityMember, type DmMessage, type DmThread,
 } from '@/composition/community';
+import { ACTION_COOLDOWN } from '@/domain/security/escalating-cooldown';
+import { useCooldownGuard } from '@/presentation/security/use-cooldown-guard';
 import { hasMoreDmMessages, mergeOlderDmMessages } from '@/domain/community/community-feed-logic';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -36,12 +38,14 @@ export function useChatsActions(ctx: ChatsActionContext) {
     setBody, setBusy, setError, setSelectedId, setSelectedThread, setDraftPeer, setMessages, setThreads,
     setHasMore, setHasMoreThreads, refreshInbox,
   } = ctx;
+  const cooldown = useCooldownGuard('dm-send', ACTION_COOLDOWN, false);
   const pendingSend = useRef<{ body: string; nonce: string } | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = body.trim();
     if (!text || busy || (!selectedId && !draftPeer)) return;
+    if (!cooldown.guard()) return;
     setBusy(true);
     setError('');
     const attempt = pendingSend.current?.body === text ? pendingSend.current : { body: text, nonce: crypto.randomUUID() };
@@ -117,5 +121,5 @@ export function useChatsActions(ctx: ChatsActionContext) {
     if (pendingSend.current?.body !== value.trim()) pendingSend.current = null;
   }
 
-  return { submit, decide, toggleBlock, loadOlder, loadMoreThreads, closeConversation, changeBody };
+  return { cooldown, submit, decide, toggleBlock, loadOlder, loadMoreThreads, closeConversation, changeBody };
 }

@@ -33,6 +33,12 @@ import '../presentation/screens/emergency_sos_screen.dart';
 import '../data/services/android_emergency_service.dart';
 import '../core/feedback/rate_limit_feedback.dart';
 import '../presentation/state/healty_app_state.dart';
+import '../core/security/biometric_authenticator.dart';
+import '../data/auth/auth_session_store.dart';
+import '../data/auth/auth_session_store_native.dart';
+import '../data/security/app_lock_store.dart';
+import '../presentation/security/app_lock_controller.dart';
+import '../presentation/security/app_lock_gate.dart';
 
 import 'main_shell.dart';
 
@@ -41,6 +47,9 @@ class HealtyApp extends StatefulWidget {
   final IPatientConsentRepository? patientConsentRepository;
   final IOnboardingPreferences? onboardingPreferences;
   final IMultiAccountVault? accountVault;
+
+  /// Kunci aplikasi (kata sandi + sidik jari). Default: tersimpan aman di perangkat.
+  final AppLockController? appLock;
 
   /// Ingatan persetujuan per akun agar startup tidak menunggu jaringan. Default: berkas lokal.
   final IConsentAcceptanceCache? consentCache;
@@ -53,6 +62,7 @@ class HealtyApp extends StatefulWidget {
     this.patientConsentRepository,
     this.onboardingPreferences,
     this.accountVault,
+    this.appLock,
     this.roleLoader,
     this.consentCache,
   });
@@ -72,6 +82,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   late final IOnboardingPreferences _onboardingPreferences;
   late final IConsentAcceptanceCache _consentCache;
   late final ApiClient _apiClient;
+  late final AppLockController _appLock;
   late final MedicalRemoteDataSource _remoteDataSource;
   late final DeleteMyAccountUseCase _deleteMyAccount;
   late final AcceptPatientPrivacyNoticeUseCase _patientConsent;
@@ -105,6 +116,17 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         (widget.auth != null
             ? InMemoryConsentAcceptanceCache()
             : FileConsentAcceptanceCache());
+    _appLock =
+        widget.appLock ??
+        AppLockController(
+          store: AppLockStore(
+            widget.auth != null
+                ? MemoryAuthSessionStore()
+                : createPlatformAuthSessionStore(),
+          ),
+          biometric: LocalAuthBiometric(),
+        );
+    unawaited(_appLock.load());
     _apiClient = ApiClient(auth: _auth);
     _remoteDataSource = MedicalRemoteDataSource(apiClient: _apiClient);
     _deleteMyAccount = DeleteMyAccountUseCase(
@@ -266,6 +288,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   Future<void> _handleSignOut() async {
     ApiClient.clearReadCache();
+    await _appLock.reset();
     String? warning;
     try {
       await _auth.signOut();
@@ -309,6 +332,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _rateLimitSubscription?.cancel();
+    _appLock.dispose();
     _appState.dispose();
     super.dispose();
   }
@@ -498,17 +522,23 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       theme: AppTheme.light,
       highContrastTheme: AppTheme.highContrast,
       builder: (context, child) {
-        return ValueListenableBuilder<bool>(
-          valueListenable: _appState.highContrastListenable,
-          child: ScrollConfiguration(
-            behavior: const BouncingScrollBehavior(),
-            child: child ?? const SizedBox.shrink(),
-          ),
-          builder: (context, highContrast, content) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              highContrast: highContrast || MediaQuery.highContrastOf(context),
+        return AppLockGate(
+          controller: _appLock,
+          isSignedIn: () => _auth.isSignedIn,
+          onForgot: _handleSignOut,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _appState.highContrastListenable,
+            child: ScrollConfiguration(
+              behavior: const BouncingScrollBehavior(),
+              child: child ?? const SizedBox.shrink(),
             ),
-            child: content!,
+            builder: (context, highContrast, content) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                highContrast:
+                    highContrast || MediaQuery.highContrastOf(context),
+              ),
+              child: content!,
+            ),
           ),
         );
       },

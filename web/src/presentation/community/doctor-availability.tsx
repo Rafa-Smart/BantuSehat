@@ -20,6 +20,7 @@ import {
 import type { DoctorSlot } from '@/domain/entities/community';
 import { CalendarLegend, DayHeading, ScheduleCalendar } from './schedule-calendar';
 import { SlotKindBadge } from './slot-badge';
+import { CooldownDialog } from '@/presentation/security/cooldown-dialog';
 import { useDoctorBooking } from './use-doctor-booking';
 
 const NEAREST_CHIPS = 3;
@@ -34,7 +35,7 @@ interface DoctorAvailabilityProps {
 
 /** Jadwal terbuka dokter untuk pasien: slot terdekat, kalender, pilih jam, ringkasan, kirim permintaan. */
 export function DoctorAvailability({ doctor, onBooked }: DoctorAvailabilityProps) {
-  const { slots, loading, error, selectedSlot, setSelectedSlot, note, setNote, busy, booked, book } =
+  const { slots, loading, error, selectedSlot, setSelectedSlot, note, setNote, busy, booked, book, cooldown } =
     useDoctorBooking(doctor.user_id, onBooked);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const [now] = useState(() => new Date());
@@ -52,6 +53,7 @@ export function DoctorAvailability({ doctor, onBooked }: DoctorAvailabilityProps
 
   return (
     <div className="space-y-4">
+      <CooldownDialog action="Terlalu cepat memesan" waitMs={cooldown.waitMs} onClose={cooldown.dismiss} />
       {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
       {booked && (
         <p role="status" className="rounded-xl bg-teal-50 px-3 py-2 text-sm text-teal-900">

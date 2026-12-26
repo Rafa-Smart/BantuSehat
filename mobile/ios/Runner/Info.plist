@@ -13,6 +13,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>BantuSehat memakai Face ID untuk membuka aplikasi dengan aman.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>HEALTY memakai kamera untuk mengambil foto pemeriksaan kulit dan luka.</string>
 	<key>NSMicrophoneUsageDescription</key>

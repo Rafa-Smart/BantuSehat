@@ -3,7 +3,7 @@ package id.healty.healty_mobile
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.nio.ByteBuffer
@@ -13,7 +13,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private val channelName = "id.healty.mobile/auth_secure_storage"
     private val preferenceName = "healty_auth_secure_storage"
     private val keyAlias = "healty_auth_session_aes"
@@ -27,6 +27,7 @@ class MainActivity : FlutterActivity() {
 
     private fun isAllowedStorageKey(key: String): Boolean =
         key == "access_token" || key == "refresh_token" || key == "expires_at_ms" ||
+            key == "healty_app_lock_v1" ||
             accountVaultKeyPattern.matches(key)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
