@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
     PROJECT_NAME: str = "MediCore AI"
-    VERSION: str = "1.0.2"
+    VERSION: str = "1.0.10"
     ENVIRONMENT: str = "development"
     PUBLIC_WEB_URL: str = "https://www.bantusehat.web.id"
 
