@@ -80,9 +80,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/mascot/bino-avatar.png
-    - assets/mascot/bino-waving.png
-    - assets/mascot/bino-checklist.png
     - assets/mascot/brand-mark.png
     - assets/mascot/brand-mark-centered.png
     - assets/mascot/animated/

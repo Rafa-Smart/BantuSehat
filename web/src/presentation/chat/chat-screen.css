@@ -9,30 +9,30 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 88%);
-  border-radius: 24px;
-  background: rgb(255 255 255 / 90%);
-  box-shadow: 0 16px 44px rgb(27 83 101 / 9%);
+  background: #fff;
 }
 
 .chat-timeline {
   padding: 14px 18px 22px;
-  background: #f6fafb;
+  background: #fff;
   scrollbar-color: #bbd8e0 transparent;
   scrollbar-width: thin;
 }
 
 .chat-composer-wrap {
   flex: none;
-  padding: 10px 12px 12px;
-  border-top: 1px solid #e4eef1;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 8px 12px 14px;
   background: #fff;
 }
 
 .chat-composer-wrap footer {
-  border-color: #d6e7ec;
-  background: #f9fcfd;
-  box-shadow: none;
+  border-color: #dbe3ea;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 2px 14px rgb(15 23 42 / 8%);
 }
 
 .chat-starter-prompts {
@@ -49,9 +49,6 @@
     gap: 8px;
   }
 
-  .chat-panel {
-    border-radius: 20px;
-  }
 
   .chat-starter-prompts {
     margin-block: 8px;
@@ -84,3 +81,96 @@
   }
 }
 
+
+/* ── Gaya percakapan ala aplikasi chat modern: tanpa kartu, teks AI polos, status berpikir berkilau ── */
+.chat-thread {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.chat-thinking {
+  margin: 4px 0 8px;
+}
+
+.chat-thinking-toggle {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.chat-thinking-toggle:disabled {
+  cursor: default;
+}
+
+.chat-thinking-label {
+  animation: chat-fade-in 0.35s ease both;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-thinking-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 999px;
+  background: #1c8cd8;
+  animation: chat-pulse 1.3s ease-in-out infinite;
+}
+
+.chat-shimmer {
+  background: linear-gradient(90deg, #64748b 35%, #0f172a 50%, #64748b 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chat-shimmer 1.8s linear infinite, chat-fade-in 0.35s ease both;
+}
+
+.chat-thinking-steps {
+  margin: 6px 0 4px 5px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid #e2e8f0;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.chat-thinking-step.pending {
+  color: #94a3b8;
+}
+
+.chat-thinking-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@keyframes chat-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes chat-pulse {
+  0%, 100% { transform: scale(0.75); opacity: 0.55; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes chat-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-shimmer { animation: none; color: #475569; background: none; }
+  .chat-thinking-dot, .chat-thinking-label { animation: none; }
+}

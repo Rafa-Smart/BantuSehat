@@ -19,6 +19,23 @@ export interface BubbleHeaderProps {
 /** Judul pengirim AI: ikon, label status (galat / darurat / biasa), dan badge urgensi triase. */
 export function BubbleHeader({ isError, isEmergency, isWelcome, urgency }: BubbleHeaderProps) {
   const urgencyBadgeStyle = URGENCY_BADGE_STYLE[urgency];
+  const plain = !isError && !isEmergency;
+
+  // Jawaban biasa tampil polos seperti aplikasi chat modern: pengirim hanya untuk pembaca layar.
+  if (plain) {
+    return (
+      <>
+        <span className="sr-only">Asisten BantuSehat</span>
+        {!isWelcome && (
+          <span
+            className={`mb-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${urgencyBadgeStyle}`}
+          >
+            {getTriageUrgencyDisplayName(urgency)}
+          </span>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="flex flex-col mb-2">

@@ -59,7 +59,7 @@ describe('Chat AI Quality Overhaul (Web)', () => {
     expect(msg.suggestedActions?.[0]?.deepenRound).toBe(3);
   });
 
-  it('renders ChatThinkingSteps expanded when streaming and collapsed summary when done', () => {
+  it('renders ChatThinkingSteps as one status line when streaming and collapsed summary when done', () => {
     const streamingHtml = renderToStaticMarkup(
       <ChatThinkingSteps
         isStreaming={true}
@@ -70,7 +70,14 @@ describe('Chat AI Quality Overhaul (Web)', () => {
       />,
     );
     expect(streamingHtml).toContain('Mencari rujukan klinis');
-    expect(streamingHtml).toContain('KMK 1186');
+    expect(streamingHtml).toContain('chat-shimmer');
+    expect(streamingHtml).toContain('aria-live="polite"');
+    // Tanpa kartu: rincian langkah baru muncul setelah pengguna membuka.
+    expect(streamingHtml).not.toContain('KMK 1186');
+    expect(streamingHtml).not.toContain('border-[#E2E8F0]');
+
+    const waitingHtml = renderToStaticMarkup(<ChatThinkingSteps isStreaming={true} steps={[]} />);
+    expect(waitingHtml).toContain('Berpikir…');
 
     const doneHtml = renderToStaticMarkup(
       <ChatThinkingSteps

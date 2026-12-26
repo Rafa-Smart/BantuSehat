@@ -24,14 +24,14 @@ extension _ChatBubbleView on _ChatScreenState {
         ? Colors.transparent
         : isAi
         ? Colors.white
-        : AppColors.navy800;
+        : const Color(0xFFEEF3F6);
     Color borderColor = isPlainAi
         ? Colors.transparent
         : isAi
         ? highContrast
               ? AppColors.textMain
               : AppColors.sky200
-        : AppColors.navy800;
+        : const Color(0xFFEEF3F6);
     if (isError) {
       borderColor = highContrast ? AppColors.textMain : AppColors.amber500;
     }
@@ -55,9 +55,11 @@ extension _ChatBubbleView on _ChatScreenState {
       alignment: isAi ? Alignment.centerLeft : Alignment.centerRight,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.84,
+          maxWidth: isPlainAi
+              ? double.infinity
+              : MediaQuery.of(context).size.width * 0.84,
         ),
-        margin: const EdgeInsets.symmetric(vertical: 6),
+        margin: EdgeInsets.symmetric(vertical: isPlainAi ? 10 : 6),
         child: FrostedGlassCard(
           useRepaintBoundary: false,
           borderRadius: BorderRadius.only(
@@ -163,9 +165,9 @@ extension _ChatBubbleView on _ChatScreenState {
                         ? highContrast
                               ? AppColors.textMain
                               : AppColors.textBody
-                        : Colors.white,
-                    height: 1.5,
-                    fontSize: 14,
+                        : AppColors.textMain,
+                    height: 1.55,
+                    fontSize: 15,
                   ),
                 ),
               ),
@@ -378,9 +380,7 @@ extension _ChatBubbleView on _ChatScreenState {
                         ? highContrast
                               ? AppColors.textMain
                               : AppColors.textMuted
-                        : highContrast
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.78),
+                        : AppColors.textMuted,
                   ),
                 ),
               ),
@@ -389,16 +389,8 @@ extension _ChatBubbleView on _ChatScreenState {
         ),
       ),
     );
-    final messageBubble = isPlainAi
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _AssistantAvatar(),
-              const SizedBox(width: 10),
-              Expanded(child: bubble),
-            ],
-          )
-        : bubble;
+    // Gaya aplikasi chat modern: jawaban AI polos selebar layar tanpa avatar atau kotak.
+    final messageBubble = bubble;
     if (!isError) {
       return Semantics(
         container: true,
@@ -436,85 +428,16 @@ extension _ChatBubbleView on _ChatScreenState {
   }
 
   Widget _buildTypingIndicator() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Semantics(
-      liveRegion: true,
-      label: 'Asisten sedang menyiapkan jawaban.',
-      child: ExcludeSemantics(
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.78,
-            ),
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: highContrast
-                    ? Colors.white
-                    : AppColors.surfacePure.withValues(alpha: 0.76),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: highContrast ? AppColors.textMain : AppColors.sky200,
-                  width: highContrast ? 1.5 : 1,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.appState.activeThinkingSteps.isNotEmpty)
-                    ChatThinkingStepsWidget(
-                      steps: widget.appState.activeThinkingSteps,
-                      isStreaming: true,
-                    ),
-                  if (widget.appState.activeThinkingSteps.isEmpty)
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: SkeletonAction(),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Menyusun panduan klinis yang aman untuk Anda...',
-                            style: AppTypography.caption.copyWith(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.textMuted,
-                              fontSize: 12,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ),
+    // Satu baris status berkilau yang berganti-ganti (tanpa kartu), seperti aplikasi chat modern.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ChatThinkingStepsWidget(
+          steps: widget.appState.activeThinkingSteps,
+          isStreaming: true,
         ),
       ),
     );
   }
-}
-
-class _AssistantAvatar extends StatelessWidget {
-  const _AssistantAvatar();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 28,
-    height: 28,
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: AppColors.sky100,
-      shape: BoxShape.circle,
-      border: Border.all(color: AppColors.sky200),
-    ),
-    child: const BrandMark(size: 20),
-  );
 }

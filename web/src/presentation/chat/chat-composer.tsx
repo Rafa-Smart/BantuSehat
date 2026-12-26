@@ -40,7 +40,7 @@ export function ChatComposer({
   return (
     <footer
       aria-label="Area penulisan pesan"
-      className="w-full p-2.5 sm:p-3 bg-white border border-[#d6e7ec] rounded-2xl shadow-[0_8px_24px_rgba(27,83,101,0.10)] transition-all"
+      className="w-full p-2 sm:p-2.5 bg-white border border-[#dbe3ea] rounded-[28px] transition-all"
     >
       <div className="flex items-end gap-1.5 sm:gap-2">
         <button
@@ -48,7 +48,7 @@ export function ChatComposer({
           onClick={onOpenParameters}
           title="Atur Parameter Klinis (Nyeri & Durasi)"
           aria-label="Atur Parameter Klinis (Nyeri & Durasi)"
-          className="p-2 sm:p-2.5 rounded-xl text-[#226b86] hover:bg-[#eaf5f7] active:scale-95 transition-all shrink-0 cursor-pointer"
+          className="p-2 sm:p-2.5 rounded-full text-[#226b86] hover:bg-[#eaf5f7] active:scale-95 transition-all shrink-0 cursor-pointer"
         >
           <TuneIcon size={20} />
         </button>
@@ -73,7 +73,7 @@ export function ChatComposer({
             onClick={onToggleVoice}
             title={isListening ? 'Hentikan input suara' : 'Mulai input suara'}
             aria-label={isListening ? 'Hentikan input suara' : 'Input suara'}
-            className={`p-2 sm:p-2.5 rounded-xl shrink-0 transition-all cursor-pointer ${
+            className={`p-2 sm:p-2.5 rounded-full shrink-0 transition-all cursor-pointer ${
               isListening
                 ? 'bg-[#F43F5E] text-white animate-pulse shadow-md shadow-rose-200'
                 : 'text-[#226b86] hover:bg-[#eaf5f7] active:scale-95'
@@ -90,7 +90,7 @@ export function ChatComposer({
           aria-busy={isLoading || undefined}
           title="Kirim pesan"
           aria-label="Kirim pesan"
-          className="p-2 sm:p-2.5 rounded-xl bg-[#0b4057] hover:bg-[#14566f] active:scale-95 disabled:opacity-35 disabled:hover:bg-[#0b4057] disabled:active:scale-100 text-white transition-all shrink-0 shadow-xs cursor-pointer disabled:cursor-not-allowed"
+          className="p-2 sm:p-2.5 rounded-full bg-[#0b4057] hover:bg-[#14566f] active:scale-95 disabled:opacity-35 disabled:hover:bg-[#0b4057] disabled:active:scale-100 text-white transition-all shrink-0 shadow-xs cursor-pointer disabled:cursor-not-allowed"
         >
           {isLoading ? <BusySkeleton /> : <ArrowRightIcon size={18} />}
         </button>

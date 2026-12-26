@@ -75,7 +75,8 @@ export function ChatMessageList({
   const latestAiMessageId = messages.findLast((m) => m.sender === 'ai' && !m.isError)?.id;
 
   return (
-    <div className="chat-timeline min-h-0 min-w-0 flex-1 overflow-y-auto space-y-2">
+    <div className="chat-timeline min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <div className="chat-thread space-y-2">
       <ClinicalScopeBanner />
 
       {/* Loading Riwayat */}
@@ -135,16 +136,11 @@ export function ChatMessageList({
         );
       })}
 
-      {/* Progres Tahapan Berpikir AI (ala aplikasi chat modern, bisa di-expand) */}
-      {isLoading && (
-        <div className="flex justify-start my-2">
-          <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
-            <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
-          </div>
-        </div>
-      )}
+      {/* Status berpikir AI: satu baris berkilau yang berganti, tanpa kartu */}
+      {isLoading && <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />}
 
       <div ref={messagesEndRef} />
+      </div>
     </div>
   );
 }

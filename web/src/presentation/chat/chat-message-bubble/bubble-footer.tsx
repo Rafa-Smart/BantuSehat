@@ -26,7 +26,7 @@ export function BubbleFooter({
   onCopy,
 }: BubbleFooterProps) {
   return (
-    <div className="mt-2 flex items-center justify-between gap-2 pt-1">
+    <div className={`flex items-center gap-2 ${isAi ? 'mt-2 justify-between' : 'mt-0.5 justify-end'}`}>
       {isAi && !isError ? (
         <div className="flex items-center gap-1">
           <button
@@ -34,7 +34,7 @@ export function BubbleFooter({
             onClick={() => onCopy(message)}
             title="Salin jawaban dan rujukan"
             aria-label="Salin jawaban dan rujukan"
-            className="p-1.5 rounded-lg bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors cursor-pointer"
           >
             <CopyIcon size={14} />
           </button>
@@ -44,10 +44,10 @@ export function BubbleFooter({
               onClick={() => (isSpeaking ? onStopSpeak() : onSpeak(message))}
               title={isSpeaking ? 'Hentikan suara' : 'Bacakan jawaban'}
               aria-label={isSpeaking ? 'Hentikan suara' : 'Bacakan jawaban'}
-              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                 isSpeaking
-                  ? 'bg-[#E11D48] text-white border-[#BE123C]'
-                  : 'bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]'
+                  ? 'bg-[#E11D48] text-white'
+                  : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
               }`}
             >
               {isSpeaking ? <StopCircleIcon size={14} /> : <VolumeUpIcon size={14} />}

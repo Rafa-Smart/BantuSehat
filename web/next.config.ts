@@ -64,6 +64,11 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
+      // Aset statis bernama tetap: simpan di browser/CDN seminggu agar kunjungan ulang tidak mengunduh ulang.
+      {
+        source: '/:dir(mascot|lottie|landing|fonts|dashboard-clone)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
       { source: '/app/konsultasi/:id', headers: consultationHeaders },
     ];
   },

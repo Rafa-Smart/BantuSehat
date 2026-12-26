@@ -4,9 +4,9 @@
     {
       "path": "/health",
       "status": 200,
-      "runs": 10,
-      "p50_ms": 296.7,
-      "p95_ms": 370.5,
+      "runs": 8,
+      "p50_ms": 284.1,
+      "p95_ms": 289.7,
       "server_timing_p50": {
         "app": {
           "calls": 0.0,
@@ -17,30 +17,30 @@
     {
       "path": "/ready",
       "status": 200,
-      "runs": 10,
-      "p50_ms": 1236.4,
-      "p95_ms": 1896.2,
+      "runs": 8,
+      "p50_ms": 1220.9,
+      "p95_ms": 1255.3,
       "server_timing_p50": {
         "db": {
           "calls": 1.0,
-          "ms": 795.2
+          "ms": 825.4
         },
         "app": {
           "calls": 0.0,
-          "ms": 911.0
+          "ms": 938.6
         }
       }
     },
     {
       "path": "/screening/modules",
       "status": 200,
-      "runs": 10,
-      "p50_ms": 297.6,
-      "p95_ms": 341.2,
+      "runs": 8,
+      "p50_ms": 280.5,
+      "p95_ms": 285.4,
       "server_timing_p50": {
         "app": {
           "calls": 0.0,
-          "ms": 1.8
+          "ms": 1.7
         }
       }
     }

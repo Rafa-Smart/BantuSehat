@@ -71,20 +71,20 @@ export function ChatMessageBubble({
 
   return (
     <div
-      className={`w-full flex my-3 ${isAi ? 'justify-start' : 'justify-end'}`}
+      className={`w-full flex ${isAi ? 'my-5 justify-start' : 'my-3 justify-end'}`}
       role="article"
       aria-label={`${isAi ? 'Pesan dari Asisten BantuSehat' : 'Pesan Anda'}: ${message.text.slice(0, 50)}`}
     >
       <div
-        className={`max-w-[92%] sm:max-w-[76%] rounded-[20px] p-4 transition-all shadow-[0_5px_18px_rgba(27,83,101,0.06)] ${
+        className={
           isAi
             ? isEmergency
-              ? 'bg-[#FFF1F2]/80 border border-[#F43F5E] rounded-bl-sm text-[#1E293B]'
+              ? 'w-full rounded-2xl border border-[#F43F5E] bg-[#FFF1F2]/80 p-4 text-[#1E293B]'
               : isError
-              ? 'bg-[#FFFBEB]/70 border border-[#F59E0B] rounded-bl-sm text-[#1E293B]'
-              : 'bg-white border border-[#dcebf0] rounded-bl-md text-[#1E293B]'
-            : 'bg-[#0b4057] border border-[#0b4057] rounded-br-md text-white shadow-[0_7px_20px_rgba(11,64,87,0.16)]'
-        }`}
+              ? 'w-full rounded-2xl border border-[#F59E0B] bg-[#FFFBEB]/70 p-4 text-[#1E293B]'
+              : 'w-full text-[#1E293B]'
+            : 'max-w-[85%] rounded-3xl bg-[#EEF3F6] px-4 py-2.5 text-[#0F172A] sm:max-w-[75%]'
+        }
       >
         {isAi && (
           <BubbleHeader
@@ -99,10 +99,10 @@ export function ChatMessageBubble({
           <ChatThinkingSteps steps={message.thinkingSteps} isStreaming={false} />
         )}
 
-        <div className="text-xs sm:text-sm leading-relaxed">
+        <div className={isAi ? 'text-[15px] leading-7' : 'text-[15px] leading-6'}>
           <ClinicalMarkdownText
             content={reveal.text}
-            className={isAi ? 'text-[#1E293B]' : 'text-white'}
+            className={isAi ? 'text-[#1E293B]' : 'text-[#0F172A]'}
           />
         </div>
 

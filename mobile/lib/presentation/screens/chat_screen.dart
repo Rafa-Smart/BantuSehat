@@ -12,7 +12,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/brand_mark.dart';
 import '../controllers/soap_groups_controller.dart';
 import '../../domain/services/soap_group_rules.dart';
 import '../widgets/chat_soap_context_sheet.dart';

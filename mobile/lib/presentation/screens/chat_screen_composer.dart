@@ -64,24 +64,7 @@ extension _ChatComposer on _ChatScreenState {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-        decoration: BoxDecoration(
-          color: AppColors.surfacePure.withValues(alpha: 0.98),
-          border: Border(
-            top: BorderSide(
-              color: highContrast ? AppColors.textMain : AppColors.sky200,
-              width: highContrast ? 1.5 : 1,
-            ),
-          ),
-          boxShadow: highContrast
-              ? const []
-              : const [
-                  BoxShadow(
-                    color: Color(0x0A17313B),
-                    blurRadius: 16,
-                    offset: Offset(0, -5),
-                  ),
-                ],
-        ),
+        decoration: const BoxDecoration(color: Colors.white),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -158,7 +141,16 @@ extension _ChatComposer on _ChatScreenState {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: highContrast
+                          ? const []
+                          : const [
+                              BoxShadow(
+                                color: Color(0x140F172A),
+                                blurRadius: 12,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                       border: Border.all(
                         color: composerFocused
                             ? AppColors.navy800
