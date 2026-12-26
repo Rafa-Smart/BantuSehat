@@ -46,7 +46,7 @@ export const landingFeatures = [
     [
       "Penglihatan (8 tes): ketajaman, warna samar, garis kotak, baca dekat, merah-hijau, tepi pandangan, pola garis, 12 gambar warna",
       "Pendengaran (1 tes): nada kiri dan kanan, dari bunyi rendah sampai tinggi",
-      "Daya ingat & berpikir (8 tes): reaksi, mengingat kata, menyambung titik, kata dan warna, dan lainnya",
+      "Daya ingat & berpikir (7 tes): reaksi, mengingat kata, menyambung titik, kata dan warna, dan lainnya",
       "Gerak tangan (3): gambar spiral, ketuk jari, getaran tangan (Android)",
       "Catatan tubuh (7): tensi, gula darah, berat-tinggi-lingkar perut, suhu, oksigen, tidur, gerakan bayi, plus Linimasa Tubuh per tanggal",
     ],

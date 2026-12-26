@@ -30,17 +30,17 @@ function OnboardingScene({ step }: { step: OnboardingStep }) {
   }, []);
 
   return (
-    <div className={`relative flex min-h-56 items-end justify-center overflow-hidden rounded-2xl border border-slate-200 sm:min-h-80 ${step.accentClass}`}>
+    <div className="relative min-h-72 overflow-hidden rounded-[32px] border border-[#D8EBF4] bg-[linear-gradient(135deg,#D8EBF4,#EAF5FA,#FFFFFF)] sm:min-h-[22rem]">
       {motionAllowed && (
-        <div className="absolute inset-y-1 left-0 w-4/5" aria-hidden="true">
+        <div className="absolute inset-2.5" aria-hidden="true">
           <OnboardingAnimation key={step.id} src={`/lottie/introduction/${step.lottieAsset}`} />
         </div>
       )}
       <BinoMascot
         pose={step.pose}
         alt={`Karakter Bino: ${step.title}`}
-        className="relative mb-2 h-36 w-auto sm:h-52"
-        sizes="(min-width: 640px) 208px, 144px"
+        className="absolute bottom-2 right-3 h-28 w-auto drop-shadow-md sm:bottom-3 sm:right-5 sm:h-44"
+        sizes="(min-width: 640px) 176px, 112px"
       />
     </div>
   );

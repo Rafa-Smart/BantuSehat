@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/services/display_calibration_store.dart';
 import '../../core/theme/app_colors.dart';
+import '../widgets/measurement_history_card.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -303,6 +304,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                   _buildActiveStage(constraints.maxWidth)
                 else
                   _buildResultStage(),
+                const SizedBox(height: 14),
+                MeasurementHistoryCard(
+                  appState: widget.appState,
+                  instrumentId: 'visual_acuity',
+                  title: 'Riwayat ketajaman penglihatan',
+                  refreshKey: _history.length,
+                ),
               ],
             ),
           ),

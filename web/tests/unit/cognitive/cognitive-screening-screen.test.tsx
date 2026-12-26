@@ -23,6 +23,5 @@ describe('CognitiveScreeningScreen', () => {
     expect(html).toContain('Warna &amp; Kata');
     expect(html).toContain('Ingat Angka');
     expect(html).toContain('Cocokkan Simbol');
-    expect(html).toContain('Menggambar Jam');
   });
 });

@@ -241,17 +241,6 @@ List<EarlyDetectionModule> earlyDetectionModules(
         initialTask: CognitiveTaskType.sdmt,
       ),
     ),
-    _guideModule(
-      TestGuideId.clockDrawing,
-      icon: Icons.schedule_rounded,
-      accent: const Color(0xFF4F46E5),
-      badge: 'Merencanakan',
-      evidenceTopic: EvidenceTopic.cognitive,
-      build: (a) => CognitiveScreeningScreen(
-        appState: a,
-        initialTask: CognitiveTaskType.clockDrawing,
-      ),
-    ),
   ],
   EarlyDetectionDomain.motor => [
     EarlyDetectionModule(

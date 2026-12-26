@@ -21,11 +21,20 @@ import { useVisionSave } from './suite/use-vision-save';
 import { useVisualFieldSession } from './suite/use-visual-field-session';
 import { VisualFieldActiveView } from './suite/visual-field-active-view';
 import { VisualFieldResultView } from './suite/visual-field-result-view';
+import { MeasurementHistoryCard } from '@/presentation/components/measurement-history-card';
 import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { VISION_METHODOLOGY, type VisionTab } from './vision-suite-helpers';
 
 const METHODOLOGY = VISION_METHODOLOGY;
+
+const INSTRUMENT: Record<VisionTab, string> = {
+  contrast: 'contrast_sensitivity',
+  amsler: 'amsler_grid',
+  jaeger: 'near_vision_jaeger',
+  duochrome: 'duochrome_balance',
+  visual_field: 'visual_field_screening',
+};
 
 const TABS = [
   ['contrast', 'Kontras Huruf'],
@@ -152,6 +161,11 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
           <VisualFieldActiveView session={visualField} />
         )
       ) : null}
+      <MeasurementHistoryCard
+        instrumentId={INSTRUMENT[activeTab]}
+        title="Riwayat tes ini"
+        refreshKey={saveMessage}
+      />
     </ClinicalDetailPage>
   );
 }

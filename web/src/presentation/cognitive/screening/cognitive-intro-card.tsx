@@ -24,8 +24,8 @@ export function CognitiveIntroCard({
         Latihan Daya Ingat &amp; Berpikir (Bukan Diagnosis)
       </h2>
       <p className="text-sm leading-relaxed text-text-muted">
-        Berisi 8 tes mandiri: kecepatan reaksi, ingat 5 kata, sambung titik A &amp; B,
-        warna &amp; kata (Stroop), ingat angka, cocokkan simbol, dan menggambar jam. Rangkaian tes ini belum diuji sebagai satu paket tes klinis.
+        Berisi 7 tes mandiri: kecepatan reaksi, ingat 5 kata, sambung titik A &amp; B,
+        warna &amp; kata (Stroop), ingat angka, cocokkan simbol. Rangkaian tes ini belum diuji sebagai satu paket tes klinis.
         Bukan tes Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis pikun atau gangguan daya ingat.
       </p>
 

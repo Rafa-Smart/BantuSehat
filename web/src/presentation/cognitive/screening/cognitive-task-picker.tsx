@@ -20,7 +20,6 @@ export function CognitiveTaskPicker({
           ['stroop', 'Warna & Kata'],
           ['digit_span', 'Ingat Angka'],
           ['sdmt', 'Cocokkan Simbol'],
-          ['clock_drawing', 'Menggambar Jam'],
         ] as const
       ).map(([id, label]) => (
         <button

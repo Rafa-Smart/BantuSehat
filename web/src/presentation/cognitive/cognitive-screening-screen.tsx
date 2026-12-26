@@ -12,7 +12,6 @@ import { TEST_GUIDES } from '@/domain/early-detection/test-guides';
 import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { COGNITIVE_METHODOLOGY, COGNITIVE_TASK_IDS, type CognitiveTaskType } from './cognitive-screening-helpers';
-import { ClockDrawingTaskView } from './screening/clock-drawing-task-view';
 import { CognitiveHistoryCard } from './screening/cognitive-history-card';
 import { CognitiveIntroCard } from './screening/cognitive-intro-card';
 import { CognitiveTaskPicker } from './screening/cognitive-task-picker';
@@ -22,7 +21,6 @@ import { RecallTaskView } from './screening/recall-task-view';
 import { SdmtTaskView } from './screening/sdmt-task-view';
 import { StroopTaskView } from './screening/stroop-task-view';
 import { TrailMakingTaskView } from './screening/trail-making-task-view';
-import { useClockDrawingTask } from './screening/use-clock-drawing-task';
 import { useCognitiveMountEffect, useCognitiveSession } from './screening/use-cognitive-session';
 import { useDigitSpanTask } from './screening/use-digit-span-task';
 import { usePvtTask } from './screening/use-pvt-task';
@@ -50,10 +48,6 @@ export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string
   const stroop = useStroopTask(taskDeps);
   const digit = useDigitSpanTask(taskDeps);
   const sdmt = useSdmtTask(taskDeps);
-  const clock = useClockDrawingTask({
-    saveCognitiveResult: session.saveCognitiveResult,
-    setSaveError: session.setSaveError,
-  });
   useCognitiveMountEffect(session.setHistory, pvt.pvtTimerRef, digit.digitTimerRef, sdmt.sdmtTimerRef);
 
   const stopAllTasks = () => {
@@ -75,9 +69,6 @@ export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string
     session.setSaveError(null);
     recall.setPickedWords([]);
     recall.setFreeRecallInput('');
-    if (selectedTask === 'clock_drawing') {
-      clock.clearClockDrawing();
-    }
   };
 
   const selectTask = (id: CognitiveTaskType) => {
@@ -128,8 +119,6 @@ export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string
       {selectedTask === 'digit_span' ? <DigitSpanTaskView ageConfirmed={ageConfirmed} task={digit} /> : null}
 
       {selectedTask === 'sdmt' ? <SdmtTaskView ageConfirmed={ageConfirmed} task={sdmt} /> : null}
-
-      {selectedTask === 'clock_drawing' ? <ClockDrawingTaskView ageConfirmed={ageConfirmed} task={clock} /> : null}
 
       {resultView ? (
         <ScreeningResultCard

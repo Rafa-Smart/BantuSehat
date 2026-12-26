@@ -17,7 +17,6 @@ enum TestGuideId {
   stroop,
   digitSpan,
   sdmt,
-  clockDrawing,
 }
 
 class TestGuide {
@@ -368,26 +367,6 @@ const _guides = <TestGuideId, TestGuide>{
     ],
     controls: [
       'Contoh: bila di tabel simbol bintang berpasangan dengan angka 3, saat bintang muncul ketuk angka 3.',
-    ],
-  ),
-  TestGuideId.clockDrawing: TestGuide(
-    id: TestGuideId.clockDrawing,
-    title: 'Menggambar Jam',
-    summary: 'Gambar jam lengkap dengan angka dan jarum yang menunjuk waktu tertentu.',
-    purpose: 'Menggambar jam butuh banyak kemampuan sekaligus: merencanakan, mengatur ruang, dan memahami waktu. Karena itu dokter sering memakainya sebagai tes awal gangguan daya pikir. Gambar yang tidak rapi tidak otomatis berarti masalah. Yang dilihat adalah susunan angka dan posisi jarum.',
-    duration: '±3 menit',
-    prepare: [
-      'Pakai jari atau pena layar pada area gambar.',
-      'Jangan melihat jam asli.',
-    ],
-    steps: [
-      'Gambar lingkaran sebagai wajah jam.',
-      'Tulis semua angka jam di tempat yang benar.',
-      'Gambar dua jarum yang menunjuk waktu yang diminta di layar.',
-      'Simpan, lalu baca hasilnya.',
-    ],
-    controls: [
-      'Tidak perlu bagus atau indah. Fokus pada angka yang lengkap dan jarum yang tepat.',
     ],
   ),
 };

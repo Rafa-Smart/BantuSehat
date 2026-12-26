@@ -70,7 +70,6 @@ export const DOMAIN_META: Record<
       guideCard('stroop', '/app/pemantauan-kognitif?tes=stroop', BrainSparkIcon, 'Fokus'),
       guideCard('digit_span', '/app/pemantauan-kognitif?tes=digit_span', BrainSparkIcon, 'Ingatan kerja'),
       guideCard('sdmt', '/app/pemantauan-kognitif?tes=sdmt', BrainSparkIcon, 'Kecepatan berpikir'),
-      guideCard('clock_drawing', '/app/pemantauan-kognitif?tes=clock_drawing', BrainSparkIcon, 'Merencanakan'),
     ],
   },
   motor: {

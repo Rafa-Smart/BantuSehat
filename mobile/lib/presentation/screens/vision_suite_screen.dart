@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/services/display_calibration_store.dart';
 import '../../core/theme/app_colors.dart';
+import '../widgets/measurement_history_card.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -602,6 +603,19 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               VisionSubTest.duochrome => _buildDuochromeCard(),
               VisionSubTest.visualField => _buildVisualFieldCard(),
             },
+            const SizedBox(height: 14),
+            MeasurementHistoryCard(
+              appState: widget.appState,
+              instrumentId: switch (_activeTest) {
+                VisionSubTest.contrast => 'contrast_sensitivity',
+                VisionSubTest.amsler => 'amsler_grid',
+                VisionSubTest.jaeger => 'near_vision_jaeger',
+                VisionSubTest.duochrome => 'duochrome_balance',
+                VisionSubTest.visualField => 'visual_field_screening',
+              },
+              title: 'Riwayat tes ini',
+              refreshKey: _saveStatus,
+            ),
           ],
         ),
       ),

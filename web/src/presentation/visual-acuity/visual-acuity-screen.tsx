@@ -1,5 +1,6 @@
 'use client';
 
+import { MeasurementHistoryCard } from '@/presentation/components/measurement-history-card';
 import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
 
 import { ScreeningStageStepper, type MethodologyReference } from '@/presentation/components/screening-flow-shell';
@@ -72,6 +73,7 @@ export function VisualAcuityScreen() {
           persistResult={persistResult} onRetake={() => setStage('prepare')}
         />
       )}
+      <MeasurementHistoryCard instrumentId="visual_acuity" title="Riwayat ketajaman penglihatan" refreshKey={history.length} />
     </ClinicalDetailPage>
   );
 }

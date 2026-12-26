@@ -1,5 +1,5 @@
 // Penyusun kartu hasil per tugas kognitif (teks, metrik, dan grafik dipindah verbatim dari layar).
-import type { ClockKinematicsSummary, StroopSummary } from '@/domain/services/cognitive-screening';
+import type { StroopSummary } from '@/domain/services/cognitive-screening';
 import type {
   PvtScore,
   RecallScore,
@@ -202,33 +202,5 @@ export function sdmtResultView(
     ),
     interpretation: `Anda mencocokkan ${correct} simbol benar dalam 90 detik (ketepatan ${acc}%).`,
     shareableSummary: `BantuSehat · Cocokkan simbol (SDMT 90 detik): ${correct} benar (ketepatan ${acc}%)`,
-  };
-}
-
-export function clockResultView(
-  kin: ClockKinematicsSummary,
-  rubricScore: number,
-  rel: ReliabilityGrade,
-): CognitiveResultView {
-  return {
-    title: 'Hasil Tes Menggambar Jam',
-    status: rubricScore >= 4 && kin.quadrantCoverage >= 4 ? 'normal' : 'monitor',
-    reliability: rel,
-    reliabilityNote: `Nilai Shulman (dinilai sendiri): ${rubricScore}/5`,
-    metrics: [
-      { label: 'Nilai Gambar (Shulman)', value: `${rubricScore}/5` },
-      {
-        label: 'Kebulatan',
-        value: `${Math.round(kin.contourCircularity * 100)}%`,
-        sublabel: 'Bentuk lingkaran',
-      },
-      {
-        label: 'Bagian Jam Terisi',
-        value: `${kin.quadrantCoverage}/4`,
-        sublabel: `${kin.strokeCount} goresan`,
-      },
-    ],
-    interpretation: `Menggambar jam pukul 11:10 dengan ${kin.strokeCount} goresan dalam ${(kin.completionMs / 1000).toFixed(1)} detik (nilai ${rubricScore}/5, bagian terisi ${kin.quadrantCoverage}/4).`,
-    shareableSummary: `BantuSehat · Menggambar jam: nilai ${rubricScore}/5, kebulatan ${Math.round(kin.contourCircularity * 100)}%`,
   };
 }

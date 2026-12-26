@@ -2,7 +2,7 @@
 export type TestGuideId =
   | 'acuity' | 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field' | 'astigmatism' | 'color_vision'
   | 'pure_tone'
-  | 'reaction' | 'recall' | 'trail' | 'tmt_b' | 'stroop' | 'digit_span' | 'sdmt' | 'clock_drawing';
+  | 'reaction' | 'recall' | 'trail' | 'tmt_b' | 'stroop' | 'digit_span' | 'sdmt';
 
 export interface TestGuide {
   id: TestGuideId;
@@ -141,14 +141,6 @@ export const TEST_GUIDES: Readonly<Record<TestGuideId, TestGuide>> = {
     prepare: ['Siapkan waktu sekitar 90 detik tanpa gangguan.', 'Kerjakan secepat mungkin tanpa mengorbankan ketelitian.'],
     steps: ['Ada latihan singkat dulu.', 'Lihat tabel di atas yang memasangkan tiap simbol dengan sebuah angka.', 'Saat satu simbol muncul, ketuk angka yang berpasangan dengannya.', 'Lakukan terus sampai waktu habis, lalu baca hasilnya.'],
     controls: ['Contoh: bila di tabel simbol bintang berpasangan dengan angka 3, saat bintang muncul ketuk angka 3.'],
-  },
-  clock_drawing: {
-    id: 'clock_drawing', title: 'Menggambar Jam', duration: '±3 menit',
-    summary: 'Gambar jam lengkap dengan angka dan jarum yang menunjuk waktu tertentu.',
-    purpose: 'Menggambar jam butuh banyak kemampuan sekaligus: merencanakan, mengatur ruang, dan memahami waktu. Karena itu dokter sering memakainya sebagai tes awal gangguan daya pikir. Gambar yang tidak rapi tidak otomatis berarti masalah. Yang dilihat adalah susunan angka dan posisi jarum.',
-    prepare: ['Pakai jari atau pena layar pada area gambar.', 'Jangan melihat jam asli.'],
-    steps: ['Gambar lingkaran sebagai wajah jam.', 'Tulis semua angka jam di tempat yang benar.', 'Gambar dua jarum yang menunjuk waktu yang diminta di layar.', 'Simpan, lalu baca hasilnya.'],
-    controls: ['Tidak perlu bagus atau indah. Fokus pada angka yang lengkap dan jarum yang tepat.'],
   },
 };
 

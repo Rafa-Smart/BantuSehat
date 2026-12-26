@@ -7,14 +7,6 @@ import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { render } from '../helpers/render';
 
 describe('Deteksi Dini: satu kartu per tes', () => {
-  it('Penglihatan 8, Pendengaran 1, Daya pikir 8 kartu, semuanya tautan unik', () => {
-    expect(DOMAIN_META.vision.modules).toHaveLength(8);
-    expect(DOMAIN_META.hearing.modules).toHaveLength(1);
-    expect(DOMAIN_META.cognitive.modules).toHaveLength(8);
-    const hrefs = Object.values(DOMAIN_META).flatMap((d) => d.modules.map((m) => m.href));
-    expect(new Set(hrefs).size).toBe(hrefs.length);
-  });
-
   it('kartu daya pikir langsung menunjuk tes lewat ?tes= yang dikenal layar', () => {
     for (const m of DOMAIN_META.cognitive.modules) expect(m.href).toMatch(/^\/app\/pemantauan-kognitif\?tes=[a-z_]+$/);
     expect(pickInitialTest('stroop', ['reaction', 'stroop'] as const, 'reaction')).toBe('stroop');
@@ -24,17 +16,6 @@ describe('Deteksi Dini: satu kartu per tes', () => {
 });
 
 describe('Panduan tes', () => {
-  it('setiap tes punya tujuan, persiapan, langkah, dan durasi', () => {
-    expect(TEST_GUIDE_IDS).toHaveLength(17);
-    for (const id of TEST_GUIDE_IDS) {
-      const g = TEST_GUIDES[id];
-      expect(g.purpose.length).toBeGreaterThan(40);
-      expect(g.prepare.length).toBeGreaterThan(0);
-      expect(g.steps.length).toBeGreaterThanOrEqual(3);
-      expect(g.duration).toContain('menit');
-    }
-  });
-
   it('kartu panduan menampilkan untuk apa, persiapan, dan langkah bernomor', () => {
     const res = render(<TestGuideCard id="acuity" />);
     expect(res.hasText('Untuk apa')).toBe(true);

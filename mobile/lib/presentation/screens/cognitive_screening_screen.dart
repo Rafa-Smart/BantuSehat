@@ -13,7 +13,6 @@ import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
-import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../widgets/early_detection/test_guide_card.dart';
@@ -27,7 +26,6 @@ enum CognitiveTaskType {
   stroop,
   digitSpan,
   sdmt,
-  clockDrawing,
 }
 
 class _CognitiveResultView {
@@ -55,7 +53,7 @@ class _CognitiveResultView {
 /// Suite skrining & pemantauan kognitif non-diagnostik (8 tugas berstandar riset):
 /// PVT Reaksi, Memori 5 Kata, TMT-A Spasial (15), TMT-B Spasial (16) + Rasio B/A,
 /// Stroop 24 Trial (Netral/Kongruen/Inkongruen), WAIS Digit Span, SDMT 9-Simbol 90s,
-/// dan Digital Clock Drawing (kinematika + Rubrik Shulman 5-poin).
+/// (tanpa tes menggambar jam).
 class CognitiveScreeningScreen extends StatefulWidget {
   final HealtyAppState appState;
 
@@ -158,10 +156,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   int _sdmtAttempts = 0;
   final List<int> _sdmtSegmentCorrect = [0, 0, 0]; // 0-30s, 30-60s, 60-90s
   Timer? _sdmtTimer;
-
-  // --- 8. Digital Clock Drawing (strokes with timestamps + Shulman 5-point rubric) ---
-  final List<List<ClockStrokePoint>> _clockStrokes = [];
-  final Set<int> _clockRubricChecked = {};
 
   @override
   void initState() {
@@ -289,10 +283,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _lastResultPayload = null;
       _lastReliabilityGrade = null;
       _pickedWords.clear();
-      if (_selectedTask == CognitiveTaskType.clockDrawing) {
-        _clockStrokes.clear();
-        _clockRubricChecked.clear();
-      }
     });
   }
 
@@ -1003,70 +993,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     );
   }
 
-  // ==================== 8. DIGITAL CLOCK DRAWING ====================
-  Future<void> _saveClockDrawing() async {
-    if (_clockStrokes.isEmpty) return;
-    final kin = analyzeClockDrawing(strokes: _clockStrokes, canvasSize: 270);
-    if (kin.strokeCount == 0) {
-      setState(
-        () => _saveError = 'Buat minimal satu goresan garis pada kanvas jam (bukan hanya ketukan titik).',
-      );
-      return;
-    }
-    final rubricScore = _clockRubricChecked.length;
-    final rel = kin.strokeCount >= 6 ? 'high' : 'medium';
-
-    await _saveCognitiveResult(
-      task: 'clock_drawing',
-      reliabilityGrade: rel,
-      result: {
-        'stroke_count': kin.strokeCount,
-        'completion_ms': kin.completionMs,
-        'ink_time_ratio': kin.inkTimeRatio,
-        'max_hesitation_ms': kin.maxHesitationMs,
-        'quadrant_coverage': kin.quadrantCoverage,
-        'contour_circularity': kin.contourCircularity,
-        'rubric_score': rubricScore,
-      },
-      view: _CognitiveResultView(
-        title: 'Hasil Tes Menggambar Jam',
-        status: (rubricScore >= 4 && kin.quadrantCoverage >= 4)
-            ? IndicativeStatus.normal
-            : IndicativeStatus.monitor,
-        reliability: _mapRel(rel),
-        reliabilityNote:
-            'Nilai Shulman (dinilai sendiri): $rubricScore/5 kriteria',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Nilai Gambar (Shulman)',
-            value: '$rubricScore/5',
-          ),
-          ScreeningMetricTile(
-            label: 'Kebulatan',
-            value: '${(kin.contourCircularity * 100).round()}%',
-            sublabel: 'Bentuk lingkaran',
-          ),
-          ScreeningMetricTile(
-            label: 'Bagian Jam Terisi',
-            value: '${kin.quadrantCoverage}/4',
-            sublabel: '${kin.strokeCount} goresan',
-          ),
-          ScreeningMetricTile(
-            label: 'Jeda Terlama',
-            value: '${(kin.maxHesitationMs / 1000).toStringAsFixed(1)} dtk',
-            sublabel: 'Waktu menggores ${(kin.inkTimeRatio * 100).round()}%',
-          ),
-        ],
-        interpretation:
-            'Menggambar jam pukul 11:10 dengan ${kin.strokeCount} goresan dalam '
-            '${(kin.completionMs / 1000).toStringAsFixed(1)} detik (nilai $rubricScore/5, '
-            'bagian terisi ${kin.quadrantCoverage}/4). Catatan gerakan ini hanya perkiraan awal, bukan diagnosis.',
-        shareableSummary:
-            'BantuSehat · Menggambar jam: nilai $rubricScore/5, kebulatan ${(kin.contourCircularity * 100).round()}%, bagian terisi ${kin.quadrantCoverage}/4',
-      ),
-    );
-  }
-
   ReliabilityGrade _mapRel(String code) => switch (code) {
     'high' => ReliabilityGrade.high,
     'low' => ReliabilityGrade.low,
@@ -1111,8 +1037,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Berisi 8 tes mandiri berdasarkan metode penelitian, tetapi belum diuji sebagai satu paket tes klinis: kecepatan reaksi, ingat 5 kata, sambung titik A & B, '
-                  'warna & kata (Stroop), ingat angka, cocokkan simbol, dan menggambar jam. '
+                  'Berisi 7 tes mandiri berdasarkan metode penelitian, tetapi belum diuji sebagai satu paket tes klinis: kecepatan reaksi, ingat 5 kata, sambung titik A & B, '
+                  'warna & kata (Stroop), ingat angka, cocokkan simbol. '
                   'Bukan tes Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis.',
                   style: AppTypography.bodyMedium,
                 ),
@@ -1175,7 +1101,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               _taskChip(CognitiveTaskType.stroop, 'Warna & Kata'),
               _taskChip(CognitiveTaskType.digitSpan, 'Ingat Angka'),
               _taskChip(CognitiveTaskType.sdmt, 'Cocokkan Simbol'),
-              _taskChip(CognitiveTaskType.clockDrawing, 'Menggambar Jam'),
             ],
           ),
           const SizedBox(height: 14),
@@ -1189,7 +1114,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               CognitiveTaskType.stroop => TestGuideId.stroop,
               CognitiveTaskType.digitSpan => TestGuideId.digitSpan,
               CognitiveTaskType.sdmt => TestGuideId.sdmt,
-              CognitiveTaskType.clockDrawing => TestGuideId.clockDrawing,
             },
             compact: true,
             initiallyExpanded: true,
@@ -1205,8 +1129,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           if (_selectedTask == CognitiveTaskType.digitSpan)
             _buildDigitSpanCard(),
           if (_selectedTask == CognitiveTaskType.sdmt) _buildSdmtCard(),
-          if (_selectedTask == CognitiveTaskType.clockDrawing)
-            _buildClockCard(),
           if (_resultView != null) ...[
             const SizedBox(height: 16),
             ScreeningResultCard(
@@ -1225,7 +1147,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                 CognitiveTaskType.stroop => TestGuideId.stroop,
                 CognitiveTaskType.digitSpan => TestGuideId.digitSpan,
                 CognitiveTaskType.sdmt => TestGuideId.sdmt,
-                CognitiveTaskType.clockDrawing => TestGuideId.clockDrawing,
               }).purpose,
               whenToSeeDoctor: 'Periksakan ke dokter saraf atau dokter jiwa (psikiater) bila mudah lupa, sulit fokus, atau bingung waktu/tempat mulai mengganggu kegiatan sehari-hari.',
               shareableSummary: _resultView!.shareableSummary,
@@ -1901,114 +1822,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     );
   }
 
-  Widget _buildClockCard() {
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tes Menggambar Jam (Pukul 11:10)',
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Gambar lingkaran jam, angka 1–12, dan dua jarum menunjuk pukul 11:10. '
-            'Aplikasi mencatat gerakan goresan Anda dan nilai Shulman (5 kriteria).',
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          Center(
-            child: TraceGestureSurface(
-              onStart: (position) {
-                final now = DateTime.now().millisecondsSinceEpoch;
-                setState(() {
-                  _clockStrokes.add([
-                    ClockStrokePoint(position.dx, position.dy, now),
-                  ]);
-                });
-              },
-              onMove: (position) {
-                if (_clockStrokes.isEmpty) return;
-                final now = DateTime.now().millisecondsSinceEpoch;
-                setState(() {
-                  _clockStrokes.last.add(
-                    ClockStrokePoint(position.dx, position.dy, now),
-                  );
-                });
-              },
-              child: Container(
-                width: 270,
-                height: 270,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.sky300, width: 1.5),
-                ),
-                child: CustomPaint(
-                  painter: _ClockCanvasPainter(strokes: _clockStrokes),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _clockStrokes.isEmpty
-                      ? null
-                      : () => setState(() => _clockStrokes.removeLast()),
-                  child: const Text('Batalkan Goresan'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _clockStrokes.isEmpty
-                      ? null
-                      : () => setState(() {
-                          _clockStrokes.clear();
-                          _clockRubricChecked.clear();
-                        }),
-                  child: const Text('Bersihkan'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Nilai Sendiri Gambar Jam Anda (Shulman, 5 Kriteria):',
-            style: AppTypography.titleMedium,
-          ),
-          for (var i = 0; i < clockRubricCriteria.length; i++)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              value: _clockRubricChecked.contains(i),
-              onChanged: (v) => setState(() {
-                if (v == true) {
-                  _clockRubricChecked.add(i);
-                } else {
-                  _clockRubricChecked.remove(i);
-                }
-              }),
-              title: Text(
-                clockRubricCriteria[i],
-                style: AppTypography.bodySmall,
-              ),
-            ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: (_ageConfirmed && _clockStrokes.isNotEmpty)
-                ? _saveClockDrawing
-                : null,
-            child: const Text('Simpan Gambar Jam'),
-          ),
-        ],
-      ),
-    );
-  }
-
   String _formatHistorySummary(Map<String, dynamic> result) {
     final task = result['task']?.toString() ?? 'kognitif';
     switch (task) {
@@ -2105,46 +1918,4 @@ class _SpatialTrailPathPainter extends CustomPainter {
   bool shouldRepaint(covariant _SpatialTrailPathPainter oldDelegate) =>
       oldDelegate.completedCount != completedCount ||
       oldDelegate.nodes != nodes;
-}
-
-class _ClockCanvasPainter extends CustomPainter {
-  final List<List<ClockStrokePoint>> strokes;
-
-  const _ClockCanvasPainter({required this.strokes});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final guidePaint = Paint()
-      ..color = AppColors.sky100
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(size.width / 2, 12),
-      Offset(size.width / 2, size.height - 12),
-      guidePaint,
-    );
-    canvas.drawLine(
-      Offset(12, size.height / 2),
-      Offset(size.width - 12, size.height / 2),
-      guidePaint,
-    );
-
-    final strokePaint = Paint()
-      ..color = AppColors.navy800
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    for (final s in strokes) {
-      if (s.length < 2) continue;
-      final path = Path()..moveTo(s.first.x, s.first.y);
-      for (var i = 1; i < s.length; i++) {
-        path.lineTo(s[i].x, s[i].y);
-      }
-      canvas.drawPath(path, strokePaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ClockCanvasPainter oldDelegate) => true;
 }
