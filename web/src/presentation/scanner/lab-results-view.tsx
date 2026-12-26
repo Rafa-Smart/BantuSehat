@@ -6,6 +6,7 @@ import { formatClinicalCitation } from '@/domain/entities/chat';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { EmergencyIcon, LocalHospitalIcon, BrokenImageIcon } from '@/presentation/components/icons';
 import { LabReportedPercentages } from './lab-reported-percentages';
+import { ScanExplanationPanel } from './scan-explanation-panel';
 
 export interface LabResultsViewProps {
   result: LabScanResult | null;
@@ -83,6 +84,8 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
           </p>
         </FrostedGlassCard>
       </div>
+
+      <ScanExplanationPanel explanation={result.explanation} />
 
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (

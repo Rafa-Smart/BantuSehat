@@ -62,6 +62,7 @@ export interface LabScanResult {
   citations: ClinicalCitation[];
   citedGuidelines?: string[];
   reportedPercentages?: LabReportedPercentage[];
+  explanation?: ScanExplanation;
 }
 
 // --- DermaScan Entities ---

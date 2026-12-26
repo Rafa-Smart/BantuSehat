@@ -175,3 +175,45 @@ def build_wound_explanation(
                  if citation_count else [_item("Tidak ada rujukan panduan yang cocok ditemukan.", SOURCE_RULE)]),
     ])
     return {"notice": AI_NOTICE, "sections": sections}
+
+
+def _fmt(value: float) -> str:
+    return f"{value:g}"
+
+
+def _lab_item_line(item) -> str:
+    unit = f" {item.unit}" if item.unit else ""
+    rng = f"{_fmt(item.ref_min)}-{_fmt(item.ref_max)}{unit}"
+    direction = "di bawah" if item.status.value == "low" else "di atas" if item.status.value == "high" else "di luar"
+    critical = " Nilai ini masuk kategori kritis." if item.is_panic else ""
+    return f"{item.test_name}: {_fmt(item.extracted_value)}{unit}, {direction} rentang rujukan {rng}.{critical}"
+
+
+def build_lab_explanation(*, items: Sequence, panic_count: int, citation_count: int) -> dict:
+    """Penjelasan hasil lab: angka dan rentang dihitung dari dokumen, bukan dikarang."""
+    abnormal = [it for it in items if it.status.value != "normal"]
+    normal_count = len(items) - len(abnormal)
+    sections = _compact([
+        _section("temuan", "Yang terbaca dari dokumen", [
+            _item(f"{len(items)} parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.", SOURCE_RULE),
+            _item(f"{normal_count} parameter berada dalam rentang rujukan.", SOURCE_RULE),
+            _item(f"{len(abnormal)} parameter di luar rentang rujukan." if abnormal
+                  else "Tidak ada parameter di luar rentang rujukan.", SOURCE_RULE),
+        ]),
+        _section("abnormal", "Parameter di luar rentang", [
+            _item(_lab_item_line(it), SOURCE_RULE) for it in abnormal[:8]]),
+        _section("arti", "Arti singkat", [
+            _item(it.description, SOURCE_RULE) for it in abnormal[:4] if it.description]),
+        _section("langkah", "Langkah yang disarankan", [
+            _item("Ada nilai kritis: segera hubungi dokter atau menuju IGD; jangan menunggu gejala memburuk.", SOURCE_RULE)
+            if panic_count else
+            _item("Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda."
+                  if abnormal else "Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.", SOURCE_RULE)]),
+        _section("batas", "Batas analisis", [
+            _item("Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.", SOURCE_RULE),
+            _item("Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.", SOURCE_RULE),
+        ]),
+        _section("rujukan", "Rujukan", [_item(f"{citation_count} rujukan panduan Kemenkes dilampirkan.", SOURCE_RULE)]
+                 if citation_count else []),
+    ])
+    return {"notice": AI_NOTICE, "sections": sections}

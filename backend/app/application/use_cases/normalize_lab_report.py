@@ -7,6 +7,7 @@ from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepos
 from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.application.dtos.lab_dtos import LabScanInput, LabScanOutput
+from app.domain.services.scan_explanation import build_lab_explanation
 
 class NormalizeLabReportUseCase:
     """
@@ -77,6 +78,9 @@ class NormalizeLabReportUseCase:
             record_ids=record_ids,
             citations=citations,
             reported_percentages=reported_percentages,
+            explanation=build_lab_explanation(
+                items=items, panic_count=panic_count, citation_count=len(citations)
+            ),
         )
 
     async def _load_raw_text(self, input_data: LabScanInput) -> str:

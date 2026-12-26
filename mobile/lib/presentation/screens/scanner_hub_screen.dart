@@ -402,6 +402,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
         ),
       ),
+      ScanExplanationPanel(explanation: res.explanation),
       if (res.citations.isNotEmpty) ...[
         const SizedBox(height: 12),
         _buildClinicalCitations(res.citations),

@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/entities/heart_rate_entity.dart';
+import '../../domain/services/ppg_signal_processor.dart';
 
 /// Owns one rear-camera stream. New attempts wait for teardown to finish.
 class PpgCameraSession {
@@ -28,6 +29,11 @@ class PpgCameraSession {
   Future<void> _pending = Future.value();
   int _generation = 0;
   Completer<bool>? _firstFrame;
+  Timer? _lockTimer;
+
+  /// Jeda sebelum eksposur/fokus dikunci: cukup bagi auto-exposure menyesuaikan
+  /// dengan jari + flash, lalu dikunci agar tidak "mengejar" denyut dan meredamnya.
+  static const Duration _exposureLockDelay = Duration(milliseconds: 2500);
 
   CameraController? get camera => _camera;
 
@@ -37,7 +43,10 @@ class PpgCameraSession {
     return next;
   }
 
-  Future<bool> start(void Function(HeartRateSample sample) onSample) {
+  Future<bool> start(
+    void Function(HeartRateSample sample) onSample, {
+    void Function(bool fingerOnLens)? onFingerState,
+  }) {
     _cancelFrameWait();
     final generation = ++_generation;
     return _queue(() async {
@@ -61,6 +70,7 @@ class PpgCameraSession {
         final clock = Stopwatch()..start();
         final epoch = DateTime.now().millisecondsSinceEpoch;
         var lastSample = -33;
+        var frameNo = 0;
         var torchReady = false;
 
         await controller.startImageStream((image) {
@@ -70,6 +80,9 @@ class PpgCameraSession {
 
           final elapsed = clock.elapsedMilliseconds;
           if (elapsed - lastSample < 30) return;
+          if (onFingerState != null && frameNo++ % 6 == 0) {
+            onFingerState(_fingerOnLens(image));
+          }
           final intensity = _meanLuminance(image);
           if (intensity == null) return;
           lastSample = elapsed;
@@ -97,6 +110,7 @@ class PpgCameraSession {
           );
         }
         torchReady = generation == _generation;
+        if (torchReady) _scheduleExposureLock(controller, generation);
         return torchReady;
       } catch (_) {
         await _release();
@@ -105,6 +119,21 @@ class PpgCameraSession {
       } finally {
         _firstFrame = null;
       }
+    });
+  }
+
+  void _scheduleExposureLock(CameraController controller, int generation) {
+    _lockTimer?.cancel();
+    _lockTimer = Timer(_exposureLockDelay, () async {
+      if (generation != _generation || !identical(_camera, controller)) return;
+      // Tidak semua perangkat mendukung; kegagalan tidak boleh menggagalkan ukur.
+      try {
+        await controller.setExposureMode(ExposureMode.locked);
+      } catch (_) {}
+      if (generation != _generation || !identical(_camera, controller)) return;
+      try {
+        await controller.setFocusMode(FocusMode.locked);
+      } catch (_) {}
     });
   }
 
@@ -120,6 +149,8 @@ class PpgCameraSession {
   }
 
   Future<void> _release() async {
+    _lockTimer?.cancel();
+    _lockTimer = null;
     final controller = _camera;
     _camera = null;
     if (controller == null) return;
@@ -143,6 +174,8 @@ class PpgCameraSession {
   }
 }
 
+/// Rata-rata luma pada 50% area tengah (tempat jari menutup lensa), bukan seluruh
+/// frame: tepi yang tidak tertutup jari hanya menambah noise cahaya sekitar.
 double? _meanLuminance(CameraImage image) {
   if (image.format.group != ImageFormatGroup.yuv420 || image.planes.isEmpty) {
     return null;
@@ -150,9 +183,11 @@ double? _meanLuminance(CameraImage image) {
   final plane = image.planes.first;
   var sum = 0;
   var count = 0;
-  for (var y = 0; y < image.height; y += 4) {
+  final y0 = image.height ~/ 4, y1 = image.height * 3 ~/ 4;
+  final x0 = image.width ~/ 4, x1 = image.width * 3 ~/ 4;
+  for (var y = y0; y < y1; y += 2) {
     final row = y * plane.bytesPerRow;
-    for (var x = 0; x < image.width; x += 4) {
+    for (var x = x0; x < x1; x += 2) {
       final index = row + x;
       if (index >= plane.bytes.length) break;
       sum += plane.bytes[index];
@@ -160,4 +195,24 @@ double? _meanLuminance(CameraImage image) {
     }
   }
   return count == 0 ? null : sum / count;
+}
+
+/// Jari menutup lensa bila area tengah terang dan didominasi merah (cahaya flash
+/// menembus kulit). Hanya dipakai sebagai umpan balik, tidak memblokir pengukuran.
+bool _fingerOnLens(CameraImage image) {
+  if (image.format.group != ImageFormatGroup.yuv420 ||
+      image.planes.length < 3) {
+    return true;
+  }
+  final y = image.planes[0], u = image.planes[1], v = image.planes[2];
+  return PpgSignalProcessor.extractStatsFromYuv420(
+    width: image.width,
+    height: image.height,
+    yBytes: y.bytes,
+    uBytes: u.bytes,
+    vBytes: v.bytes,
+    yRowStride: y.bytesPerRow,
+    uvRowStride: u.bytesPerRow,
+    uvPixelStride: u.bytesPerPixel ?? 1,
+  ).fingerDetected;
 }

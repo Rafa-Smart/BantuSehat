@@ -16754,7 +16754,56 @@
  },
  "parse_lab_text_keywords": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]",
  "use_case": {
-  "abnormal_no_citations_safe_summary": {
+  "age_negative": {
+   "error": "ValueError: Umur pasien wajib berupa bilangan bulat antara 0 dan 120 tahun.",
+   "cause": null,
+   "calls": [],
+   "stdout": ""
+  },
+  "age_121": {
+   "error": "ValueError: Umur pasien wajib berupa bilangan bulat antara 0 dan 120 tahun.",
+   "cause": null,
+   "calls": [],
+   "stdout": ""
+  },
+  "age_zero_ok": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     0
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "age_120_ok": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     120
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "all_normal": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -16763,44 +16812,201 @@
      30
     ],
     [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "all_normal_no_consultation": {
+   "value": "LabScanOutput(user_id='u1', consultation_id=None, items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
     ],
     [
-     "knowledge.match",
-     [
-      [
-       "filter_topic",
-       "interpretasi_lab_kemenkes"
-      ],
-      [
-       "match_count",
-       3
-      ],
-      [
-       "match_threshold",
-       0.65
-      ],
-      [
-       "query_embedding",
-       [
-        0.25,
-        0.5
-       ]
-      ]
-     ]
+     "lab.save",
+     "u1",
+     null,
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "raw_text_none_no_file": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "",
+     "female",
+     30
     ],
     [
      "lab.save",
      "u1",
      "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[], reported_percentages=[])"
+   "stdout": ""
+  },
+  "file_path_wins_over_raw_text": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/report.pdf"
+    ],
+    [
+     "extractor.parse",
+     "Hemoglobin 14 g/dL",
+     "female",
+     30
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "file_path_only": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/report.pdf"
+    ],
+    [
+     "extractor.parse",
+     "converted text",
+     "female",
+     30
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "file_convert_value_error": {
+   "error": "ValueError: dokumen rusak",
+   "cause": null,
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/r.pdf"
+    ]
+   ],
+   "stdout": ""
+  },
+  "file_convert_service_error": {
+   "error": "ThirdPartyServiceError: ocr down",
+   "cause": null,
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/r.pdf"
+    ]
+   ],
+   "stdout": ""
+  },
+  "text_exactly_limit": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "<200000 chars>",
+     "female",
+     30
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "text_over_limit": {
+   "error": "ValueError: Teks hasil lab maksimal 200.000 karakter.",
+   "cause": null,
+   "calls": [],
+   "stdout": ""
+  },
+  "converted_text_over_limit": {
+   "error": "ValueError: Teks hasil lab maksimal 200.000 karakter.",
+   "cause": null,
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/r.pdf"
+    ]
+   ],
+   "stdout": ""
+  },
+  "converted_text_empty_string": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': 'Tidak ada parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Pertahankan pola hidup sehat dan ulangi pemeriksaan sesuai anjuran dokter.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.convert",
+     "/tmp/r.pdf"
+    ],
+    [
+     "extractor.parse",
+     "",
+     "female",
+     30
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "parse_error_propagates": {
+   "error": "ValueError: kolom tabel",
+   "cause": null,
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ]
+   ],
+   "stdout": ""
+  },
+  "no_items": {
+   "error": "ValueError: Tidak ada parameter laboratorium yang dapat dibaca dengan aman. Unggah PDF asli atau foto lurus, tajam, dan menampilkan nama pemeriksaan, hasil, serta satuan.",
+   "cause": null,
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ]
+   ],
+   "stdout": ""
   },
   "abnormal_ok_with_citations": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '3 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -16843,10 +17049,10 @@
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
+   "stdout": ""
   },
   "abnormal_two_with_citations": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=4, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '4 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Glukosa Puasa: 185 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -16889,127 +17095,10 @@
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=4, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
-  },
-  "age_120_ok": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     120
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "age_121": {
-   "calls": [],
-   "cause": null,
-   "error": "ValueError: Umur pasien wajib berupa bilangan bulat antara 0 dan 120 tahun.",
    "stdout": ""
   },
-  "age_negative": {
-   "calls": [],
-   "cause": null,
-   "error": "ValueError: Umur pasien wajib berupa bilangan bulat antara 0 dan 120 tahun.",
-   "stdout": ""
-  },
-  "age_zero_ok": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     0
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "all_normal": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "all_normal_no_consultation": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     null,
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id=None, items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "converted_text_empty_string": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/r.pdf"
-    ],
-    [
-     "extractor.parse",
-     "",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "converted_text_over_limit": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/r.pdf"
-    ]
-   ],
-   "cause": null,
-   "error": "ValueError: Teks hasil lab maksimal 200.000 karakter.",
-   "stdout": ""
-  },
-  "embedding_failure_degrades": {
+  "panic_with_citations": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Trombosit: 15000 g/dL, di luar rentang rujukan 12-16 g/dL. Nilai ini masuk kategori kritis.', 'source': 'aturan'}, {'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Ada nilai kritis: segera hubungi dokter atau menuju IGD; jangan menunggu gejala memburuk.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -17019,107 +17108,43 @@
     ],
     [
      "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic, Hemoglobin low"
+    ],
+    [
+     "knowledge.match",
+     [
+      [
+       "filter_topic",
+       "interpretasi_lab_kemenkes"
+      ],
+      [
+       "match_count",
+       3
+      ],
+      [
+       "match_threshold",
+       0.65
+      ],
+      [
+       "query_embedding",
+       [
+        0.25,
+        0.5
+       ]
+      ]
+     ]
     ],
     [
      "lab.save",
      "u1",
      "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
     ]
    ],
-   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
-  },
-  "embedding_failure_panic_degrades": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic"
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]"
-    ]
-   ],
-   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (ThirdPartyServiceError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
-  },
-  "file_convert_service_error": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/r.pdf"
-    ]
-   ],
-   "cause": null,
-   "error": "ThirdPartyServiceError: ocr down",
    "stdout": ""
   },
-  "file_convert_value_error": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/r.pdf"
-    ]
-   ],
-   "cause": null,
-   "error": "ValueError: dokumen rusak",
-   "stdout": ""
-  },
-  "file_path_only": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/report.pdf"
-    ],
-    [
-     "extractor.parse",
-     "converted text",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "file_path_wins_over_raw_text": {
-   "calls": [
-    [
-     "extractor.convert",
-     "/tmp/report.pdf"
-    ],
-    [
-     "extractor.parse",
-     "Hemoglobin 14 g/dL",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "interpretation_empty_string_kept": {
+  "abnormal_no_citations_safe_summary": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '3 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -17159,132 +17184,23 @@
      "lab.save",
      "u1",
      "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
-  },
-  "interpretation_failure_degrades": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
-    ],
-    [
-     "knowledge.match",
-     [
-      [
-       "filter_topic",
-       "interpretasi_lab_kemenkes"
-      ],
-      [
-       "match_count",
-       3
-      ],
-      [
-       "match_threshold",
-       0.65
-      ],
-      [
-       "query_embedding",
-       [
-        0.25,
-        0.5
-       ]
-      ]
-     ]
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
-  },
-  "interpretation_failure_panic_degrades": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic"
-    ],
-    [
-     "knowledge.match",
-     [
-      [
-       "filter_topic",
-       "interpretasi_lab_kemenkes"
-      ],
-      [
-       "match_count",
-       3
-      ],
-      [
-       "match_threshold",
-       0.65
-      ],
-      [
-       "query_embedding",
-       [
-        0.25,
-        0.5
-       ]
-      ]
-     ]
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
-  },
-  "keyboard_interrupt_not_swallowed": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
-    ]
-   ],
-   "cause": null,
-   "error": "KeyboardInterrupt: ",
    "stdout": ""
   },
-  "male_young_gender_passthrough": {
+  "panic_no_citations_safe_summary": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Trombosit: 15000 g/dL, di luar rentang rujukan 12-16 g/dL. Nilai ini masuk kategori kritis.', 'source': 'aturan'}, {'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Ada nilai kritis: segera hubungi dokter atau menuju IGD; jangan menunggu gejala memburuk.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
      "Hemoglobin 9 g/dL",
-     "male",
-     12
+     "female",
+     30
     ],
     [
      "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic, Hemoglobin low"
     ],
     [
      "knowledge.match",
@@ -17314,13 +17230,13 @@
      "lab.save",
      "u1",
      "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
+   "stdout": ""
   },
   "many_abnormal_no_citations_names_cut": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Tes0', loinc_code='c0', extracted_value=0.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes0 0.0'), LabTestItem(test_name='Tes1', loinc_code='c1', extracted_value=1.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes1 1.0'), LabTestItem(test_name='Tes2', loinc_code='c2', extracted_value=2.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes2 2.0'), LabTestItem(test_name='Tes3', loinc_code='c3', extracted_value=3.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes3 3.0'), LabTestItem(test_name='Tes4', loinc_code='c4', extracted_value=4.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes4 4.0'), LabTestItem(test_name='Tes5', loinc_code='c5', extracted_value=5.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes5 5.0'), LabTestItem(test_name='Tes6', loinc_code='c6', extracted_value=6.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes6 6.0')], total_tests=7, abnormal_count=7, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Tes0, Tes1, Tes2, Tes3, Tes4. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3', 'rec-4', 'rec-5', 'rec-6'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '7 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '7 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Tes0: 0 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes1: 1 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes2: 2 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes3: 3 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes4: 4 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes5: 5 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Tes6: 6 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -17363,10 +17279,54 @@
      "[LabTestItem(test_name='Tes0', loinc_code='c0', extracted_value=0.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes0 0.0'), LabTestItem(test_name='Tes1', loinc_code='c1', extracted_value=1.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes1 1.0'), LabTestItem(test_name='Tes2', loinc_code='c2', extracted_value=2.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes2 2.0'), LabTestItem(test_name='Tes3', loinc_code='c3', extracted_value=3.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes3 3.0'), LabTestItem(test_name='Tes4', loinc_code='c4', extracted_value=4.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes4 4.0'), LabTestItem(test_name='Tes5', loinc_code='c5', extracted_value=5.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes5 5.0'), LabTestItem(test_name='Tes6', loinc_code='c6', extracted_value=6.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes6 6.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Tes0', loinc_code='c0', extracted_value=0.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes0 0.0'), LabTestItem(test_name='Tes1', loinc_code='c1', extracted_value=1.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes1 1.0'), LabTestItem(test_name='Tes2', loinc_code='c2', extracted_value=2.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes2 2.0'), LabTestItem(test_name='Tes3', loinc_code='c3', extracted_value=3.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes3 3.0'), LabTestItem(test_name='Tes4', loinc_code='c4', extracted_value=4.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes4 4.0'), LabTestItem(test_name='Tes5', loinc_code='c5', extracted_value=5.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes5 5.0'), LabTestItem(test_name='Tes6', loinc_code='c6', extracted_value=6.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes6 6.0')], total_tests=7, abnormal_count=7, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Tes0, Tes1, Tes2, Tes3, Tes4. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3', 'rec-4', 'rec-5', 'rec-6'], citations=[], reported_percentages=[])"
+   "stdout": ""
+  },
+  "embedding_failure_degrades": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+    ]
+   ],
+   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n"
+  },
+  "embedding_failure_panic_degrades": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Trombosit: 15000 g/dL, di luar rentang rujukan 12-16 g/dL. Nilai ini masuk kategori kritis.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Ada nilai kritis: segera hubungi dokter atau menuju IGD; jangan menunggu gejala memburuk.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic"
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]"
+    ]
+   ],
+   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (ThirdPartyServiceError).\n"
   },
   "match_failure_degrades": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')], total_tests=2, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '2 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '2 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}, {'text': 'Glukosa Puasa: 185 g/dL, di atas rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -17409,146 +17369,10 @@
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')]"
     ]
    ],
-   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')], total_tests=2, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
+   "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n"
   },
-  "no_items": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ]
-   ],
-   "cause": null,
-   "error": "ValueError: Tidak ada parameter laboratorium yang dapat dibaca dengan aman. Unggah PDF asli atau foto lurus, tajam, dan menampilkan nama pemeriksaan, hasil, serta satuan.",
-   "stdout": ""
-  },
-  "panic_no_citations_safe_summary": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic, Hemoglobin low"
-    ],
-    [
-     "knowledge.match",
-     [
-      [
-       "filter_topic",
-       "interpretasi_lab_kemenkes"
-      ],
-      [
-       "match_count",
-       3
-      ],
-      [
-       "match_threshold",
-       0.65
-      ],
-      [
-       "query_embedding",
-       [
-        0.25,
-        0.5
-       ]
-      ]
-     ]
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "panic_with_citations": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ],
-    [
-     "gemini.embedding",
-     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic, Hemoglobin low"
-    ],
-    [
-     "knowledge.match",
-     [
-      [
-       "filter_topic",
-       "interpretasi_lab_kemenkes"
-      ],
-      [
-       "match_count",
-       3
-      ],
-      [
-       "match_threshold",
-       0.65
-      ],
-      [
-       "query_embedding",
-       [
-        0.25,
-        0.5
-       ]
-      ]
-     ]
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
-  },
-  "parse_error_propagates": {
-   "calls": [
-    [
-     "extractor.parse",
-     "Hemoglobin 9 g/dL",
-     "female",
-     30
-    ]
-   ],
-   "cause": null,
-   "error": "ValueError: kolom tabel",
-   "stdout": ""
-  },
-  "raw_text_none_no_file": {
-   "calls": [
-    [
-     "extractor.parse",
-     "",
-     "female",
-     30
-    ],
-    [
-     "lab.save",
-     "u1",
-     "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
-    ]
-   ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
-  },
-  "save_failure_after_rag": {
+  "interpretation_failure_degrades": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
    "calls": [
     [
      "extractor.parse",
@@ -17591,11 +17415,103 @@
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
     ]
    ],
-   "cause": null,
-   "error": "RuntimeError: db",
+   "stdout": ""
+  },
+  "interpretation_failure_panic_degrades": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Trombosit: 15000 g/dL, di luar rentang rujukan 12-16 g/dL. Nilai ini masuk kategori kritis.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Ada nilai kritis: segera hubungi dokter atau menuju IGD; jangan menunggu gejala memburuk.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Trombosit panic"
+    ],
+    [
+     "knowledge.match",
+     [
+      [
+       "filter_topic",
+       "interpretasi_lab_kemenkes"
+      ],
+      [
+       "match_count",
+       3
+      ],
+      [
+       "match_threshold",
+       0.65
+      ],
+      [
+       "query_embedding",
+       [
+        0.25,
+        0.5
+       ]
+      ]
+     ]
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "interpretation_empty_string_kept": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}, {'id': 'rujukan', 'title': 'Rujukan', 'items': [{'text': '2 rujukan panduan Kemenkes dilampirkan.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+    ],
+    [
+     "knowledge.match",
+     [
+      [
+       "filter_topic",
+       "interpretasi_lab_kemenkes"
+      ],
+      [
+       "match_count",
+       3
+      ],
+      [
+       "match_threshold",
+       0.65
+      ],
+      [
+       "query_embedding",
+       [
+        0.25,
+        0.5
+       ]
+      ]
+     ]
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+    ]
+   ],
    "stdout": ""
   },
   "save_failure_propagates": {
+   "error": "ThirdPartyServiceError: Hasil lab belum berhasil disimpan.",
+   "cause": null,
    "calls": [
     [
      "extractor.parse",
@@ -17610,32 +17526,116 @@
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
     ]
    ],
-   "cause": null,
-   "error": "ThirdPartyServiceError: Hasil lab belum berhasil disimpan.",
    "stdout": ""
   },
-  "text_exactly_limit": {
+  "save_failure_after_rag": {
+   "error": "RuntimeError: db",
+   "cause": null,
    "calls": [
     [
      "extractor.parse",
-     "<200000 chars>",
+     "Hemoglobin 9 g/dL",
      "female",
      30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+    ],
+    [
+     "knowledge.match",
+     [
+      [
+       "filter_topic",
+       "interpretasi_lab_kemenkes"
+      ],
+      [
+       "match_count",
+       3
+      ],
+      [
+       "match_threshold",
+       0.65
+      ],
+      [
+       "query_embedding",
+       [
+        0.25,
+        0.5
+       ]
+      ]
+     ]
     ],
     [
      "lab.save",
      "u1",
      "co1",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')]"
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
     ]
    ],
-   "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
+   "stdout": ""
   },
-  "text_over_limit": {
-   "calls": [],
+  "male_young_gender_passthrough": {
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[], explanation={'notice': 'Temuan berlabel AI dibaca model dari foto Anda dan belum tentu benar. Label aturan dihitung sistem dari temuan itu. Ini bukan diagnosis dokter.', 'sections': [{'id': 'temuan', 'title': 'Yang terbaca dari dokumen', 'items': [{'text': '1 parameter berhasil dibaca dan dibandingkan dengan rentang rujukan.', 'source': 'aturan'}, {'text': '0 parameter berada dalam rentang rujukan.', 'source': 'aturan'}, {'text': '1 parameter di luar rentang rujukan.', 'source': 'aturan'}]}, {'id': 'abnormal', 'title': 'Parameter di luar rentang', 'items': [{'text': 'Hemoglobin: 9 g/dL, di bawah rentang rujukan 12-16 g/dL.', 'source': 'aturan'}]}, {'id': 'langkah', 'title': 'Langkah yang disarankan', 'items': [{'text': 'Bawa hasil ini ke dokter untuk ditafsirkan bersama keluhan dan riwayat Anda.', 'source': 'aturan'}]}, {'id': 'batas', 'title': 'Batas analisis', 'items': [{'text': 'Hanya baris yang berhasil dibaca yang dinilai; cocokkan nama tes, angka, dan satuan dengan dokumen asli.', 'source': 'aturan'}, {'text': 'Hasil ini bukan diagnosis; rentang rujukan dapat berbeda antar laboratorium.', 'source': 'aturan'}]}]})",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "male",
+     12
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+    ],
+    [
+     "knowledge.match",
+     [
+      [
+       "filter_topic",
+       "interpretasi_lab_kemenkes"
+      ],
+      [
+       "match_count",
+       3
+      ],
+      [
+       "match_threshold",
+       0.65
+      ],
+      [
+       "query_embedding",
+       [
+        0.25,
+        0.5
+       ]
+      ]
+     ]
+    ],
+    [
+     "lab.save",
+     "u1",
+     "co1",
+     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
+    ]
+   ],
+   "stdout": ""
+  },
+  "keyboard_interrupt_not_swallowed": {
+   "error": "KeyboardInterrupt: ",
    "cause": null,
-   "error": "ValueError: Teks hasil lab maksimal 200.000 karakter.",
+   "calls": [
+    [
+     "extractor.parse",
+     "Hemoglobin 9 g/dL",
+     "female",
+     30
+    ],
+    [
+     "gemini.embedding",
+     "Pedoman interpretasi hasil laboratorium klinis Kemenkes: Hemoglobin low"
+    ]
+   ],
    "stdout": ""
   }
  },

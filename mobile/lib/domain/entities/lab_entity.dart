@@ -1,4 +1,5 @@
 import 'clinical_citation_entity.dart';
+import 'scan_explanation_entity.dart';
 
 enum BiomarkerStatus {
   normal,
@@ -81,6 +82,7 @@ class LabScanResultEntity {
   final List<ClinicalCitationEntity> citations;
   final List<String> citedGuidelines;
   final List<LabReportedPercentage> reportedPercentages;
+  final ScanExplanationEntity? explanation;
 
   const LabScanResultEntity({
     required this.recordId,
@@ -91,5 +93,6 @@ class LabScanResultEntity {
     this.citations = const [],
     this.citedGuidelines = const [],
     this.reportedPercentages = const [],
+    this.explanation,
   });
 }

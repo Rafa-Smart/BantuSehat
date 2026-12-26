@@ -1,7 +1,7 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../entities/heart_rate_entity.dart';
+import 'ppg_dsp.dart';
 
 class PpgAnalysisOutput {
   final bool isValid;
@@ -173,232 +173,167 @@ class PpgSignalProcessor {
     );
   }
 
-  /// Filters raw red-channel samples and estimates BPM + Signal Quality Index (SQI).
+  /// Menyaring sampel merah mentah lalu menaksir BPM + indeks kualitas sinyal (SQI).
+  ///
+  /// Jalur: resample seragam → bandpass zero-phase 0,55–3,6 Hz → taksiran spektral
+  /// (tahan takik dikrotik) → pengukuran interval puncak sebagai penyempurna.
   static PpgAnalysisOutput analyzeSamples(List<HeartRateSample> samples) {
     if (samples.length < 120) {
-      return const PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.0,
-        rejectionReason:
-            'Sampel terlalu sedikit. Tahan jari selama minimal 15 detik.',
+      return _reject(
+        'Sampel terlalu sedikit. Tahan jari selama minimal 15 detik.',
+        0.0,
       );
     }
-
     final durationMs = samples.last.timestampMs - samples.first.timestampMs;
-    if (durationMs < 5000) {
-      return const PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.0,
-        rejectionReason: 'Durasi perekaman terlalu singkat.',
+    if (durationMs < 8000) {
+      return _reject('Durasi perekaman terlalu singkat.', 0.0);
+    }
+
+    final band = PpgDsp.bandpass(PpgDsp.resampleUniform(samples));
+    final trim = PpgDsp.fs.round(); // buang 1 dtk tepi: transien filter
+    if (band.length <= trim * 2 + 150) {
+      return _reject('Durasi perekaman terlalu singkat.', 0.0);
+    }
+    final filtered = band.sublist(trim, band.length - trim);
+    final sd = PpgDsp.stdDev(filtered);
+    if (sd < 0.05) {
+      return _reject(
+        'Denyut tidak terbaca. Pastikan jari menutupi kamera & flash tanpa menekan terlalu keras.',
+        0.1,
+        filtered,
       );
     }
 
-    final avgDtMs = durationMs / (samples.length - 1);
-    final fs = avgDtMs > 0 ? 1000.0 / avgDtMs : 30.0;
-
-    // 1. Detrend using ~0.9s moving average window (removes baseline drift)
-    final detrendWindow = math.max(5, (fs * 0.9).round());
-    final detrended = _subtractMovingAverage(
-      samples.map((s) => s.redIntensity).toList(growable: false),
-      detrendWindow,
-    );
-
-    // 2. Smooth high-frequency noise (~0.18s window -> ~3.5 Hz low-pass)
-    final smoothWindow = math.max(2, (fs * 0.16).round());
-    final filtered = _movingAverage(detrended, smoothWindow);
-
-    // 3. Check signal amplitude / variance (flat signal means no pulse)
-    final stdDev = _stdDev(filtered);
-    if (stdDev < 0.03) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.1,
-        filteredWaveform: filtered,
-        rejectionReason: 'Denyut tidak terbaca. Pastikan jari menutupi kamera & flash tanpa menekan terlalu keras.',
-      );
+    final power = PpgDsp.spectrum(filtered);
+    var spectralBpm = PpgDsp.dominantBpm(power);
+    var concentration = PpgDsp.concentration(power, spectralBpm);
+    // Artefak sesaat (auto-exposure, jari bergeser) jangan menghukum seluruh
+    // rekaman: pakai jendela 8 dtk terbersih bila jauh lebih bersih.
+    final windows = _windowStats(filtered);
+    if (windows.concentration > concentration + 0.08) {
+      concentration = windows.concentration;
+      spectralBpm = windows.bpm;
     }
 
-    // 4. Adaptive peak detection
-    final threshold = stdDev * 0.35;
-    final peakIndices = <int>[];
-    var lastPeakTs = -minRrIntervalMs;
+    final period = PpgDsp.fs * 60 / spectralBpm;
+    final peaks = PpgDsp.peaks(filtered, (period * 0.6).round(), sd * 0.15);
+    final rr = <double>[
+      for (var i = 1; i < peaks.length; i++)
+        (peaks[i] - peaks[i - 1]) * 1000 / PpgDsp.fs,
+    ];
+    final expected = 60000 / spectralBpm;
+    final clean = rr
+        .where((v) => (v - expected).abs() <= expected * 0.25)
+        .toList();
+    final retention = rr.isEmpty ? 0.0 : clean.length / rr.length;
 
-    for (var i = 2; i < filtered.length - 2; i++) {
-      final val = filtered[i];
-      if (val > threshold &&
-          val >= filtered[i - 1] &&
-          val >= filtered[i - 2] &&
-          val > filtered[i + 1] &&
-          val > filtered[i + 2]) {
-        final ts = samples[i].timestampMs;
-        if (ts - lastPeakTs >= minRrIntervalMs) {
-          peakIndices.add(i);
-          lastPeakTs = ts;
-        } else if (peakIndices.isNotEmpty && val > filtered[peakIndices.last]) {
-          // Replace previous closer peak with taller peak
-          peakIndices[peakIndices.length - 1] = i;
-          lastPeakTs = ts;
-        }
-      }
+    var bpm = spectralBpm;
+    var cv = 0.25;
+    if (clean.length >= 5) {
+      final mean = clean.reduce((a, b) => a + b) / clean.length;
+      final peakBpm = 60000 / mean;
+      cv = PpgDsp.stdDev(clean) / mean;
+      if ((peakBpm - spectralBpm).abs() <= spectralBpm * 0.06) bpm = peakBpm;
     }
+    final result = bpm.round();
+    final acf = PpgDsp.autocorr(filtered, (period).round()).clamp(0.0, 1.0);
+    final windowSpread = windows.spread;
 
-    if (peakIndices.length < 4) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.2,
-        filteredWaveform: filtered,
-        rejectionReason: 'Sinyal terlalu berisik atau jari bergeser. Ulangi dengan tangan lebih tenang.',
-      );
-    }
-
-    // 5. Compute RR intervals and reject physiological/motion outliers
-    final rrIntervals = <int>[];
-    for (var i = 1; i < peakIndices.length; i++) {
-      final dt =
-          samples[peakIndices[i]].timestampMs -
-          samples[peakIndices[i - 1]].timestampMs;
-      if (dt >= minRrIntervalMs && dt <= maxRrIntervalMs) {
-        rrIntervals.add(dt);
-      }
-    }
-
-    if (rrIntervals.length < 3) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.25,
-        filteredWaveform: filtered,
-        rejectionReason: 'Interval detak tidak konsisten. Jaga jari tetap diam di atas lensa.',
-      );
-    }
-
-    final sortedRr = List<int>.from(rrIntervals)..sort();
-    final medianRr = sortedRr[sortedRr.length ~/ 2].toDouble();
-
-    final cleanRr = rrIntervals
-        .where((dt) => (dt - medianRr).abs() <= medianRr * 0.28)
-        .toList(growable: false);
-
-    if (cleanRr.length < 3) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.3,
-        filteredWaveform: filtered,
-        rejectionReason: 'Banyak gangguan gerakan (motion artifact). Coba ulangi pengukuran.',
-      );
-    }
-
-    final cleanAvgRr =
-        cleanRr.reduce((a, b) => a + b) / cleanRr.length.toDouble();
-    final bpm = (60000.0 / cleanAvgRr).round();
-    // Never clamp: reporting 42 bpm for a real 35 bpm hides a clinically relevant value.
-    if (bpm < minBpm || bpm > maxBpm) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: PpgSignalQuality.poor,
-        confidenceScore: 0.3,
-        filteredWaveform: filtered,
-        rejectionReason:
-            'Hasil $bpm bpm di luar rentang yang dapat diukur kamera ($minBpm–$maxBpm). Ulangi dengan jari diam; bila angka tetap sama dan Anda merasa tidak sehat, periksa nadi manual atau ke tenaga kesehatan.',
-      );
-    }
-
-    // 6. Signal Quality Index (SQI): consistency of clean RR + retained ratio + periodicity
-    final retentionRatio = cleanRr.length / rrIntervals.length;
-    final rrMean = cleanAvgRr;
-    final rrVariance =
-        cleanRr.map((dt) => math.pow(dt - rrMean, 2)).reduce((a, b) => a + b) /
-        cleanRr.length;
-    final rrCv = math.sqrt(rrVariance) / rrMean; // coefficient of variation
-    final stabilityScore = (1.0 - (rrCv * 2.5)).clamp(0.0, 1.0);
-    final lagSamples = math.max(1, (cleanAvgRr / avgDtMs).round());
-    final periodicityScore = _normalizedAutocorrelation(
-      filtered,
-      lagSamples,
-    ).clamp(0.0, 1.0);
+    final stability = (1.0 - cv * 2.0).clamp(0.0, 1.0);
     final sqi =
-        (retentionRatio * 0.30 +
-                stabilityScore * 0.35 +
-                periodicityScore * 0.35)
+        (concentration * 0.45 +
+                retention * stability * 0.25 +
+                acf * 0.20 +
+                (1.0 - windowSpread / 15.0).clamp(0.0, 1.0) * 0.10)
             .clamp(0.0, 1.0);
 
-    final quality = sqi >= 0.75
+    final quality = sqi >= 0.66
         ? PpgSignalQuality.good
-        : (sqi >= 0.62 ? PpgSignalQuality.fair : PpgSignalQuality.poor);
+        : (sqi >= 0.44 ? PpgSignalQuality.fair : PpgSignalQuality.poor);
 
-    if (sqi < 0.62 || periodicityScore < 0.30) {
-      return PpgAnalysisOutput(
-        isValid: false,
-        quality: quality,
-        confidenceScore: sqi,
-        filteredWaveform: filtered,
-        rejectionReason:
-            'Kualitas sinyal belum mencukupi (${(sqi * 100).round()}%). Pastikan posisi jari stabil dan tidak terlalu menekan.',
+    if (result < minBpm || result > maxBpm) {
+      return _reject(
+        'Hasil $result bpm di luar rentang yang dapat diukur kamera ($minBpm–$maxBpm). Ulangi dengan jari diam; bila angka tetap sama dan Anda merasa tidak sehat, periksa nadi manual atau ke tenaga kesehatan.',
+        0.3,
+        filtered,
       );
     }
-
+    if (sqi < 0.44 || concentration < 0.30 || windowSpread > 18) {
+      return _reject(
+        'Kualitas sinyal belum mencukupi (${(sqi * 100).round()}%). Pastikan jari menutup lensa & flash, diam, dan tidak menekan terlalu keras.',
+        sqi,
+        filtered,
+        quality,
+      );
+    }
     return PpgAnalysisOutput(
       isValid: true,
-      bpm: bpm,
+      bpm: result,
       quality: quality,
       confidenceScore: sqi,
       filteredWaveform: filtered,
     );
   }
 
-  static double _normalizedAutocorrelation(List<double> signal, int lag) {
-    if (lag <= 0 || lag >= signal.length - 1) return 0.0;
-    var num = 0.0;
-    var denA = 0.0;
-    var denB = 0.0;
-    final n = signal.length - lag;
-    for (var i = 0; i < n; i++) {
-      final a = signal[i];
-      final b = signal[i + lag];
-      num += a * b;
-      denA += a * a;
-      denB += b * b;
-    }
-    final den = math.sqrt(denA * denB);
-    return den > 0 ? (num / den) : 0.0;
+  /// Taksiran cepat untuk tampilan langsung: sama dengan analisis penuh, tanpa
+  /// syarat durasi 8 dtk (butuh ≥ 6 dtk data).
+  static int? estimateLiveBpm(List<HeartRateSample> window) {
+    if (window.length < 90) return null;
+    final span = window.last.timestampMs - window.first.timestampMs;
+    if (span < 6000) return null;
+    final band = PpgDsp.bandpass(PpgDsp.resampleUniform(window));
+    final trim = PpgDsp.fs.round() ~/ 2;
+    if (band.length <= trim * 2 + 60) return null;
+    final filtered = band.sublist(trim, band.length - trim);
+    if (PpgDsp.stdDev(filtered) < 0.05) return null;
+    final power = PpgDsp.spectrum(filtered);
+    final bpm = PpgDsp.dominantBpm(power);
+    if (PpgDsp.concentration(power, bpm) < 0.30) return null;
+    final rounded = bpm.round();
+    return rounded < minBpm || rounded > maxBpm ? null : rounded;
   }
 
-  static List<double> _subtractMovingAverage(List<double> input, int window) {
-    final ma = _movingAverage(input, window);
-    return List<double>.generate(
-      input.length,
-      (i) => input[i] - ma[i],
-      growable: false,
+  /// Statistik jendela 8 dtk: jendela terbersih, plus sebaran BPM antar-jendela yang
+  /// cukup bersih (konsistensi sepanjang rekaman).
+  static ({double bpm, double concentration, double spread}) _windowStats(
+    List<double> x,
+  ) {
+    final w = (PpgDsp.fs * 10).round();
+    final stride = PpgDsp.fs.round();
+    final bpms = <double>[];
+    final concs = <double>[];
+    for (var start = 0; start + w <= x.length; start += stride) {
+      final power = PpgDsp.spectrum(x.sublist(start, start + w));
+      final bpm = PpgDsp.dominantBpm(power);
+      bpms.add(bpm);
+      concs.add(PpgDsp.concentration(power, bpm));
+    }
+    if (bpms.isEmpty) return (bpm: 0, concentration: 0, spread: 0);
+    var best = 0;
+    for (var i = 1; i < concs.length; i++) {
+      if (concs[i] > concs[best]) best = i;
+    }
+    final good = <double>[
+      for (var i = 0; i < bpms.length; i++)
+        if (concs[i] >= concs[best] * 0.8) bpms[i],
+    ]..sort();
+    return (
+      bpm: bpms[best],
+      concentration: concs[best],
+      spread: good.last - good.first,
     );
   }
 
-  static List<double> _movingAverage(List<double> input, int window) {
-    if (input.isEmpty) return const [];
-    final half = window ~/ 2;
-    final out = List<double>.filled(input.length, 0.0);
-    for (var i = 0; i < input.length; i++) {
-      final start = math.max(0, i - half);
-      final end = math.min(input.length - 1, i + half);
-      var sum = 0.0;
-      for (var j = start; j <= end; j++) {
-        sum += input[j];
-      }
-      out[i] = sum / (end - start + 1);
-    }
-    return out;
-  }
-
-  static double _stdDev(List<double> values) {
-    if (values.isEmpty) return 0.0;
-    final mean = values.reduce((a, b) => a + b) / values.length;
-    final variance =
-        values.map((v) => math.pow(v - mean, 2)).reduce((a, b) => a + b) /
-        values.length;
-    return math.sqrt(variance);
-  }
+  static PpgAnalysisOutput _reject(
+    String reason,
+    double confidence, [
+    List<double> waveform = const [],
+    PpgSignalQuality quality = PpgSignalQuality.poor,
+  ]) => PpgAnalysisOutput(
+    isValid: false,
+    quality: quality,
+    confidenceScore: confidence,
+    filteredWaveform: waveform,
+    rejectionReason: reason,
+  );
 }

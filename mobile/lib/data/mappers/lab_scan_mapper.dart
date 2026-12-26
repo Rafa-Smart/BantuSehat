@@ -2,6 +2,7 @@ import '../../domain/entities/lab_entity.dart';
 import '../../domain/services/js_number_format.dart';
 import 'clinical_citation_mapper.dart';
 import 'lab_reported_percentage_mapper.dart';
+import 'scan_explanation_mapper.dart';
 
 const _statuses = {'low', 'normal', 'high', 'panic'};
 
@@ -66,6 +67,7 @@ LabScanResultEntity mapLabScanResponse(Map<String, dynamic> res) {
           ]
         : const [],
     reportedPercentages: mapLabReportedPercentages(res['reported_percentages']),
+    explanation: mapScanExplanation(res['explanation']),
   );
 }
 

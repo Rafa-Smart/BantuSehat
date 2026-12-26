@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +55,9 @@ class _HeartRateScreenState extends State<HeartRateScreen>
   final List<HeartRateSample> _samples = [];
   final List<double> _liveWaveform = [];
   final _waveformRevision = ValueNotifier<int>(0);
-  final List<int> _stabilizedBpmReadings = [];
+  int _frameChecks = 0;
+  int _fingerChecks = 0;
+  bool _fingerOn = true;
   final TextEditingController _manualBpmController = TextEditingController();
   final ActionThrottle _manualSubmitThrottle = ActionThrottle();
 
@@ -130,7 +131,9 @@ class _HeartRateScreenState extends State<HeartRateScreen>
     _samples.clear();
     _liveWaveform.clear();
     _waveformRevision.value++;
-    _stabilizedBpmReadings.clear();
+    _frameChecks = 0;
+    _fingerChecks = 0;
+    _fingerOn = true;
     _pulsePreview.reset();
 
     if (widget.autoStartCamera) {
@@ -142,7 +145,10 @@ class _HeartRateScreenState extends State<HeartRateScreen>
         _statusMessage = 'Menyiapkan kamera belakang dan lampu flash…';
       });
       try {
-        final started = await _cameraSession.start(_onRawSensorData);
+        final started = await _cameraSession.start(
+          _onRawSensorData,
+          onFingerState: _onFingerState,
+        );
         if (!mounted || !started || _phase != _PpgPhase.preparing) return;
       } catch (_) {
         if (_phase == _PpgPhase.preparing) {
@@ -186,12 +192,24 @@ class _HeartRateScreenState extends State<HeartRateScreen>
         if (elapsed < _warmupMs) {
           _statusMessage =
               'Menstabilkan cahaya (${((_warmupMs - elapsed) / 1000).ceil()} dtk)... Jaga jari tetap diam.';
+        } else if (!_fingerOn) {
+          _statusMessage =
+              'Jari belum menutup kamera & flash sepenuhnya. Tempelkan lagi dengan lembut ($remainingSec dtk tersisa).';
         } else {
           _statusMessage =
               'Mengukur perubahan cahaya kamera… ($remainingSec dtk tersisa)';
         }
       });
     });
+  }
+
+  void _onFingerState(bool onLens) {
+    if (!mounted || _phase != _PpgPhase.measuring) return;
+    final startMs = _measureStartMs ?? DateTime.now().millisecondsSinceEpoch;
+    if (DateTime.now().millisecondsSinceEpoch - startMs < _warmupMs) return;
+    _frameChecks++;
+    if (onLens) _fingerChecks++;
+    _fingerOn = onLens;
   }
 
   void _onRawSensorData(HeartRateSample sample) {
@@ -215,104 +233,39 @@ class _HeartRateScreenState extends State<HeartRateScreen>
       return;
     }
     final startMs = _measureStartMs ?? DateTime.now().millisecondsSinceEpoch;
-    final elapsed = DateTime.now().millisecondsSinceEpoch - startMs;
-    if (elapsed < _warmupMs) return;
-
-    _stabilizedBpmReadings.add(bpm);
+    if (DateTime.now().millisecondsSinceEpoch - startMs < _warmupMs) return;
     if (_liveBpm != bpm) setState(() => _liveBpm = bpm);
   }
 
   void _finalizeMeasurement() {
     if (!mounted) return;
-
     unawaited(_cameraSession.stop());
 
-    // 1. Evaluate waveform quality via pure-Dart DSP SQI
-    final dspOutput = PpgSignalProcessor.analyzeSamples(_samples);
-
-    // 2. Evaluate stabilized median from live readings (trimmed outliers)
-    final validReadings = List<int>.from(_stabilizedBpmReadings)..sort();
-    if (validReadings.length < 4 && !dspOutput.isValid) {
+    // Hasil akhir hanya dari analisis sinyal penuh (resample → bandpass → spektrum
+    // + puncak). Taksiran langsung hanya tampilan, tidak ikut menentukan angka.
+    final dsp = PpgSignalProcessor.analyzeSamples(_samples);
+    final fingerRatio = _frameChecks == 0 ? 1.0 : _fingerChecks / _frameChecks;
+    if (!dsp.isValid || dsp.bpm == null) {
       HapticFeedback.vibrate();
       setState(() {
         _phase = _PpgPhase.rejected;
         _progress = 0.0;
-        _statusMessage = dspOutput.rejectionReason ?? 'Denyut belum terbaca stabil. Pastikan jari menutup kamera & flash tanpa menekan terlalu keras.';
+        _statusMessage = fingerRatio < 0.3
+            ? 'Jari tidak menutupi kamera & flash selama pengukuran. Tempelkan ujung jari telunjuk menutup keduanya, lalu ulangi.'
+            : dsp.rejectionReason ?? 'Denyut belum terbaca stabil. Pastikan jari menutup kamera & flash tanpa menekan terlalu keras.';
       });
       return;
     }
 
-    int finalBpm;
-    double confidence;
-    PpgSignalQuality quality;
-
-    if (validReadings.length >= 4) {
-      final medianBpm = validReadings[validReadings.length ~/ 2];
-      final inliers = validReadings
-          .where((v) => (v - medianBpm).abs() <= 12)
-          .toList(growable: false);
-      if (inliers.length < 3) {
-        HapticFeedback.vibrate();
-        setState(() {
-          _phase = _PpgPhase.rejected;
-          _progress = 0.0;
-          _statusMessage = 'Hasil berubah terlalu drastis akibat gerakan jari. Silakan ulangi dengan tangan tenang.';
-        });
-        return;
-      }
-      final avgInlier =
-          inliers.reduce((a, b) => a + b) / inliers.length.toDouble();
-      final spread =
-          inliers
-              .map((v) => math.pow(v - avgInlier, 2))
-              .reduce((a, b) => a + b) /
-          inliers.length;
-      final stdDevBpm = math.sqrt(spread);
-      final consistency = (1.0 - (stdDevBpm / 14.0)).clamp(0.0, 1.0);
-
-      if (dspOutput.isValid && dspOutput.bpm != null) {
-        // Cross-check live EMA & DSP autocorrelation: weighted consensus
-        final diff = (avgInlier - dspOutput.bpm!).abs();
-        finalBpm = diff <= 8
-            ? ((avgInlier * 0.55) + (dspOutput.bpm! * 0.45)).round()
-            : avgInlier.round();
-        confidence = ((consistency * 0.5) + (dspOutput.confidenceScore * 0.5))
-            .clamp(0.0, 1.0);
-      } else {
-        finalBpm = avgInlier.round();
-        confidence = (consistency * 0.85).clamp(0.0, 1.0);
-      }
-
-      if (confidence < 0.52) {
-        HapticFeedback.vibrate();
-        setState(() {
-          _phase = _PpgPhase.rejected;
-          _progress = 0.0;
-          _statusMessage =
-              'Kualitas sinyal masih lemah (${(confidence * 100).round()}%). Ulangi dengan posisi jari lebih stabil.';
-        });
-        return;
-      }
-
-      quality = confidence >= 0.78
-          ? PpgSignalQuality.good
-          : PpgSignalQuality.fair;
-    } else {
-      finalBpm = dspOutput.bpm!;
-      confidence = dspOutput.confidenceScore;
-      quality = dspOutput.quality;
-    }
-
     HapticFeedback.heavyImpact();
+    final bpm = dsp.bpm!;
     final result = HeartRateResult(
-      bpm: finalBpm.clamp(PpgSignalProcessor.minBpm, PpgSignalProcessor.maxBpm),
-      quality: quality,
-      confidenceScore: confidence,
-      category: HeartRateCategory.fromBpm(finalBpm),
+      bpm: bpm,
+      quality: dsp.quality,
+      confidenceScore: dsp.confidenceScore,
+      category: HeartRateCategory.fromBpm(bpm),
       measuredAt: DateTime.now(),
-      waveformSamples: dspOutput.filteredWaveform.isNotEmpty
-          ? dspOutput.filteredWaveform
-          : List<double>.from(_liveWaveform),
+      waveformSamples: dsp.filteredWaveform,
     );
     widget.appState.recordHeartRateResult(result);
 
