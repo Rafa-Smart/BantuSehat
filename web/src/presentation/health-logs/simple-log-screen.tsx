@@ -11,10 +11,11 @@ import { MeasurementHistoryList } from './measurement-history-list';
 import { NumberField } from './number-field';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
-import type { SimpleLogConfig } from './simple-log-configs';
+import { SIMPLE_LOG_CONFIGS, type SimpleLogInstrument } from './simple-log-configs';
 
 /** Layar catatan satu angka (suhu, SpO2, tidur): input bebas, hasil awam, riwayat, dan grafik. */
-export function SimpleLogScreen({ config }: { config: SimpleLogConfig }) {
+export function SimpleLogScreen({ kind }: { kind: SimpleLogInstrument }) {
+  const config = SIMPLE_LOG_CONFIGS[kind];
   const [raw, setRaw] = useState('');
   const [extra, setExtra] = useState('');
   const [saving, setSaving] = useState(false);

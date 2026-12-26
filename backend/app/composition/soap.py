@@ -25,6 +25,7 @@ if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the p
     from app.application.use_cases.soap_chat_context.group_resolver import ResolveSoapGroupChatContextUseCase
     from app.application.use_cases.share_soap_bundle import ShareSoapBundleUseCase
     from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
+    from app.application.use_cases.edit_soap_record import EditSoapRecordUseCase
     from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
     from app.application.use_cases.save_to_soap import SaveToSoapUseCase
     from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase

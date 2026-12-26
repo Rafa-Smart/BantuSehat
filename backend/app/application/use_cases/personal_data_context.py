@@ -58,10 +58,10 @@ def _reminder_block(reminders: list, logs: list, today: date) -> str:
         for r in reminders
     ]
     done = [
-        f"- {names.get(l.reminder_id, 'pengingat')} jam {l.scheduled_time}: "
-        + {"taken": "SUDAH diminum", "skipped": "dilewati", "snoozed": "ditunda"}.get(getattr(l.action, "value", l.action), "dicatat")
-        for l in logs
-        if l.recorded_at[:10] == today.isoformat()
+        f"- {names.get(log.reminder_id, 'pengingat')} jam {log.scheduled_time}: "
+        + {"taken": "SUDAH diminum", "skipped": "dilewati", "snoozed": "ditunda"}.get(getattr(log.action, "value", log.action), "dicatat")
+        for log in logs
+        if log.recorded_at[:10] == today.isoformat()
     ]
     block = "PENGINGAT AKTIF:\n" + "\n".join(lines)
     block += "\nCATATAN HARI INI:\n" + ("\n".join(done) if done else "- belum ada dosis yang dicatat hari ini.")

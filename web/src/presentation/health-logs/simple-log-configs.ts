@@ -59,3 +59,9 @@ export const SLEEP_LOG: SimpleLogConfig = {
   buildResult: (v, q) => ({ sleep_hours: v, ...(q !== undefined ? { quality: Math.round(q) } : {}) }),
   primaryText: (r) => `${String(r.sleep_hours ?? '-')} jam`,
 };
+
+export const SIMPLE_LOG_CONFIGS: Record<SimpleLogInstrument, SimpleLogConfig> = {
+  body_temperature: TEMPERATURE_LOG,
+  spo2_log: SPO2_LOG,
+  sleep_log: SLEEP_LOG,
+};
