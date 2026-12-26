@@ -16,9 +16,7 @@ Dokumen ini merangkum metode yang dipakai fitur deteksi dini mandiri BantuSehat 
 | | Stimulus persepsi warna prosedural (bukan Ishihara/HRR) | Android & Web | `color_vision` |
 | | Tugas persepsi kontras (bukan Pelli–Robson terkalibrasi) | Android & Web | `contrast_sensitivity` |
 | | Grid dan tugas visual tambahan (bukan perimetri klinis) | Android & Web | `amsler_grid` |
-| **2. Pendengaran & Tinnitus** | Tugas nada relatif perangkat (bukan audiometri dB HL) | Android & Web | `hearing_screening` |
-| | DIN Bahasa Indonesia 12 triplet (belum tervalidasi) | Android & Web | `digits_in_noise` |
-| | Tinnitus Fine Pitch Matching Logaritmik (250–12000 Hz + Cek Oktaf) & THI-25 Penuh | Android & Web | `tinnitus_screening` |
+| **2. Pendengaran** | Tugas nada relatif perangkat (bukan audiometri dB HL) | Android & Web | `hearing_screening` |
 | **3. Kognitif** | Psychomotor Vigilance Task (PVT · 2 Latihan + 10 Trial, ISI 1,5–4,5 dtk) | Android & Web | `cognitive_screening` (`reaction`) |
 | | Memori Tertunda 5 Kata (5 Set Acak + 3 Pengalih Hitung + Bebas & Rekognisi) | Android & Web | `cognitive_screening` (`recall`) |
 | | Trail Making Test Part A Spasial 2D (15 Titik + Garis Jalur) | Android & Web | `cognitive_screening` (`trail_making`) |
@@ -57,7 +55,7 @@ Dokumen ini merangkum metode yang dipakai fitur deteksi dini mandiri BantuSehat 
 
 ---
 
-## 2. Domain Pendengaran & Tinnitus
+## 2. Domain Pendengaran
 
 > **Penting:** Semua pengujian audio menggunakan `calibrated: false` dan skala **dB relatif perangkat**, bukan dB HL audiometer klinis.
 
@@ -67,15 +65,10 @@ Dokumen ini merangkum metode yang dipakai fitur deteksi dini mandiri BantuSehat 
 - **Algoritma Down-2 / Up-1 & Catch Trial Hening:** Diuji pada 7 frekuensi (`250, 500, 1000, 2000, 4000, 6000, 8000 Hz`) per telinga. Respons *"Terdengar"* menurunkan 2 langkah; *"Tidak Terdengar"* menaikkan 1 langkah; ambang dicatat pada 2 konfirmasi menanjak. Sekitar 20% stimulus adalah *silent catch trial* (amplitudo 0) untuk menghitung `false_positive_rate` dan derajat reliabilitas. Asimetri kanan/kiri $\ge 12\text{ dB rel}$ memicu peringatan konsultasi THT-KL.
 - **Referensi:** ASHA (2005), *Guidelines for Manual Pure-Tone Threshold Audiometry*.
 
-### 2.2 Digits-in-Noise (DIN) Bahasa Indonesia Adaptif
-- **Protokol aplikasi:** 12 triplet angka Indonesia di atas derau adaptif buatan aplikasi. Implementasi ini berbeda dari hearWHO (23 triplet) dan belum memiliki norma Bahasa Indonesia atau validasi terhadap audiometri.
-- **Adaptasi 1-Up 1-Down:** SNR relatif dimulai dari $+2\text{ dB rel}$ (rentang $+6$ hingga $-12\text{ dB rel}$, langkah $2\text{ dB}$). Triplet tepat menurunkan SNR $2\text{ dB}$; salah menaikkan $2\text{ dB}$.
-- **SRT dan skor:** Nilai SNR dan skor 0–100 adalah skala internal aplikasi, bukan dB HL atau norma audiologi. Sensitivitas/spesifisitas yang dilaporkan untuk hearWHO tidak berlaku pada BantuSehat. Rujukan: Potgieter JM, Swanepoel DW, et al. (2016), *Int J Audiol*.
-
-### 2.3 Tinnitus Pitch Matching Logaritmik & Kuesioner THI-25 Penuh
-- **Pitch Matching Logaritmik + Cek Oktaf:** Slider logaritmik basis-2 (`250–12000 Hz`) dilengkapi tombol verifikasi `0.5×`, `1×`, dan `2×` pada telinga kanan, kiri, atau keduanya untuk mencegah *octave confusion*.
-- **THI-25 Bahasa Indonesia:** Seluruh 25 butir (Ya = 4, Kadang = 2, Tidak = 0; total `0–100`) diuraikan ke 3 subskala (**Fungsional 0–44**, **Emosional 0–36**, **Katastropik 0–20**) dan 5 derajat keparahan (`0–16`, `18–36`, `38–56`, `58–76`, `78–100`).
-- **Referensi:** Newman CW, Jacobson GP, Spitzer JB (1996); Bashiruddin J, et al. (FKUI-RSCM) — Validasi THI Indonesia.
+### 2.2 Koreksi kepekaan per nada dan pengulangan 1000 Hz
+- **Koreksi kepekaan (ISO 389-1):** Telinga lebih tidak peka pada nada rendah (250 Hz) dan tinggi (6000–8000 Hz). Volume tiap nada dikoreksi mengikuti selisih acuan standar terhadap 1000 Hz (`250: +18,5`, `500: +4,5`, `1000: 0`, `2000: +2`, `4000: +2,5`, `6000: +8,5`, `8000: +6` dB), sehingga hasil antar-nada bisa dibandingkan.
+- **Pengulangan 1000 Hz:** Setelah kedua telinga selesai, nada 1000 Hz diulang. Selisih ambang lebih dari satu langkah (6 dB rel) menandai jawaban kurang konsisten dan menurunkan keandalan hasil.
+- **Penafsiran bahasa awam:** Karena volume tidak diukur alat, yang dinilai adalah bentuk hasil: nada yang $\ge 12\text{ dB rel}$ lebih lemah dari nada terbaik di telinga yang sama (perlu dipantau), $\ge 24\text{ dB rel}$ atau tidak terdengar (perlu diperiksa), serta selisih kiri-kanan $\ge 12\text{ dB rel}$.
 
 ---
 

@@ -296,7 +296,7 @@ export function LandingVision() {
             />
             <b>03</b>
             <h3>Deteksi dini</h3>
-            <p>26 tes dan catatan: mata, telinga, daya ingat, gerak tangan, dan tubuh.</p>
+            <p>27 tes dan catatan: mata, telinga, daya ingat, gerak tangan, dan tubuh.</p>
           </div>
           <div className="st rv">
             <Image

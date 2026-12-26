@@ -51,3 +51,17 @@ extension HealtyAppStateSoapLoad on HealtyAppState {
     }
   }
 }
+
+extension HealtyAppStateSoapEdit on HealtyAppState {
+  /// Ganti catatan terbuka dengan hasil edit dari server (versi dan segel baru).
+  void replaceSoapRecord(SoapRecordEntity record) {
+    _soapRecord = record;
+    notifyListeners();
+  }
+
+  /// Kembali ke catatan terbaru (setelah membuka catatan lama dari grup).
+  Future<void> showLatestSoap() async {
+    _soapRecord = null;
+    await openLatestSoap();
+  }
+}

@@ -229,7 +229,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
                     labelText: _context == GlucoseContext.hba1c
                         ? 'HbA1c (%)'
                         : 'Gula Darah (mg/dL)',
-                    hintText: _context == GlucoseContext.hba1c ? '5,6' : '95',
+                    hintText: _context == GlucoseContext.hba1c ? 'Contoh: 5,6' : 'Contoh: 95',
                   ),
                 ),
                 const SizedBox(height: 14),

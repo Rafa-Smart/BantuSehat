@@ -28,4 +28,7 @@ INSTRUMENT_TITLES: Dict[str, str] = {
     "blood_glucose": "Catatan Gula Darah",
     "anthropometry": "Berat Badan dan Lingkar Pinggang (IMT)",
     "fetal_movement": "Hitung Gerakan Janin",
+    "body_temperature": "Catatan Suhu Tubuh",
+    "spo2_log": "Catatan Saturasi Oksigen",
+    "sleep_log": "Catatan Tidur",
 }

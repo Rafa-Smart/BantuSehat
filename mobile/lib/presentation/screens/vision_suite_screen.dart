@@ -27,20 +27,28 @@ import '../widgets/vision_suite/visual_field_result_view.dart';
 import '../widgets/vision_suite/jaeger_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/test_guides.dart';
 
 enum VisionSubTest { contrast, amsler, jaeger, duochrome, visualField }
 
 class VisionSuiteScreen extends StatefulWidget {
   final HealtyAppState appState;
 
-  const VisionSuiteScreen({super.key, required this.appState});
+  final VisionSubTest initialTest;
+
+  const VisionSuiteScreen({
+    super.key,
+    required this.appState,
+    this.initialTest = VisionSubTest.contrast,
+  });
 
   @override
   State<VisionSuiteScreen> createState() => _VisionSuiteScreenState();
 }
 
 class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
-  VisionSubTest _activeTest = VisionSubTest.contrast;
+  late VisionSubTest _activeTest = widget.initialTest;
   bool _saving = false;
   String? _saveStatus;
   String? _saveError;
@@ -573,6 +581,19 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 ),
               ),
             ],
+            const SizedBox(height: 14),
+            TestGuideCard(
+              key: ValueKey(_activeTest),
+              id: switch (_activeTest) {
+                VisionSubTest.contrast => TestGuideId.contrast,
+                VisionSubTest.amsler => TestGuideId.amsler,
+                VisionSubTest.jaeger => TestGuideId.jaeger,
+                VisionSubTest.duochrome => TestGuideId.duochrome,
+                VisionSubTest.visualField => TestGuideId.visualField,
+              },
+              compact: true,
+              initiallyExpanded: true,
+            ),
             const SizedBox(height: 14),
             switch (_activeTest) {
               VisionSubTest.contrast => _buildContrastCard(),

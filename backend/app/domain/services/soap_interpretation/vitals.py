@@ -96,6 +96,46 @@ def heart_rate(m: Metrics, quality: str) -> Optional[Interpretation]:
     return Interpretation(result, "Dalam rentang istirahat normal." + note, "Pantau berkala.", NORMAL)
 
 
+def body_temperature(m: Metrics) -> Optional[Interpretation]:
+    t = num(m.get("temperature_c"))
+    if t is None:
+        return None
+    result = f"Suhu tubuh {fmt(t)} °C."
+    if t >= 39.5:
+        return Interpretation(result, "Demam tinggi.", "Segera periksakan ke dokter, terutama bila disertai kaku leher, sesak, atau kejang.", URGENT)
+    if t >= 37.5:
+        return Interpretation(result, "Demam (37,5 °C atau lebih).", "Istirahat, minum cukup, dan ukur ulang. Periksakan bila demam lebih dari 3 hari.", WATCH)
+    if t < 35.5:
+        return Interpretation(result, "Di bawah rentang normal (rendah).", "Hangatkan tubuh dan ukur ulang. Bila tetap rendah atau lemas, periksakan ke dokter.", WATCH)
+    return Interpretation(result, "Dalam rentang normal.", "Pantau berkala.", NORMAL)
+
+
+def spo2(m: Metrics) -> Optional[Interpretation]:
+    v = num(m.get("spo2_pct"))
+    if v is None:
+        return None
+    result = f"Saturasi oksigen {fmt(v)}%."
+    if v < 90:
+        return Interpretation(result, "Rendah (di bawah 90%).", "Segera cari pertolongan medis, terutama bila sesak atau bibir kebiruan.", URGENT)
+    if v < 95:
+        return Interpretation(result, "Sedikit di bawah normal (90 sampai 94%).", "Duduk tegak, ukur ulang dalam beberapa menit, dan periksakan bila tetap rendah atau sesak.", WATCH)
+    return Interpretation(result, "Dalam rentang normal (95% atau lebih).", "Pantau berkala.", NORMAL)
+
+
+def sleep(m: Metrics) -> Optional[Interpretation]:
+    h = num(m.get("sleep_hours"))
+    if h is None:
+        return None
+    result = f"Lama tidur {fmt(h)} jam."
+    if h < 6:
+        return Interpretation(result, "Kurang dari 6 jam, di bawah kebutuhan tidur dewasa (7 sampai 9 jam).", "Atur jam tidur yang teratur dan kurangi layar sebelum tidur.", WATCH)
+    if h > 10:
+        return Interpretation(result, "Lebih dari 10 jam, di atas kebutuhan umum dewasa.", "Bila terus lemas meski tidur panjang, periksakan ke dokter.", WATCH)
+    if h < 7:
+        return Interpretation(result, "Sedikit di bawah kebutuhan tidur dewasa (7 sampai 9 jam).", "Coba tambah waktu tidur.", INFO)
+    return Interpretation(result, "Cukup (7 sampai 10 jam).", "Pertahankan jam tidur yang teratur.", NORMAL)
+
+
 def interpret(instrument: str, m: Metrics, quality: str) -> Optional[Interpretation]:
     if instrument in {"blood_pressure_log", "blood_pressure"}:
         return blood_pressure(m)
@@ -103,6 +143,12 @@ def interpret(instrument: str, m: Metrics, quality: str) -> Optional[Interpretat
         return glucose(m)
     if instrument == "anthropometry":
         return anthropometry(m)
+    if instrument == "body_temperature":
+        return body_temperature(m)
+    if instrument == "spo2_log":
+        return spo2(m)
+    if instrument == "sleep_log":
+        return sleep(m)
     if instrument in {"heart_rate_ppg", "heart_rate"}:
         return heart_rate(m, quality)
     return None

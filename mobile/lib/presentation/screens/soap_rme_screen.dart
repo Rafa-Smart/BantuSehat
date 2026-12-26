@@ -18,6 +18,11 @@ import '../widgets/soap_share_card.dart';
 import '../widgets/soap/soap_history_day_list.dart';
 import '../widgets/soap/soap_groups_panel.dart';
 import '../widgets/soap/soap_document_extras.dart';
+import '../widgets/soap/soap_edit_actions.dart';
+import '../widgets/soap/soap_section_editors.dart';
+import '../widgets/soap/soap_source_blocks.dart';
+import '../controllers/soap_edit_controller.dart';
+import '../controllers/soap_groups_controller.dart';
 
 class SoapRmeScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -29,6 +34,29 @@ class SoapRmeScreen extends StatefulWidget {
 }
 
 class _SoapRmeScreenState extends State<SoapRmeScreen> {
+  int _tab = 0;
+  bool _fromGroup = false;
+  SoapEditController? _editCtrl;
+  SoapGroupsController? _groupsCtrl;
+
+  SoapEditController get _edit =>
+      _editCtrl ??= ServiceLocator.soapEditController(
+        auth: widget.appState.authRepository!,
+        onUpdated: widget.appState.replaceSoapRecord,
+      );
+
+  SoapGroupsController get _groups =>
+      _groupsCtrl ??= ServiceLocator.soapGroupsController(
+        auth: widget.appState.authRepository!,
+      );
+
+  @override
+  void dispose() {
+    _editCtrl?.dispose();
+    _groupsCtrl?.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -300,8 +328,12 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildHeader(),
-                    const SizedBox(height: 18),
-                    if (isLoading) ...[
+                    const SizedBox(height: 12),
+                    _buildTabSwitcher(),
+                    const SizedBox(height: 12),
+                    if (_tab == 1) ...[
+                      _buildGroupsTab(),
+                    ] else if (isLoading) ...[
                       _buildLoadingState(),
                     ] else if (err != null) ...[
                       _buildErrorCard(
@@ -311,17 +343,18 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                         },
                       ),
                     ] else if (record != null) ...[
+                      if (_fromGroup) _buildFromGroupBanner(),
                       _buildRecordNotice(record),
                       const SizedBox(height: 12),
                       _buildPatientCard(record.patient),
                       const SizedBox(height: 16),
-                      _buildSubjectiveSection(record.subjective),
+                      _buildSubjectiveSection(record),
                       const SizedBox(height: 12),
-                      _buildObjectiveSection(record.objective),
+                      _buildObjectiveSection(record),
                       const SizedBox(height: 12),
-                      _buildAssessmentSection(record.assessment),
+                      _buildAssessmentSection(record),
                       const SizedBox(height: 12),
-                      _buildPlanSection(record.plan),
+                      _buildPlanSection(record),
                       const SizedBox(height: 12),
                       SoapNarrativeTimeline(record: record),
                       const SizedBox(height: 12),
@@ -358,6 +391,54 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildTabSwitcher() {
+    return SegmentedButton<int>(
+      key: const Key('soap-tabs'),
+      segments: const [
+        ButtonSegment(value: 0, label: Text('Terbaru')),
+        ButtonSegment(value: 1, label: Text('Grup')),
+      ],
+      selected: {_tab},
+      onSelectionChanged: (v) => setState(() => _tab = v.first),
+    );
+  }
+
+  /// Daftar grup di dalam tab; ketuk catatan untuk membuka isi lengkapnya.
+  Widget _buildGroupsTab() {
+    return SizedBox(
+      key: const Key('soap-groups-tab'),
+      height: MediaQuery.sizeOf(context).height * 0.7,
+      child: SoapGroupsPanel(
+        controller: _groups,
+        onOpenRecord: (record) {
+          unawaited(widget.appState.openSavedSoapRecord(record.recordId));
+          setState(() {
+            _tab = 0;
+            _fromGroup = true;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildFromGroupBanner() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          const Expanded(child: Text('Catatan dari grup')),
+          TextButton(
+            onPressed: () {
+              setState(() => _fromGroup = false);
+              unawaited(widget.appState.showLatestSoap());
+            },
+            child: const Text('Kembali ke terbaru'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -847,7 +928,8 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     );
   }
 
-  Widget _buildSubjectiveSection(SoapSubjectiveEntity s) {
+  Widget _buildSubjectiveSection(SoapRecordEntity record) {
+    final s = record.subjective;
     final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
@@ -860,15 +942,25 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             icon: Icons.person_search_rounded,
             color: AppColors.sky500,
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Keluhan Utama: ${s.chiefComplaint.trim().isEmpty ? 'Belum tercatat' : s.chiefComplaint.trim()}',
-            style: const TextStyle(
-              color: AppColors.textMain,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+          SoapEditButton(
+            section: 'subjective',
+            edited: record.editedSections.contains('subjective'),
+            onPressed: () => editSoapSubjective(context, _edit, record),
           ),
+          SoapSourceBadge(kind: s.sourceKind),
+          if (s.complaintPending)
+            const SoapNoticeBox(
+              text: 'Keluhan belum diisi. Untuk deteksi dini atau pindai bagian ini opsional; isi sendiri lewat tombol Ubah bila ada keluhan.',
+            )
+          else
+            Text(
+              'Keluhan Utama: ${s.chiefComplaint.trim().isEmpty ? 'Belum tercatat' : s.chiefComplaint.trim()}',
+              style: const TextStyle(
+                color: AppColors.textMain,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           const SizedBox(height: 4),
           Text(
             'Tingkat nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Sudah berapa lama: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
@@ -887,12 +979,14 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               ),
             ),
           ],
+          SoapQaList(items: s.qa),
         ],
       ),
     );
   }
 
-  Widget _buildObjectiveSection(SoapObjectiveEntity o) {
+  Widget _buildObjectiveSection(SoapRecordEntity record) {
+    final o = record.objective;
     final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
@@ -905,7 +999,15 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             icon: Icons.biotech_rounded,
             color: AppColors.triageYellow,
           ),
-          const SizedBox(height: 8),
+          SoapEditButton(
+            section: 'objective',
+            edited: record.editedSections.contains('objective'),
+            onPressed: () => editSoapObjective(context, _edit, record),
+          ),
+          if (o.omittedReason.isNotEmpty) SoapNoticeBox(text: o.omittedReason),
+          SoapExamCards(exams: o.structured),
+          if (o.notes.isNotEmpty)
+            Text('Catatan: ${o.notes}', style: AppTypography.bodySmall),
           if (o.summary.trim().isNotEmpty) ...[
             Text(
               o.summary.trim(),
@@ -979,6 +1081,9 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             ),
           ],
           if (o.summary.trim().isEmpty &&
+              o.structured.isEmpty &&
+              o.omittedReason.isEmpty &&
+              o.notes.isEmpty &&
               o.labFindings.isEmpty &&
               o.skinFindings.isEmpty &&
               o.woundFindings.isEmpty)
@@ -993,7 +1098,8 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     );
   }
 
-  Widget _buildAssessmentSection(SoapAssessmentEntity a) {
+  Widget _buildAssessmentSection(SoapRecordEntity record) {
+    final a = record.assessment;
     final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
@@ -1006,7 +1112,11 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             icon: Icons.analytics_rounded,
             color: AppColors.triageGreen,
           ),
-          const SizedBox(height: 8),
+          SoapEditButton(
+            section: 'assessment',
+            edited: record.editedSections.contains('assessment'),
+            onPressed: () => editSoapAssessment(context, _edit, record),
+          ),
           if (a.primaryDiagnoses.isNotEmpty) ...[
             Text(
               'Diagnosis primer:',
@@ -1080,12 +1190,20 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 color: highContrast ? AppColors.textMain : AppColors.textMuted,
               ),
             ),
+          const SizedBox(height: 8),
+          Text(
+            'Disusun AI dari isi catatan, perlu konfirmasi dokter.',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 6),
+          SoapRegenerateButton(controller: _edit, recordId: record.recordId),
         ],
       ),
     );
   }
 
-  Widget _buildPlanSection(SoapPlanEntity p) {
+  Widget _buildPlanSection(SoapRecordEntity record) {
+    final p = record.plan;
     final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
@@ -1097,6 +1215,11 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             description: 'Tindakan dan tindak lanjut',
             icon: Icons.medical_services_rounded,
             color: AppColors.sky500,
+          ),
+          SoapEditButton(
+            section: 'plan',
+            edited: record.editedSections.contains('plan'),
+            onPressed: () => editSoapPlan(context, _edit, record),
           ),
           const SizedBox(height: 8),
           if (p.referralRecommendation.trim().isNotEmpty)

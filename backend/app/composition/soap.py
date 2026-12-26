@@ -98,6 +98,14 @@ def get_generate_soap_narrative_use_case() -> "GenerateSoapNarrativeUseCase":
     return GenerateSoapNarrativeUseCase(ai_service=get_gemini_service())
 
 
+def get_edit_soap_record_use_case() -> "EditSoapRecordUseCase":
+    from app.application.use_cases.edit_soap_record import EditSoapRecordUseCase
+    return EditSoapRecordUseCase(
+        soap_repo=get_soap_repository(),
+        narrator=get_generate_soap_narrative_use_case(),
+    )
+
+
 def get_save_to_soap_use_case() -> "SaveToSoapUseCase":
     from app.application.use_cases.save_to_soap import SaveToSoapUseCase
     return SaveToSoapUseCase(

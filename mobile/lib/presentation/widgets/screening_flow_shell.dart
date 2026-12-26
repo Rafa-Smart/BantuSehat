@@ -14,8 +14,10 @@ import '../../domain/entities/chat_result_context.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/indicative_status.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
+import '../../domain/services/early_detection/result_explanation.dart';
 import '../state/healty_app_state.dart';
 import 'save_to_soap_sheet.dart';
+import 'scan_explanation_panel.dart';
 
 export '../../domain/services/indicative_status.dart';
 
@@ -264,6 +266,9 @@ class ScreeningResultCard extends StatelessWidget {
   final Widget? chart;
   final String interpretation;
   final String whenToSeeDoctor;
+
+  /// Untuk apa tes ini (dari panduan tes); dipakai pada penjelasan hasil.
+  final String? purpose;
   final String? shareableSummary;
   final bool saving;
   final String? saveError;
@@ -286,6 +291,7 @@ class ScreeningResultCard extends StatelessWidget {
     this.chart,
     required this.interpretation,
     required this.whenToSeeDoctor,
+    this.purpose,
     this.shareableSummary,
     this.saving = false,
     this.saveError,
@@ -460,7 +466,23 @@ class ScreeningResultCard extends StatelessWidget {
           Text('Arti Hasil Anda', style: AppTypography.titleMedium),
           const SizedBox(height: 4),
           Text(interpretation, style: AppTypography.bodyMedium),
-          const SizedBox(height: 12),
+          ScanExplanationPanel(
+            explanation: buildScreeningExplanation(
+              title: title,
+              status: status,
+              reliability: switch (reliability) {
+                ReliabilityGrade.high => ExplanationReliability.high,
+                ReliabilityGrade.medium => ExplanationReliability.medium,
+                ReliabilityGrade.low => ExplanationReliability.low,
+              },
+              metrics: [
+                for (final m in metrics)
+                  (label: m.label, value: m.value, sublabel: m.sublabel),
+              ],
+              purpose: purpose,
+            ),
+          ),
+          const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(

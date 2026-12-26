@@ -32,13 +32,10 @@ export function PureTonePrepareView({
     <div className="space-y-4">
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-navy-800">
-            Tes Nada Pendengaran (Perkiraan Awal)
-          </h2>
+          <h2 className="text-xl font-bold text-navy-800">Siapkan Dulu Sebelum Mulai</h2>
           <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            Anda mendengar nada rendah sampai tinggi (250–8000 Hz) dengan 7 tingkat volume lewat earphone.
-            Sebagian percobaan sengaja hening. Volume tidak diukur dengan alat (bukan dB HL),
-            bukan tes pendengaran resmi (audiometri), dan bukan alat diagnosis.
+            Anda akan mendengar bunyi dari nada rendah sampai tinggi, di telinga kanan lalu kiri. Sebagian percobaan sengaja hening.
+            Ini perkiraan awal, bukan tes pendengaran resmi dan bukan diagnosis.
           </p>
         </div>
         <LockedFeatureTrigger
@@ -52,18 +49,18 @@ export function PureTonePrepareView({
           ]}
         />
         <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-medium text-amber-900">
-          Keamanan volume: atur volume perangkat sekitar 40–50% sebelum mulai. Lepas earphone bila tidak nyaman.
+          Atur volume ponsel ke sekitar 50–60% lalu jangan diubah sampai tes selesai. Lepas earphone bila tidak nyaman.
         </div>
         <div className="space-y-2 rounded-xl border border-sky-200/80 bg-slate-50/70 p-4">
-          <p className="text-xs font-bold text-navy-800">1. Cek Earphone Kiri / Kanan</p>
+          <p className="text-xs font-bold text-navy-800">Langkah 1. Cek earphone kiri dan kanan</p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={playingTone}
-              onClick={() => playTone(1000, 'right', 0.14, 0.7)}
+              onClick={() => playTone(1000, 'right', 0.12, 0.7)}
               className="rounded-xl border border-sky-600 bg-white px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-60"
             >
-              {playingTone ? 'Memutar Nada Kanan...' : 'Cek Suara Telinga Kanan (1000 Hz)'}
+              {playingTone ? 'Memutar nada…' : 'Putar nada cek (harus terdengar di kanan)'}
             </button>
             {(
               [
@@ -94,6 +91,7 @@ export function PureTonePrepareView({
         </div>
 
         <div className="space-y-2 pt-1">
+          <p className="text-xs font-bold text-navy-800">Langkah 2. Pastikan dua hal ini</p>
           <label className="flex items-center gap-2.5 text-sm text-navy-800">
             <input
               type="checkbox"

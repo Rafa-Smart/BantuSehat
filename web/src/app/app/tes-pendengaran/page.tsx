@@ -4,7 +4,7 @@ import { HearingScreeningScreen } from '@/presentation/hearing/hearing-screening
 
 export const metadata: Metadata = {
   title: 'Skrining Pendengaran — BantuSehat',
-  description: 'Skrining indikatif nada murni (pure-tone) tidak terkalibrasi, bukan audiometri klinis.',
+  description: 'Tes nada pendengaran perkiraan awal untuk telinga kanan dan kiri, bukan pengganti audiometri di dokter THT.',
 };
 
 export default function TesPendengaranPage() {

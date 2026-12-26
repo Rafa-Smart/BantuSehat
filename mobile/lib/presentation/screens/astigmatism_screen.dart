@@ -15,6 +15,8 @@ import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/test_guides.dart';
 
 class AstigmatismScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -216,6 +218,15 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
             ScreeningStageStepper(current: _stage, includePractice: false),
+            if (_stage != ScreeningStage.result) ...[
+              const SizedBox(height: 14),
+              TestGuideCard(
+                key: ValueKey(_stage),
+                id: TestGuideId.astigmatism,
+                compact: _stage != ScreeningStage.prepare,
+                initiallyExpanded: _stage == ScreeningStage.prepare,
+              ),
+            ],
             const SizedBox(height: 14),
             if (!_started) ...[
               FrostedGlassCard(

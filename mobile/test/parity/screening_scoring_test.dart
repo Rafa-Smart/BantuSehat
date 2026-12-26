@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/domain/services/color_plate_generator.dart';
 import 'package:healty_mobile/domain/services/hearing_screening_service.dart';
 import 'package:healty_mobile/domain/services/motor_assessment_service.dart';
-import 'package:healty_mobile/domain/services/thi_questionnaire.dart';
 import 'package:healty_mobile/domain/services/visual_acuity_staircase.dart';
 
 import 'parity_fixtures.dart';
@@ -43,21 +42,6 @@ List<int?> _colorAnswers(List<ColorPlate> plates, String mode) {
 }
 
 final _features = <String, Map<String, dynamic> Function(Map<String, dynamic>)>{
-  'thi_scoring': (i) {
-    final answers = (i['answers'] as Map).map(
-      (k, v) => MapEntry(int.parse(k as String), (v as num).toInt()),
-    );
-    final e = evaluateThi25(answers);
-    return {
-      'total': e.totalScore,
-      'functional': e.functionalScore,
-      'emotional': e.emotionalScore,
-      'catastrophic': e.catastrophicScore,
-      'grade': e.grade,
-      'label': e.gradeLabel,
-      'summary': e.summary,
-    };
-  },
   'visual_acuity_logmar': (i) {
     final logmar = (i['logmar'] as num).toDouble();
     return {

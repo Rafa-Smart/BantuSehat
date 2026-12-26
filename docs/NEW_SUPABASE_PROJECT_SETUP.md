@@ -67,6 +67,7 @@ scripts/migration_patient_measurement_records_v4.sql
 scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_patient_measurement_records_v6.sql
 scripts/migration_patient_measurement_records_v7.sql
+scripts/migration_patient_measurement_records_v8.sql
 scripts/migration_telegram_reminders.sql
 scripts/migration_telegram_link_tokens.sql
 scripts/migration_telegram_verified_phone.sql

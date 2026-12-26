@@ -28,6 +28,19 @@ def _entry_payload(entry: Any) -> Dict[str, Any]:
     return payload
 
 
+NEW_SUBJECTIVE_KEYS = ("source_kind", "qa", "complaint_pending")
+NEW_OBJECTIVE_KEYS = ("structured", "omitted_reason", "notes")
+
+
+def section_payload(section: Any, new_keys: tuple) -> Dict[str, Any]:
+    """Kunci baru yang kosong tidak ikut di-hash agar hash catatan lama tetap valid."""
+    payload = to_jsonable(section)
+    for key in new_keys:
+        if not payload.get(key):
+            payload.pop(key, None)
+    return payload
+
+
 def has_extended_soap_fields(record: SoapMedicalRecord) -> bool:
     """Return True when a SOAP record uses v2+ narrative/entry/medication fields."""
     return bool(
@@ -36,6 +49,7 @@ def has_extended_soap_fields(record: SoapMedicalRecord) -> bool:
         or record.version > 1
         or record.regular_medications
         or record.ai_status != "template"
+        or record.edited_sections
     )
 
 
@@ -53,8 +67,8 @@ def calculate_soap_integrity_hash(record: SoapMedicalRecord) -> str:
         "patient_age": record.patient_age,
         "patient_gender": record.patient_gender,
         "created_at": record.created_at,
-        "subjective": to_jsonable(record.subjective),
-        "objective": to_jsonable(record.objective),
+        "subjective": section_payload(record.subjective, NEW_SUBJECTIVE_KEYS),
+        "objective": section_payload(record.objective, NEW_OBJECTIVE_KEYS),
         "assessment": to_jsonable(record.assessment),
         "plan": to_jsonable(record.plan),
     }
@@ -64,6 +78,8 @@ def calculate_soap_integrity_hash(record: SoapMedicalRecord) -> str:
         integrity_payload["version"] = record.version
         integrity_payload["regular_medications"] = to_jsonable(record.regular_medications)
         integrity_payload["ai_status"] = record.ai_status
+        if record.edited_sections:
+            integrity_payload["edited_sections"] = list(record.edited_sections)
 
     serialized = json.dumps(
         integrity_payload,

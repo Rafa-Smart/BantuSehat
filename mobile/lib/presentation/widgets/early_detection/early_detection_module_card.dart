@@ -21,10 +21,12 @@ class EarlyDetectionModuleCard extends StatelessWidget {
     title: module.title,
     description: module.subtitle,
     details: [module.badge, module.duration],
-    action: ScreeningEvidenceButton(
-      module.evidenceTopic,
-      moduleTitle: module.title,
-    ),
+    action: module.evidenceTopic == null
+        ? null
+        : ScreeningEvidenceButton(
+            module.evidenceTopic!,
+            moduleTitle: module.title,
+          ),
     onTap: onTap,
   );
 }

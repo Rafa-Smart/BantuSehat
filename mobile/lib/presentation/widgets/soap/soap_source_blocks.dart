@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../domain/entities/soap_entity.dart';
+
+/// Label sumber catatan untuk lencana di bagian Keluhan.
+String soapSourceLabel(String kind) => switch (kind) {
+  'interview' => 'Dari wawancara AI',
+  'detection' => 'Dari deteksi dini',
+  'scan' => 'Dari pindai',
+  'mixed' => 'Dari beberapa sumber',
+  'manual' => 'Ditulis sendiri',
+  _ => '',
+};
+
+class SoapSourceBadge extends StatelessWidget {
+  const SoapSourceBadge({super.key, required this.kind});
+
+  final String kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = soapSourceLabel(kind);
+    if (label.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Chip(
+        label: Text(label),
+        visualDensity: VisualDensity.compact,
+        side: const BorderSide(color: AppColors.sky200),
+      ),
+    );
+  }
+}
+
+/// Kotak info (alasan bagian kosong, keluhan belum diisi).
+class SoapNoticeBox extends StatelessWidget {
+  const SoapNoticeBox({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.sky200.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(text, style: AppTypography.bodySmall),
+    );
+  }
+}
+
+/// Pertanyaan yang diajukan dan jawaban pasien, agar dokter bisa membacanya.
+class SoapQaList extends StatelessWidget {
+  const SoapQaList({super.key, required this.items});
+
+  final List<SoapQaEntity> items;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('soap-qa-list'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Text('Pertanyaan dan jawaban', style: AppTypography.titleMedium),
+        for (var i = 0; i < items.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${i + 1}. ${items[i].question}',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  items[i].answer.isEmpty ? '—' : items[i].answer,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String soapExamStatusLabel(String status) => switch (status) {
+  'normal' => 'Normal',
+  'perhatian' => 'Perlu perhatian',
+  'segera' => 'Segera',
+  _ => 'Info',
+};
+
+Color soapExamStatusColor(String status) => switch (status) {
+  'normal' => AppColors.triageGreen,
+  'perhatian' => AppColors.triageYellow,
+  'segera' => AppColors.rose500,
+  _ => AppColors.sky500,
+};
+
+/// Hasil pemeriksaan terstruktur: satu kartu per tes, lengkap dengan nilai.
+class SoapExamCards extends StatelessWidget {
+  const SoapExamCards({super.key, required this.exams});
+
+  final List<SoapExamEntity> exams;
+
+  @override
+  Widget build(BuildContext context) {
+    if (exams.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('soap-exam-cards'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final exam in exams) _ExamCard(exam: exam)],
+    );
+  }
+}
+
+class _ExamCard extends StatelessWidget {
+  const _ExamCard({required this.exam});
+
+  final SoapExamEntity exam;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = soapExamStatusColor(exam.status);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(exam.title, style: AppTypography.titleMedium),
+              ),
+              Text(
+                soapExamStatusLabel(exam.status),
+                style: AppTypography.caption.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          for (final line in exam.lines)
+            Text('• $line', style: AppTypography.bodySmall),
+          if (exam.metrics.isNotEmpty) const SizedBox(height: 6),
+          for (final metric in exam.metrics)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(metric.label, style: AppTypography.caption),
+                ),
+                Text(
+                  metric.value,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

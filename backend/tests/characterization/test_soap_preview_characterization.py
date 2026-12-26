@@ -14,6 +14,7 @@ import pytest
 from soap_preview_expected import EXPECTED
 from soap_preview_harness import FULL_PROFILE, SCENARIOS, full_scenario, run_preview
 from app.application.dtos.soap_dtos import SoapPreviewDTO
+from app.domain.services.soap_integrity import NEW_OBJECTIVE_KEYS, NEW_SUBJECTIVE_KEYS, section_payload
 
 FULL_DATA_HASH = "8c5f1ac2485925ebee68bc24e15f3272996649ca86dd09bcb4a705ecf5d0a5f3"
 
@@ -56,7 +57,8 @@ def test_full_data_hash_is_exact_and_matches_saved_record():
         "patient_name": saved.patient_name, "patient_nik_masked": saved.patient_nik_masked,
         "patient_age": saved.patient_age, "patient_gender": saved.patient_gender,
         "created_at": saved.created_at,
-        "subjective": asdict(saved.subjective), "objective": asdict(saved.objective),
+        "subjective": section_payload(saved.subjective, NEW_SUBJECTIVE_KEYS),
+        "objective": section_payload(saved.objective, NEW_OBJECTIVE_KEYS),
         "assessment": asdict(saved.assessment), "plan": asdict(saved.plan),
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

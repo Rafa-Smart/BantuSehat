@@ -1,0 +1,82 @@
+import '../../domain/entities/soap_entity.dart';
+
+String _text(Object? value) => value is String ? value.trim() : '';
+
+/// Tanya-jawab wawancara; baris tanpa pertanyaan dibuang.
+List<SoapQaEntity> mapSoapQa(Object? raw) {
+  if (raw is! List) return const [];
+  return List.unmodifiable(
+    raw
+        .whereType<Map>()
+        .map(
+          (row) => SoapQaEntity(
+            question: _text(row['question']),
+            answer: _text(row['answer']),
+          ),
+        )
+        .where((item) => item.question.isNotEmpty),
+  );
+}
+
+/// Hasil pemeriksaan terstruktur; entri tanpa judul dibuang, tidak dikarang.
+List<SoapExamEntity> mapSoapExams(Object? raw) {
+  if (raw is! List) return const [];
+  return List.unmodifiable(
+    raw
+        .whereType<Map>()
+        .map(
+          (row) => SoapExamEntity(
+            title: _text(row['title']),
+            sourceType: _text(row['source_type']),
+            capturedAt: _text(row['captured_at']),
+            status: _text(row['status']).isEmpty
+                ? 'info'
+                : _text(row['status']),
+            lines: [
+              if (row['lines'] is List)
+                for (final line in row['lines'] as List)
+                  if (_text(line).isNotEmpty) _text(line),
+            ],
+            metrics: [
+              if (row['metrics'] is List)
+                for (final metric in (row['metrics'] as List).whereType<Map>())
+                  if (_text(metric['label']).isNotEmpty)
+                    SoapExamMetricEntity(
+                      label: _text(metric['label']),
+                      value: _text(metric['value']),
+                    ),
+            ],
+          ),
+        )
+        .where((entry) => entry.title.isNotEmpty),
+  );
+}
+
+List<String> mapEditedSections(Object? raw) =>
+    raw is List ? List.unmodifiable(raw.whereType<String>()) : const [];
+
+SoapSubjectiveEntity withSubjectiveExtras(
+  SoapSubjectiveEntity base,
+  Map<String, dynamic> raw,
+) => SoapSubjectiveEntity(
+  chiefComplaint: base.chiefComplaint,
+  durationDays: base.durationDays,
+  painScale: base.painScale,
+  consultationSummary: base.consultationSummary,
+  sourceKind: _text(raw['source_kind']),
+  qa: mapSoapQa(raw['qa']),
+  complaintPending: raw['complaint_pending'] == true,
+);
+
+SoapObjectiveEntity withObjectiveExtras(
+  SoapObjectiveEntity base,
+  Map<String, dynamic> raw,
+) => SoapObjectiveEntity(
+  labFindings: base.labFindings,
+  skinFindings: base.skinFindings,
+  woundFindings: base.woundFindings,
+  summary: base.summary,
+  structured: mapSoapExams(raw['structured']),
+  omittedReason: _text(raw['omitted_reason']),
+  notes: _text(raw['notes']),
+);

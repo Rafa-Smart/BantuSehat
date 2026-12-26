@@ -125,7 +125,7 @@ function PanduanEmergencyCta() {
 
 export default function PanduanPage() {
   return (
-    <PublicDetailLayout footer>
+    <PublicDetailLayout>
       <div className="mx-auto mb-6 max-w-7xl sm:mb-8">
         <LegalHero
           eyebrow="Pusat Panduan & Edukasi Kesehatan"

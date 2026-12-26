@@ -2,7 +2,6 @@
 // (web/tests/contract/parity/screening-stimuli.test.ts).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/domain/services/cognitive_screening_service.dart';
-import 'package:healty_mobile/domain/services/digits_in_noise_service.dart';
 import 'package:healty_mobile/domain/services/vision_suite_service.dart';
 
 import 'parity_fixtures.dart';
@@ -14,15 +13,6 @@ String _snake(Enum e) =>
     e.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
 
 final _features = <String, Map<String, dynamic> Function(Map<String, dynamic>)>{
-  'din_triplets': (i) {
-    final s = DigitsInNoiseSession(seed: i['seed'] as int);
-    final out = <String>[];
-    for (var k = 0; k < DigitsInNoiseSession.totalTrials; k++) {
-      out.add(s.currentTriplet);
-      s.submitResponse(s.currentTriplet);
-    }
-    return {'triplets': out};
-  },
   'trail_nodes': (i) => {
     'nodes': [
       for (final n in generateSpatialTrailNodes([

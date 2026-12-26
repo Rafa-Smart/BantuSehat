@@ -4,7 +4,6 @@
 // Rekam ulang: RECORD_PARITY=1 npx vitest run tests/contract/parity/screening-scoring.test.ts
 // Flutter: mobile/test/parity/screening_scoring_test.dart
 import { describe, expect, it } from 'vitest';
-import { evaluateThi25 } from '@/domain/services/thi-questionnaire';
 import { classifyLogMarIndicative, logMarToSnellenMetric } from '@/domain/services/visual-acuity-staircase';
 import {
   buildColorDigitChoices, buildColorSession, buildExtendedColorSession, scoreColorSession, type ColorPlate,
@@ -34,24 +33,7 @@ function spiralPoints(n: number, wobble: number, hz: number): SpiralPoint[] {
   });
 }
 
-const THI = (fn: (q: number) => number) => Object.fromEntries(Array.from({ length: 25 }, (_, i) => [i + 1, fn(i + 1)]));
-
 const FEATURES = {
-  thi_scoring: {
-    fn: (i: { answers: Record<string, number> }) => {
-      const e = evaluateThi25(Object.fromEntries(Object.entries(i.answers).map(([k, v]) => [Number(k), v])));
-      return { total: e.totalScore, functional: e.functionalScore, emotional: e.emotionalScore, catastrophic: e.catastrophicScore, grade: e.grade, label: e.gradeLabel, summary: e.summary };
-    },
-    cases: [
-      { description: 'semua tidak', input: { answers: THI(() => 0) } },
-      { description: 'semua ya', input: { answers: THI(() => 4) } },
-      { description: 'semua kadang', input: { answers: THI(() => 2) } },
-      { description: 'ganjil ya, genap kadang', input: { answers: THI((q) => (q % 2 ? 4 : 2)) } },
-      { description: 'sepuluh pertama ya', input: { answers: THI((q) => (q <= 10 ? 4 : 0)) } },
-      { description: 'nilai tak valid diabaikan', input: { answers: THI((q) => (q <= 5 ? 3 : q <= 9 ? 4 : 0)) } },
-      { description: 'batas derajat 3/4', input: { answers: THI((q) => (q <= 14 ? 4 : 0)) } },
-    ],
-  },
   visual_acuity_logmar: {
     fn: (i: { logmar: number }) => ({ snellen: logMarToSnellenMetric(i.logmar), indicative: classifyLogMarIndicative(i.logmar) }),
     cases: [-0.1, 0, 0.1, 0.2, 0.3, 0.48, 0.5, 0.7, 1, 1.3].map((logmar) => ({ description: `logMAR ${logmar}`, input: { logmar } })),

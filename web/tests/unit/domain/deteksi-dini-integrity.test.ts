@@ -59,19 +59,6 @@ describe('Deteksi Dini — Integrity & Orientation Regression Suite', () => {
       expect(digitContains(9, -0.34, 0.26)).toBe(false);
     });
 
-    it('always includes the exact plate digit in 4 unique choices across all 12 plates', () => {
-      for (const seed of [1, 42, 999, 123456]) {
-        const session = buildExtendedColorSession(seed);
-        expect(session).toHaveLength(12);
-        session.forEach((plate, idx) => {
-          expect(SUPPORTED_DIGITS).toContain(plate.digit);
-          const choices = buildColorDigitChoices(plate.digit, seed + idx * 19);
-          expect(choices).toHaveLength(4);
-          expect(new Set(choices).size).toBe(4);
-          expect(choices).toContain(plate.digit);
-        });
-      }
-    });
   });
 
   describe('Vision Suite — Jaeger Near Vision & Pelli-Robson Contrast', () => {

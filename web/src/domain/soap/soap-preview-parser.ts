@@ -9,6 +9,7 @@ import type {
 } from '@/domain/entities/soap';
 import { parseDiagnosisCodes, parseDiagnosisNames, parseFacilityName, stringifyFindings } from './soap-field-parsers';
 import { summarizeSkinFindings, summarizeWoundFindings } from './soap-findings';
+import { parseExams, parseQa } from './soap-section-parsers';
 
 function parsePatientProfile(
   data: Record<string, unknown>,
@@ -167,6 +168,9 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     allergies: stringifyFindings(rawSub.allergies),
     chronicConditions: stringifyFindings(rawSub.chronic_conditions),
     regularMedications: stringifyFindings(rawSub.regular_medications ?? data.regular_medications),
+    sourceKind: typeof rawSub.source_kind === 'string' ? rawSub.source_kind : '',
+    qa: parseQa(rawSub.qa),
+    complaintPending: rawSub.complaint_pending === true,
   };
 
   const rawObj = (data.objective as Record<string, unknown> | null) ?? {};
@@ -180,6 +184,9 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
         : rawObj.vital_signs != null
           ? formatVitalSigns(rawObj.vital_signs)
           : '',
+    structured: parseExams(rawObj.structured),
+    omittedReason: typeof rawObj.omitted_reason === 'string' ? rawObj.omitted_reason : '',
+    notes: typeof rawObj.notes === 'string' ? rawObj.notes : '',
   };
 
   const rawAss = (data.assessment as Record<string, unknown> | null) ?? {};
@@ -254,5 +261,6 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     version: typeof data.version === 'number' ? data.version : 1,
     regularMedications: stringifyFindings(data.regular_medications),
     aiStatus: typeof data.ai_status === 'string' ? data.ai_status : 'template',
+    editedSections: Array.isArray(data.edited_sections) ? data.edited_sections.map(String) : [],
   };
 }

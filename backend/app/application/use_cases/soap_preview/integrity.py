@@ -3,6 +3,7 @@
 import hashlib
 import json
 import uuid
+from app.domain.services.soap_integrity import NEW_OBJECTIVE_KEYS, NEW_SUBJECTIVE_KEYS, section_payload
 from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -45,8 +46,8 @@ def build_soap_record(
         "user_id": inp.user_id, "record_number": record_number,
         "patient_name": profile.full_name, "patient_nik_masked": masked_nik,
         "patient_age": profile.age, "patient_gender": profile.gender, "created_at": now_iso,
-        "subjective": asdict(subjective),
-        "objective": asdict(objective),
+        "subjective": section_payload(subjective, NEW_SUBJECTIVE_KEYS),
+        "objective": section_payload(objective, NEW_OBJECTIVE_KEYS),
         "assessment": asdict(assessment),
         "plan": asdict(plan),
     })

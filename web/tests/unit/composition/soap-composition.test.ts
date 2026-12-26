@@ -5,6 +5,7 @@ import * as soapClient from '@/data/soap/soap-client';
 import * as history from '@/data/soap/soap-history-client';
 import * as groupRepository from '@/data/soap/soap-group-repository-impl';
 import * as repository from '@/data/soap/soap-repository-impl';
+import * as editClient from '@/data/soap/soap-edit-client';
 import * as sharing from '@/data/soap/soap-sharing-client';
 import * as legacyMappers from '@/data/soap/soap-mappers';
 import * as findings from '@/domain/soap/soap-findings';
@@ -17,6 +18,7 @@ const SOURCES = [
   [history, ['loadSoapHistoryRecord', 'loadSoapHistoryRecords', 'loadSoapHistorySummaries', 'recordLastSoapDate']],
   [repository, ['SoapRepositoryImpl']],
   [groupRepository, ['SoapGroupRepositoryImpl']],
+  [editClient, ['editSoapSections', 'regenerateSoapAssessment']],
   [
     sharing,
     [

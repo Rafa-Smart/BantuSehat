@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listMeasurementRecords, type MeasurementRecordDto } from '@/composition/measurements';
 
-type LogInstrument = 'blood_pressure_log' | 'glucose_log' | 'anthropometry' | 'fetal_movement';
+export type LogInstrument =
+  | 'blood_pressure_log' | 'glucose_log' | 'anthropometry' | 'fetal_movement'
+  | 'body_temperature' | 'spo2_log' | 'sleep_log';
 
 export function useMeasurementLogHistory(instrument: LogInstrument) {
   const [history, setHistory] = useState<MeasurementRecordDto[]>([]);

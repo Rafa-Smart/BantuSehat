@@ -36,8 +36,8 @@ export interface CognitiveTaskDeps {
 }
 
 /** State sesi bersama: tugas terpilih, demografi, penyimpanan hasil, dan riwayat. */
-export function useCognitiveSession() {
-  const [selectedTask, setSelectedTask] = useState<CognitiveTaskType>('reaction');
+export function useCognitiveSession(initialTask: CognitiveTaskType = 'reaction') {
+  const [selectedTask, setSelectedTask] = useState<CognitiveTaskType>(initialTask);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [ageBracket, setAgeBracket] = useState<AgeBracket>('18-29');
   const [educationLevel, setEducationLevel] = useState<EducationLevel>('tinggi');

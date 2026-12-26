@@ -8,13 +8,11 @@ describe('PublicNavbar', () => {
     expect(res.hasText('BantuSehat')).toBe(true);
     expect(res.hasText('Fitur')).toBe(true);
     expect(res.hasText('Cara kerja')).toBe(true);
-    expect(res.hasText('Batasan medis')).toBe(true);
+    expect(res.hasText('Komunitas')).toBe(true);
     expect(res.hasText('Panduan')).toBe(true);
     expect(res.hasText('Masuk')).toBe(true);
-    expect(res.hasText('Daftar')).toBe(true);
     expect(res.hasText('Buka aplikasi')).toBe(true);
     expect(res.html).toContain('href="/masuk"');
-    expect(res.html).toContain('href="/daftar"');
     expect(res.html).toContain('href="/app"');
   });
 

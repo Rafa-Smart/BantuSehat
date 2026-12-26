@@ -21,7 +21,7 @@ const TOC_LINK =
 /** Kerangka halaman hukum: satu kartu judul, daftar isi (chip di HP, sidebar di layar lebar), isi. */
 export function LegalPage({ eyebrow, title, intro, toc, children }: LegalPageProps) {
   return (
-    <PublicDetailLayout footer>
+    <PublicDetailLayout>
       <div className="mx-auto w-full max-w-6xl space-y-5 sm:space-y-6">
         <LegalHero eyebrow={eyebrow} title={title} intro={intro} />
 

@@ -24,6 +24,12 @@ from app.domain.entities.soap_record import (
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.domain.services.soap_basis import build_basis, build_plain_summary
+from app.domain.services.soap_sections import (
+    OMITTED_FOR_INTERVIEW,
+    build_structured_objective,
+    build_subjective_qa,
+    classify_source_kind,
+)
 from app.domain.services.soap_wording import LEGAL_DISCLAIMER
 from app.domain.services.soap_integrity import calculate_soap_integrity_hash, to_jsonable
 
@@ -71,6 +77,15 @@ def _build_entry(bundle: EvidenceBundle, narrative: SoapNarrativeResult, now_iso
         plain_summary=build_plain_summary(bundle),
         basis=build_basis(bundle),
     )
+
+
+def _manual_complaint(bundle: EvidenceBundle) -> str:
+    for item in bundle.items:
+        if item.source_type == "manual_note":
+            text = str(item.facts.get("note") or item.facts.get("text") or "").strip()
+            if text:
+                return text
+    return ""
 
 
 def _extract_chief_complaint(bundle: EvidenceBundle) -> str:
@@ -174,15 +189,29 @@ def _new_record_sections(
     bundle: EvidenceBundle, narrative: SoapNarrativeResult
 ) -> tuple[SubjectiveData, ObjectiveData, AssessmentData, PlanData]:
     urgency, is_emergency, cited_sources, onset_duration, pain_scale = _extract_triage(bundle)
+    kind = classify_source_kind(bundle)
+    has_interview = any(i.source_type in {"consultation", "screening"} for i in bundle.items)
+    manual = _manual_complaint(bundle)
+    complaint_pending = kind in {"detection", "scan"} and not manual and not has_interview
     subjective = SubjectiveData(
-        chief_complaint=_extract_chief_complaint(bundle),
+        chief_complaint=manual if (manual and not has_interview) else ("" if complaint_pending else _extract_chief_complaint(bundle)),
         history_of_present_illness=narrative.subjective_narrative,
         allergies=list(bundle.profile.get("allergies") or []),
         chronic_conditions=list(bundle.profile.get("chronic_conditions") or []),
         onset_duration=onset_duration,
         pain_scale=pain_scale,
+        source_kind=kind,
+        qa=build_subjective_qa(bundle),
+        complaint_pending=complaint_pending,
     )
     objective = _extract_objective_sections(bundle)
+    objective = ObjectiveData(
+        **{
+            **objective.__dict__,
+            "structured": build_structured_objective(bundle),
+            "omitted_reason": OMITTED_FOR_INTERVIEW if kind == "interview" else "",
+        }
+    )
     assessment = AssessmentData(
         primary_diagnosis={"icd10": "Belum ditetapkan", "name": "Pertimbangan klinis memerlukan konfirmasi dokter"},
         differential_diagnoses=[],
@@ -199,6 +228,28 @@ def _new_record_sections(
         doctor_instructions=narrative.plan_narrative,
     )
     return subjective, objective, assessment, plan
+
+
+def _merge_sections(existing: SoapMedicalRecord, bundle: EvidenceBundle) -> tuple[SubjectiveData, ObjectiveData]:
+    """Tambahkan tanya-jawab dan hasil pemeriksaan sumber baru ke bagian S/O catatan yang sudah ada."""
+    new_kind = classify_source_kind(bundle)
+    old_kind = existing.subjective.source_kind
+    merged_kind = new_kind if not old_kind or old_kind == new_kind else "mixed"
+    subjective = SubjectiveData(
+        **{
+            **existing.subjective.__dict__,
+            "source_kind": merged_kind,
+            "qa": [*existing.subjective.qa, *build_subjective_qa(bundle)],
+        }
+    )
+    objective = ObjectiveData(
+        **{
+            **existing.objective.__dict__,
+            "structured": [*existing.objective.structured, *build_structured_objective(bundle)],
+            "omitted_reason": "" if merged_kind != "interview" else existing.objective.omitted_reason,
+        }
+    )
+    return subjective, objective
 
 
 class SaveToSoapUseCase:
@@ -305,6 +356,7 @@ class SaveToSoapUseCase:
         entry = _build_entry(bundle, narrative, now_iso)
 
         updated_entries = [*existing.entries, entry]
+        merged_subjective, merged_objective = _merge_sections(existing, bundle)
         merged_meds = list(
             dict.fromkeys(
                 [*(existing.regular_medications or []), *(bundle.profile.get("regular_medications") or [])]
@@ -314,6 +366,8 @@ class SaveToSoapUseCase:
             **{
                 **existing.__dict__,
                 "entries": updated_entries,
+                "subjective": merged_subjective,
+                "objective": merged_objective,
                 "unified_summary": narrative.unified_summary,
                 "version": existing.version + 1,
                 "regular_medications": merged_meds,

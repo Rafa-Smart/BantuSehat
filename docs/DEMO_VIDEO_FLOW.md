@@ -253,12 +253,10 @@ K Penutup (wajah)
 ### T20 · Tes pendengaran · ★ · 50 dtk
 **Mulai di:** hub, tab Pendengaran · 🎧 pakai headphone
 
-1. ▶ Klik **Tes Pendengaran & Telinga Berdenging**. Putar beberapa nada.
-   > 🎤 "Tes pendengaran dimulai dengan nada murni, dari rendah ke tinggi. Pengguna menekan tombol saat nada terdengar."
-2. ▶ Pindah ke tes angka di tengah bising.
-   > 🎤 "Lalu tes menangkap angka di tengah suara bising. Untuk bagian ini, kami jujur menyebut bahwa belum teruji secara resmi."
-3. ▶ Tunjukkan kuesioner THI-25 (tidak perlu diisi semua).
-   > 🎤 "Terakhir kuesioner telinga berdenging, dua puluh lima pertanyaan."
+1. ▶ Klik **Tes Nada**. Putar beberapa nada.
+   > 🎤 "Tes pendengaran memakai nada murni, dari rendah ke tinggi, di telinga kanan lalu kiri. Pengguna menekan tombol saat nada terdengar."
+2. ▶ Tunjukkan hasil dan penjelasannya.
+   > 🎤 "Hasilnya dijelaskan dengan bahasa awam: nada mana yang terdengar lemah, apakah kiri dan kanan seimbang, dan apakah jawaban konsisten."
 
 🛑 **Berhenti di:** hub. Klik tab **Daya Ingat & Berpikir**.
 

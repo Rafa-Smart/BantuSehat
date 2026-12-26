@@ -131,6 +131,18 @@ def _fetal_movement(res: Result) -> str:
     return f"{res.get('kick_count', '-')} gerakan dalam {minutes} menit ({res.get('status', '-')})"
 
 
+def _body_temperature(res: Result) -> str:
+    return f"{res.get('temperature_c', '-')} °C"
+
+
+def _spo2(res: Result) -> str:
+    return f"SpO2 {res.get('spo2_pct', '-')}%"
+
+
+def _sleep(res: Result) -> str:
+    return f"Tidur {res.get('sleep_hours', '-')} jam"
+
+
 _INSTRUMENTS: Dict[str, Tuple[str, Callable[[Result], str]]] = {
     "visual_acuity": ("Ketajaman Penglihatan", _visual_acuity),
     "hand_tremor": ("Tremor Tangan", _hand_tremor),
@@ -151,6 +163,9 @@ _INSTRUMENTS: Dict[str, Tuple[str, Callable[[Result], str]]] = {
     "glucose_log": ("Log Gula Darah", _glucose),
     "anthropometry": ("Antropometri (IMT & LP)", _anthropometry),
     "fetal_movement": ("Hitung Gerakan Janin", _fetal_movement),
+    "body_temperature": ("Suhu Tubuh", _body_temperature),
+    "spo2_log": ("Saturasi Oksigen", _spo2),
+    "sleep_log": ("Tidur", _sleep),
 }
 
 _COGNITIVE_TASKS: Dict[str, Callable[[Result], str]] = {

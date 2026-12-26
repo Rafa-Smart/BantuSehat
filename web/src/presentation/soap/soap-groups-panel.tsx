@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { validateSoapGroupName } from '@/domain/soap/soap-group-rules';
 import type { useSoapGroups } from './use-soap-groups';
@@ -9,10 +9,12 @@ import { SoapGroupRecordRow } from './soap-group-record-row';
 
 export interface SoapGroupsPanelProps {
   groups: ReturnType<typeof useSoapGroups>;
+  /** Isi dokumen SOAP lengkap yang dibuka dari baris catatan. */
+  renderRecordDetail?: (recordId: string) => ReactNode;
 }
 
 /** Panel grup catatan SOAP: buat grup, ganti nama, dan kelompokkan rekam yang belum punya grup. */
-export function SoapGroupsPanel({ groups }: SoapGroupsPanelProps) {
+export function SoapGroupsPanel({ groups, renderRecordDetail }: SoapGroupsPanelProps) {
   const [newGroupName, setNewGroupName] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -73,6 +75,7 @@ export function SoapGroupsPanel({ groups }: SoapGroupsPanelProps) {
           onRename={groups.renameGroup}
           onRenameRecord={groups.renameRecord}
           onMoveRecord={groups.moveRecord}
+          renderRecordDetail={renderRecordDetail}
         />
       ))}
 
@@ -89,6 +92,7 @@ export function SoapGroupsPanel({ groups }: SoapGroupsPanelProps) {
                 targets={groups.groups}
                 onRename={(title) => groups.renameRecord(record.recordId, title)}
                 onMove={(target) => groups.moveRecord(record.recordId, target)}
+                renderDetail={renderRecordDetail}
               />
             ))}
           </ul>

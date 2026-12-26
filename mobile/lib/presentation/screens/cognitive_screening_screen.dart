@@ -16,6 +16,8 @@ import '../widgets/screening_charts.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/test_guides.dart';
 
 enum CognitiveTaskType {
   reaction,
@@ -57,7 +59,13 @@ class _CognitiveResultView {
 class CognitiveScreeningScreen extends StatefulWidget {
   final HealtyAppState appState;
 
-  const CognitiveScreeningScreen({super.key, required this.appState});
+  final CognitiveTaskType initialTask;
+
+  const CognitiveScreeningScreen({
+    super.key,
+    required this.appState,
+    this.initialTask = CognitiveTaskType.reaction,
+  });
 
   @override
   State<CognitiveScreeningScreen> createState() =>
@@ -65,7 +73,7 @@ class CognitiveScreeningScreen extends StatefulWidget {
 }
 
 class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
-  CognitiveTaskType _selectedTask = CognitiveTaskType.reaction;
+  late CognitiveTaskType _selectedTask = widget.initialTask;
   bool _ageConfirmed = false;
   String _ageBracket = '18-29';
   String _educationLevel = 'tinggi';
@@ -1171,6 +1179,22 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             ],
           ),
           const SizedBox(height: 14),
+          TestGuideCard(
+            key: ValueKey(_selectedTask),
+            id: switch (_selectedTask) {
+              CognitiveTaskType.reaction => TestGuideId.reaction,
+              CognitiveTaskType.recall => TestGuideId.recall,
+              CognitiveTaskType.trail => TestGuideId.trail,
+              CognitiveTaskType.tmtB => TestGuideId.tmtB,
+              CognitiveTaskType.stroop => TestGuideId.stroop,
+              CognitiveTaskType.digitSpan => TestGuideId.digitSpan,
+              CognitiveTaskType.sdmt => TestGuideId.sdmt,
+              CognitiveTaskType.clockDrawing => TestGuideId.clockDrawing,
+            },
+            compact: true,
+            initiallyExpanded: true,
+          ),
+          const SizedBox(height: 14),
           if (_selectedTask == CognitiveTaskType.reaction) _buildPvtCard(),
           if (_selectedTask == CognitiveTaskType.recall) _buildRecallCard(),
           if (_selectedTask == CognitiveTaskType.trail)
@@ -1193,6 +1217,16 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               metrics: _resultView!.metrics,
               chart: _resultView!.chart,
               interpretation: _resultView!.interpretation,
+              purpose: testGuide(switch (_selectedTask) {
+                CognitiveTaskType.reaction => TestGuideId.reaction,
+                CognitiveTaskType.recall => TestGuideId.recall,
+                CognitiveTaskType.trail => TestGuideId.trail,
+                CognitiveTaskType.tmtB => TestGuideId.tmtB,
+                CognitiveTaskType.stroop => TestGuideId.stroop,
+                CognitiveTaskType.digitSpan => TestGuideId.digitSpan,
+                CognitiveTaskType.sdmt => TestGuideId.sdmt,
+                CognitiveTaskType.clockDrawing => TestGuideId.clockDrawing,
+              }).purpose,
               whenToSeeDoctor: 'Periksakan ke dokter saraf atau dokter jiwa (psikiater) bila mudah lupa, sulit fokus, atau bingung waktu/tempat mulai mengganggu kegiatan sehari-hari.',
               shareableSummary: _resultView!.shareableSummary,
               saving: _saving,

@@ -4,10 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/core/utils/uuid_v4.dart';
 import 'package:healty_mobile/domain/services/cognitive_screening_service.dart';
 import 'package:healty_mobile/domain/services/color_plate_generator.dart';
-import 'package:healty_mobile/domain/services/digits_in_noise_service.dart';
 import 'package:healty_mobile/domain/services/hearing_screening_service.dart';
 import 'package:healty_mobile/domain/services/motor_assessment_service.dart';
-import 'package:healty_mobile/domain/services/thi_questionnaire.dart';
 import 'package:healty_mobile/domain/services/vision_suite_service.dart';
 import 'package:healty_mobile/domain/services/visual_acuity_staircase.dart';
 
@@ -120,32 +118,6 @@ void main() {
       expect(summary.leftHeardHz.length, hearingFrequenciesHz.length);
       expect(summary.reliabilityGrade, 'high');
       expect(summary.asymmetricAlert, isFalse);
-    });
-
-    test('THI-25 evaluates subscales and 5 grades accurately', () {
-      final allYes = {for (var i = 1; i <= 25; i++) i: 4};
-      final cat = evaluateThi25(allYes);
-      expect(cat.totalScore, 100);
-      expect(cat.functionalScore, 44);
-      expect(cat.emotionalScore, 36);
-      expect(cat.catastrophicScore, 20);
-      expect(cat.grade, 5);
-
-      final mild = evaluateThi25({1: 4, 2: 2, 3: 4, 5: 2, 10: 4, 15: 4});
-      expect(mild.totalScore, 20);
-      expect(mild.grade, 2);
-    });
-
-    test('DigitsInNoiseSession adapts SNR and computes SRT-50', () {
-      final din = DigitsInNoiseSession(seed: 9);
-      while (!din.isFinished) {
-        din.submitResponse(din.currentTriplet);
-      }
-      final summary = din.summarize();
-      expect(summary.trials, 12);
-      expect(summary.correctTriplets, 12);
-      expect(summary.srtRelDb, lessThan(-5.0));
-      expect(summary.band, 'good');
     });
   });
 

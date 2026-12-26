@@ -3,7 +3,6 @@
 // Rekam ulang: RECORD_PARITY=1 npx vitest run tests/contract/parity/screening-stimuli.test.ts
 // Flutter: mobile/test/parity/screening_stimuli_test.dart
 import { describe, expect, it } from 'vitest';
-import { DigitsInNoiseSession } from '@/domain/services/digits-in-noise';
 import { DigitSpanEngine, buildStroopTrials, generateSpatialTrailNodes } from '@/domain/services/cognitive-screening';
 import {
   JAEGER_PASSAGES, buildContrastLetterChoices, buildJaegerChoices, buildVisualFieldSchedule,
@@ -15,18 +14,7 @@ const RECORD = process.env.RECORD_PARITY === '1';
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 const seeds = (list: number[]) => list.map((seed) => ({ description: `seed ${seed}`, input: { seed } }));
 
-function dinTriplets(seed: number): string[] {
-  const s = new DigitsInNoiseSession(seed);
-  const out: string[] = [];
-  for (let i = 0; i < DigitsInNoiseSession.totalTrials; i += 1) {
-    out.push(s.currentTriplet);
-    s.submitResponse(s.currentTriplet);
-  }
-  return out;
-}
-
 const FEATURES = {
-  din_triplets: { fn: (i: { seed: number }) => ({ triplets: dinTriplets(i.seed) }), cases: seeds([101, 7, 9999]) },
   trail_nodes: {
     fn: (i: { seed: number; count: number }) => ({
       nodes: generateSpatialTrailNodes(Array.from({ length: i.count }, (_, k) => String(k + 1)), i.seed).map((n) => [n.label, r6(n.nx), r6(n.ny)]),

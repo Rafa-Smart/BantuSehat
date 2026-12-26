@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CommunityScreen } from '@/presentation/community/community-screen';
+import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 
 export const metadata: Metadata = {
   title: 'Komunitas — BantuSehat',
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  return <CommunityScreen />;
+  return (
+    <PublicDetailLayout frame={false}>
+      <CommunityScreen />
+    </PublicDetailLayout>
+  );
 }

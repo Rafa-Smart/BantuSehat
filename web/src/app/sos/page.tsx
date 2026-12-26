@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { EmergencySosScreen } from '@/presentation/sos/emergency-sos-screen';
+import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 
 export const metadata: Metadata = {
   title: 'Layanan Darurat 119 & Profil ICE — BantuSehat (MediCore AI)',
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function SosPage() {
-  return <EmergencySosScreen />;
+  return (
+    <PublicDetailLayout frame={false}>
+      <EmergencySosScreen />
+    </PublicDetailLayout>
+  );
 }

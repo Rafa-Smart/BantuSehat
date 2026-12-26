@@ -40,7 +40,7 @@ function AndroidGlyph() {
 
 export default function UnduhPage() {
   return (
-    <PublicDetailLayout footer>
+    <PublicDetailLayout>
       <div className="mx-auto max-w-5xl space-y-8 sm:space-y-10">
         <LegalHero
           eyebrow="Aplikasi Android"

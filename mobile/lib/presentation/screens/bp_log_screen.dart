@@ -7,6 +7,7 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/blood_pressure_log.dart';
+import '../../domain/services/number_input.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
@@ -67,9 +68,9 @@ class _BpLogScreenState extends State<BpLogScreen> {
   // Alur setara bp-log-screen.tsx (web): validasi, simpan dengan ID tetap
   // (bisa diulang), lalu tampilkan kartu hasil dengan rata-rata riwayat.
   Future<void> _save() async {
-    final sys = int.tryParse(_sysCtrl.text.trim());
-    final dia = int.tryParse(_diaCtrl.text.trim());
-    final pulse = int.tryParse(_pulseCtrl.text.trim());
+    final sys = parseDecimalInput(_sysCtrl.text)?.round();
+    final dia = parseDecimalInput(_diaCtrl.text)?.round();
+    final pulse = parseDecimalInput(_pulseCtrl.text)?.round();
     final error = validateBloodPressure(sys, dia, pulse);
     if (error != null) {
       ScaffoldMessenger.of(context)
@@ -215,10 +216,12 @@ class _BpLogScreenState extends State<BpLogScreen> {
                     Expanded(
                       child: TextField(
                         controller: _sysCtrl,
-                        keyboardType: TextInputType.number,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Sistolik (mmHg)',
-                          hintText: '120',
+                          hintText: 'Contoh: 120',
                         ),
                       ),
                     ),
@@ -226,10 +229,12 @@ class _BpLogScreenState extends State<BpLogScreen> {
                     Expanded(
                       child: TextField(
                         controller: _diaCtrl,
-                        keyboardType: TextInputType.number,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Diastolik (mmHg)',
-                          hintText: '80',
+                          hintText: 'Contoh: 80',
                         ),
                       ),
                     ),
@@ -238,10 +243,12 @@ class _BpLogScreenState extends State<BpLogScreen> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _pulseCtrl,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Nadi (BPM, opsional)',
-                    hintText: '72',
+                    hintText: 'Contoh: 72',
                   ),
                 ),
                 const SizedBox(height: 14),

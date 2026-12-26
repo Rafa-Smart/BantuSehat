@@ -228,7 +228,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                         ),
                         decoration: const InputDecoration(
                           labelText: 'Berat (kg)',
-                          hintText: '65',
+                          hintText: 'Contoh: 65',
                         ),
                       ),
                     ),
@@ -241,7 +241,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                         ),
                         decoration: const InputDecoration(
                           labelText: 'Tinggi (cm)',
-                          hintText: '170',
+                          hintText: 'Contoh: 170',
                         ),
                       ),
                     ),
@@ -255,7 +255,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                   ),
                   decoration: const InputDecoration(
                     labelText: 'Lingkar Perut (cm, opsional)',
-                    hintText: '82',
+                    hintText: 'Contoh: 82',
                   ),
                 ),
                 const SizedBox(height: 10),

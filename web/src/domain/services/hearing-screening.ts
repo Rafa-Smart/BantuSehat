@@ -10,10 +10,6 @@ export const HEARING_RELATIVE_LEVELS = [
 
 export const HEARING_RELATIVE_DB_STEPS = [-36, -30, -24, -18, -12, -6, 0] as const;
 
-export const TINNITUS_PITCH_PRESETS_HZ = [
-  500, 1000, 2000, 3000, 4000, 6000, 8000, 10000, 12000,
-] as const;
-
 export interface HughsonWestlakePrompt {
   ear: 'right' | 'left';
   frequencyHz: number;

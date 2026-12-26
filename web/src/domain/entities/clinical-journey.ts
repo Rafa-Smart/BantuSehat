@@ -17,7 +17,10 @@ export type EarlyDetectionTab =
   | 'hand_tremor'
   | 'blood_pressure_log'
   | 'glucose_log'
-  | 'anthropometry';
+  | 'anthropometry'
+  | 'body_temperature'
+  | 'spo2_log'
+  | 'sleep_log';
 
 export type JourneyScanTab = 'lab' | 'derma' | 'wound' | EarlyDetectionTab;
 
@@ -246,6 +249,9 @@ const JOURNEY_TAB_DISPLAY_NAMES: Record<JourneyScanTab, string> = {
   blood_pressure_log: 'Catatan Tekanan Darah',
   glucose_log: 'Catatan Gula Darah',
   anthropometry: 'Berat, Tinggi & Lingkar Perut',
+  body_temperature: 'Catatan Suhu Tubuh',
+  spo2_log: 'Catatan Saturasi Oksigen',
+  sleep_log: 'Catatan Tidur',
 };
 
 export function getJourneyTabDisplayName(tab: JourneyScanTab | string): string {

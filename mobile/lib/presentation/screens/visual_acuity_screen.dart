@@ -19,6 +19,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/visual_acuity/visual_acuity_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/services/early_detection/test_guides.dart';
+import '../widgets/early_detection/test_guide_card.dart';
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -284,6 +286,15 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               children: [
                 ScreeningStageStepper(current: _stage),
                 const SizedBox(height: 14),
+                if (_stage != ScreeningStage.result) ...[
+                  TestGuideCard(
+                    key: ValueKey(_stage),
+                    id: TestGuideId.acuity,
+                    compact: _stage != ScreeningStage.prepare,
+                    initiallyExpanded: _stage == ScreeningStage.prepare,
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 if (_stage == ScreeningStage.prepare)
                   _buildPrepareStage(constraints.maxWidth)
                 else if (_stage == ScreeningStage.practice)

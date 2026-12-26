@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { buildScreeningExplanation } from '@/domain/early-detection/result-explanation';
+import { ScanExplanationPanel } from '@/presentation/scanner/scan-explanation-panel';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { FrostedGlassCard } from './frosted-glass-card';
 import { RELIABILITY_STYLE, STATUS_STYLE } from './screening-flow-styles';
@@ -113,6 +115,7 @@ export function ScreeningResultCard({
   chart,
   interpretation,
   whenToSeeDoctor,
+  purpose,
   shareableSummary,
   chatHandoff,
   saving = false,
@@ -128,6 +131,8 @@ export function ScreeningResultCard({
   chart?: ReactNode;
   interpretation: string;
   whenToSeeDoctor: string;
+  /** Untuk apa tes ini; dipakai pada penjelasan hasil. */
+  purpose?: string;
   shareableSummary?: string;
   chatHandoff?: EarlyDetectionChatHandoffProp;
   saving?: boolean;
@@ -170,6 +175,8 @@ export function ScreeningResultCard({
         <h3 className="text-sm font-bold text-navy-800">Arti Hasil Anda</h3>
         <p className="text-sm leading-relaxed text-text-body whitespace-pre-line">{interpretation}</p>
       </div>
+
+      <ScanExplanationPanel explanation={buildScreeningExplanation({ title, status, reliability, metrics, purpose })} />
 
       <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5">
         <p className="text-xs font-bold text-navy-800">Kapan Harus ke Dokter</p>

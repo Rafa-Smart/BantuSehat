@@ -25,3 +25,5 @@ export {
   saveSoapShareBundle,
   sendSessionSoap,
 } from '@/data/soap/soap-sharing-client';
+export { editSoapSections, regenerateSoapAssessment } from '@/data/soap/soap-edit-client';
+export type { SoapSectionEdits } from '@/data/soap/soap-edit-client';

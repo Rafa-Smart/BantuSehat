@@ -10,7 +10,9 @@ import { SoapGroupsPanel } from './soap-groups-panel';
 import { SoapGroupChoiceDialog } from './soap-group-choice-dialog';
 import { useSoapGroups } from './use-soap-groups';
 import { useSoapScreen } from './use-soap-screen';
-import { SoapHistoryPreview, SoapHistoryDialog, SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
+import { SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
+import { SoapGroupRecordDetail } from './soap-group-record-detail';
+import { SoapCreatePanel, SoapTabBar, type SoapTab } from './soap-create-panel';
 import './soap-screen.css';
 
 export interface SoapScreenProps {
@@ -44,16 +46,28 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
   const {
     requestedConsultationId, activeJourney, record, isLoading, errorMessage,
     isExporting, exportedDoc, isModalOpen, setIsModalOpen, exportError, setExportError,
-    isHistoryOpen, setIsHistoryOpen, isHistoryLoading, historyError, soapHistory,
+    isHistoryLoading,
     manualNote, setManualNote,
     loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleExport,
-    openSoapHistory, openSavedSoapRecord,
   } = useSoapScreen({ repository, initialCoords });
   const soapGroups = useSoapGroups();
   // Permintaan buat catatan yang menunggu pilihan grup. note kosong = dari data pasien.
   const [pendingCreate, setPendingCreate] = useState<{ note?: string } | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [groupError, setGroupError] = useState<string | null>(null);
+  const [tab, setTab] = useState<SoapTab>('latest');
+  // null = ikuti keadaan: terbuka selama belum ada catatan, tertutup bila sudah ada.
+  const [createOverride, setCreateOverride] = useState<boolean | null>(null);
+  const [groupsDirty, setGroupsDirty] = useState(false);
+  const createOpen = createOverride ?? !record;
+
+  function selectTab(next: SoapTab) {
+    setTab(next);
+    if (next === 'latest' && groupsDirty) {
+      setGroupsDirty(false);
+      void refreshCurrentRecord();
+    }
+  }
 
   function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,57 +101,23 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
     <div className={`soap-page ${className}`}>
       <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} />
 
-      <section aria-labelledby="soap-create-heading" className="soap-create-card rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h2 id="soap-create-heading" className="text-sm font-extrabold text-navy-900">Buat catatan SOAP baru</h2>
-            <p className="mt-1 text-xs text-slate-600">Pilih cara membuatnya. Sebelum disimpan, Anda memilih apakah catatan masuk ke grup atau berdiri sendiri.</p>
-          </div>
-          <button
-            type="button"
-            onClick={openSoapHistory}
-            className="soap-history-action inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 hover:bg-sky-50"
-          >
-            <span aria-hidden="true">◷</span> Riwayat Catatan ({soapHistory.length})
-          </button>
-        </div>
+      <SoapTabBar
+        tab={tab}
+        groupCount={soapGroups.groups.length}
+        createOpen={createOpen}
+        onSelect={selectTab}
+        onToggleCreate={() => setCreateOverride(!createOpen)}
+      />
 
-        <button
-          type="button"
-          disabled={isLoading || isCreating}
-          onClick={() => setPendingCreate({})}
-          className="soap-primary-action flex min-h-11 w-full flex-col items-start rounded-xl bg-teal-700 px-4 py-3 text-left text-white shadow-xs hover:bg-teal-800 disabled:opacity-50"
-        >
-          <span className="text-sm font-bold">Buat dari data saya</span>
-          <span className="text-[11px] opacity-90">Mengambil data dari chat, skrining, pindai, dan lab yang sudah ada.</span>
-        </button>
-
-        <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400" aria-hidden="true">
-          <span className="h-px flex-1 bg-sky-100" />atau tulis sendiri<span className="h-px flex-1 bg-sky-100" />
-        </div>
-
-        <form onSubmit={handleManualSubmit} className="soap-manual-form space-y-2">
-          <label htmlFor="soap-manual-note" className="block text-xs font-bold text-navy-900">Tulis keluhan atau kondisi Anda hari ini</label>
-          <textarea
-            id="soap-manual-note"
-            rows={3}
-            maxLength={2000}
-            value={manualNote}
-            onChange={(e) => setManualNote(e.target.value)}
-            placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…"
-            className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500"
-          />
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isLoading || isCreating || !manualNote.trim()}
-              className="min-h-11 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50"
-            >
-              Lanjut pilih grup
-            </button>
-          </div>
-        </form>
-      </section>
+      {createOpen && (
+        <SoapCreatePanel
+          busy={isLoading || isCreating}
+          manualNote={manualNote}
+          onNoteChange={setManualNote}
+          onFromData={() => setPendingCreate({})}
+          onManualSubmit={handleManualSubmit}
+        />
+      )}
 
       {groupError && (
         <div role="alert" className="flex items-start justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -160,26 +140,36 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
         />
       )}
 
-      <SoapHistoryPreview soapHistory={soapHistory} selectedRecordId={record?.recordId} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
+      {tab === 'groups' && (
+        <SoapGroupsPanel
+          groups={soapGroups}
+          renderRecordDetail={(recordId) => (
+            <SoapGroupRecordDetail
+              recordId={recordId}
+              onExport={(id) => void handleExport(id)}
+              isExporting={isExporting}
+              onChanged={() => setGroupsDirty(true)}
+            />
+          )}
+        />
+      )}
 
-      <SoapGroupsPanel groups={soapGroups} />
+      {tab === 'latest' && isLoading && <LoadingSkeleton variant="page" label="Menyiapkan catatan Anda" />}
 
-
-      {isLoading && <LoadingSkeleton variant="page" label="Menyiapkan catatan Anda" />}
-
-      {!isLoading && errorMessage && <SoapLoadErrorAlert message={errorMessage} onRetry={() => void loadRecord()} />}
+      {tab === 'latest' && !isLoading && errorMessage && <SoapLoadErrorAlert message={errorMessage} onRetry={() => void loadRecord()} />}
 
       {exportError && <SoapExportErrorBanner message={exportError} onDismiss={() => setExportError(null)} />}
 
-      {!isLoading && !errorMessage && !record && (
+      {tab === 'latest' && !isLoading && !errorMessage && !record && (
         <SoapEmptyState requestedConsultationId={requestedConsultationId} activeJourney={activeJourney} onSaved={(saved) => { setRecord(saved); void refreshHistoryList(); }} />
       )}
 
-      {!isLoading && record && <SoapRecordContent record={record} onExport={handleExport} isExporting={isExporting} />}
+      {tab === 'latest' && !isLoading && record && (
+        <SoapRecordContent record={record} onExport={() => void handleExport()} isExporting={isExporting} onRecordUpdated={setRecord} />
+      )}
 
       {exportedDoc && <SoapExportModal document={exportedDoc} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
 
-      <SoapHistoryDialog isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} isHistoryLoading={isHistoryLoading} historyError={historyError} soapHistory={soapHistory} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
     </div>
   );
 }

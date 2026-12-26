@@ -34,7 +34,7 @@ export function EarlyDetectionModuleCard({ module, pill }: { module: DomainModul
           <p className={moduleCardDescription}>{module.subtitle}</p>
         </div>
         <div className={moduleCardInfoSlot}>
-          <EarlyEvidenceButton topic={module.evidenceTopic} title={module.title} />
+          {module.evidenceTopic ? <EarlyEvidenceButton topic={module.evidenceTopic} title={module.title} /> : null}
         </div>
       </div>
       <div className={moduleCardFooter}>

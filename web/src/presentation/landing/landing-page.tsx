@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PUBLIC_FOOTER_LINKS } from "./public-footer-links";
 import { LandingMotion } from "./landing-motion";
 import { LandingHeroArt } from "./landing-hero-art";
 import { LandingDay, LandingExplorer, LandingDoctors, LandingVision } from "./landing-sections";
@@ -175,10 +176,11 @@ function LandingFooter() {
           <LandingBrandMark small /> &copy; 2026 BantuSehat
         </span>
         <span className="footer-links">
-          <Link href="/privasi">Kebijakan privasi</Link> &nbsp;{" "}
-          <Link href="/disclaimer-medis">Batasan medis</Link> &nbsp;{" "}
-          <Link href="/panduan">Bantuan</Link> &nbsp;{" "}
-          <Link href="/sos">Darurat 119</Link>
+          {PUBLIC_FOOTER_LINKS.map(({ label, href }) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
         </span>
       </div>
     </footer>

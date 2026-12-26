@@ -1,22 +1,19 @@
 import type { MethodologyReference } from '@/presentation/components/screening-flow-shell';
 
-export type HearingTab = 'pure_tone' | 'din' | 'tinnitus';
 export type StereoCheckState = 'unchecked' | 'right_ok' | 'reversed' | 'both_ears';
 
 export const HEARING_METHODOLOGY: MethodologyReference = {
-  title: 'Tes Mandiri Pendengaran dan Telinga Berdenging',
+  title: 'Tes Nada Pendengaran',
   protocolSummary:
-    'Tes nada dan tes angka dalam bising memakai earphone dan memberi perkiraan awal; volume perangkat tidak diukur dengan alat. ' +
-    'Tes telinga berdenging (tinnitus) berisi mencocokkan nada dengingan dan kuesioner dampaknya (THI).',
+    'Anda mendengar nada dari rendah sampai tinggi lewat earphone, di telinga kanan lalu kiri. Nada makin pelan bila terdengar dan makin keras bila tidak, sampai ketemu bunyi paling pelan yang masih terdengar. Nada 1000 Hz diulang di akhir untuk memeriksa konsistensi.',
   metricNotes:
-    'Hasil tes nada dan angka hanya berlaku untuk volume perangkat ini, bukan satuan resmi (dB HL). Kuesioner THI-25 mencatat dampak yang Anda rasakan, bukan batas pendengaran.',
+    'Volume ponsel tidak diukur dengan alat, jadi hasil bukan angka resmi (dB HL). Yang dinilai adalah bentuk hasilnya: nada yang terdengar lebih lemah, perbedaan kiri dan kanan, dan konsistensi jawaban.',
   validationStatus:
-    'Cara tes suara BantuSehat belum dibandingkan dengan tes pendengaran resmi (audiometri) pada ponsel/earphone yang didukung. Tes 12 set angka Bahasa Indonesia ini berbeda dari hearWHO (23 set), jadi angka ketepatan WHO tidak berlaku.',
+    'Cara tes ini belum dibandingkan dengan tes pendengaran resmi (audiometri) pada ponsel dan earphone yang didukung. Volume tiap nada dikoreksi mengikuti kepekaan telinga per nada (ISO 389-1).',
   citations: [
     'ASHA (2005). Guidelines for Manual Pure-Tone Threshold Audiometry (Modified Hughson-Westlake).',
-    'Potgieter JM, Swanepoel DW, et al. (2016). Smartphone-based Digits-in-Noise hearing test (WHO hearWHO).',
-    'Newman CW, et al. (1996); Bashiruddin J, et al. (FKUI-RSCM) — Validasi THI Bahasa Indonesia.',
+    'ISO 389-1. Reference zero for the calibration of audiometric equipment: pure-tone air conduction.',
   ],
   limitations:
-    'Bukan tes pendengaran resmi (audiometri) dan tidak bisa memastikan pendengaran Anda normal. Volume, jenis ponsel/earphone, pemakaian satu/dua telinga, dan suara bising di sekitar memengaruhi hasil.',
+    'Bukan tes pendengaran resmi (audiometri) dan tidak bisa memastikan pendengaran Anda normal. Volume, jenis ponsel dan earphone, serta suara bising di sekitar memengaruhi hasil.',
 };

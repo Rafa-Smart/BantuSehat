@@ -41,16 +41,16 @@ export const landingFeatures = [
   ],
   [
     "Deteksi dini",
-    "26 tes dan catatan: mata, telinga, daya ingat, tangan, tubuh",
+    "27 tes dan catatan: mata, telinga, daya ingat, tangan, tubuh",
     "Buka Deteksi Dini, pilih satu tes, lalu ikuti petunjuk di layar. Umumnya hanya beberapa menit memakai layar, suara, atau sensor ponsel, lalu Anda membaca hasil perkiraan awalnya. Bukan diagnosis dokter.",
     [
       "Penglihatan (8 tes): ketajaman, warna samar, garis kotak, baca dekat, merah-hijau, tepi pandangan, pola garis, 12 gambar warna",
-      "Pendengaran (3 bagian): nada, angka di tengah bising, kuesioner telinga berdenging",
+      "Pendengaran (1 tes): nada kiri dan kanan, dari bunyi rendah sampai tinggi",
       "Daya ingat & berpikir (8 tes): reaksi, mengingat kata, menyambung titik, kata dan warna, dan lainnya",
       "Gerak tangan (3): gambar spiral, ketuk jari, getaran tangan (Android)",
-      "Catatan tubuh (4): tensi, gula darah, berat-tinggi-lingkar perut, gerakan bayi",
+      "Catatan tubuh (7): tensi, gula darah, berat-tinggi-lingkar perut, suhu, oksigen, tidur, gerakan bayi, plus Linimasa Tubuh per tanggal",
     ],
-    "26", "tes & catatan", "kaca-pembesar", "#CBE4F5", "#08283A", "S",
+    "27", "tes & catatan", "kaca-pembesar", "#CBE4F5", "#08283A", "S",
   ],
   [
     "Radar otomatis",

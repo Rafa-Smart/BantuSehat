@@ -32,7 +32,7 @@ it('menampilkan dasar pengukuran dari header halaman tes dan hasil', async () =>
 });
 
 it('mencakup semua kartu katalog dan nadi PPG, dengan tautan HTTPS', () => {
-  const topics = Object.values(DOMAIN_META).flatMap(({ modules }) => modules.map(({ evidenceTopic }) => evidenceTopic));
+  const topics = Object.values(DOMAIN_META).flatMap(({ modules }) => modules.map(({ evidenceTopic }) => evidenceTopic)).filter(Boolean);
   expect(Object.keys(evidence).sort()).toEqual([...topics, 'pulse'].sort());
   for (const { sources } of Object.values(evidence)) {
     expect(sources.length).toBeGreaterThan(0);

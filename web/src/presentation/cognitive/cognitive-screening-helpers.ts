@@ -16,6 +16,8 @@ export type CognitiveTaskType =
   | 'sdmt'
   | 'clock_drawing';
 
+export const COGNITIVE_TASK_IDS: readonly CognitiveTaskType[] = ['reaction', 'recall', 'trail', 'tmt_b', 'stroop', 'digit_span', 'sdmt', 'clock_drawing'];
+
 export interface CognitiveResultView {
   title: string;
   status: IndicativeStatus;

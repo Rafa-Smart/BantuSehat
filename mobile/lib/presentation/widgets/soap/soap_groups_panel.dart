@@ -7,9 +7,16 @@ import 'soap_group_dialogs.dart';
 
 /// Panel grup catatan SOAP: buat grup, ganti nama, dan pindahkan rekam antar grup.
 class SoapGroupsPanel extends StatefulWidget {
-  const SoapGroupsPanel({super.key, required this.controller});
+  const SoapGroupsPanel({
+    super.key,
+    required this.controller,
+    this.onOpenRecord,
+  });
 
   final SoapGroupsController controller;
+
+  /// Dipanggil saat catatan di daftar diketuk (membuka isi lengkapnya).
+  final ValueChanged<SoapGroupRecordEntity>? onOpenRecord;
 
   @override
   State<SoapGroupsPanel> createState() => _SoapGroupsPanelState();
@@ -104,12 +111,14 @@ class _SoapGroupsPanelState extends State<SoapGroupsPanel> {
                 onRenameRecord: _renameRecord,
                 onMoveRecord: (record) =>
                     _moveRecord(record, _targetsFor(group)),
+                onOpenRecord: widget.onOpenRecord,
               ),
             if (c.ungrouped.isNotEmpty)
               _UngroupedTile(
                 records: c.ungrouped,
                 onRenameRecord: _renameRecord,
                 onMoveRecord: (record) => _moveRecord(record, c.groups),
+                onOpenRecord: widget.onOpenRecord,
               ),
           ],
         );
@@ -170,8 +179,10 @@ class _GroupTile extends StatelessWidget {
     required this.onRename,
     required this.onRenameRecord,
     required this.onMoveRecord,
+    this.onOpenRecord,
   });
 
+  final ValueChanged<SoapGroupRecordEntity>? onOpenRecord;
   final SoapGroupEntity group;
   final VoidCallback onRename;
   final ValueChanged<SoapGroupRecordEntity> onRenameRecord;
@@ -196,6 +207,7 @@ class _GroupTile extends StatelessWidget {
             record: record,
             onRename: () => onRenameRecord(record),
             onMove: () => onMoveRecord(record),
+            onOpen: onOpenRecord == null ? null : () => onOpenRecord!(record),
           ),
       ],
     );
@@ -207,8 +219,10 @@ class _UngroupedTile extends StatelessWidget {
     required this.records,
     required this.onRenameRecord,
     required this.onMoveRecord,
+    this.onOpenRecord,
   });
 
+  final ValueChanged<SoapGroupRecordEntity>? onOpenRecord;
   final List<SoapGroupRecordEntity> records;
   final ValueChanged<SoapGroupRecordEntity> onRenameRecord;
   final ValueChanged<SoapGroupRecordEntity> onMoveRecord;
@@ -225,6 +239,7 @@ class _UngroupedTile extends StatelessWidget {
             record: record,
             onRename: () => onRenameRecord(record),
             onMove: () => onMoveRecord(record),
+            onOpen: onOpenRecord == null ? null : () => onOpenRecord!(record),
           ),
       ],
     );
@@ -236,8 +251,10 @@ class _RecordTile extends StatelessWidget {
     required this.record,
     required this.onRename,
     required this.onMove,
+    this.onOpen,
   });
 
+  final VoidCallback? onOpen;
   final SoapGroupRecordEntity record;
   final VoidCallback onRename;
   final VoidCallback onMove;
@@ -245,6 +262,7 @@ class _RecordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      onTap: onOpen,
       title: Text(record.title),
       subtitle: Text(record.recordNumber),
       trailing: PopupMenuButton<String>(

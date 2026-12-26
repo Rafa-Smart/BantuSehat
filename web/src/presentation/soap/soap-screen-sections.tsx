@@ -10,6 +10,7 @@ import { SoapSubjectiveCard } from './soap-subjective-card';
 import { SoapObjectiveCard } from './soap-objective-card';
 import { SoapAssessmentCard } from './soap-assessment-card';
 import { SoapPlanCard } from './soap-plan-card';
+import { SoapEditableSections } from './soap-editable-sections';
 import { IntegritySealCard } from './integrity-seal-card';
 import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapShareCard } from './soap-share-card';
@@ -119,19 +120,25 @@ interface SoapRecordContentProps {
   record: SoapRecord;
   onExport: () => void;
   isExporting: boolean;
+  /** Bila diberikan, setiap bagian bisa diedit dan hasilnya dikembalikan lewat callback ini. */
+  onRecordUpdated?: (record: SoapRecord) => void;
 }
 
-export function SoapRecordContent({ record, onExport, isExporting }: SoapRecordContentProps) {
+export function SoapRecordContent({ record, onExport, isExporting, onRecordUpdated }: SoapRecordContentProps) {
   return (
     <div className="soap-record space-y-6 animate-fade-in">
       <PatientMetaBanner patient={record.patient} recordNumber={record.recordNumber} createdAt={record.createdAt} />
       <SoapNarrativeTimeline record={record} />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        <SoapSubjectiveCard subjective={record.subjective} />
-        <SoapObjectiveCard objective={record.objective} />
-        <SoapAssessmentCard assessment={record.assessment} />
-        <SoapPlanCard plan={record.plan} />
-      </div>
+      {onRecordUpdated ? (
+        <SoapEditableSections record={record} onUpdated={onRecordUpdated} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <SoapSubjectiveCard subjective={record.subjective} />
+          <SoapObjectiveCard objective={record.objective} />
+          <SoapAssessmentCard assessment={record.assessment} />
+          <SoapPlanCard plan={record.plan} />
+        </div>
+      )}
       <IntegritySealCard digitalSignatureSha256={record.digitalSignatureSha256} verificationQrUrl={record.verificationQrUrl} legalDisclaimer={record.legalDisclaimer} />
       <SoapActionToolbar record={record} onExport={onExport} isExporting={isExporting} />
       <SoapShareCard key={record.recordId} recordId={record.recordId} />

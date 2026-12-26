@@ -109,11 +109,13 @@ export function useSoapScreen({ repository, initialCoords }: {
     finally { setIsLoading(false); }
   };
 
-  const handleExport = async () => {
-    if (!record) return;
+  /** Ekspor catatan yang tampil, atau catatan tertentu (mis. dari tab Grup). */
+  const handleExport = async (recordId?: string) => {
+    const targetId = recordId ?? record?.recordId;
+    if (!targetId) return;
     setIsExporting(true); setExportError(null);
     try {
-      const doc = await exportUseCase.execute({ recordId: record.recordId, format: 'html' });
+      const doc = await exportUseCase.execute({ recordId: targetId, format: 'html' });
       setExportedDoc(doc); setIsModalOpen(true);
     } catch (err: unknown) {
       setExportError(err instanceof Error ? err.message : 'Gagal mengekspor dokumen rekam medis.');

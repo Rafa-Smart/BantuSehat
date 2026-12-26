@@ -7,10 +7,11 @@ export const metadata: Metadata = {
   description: 'Latihan & pemantauan kognitif non-diagnostik (waktu reaksi, ingat kata, urutan angka).',
 };
 
-export default function PemantauanKognitifPage() {
+export default async function PemantauanKognitifPage({ searchParams }: { searchParams: Promise<{ tes?: string }> }) {
+  const { tes } = await searchParams;
   return (
     <AppShell currentPath="/app/pemantauan-kognitif">
-      <CognitiveScreeningScreen />
+      <CognitiveScreeningScreen initialTask={tes} />
     </AppShell>
   );
 }

@@ -8,7 +8,10 @@ import {
   ScreeningStageStepper,
   type ScreeningStage,
 } from '@/presentation/components/screening-flow-shell';
-import { COGNITIVE_METHODOLOGY, type CognitiveTaskType } from './cognitive-screening-helpers';
+import { TEST_GUIDES } from '@/domain/early-detection/test-guides';
+import { TestGuideCard } from '@/presentation/components/test-guide-card';
+import { pickInitialTest } from '../early-detection/pick-initial-test';
+import { COGNITIVE_METHODOLOGY, COGNITIVE_TASK_IDS, type CognitiveTaskType } from './cognitive-screening-helpers';
 import { ClockDrawingTaskView } from './screening/clock-drawing-task-view';
 import { CognitiveHistoryCard } from './screening/cognitive-history-card';
 import { CognitiveIntroCard } from './screening/cognitive-intro-card';
@@ -32,9 +35,9 @@ export { computeMedianMs };
 
 const METHODOLOGY = COGNITIVE_METHODOLOGY;
 
-export function CognitiveScreeningScreen() {
+export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string } = {}) {
   // Urutan hook sama dengan layar lama: sesi, PVT, memori, TMT, Stroop, digit, SDMT, jam, lalu efek mount.
-  const session = useCognitiveSession();
+  const session = useCognitiveSession(pickInitialTest(initialTask, COGNITIVE_TASK_IDS, 'reaction'));
   const { selectedTask, ageConfirmed, resultView, measurementId } = session;
   const taskDeps = {
     stopAllTasks: () => stopAllTasks(),
@@ -95,9 +98,13 @@ export function CognitiveScreeningScreen() {
     <ClinicalDetailPage
       evidenceTopic="cognitive"
       title="Tes Daya Ingat & Berpikir"
-      description="Pilih tes untuk melihat kemampuan perhatian, ingatan, dan cara berpikir Anda."
+      description="Delapan tes singkat untuk perhatian, ingatan, dan cara berpikir. Pilih salah satu; panduannya muncul di bawah pilihan."
     >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice />
+
+      <CognitiveTaskPicker selectedTask={selectedTask} onSelect={selectTask} />
+
+      <TestGuideCard id={selectedTask} compact={currentStage !== 'prepare'} defaultOpen={currentStage === 'prepare'} />
 
       <CognitiveIntroCard
         ageConfirmed={ageConfirmed}
@@ -107,8 +114,6 @@ export function CognitiveScreeningScreen() {
         educationLevel={session.educationLevel}
         setEducationLevel={session.setEducationLevel}
       />
-
-      <CognitiveTaskPicker selectedTask={selectedTask} onSelect={selectTask} />
 
       {selectedTask === 'reaction' ? <PvtTaskView ageConfirmed={ageConfirmed} task={pvt} /> : null}
 
@@ -135,6 +140,7 @@ export function CognitiveScreeningScreen() {
           metrics={resultView.metrics}
           chart={resultView.chart}
           interpretation={resultView.interpretation}
+          purpose={TEST_GUIDES[selectedTask].purpose}
           whenToSeeDoctor="Periksakan ke dokter saraf atau dokter jiwa (psikiater) bila mudah lupa, sulit fokus, atau bingung waktu/tempat mulai mengganggu kegiatan sehari-hari."
           shareableSummary={resultView.shareableSummary}
           saving={session.saving}

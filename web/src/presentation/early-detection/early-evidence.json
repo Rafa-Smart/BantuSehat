@@ -82,10 +82,10 @@
     ]
   },
   "hearing": {
-    "title": "Pendengaran dan telinga berdenging (tinnitus)",
-    "rationale": "Nada tes melihat apakah Anda mendengar suara rendah sampai tinggi. Tes angka dalam bising (Digits-in-Noise) melihat kemampuan menangkap angka di tengah keramaian. Kuesioner THI mencatat seberapa besar dengingan mengganggu kegiatan Anda.",
-    "data": "Nada yang terdengar di tiap telinga, jawaban tiga angka, nada yang paling mirip dengingan Anda, dan jawaban kuesioner.",
-    "limitations": "Volume ponsel tidak setara alat ukur pendengaran resmi (dB HL). Tes tiga angka berbahasa Indonesia dan skor aplikasi belum diuji setara alat penelitian. Tes ini tidak bisa menentukan penyebab telinga berdenging.",
+    "title": "Pendengaran (tes nada)",
+    "rationale": "Tes nada melihat apakah Anda masih mendengar bunyi pelan dari nada rendah sampai tinggi, di telinga kanan dan kiri. Nada 1000 Hz diulang di akhir untuk memeriksa apakah jawaban Anda konsisten, dan beberapa percobaan sengaja hening untuk mengecek jawaban.",
+    "data": "Nada yang terdengar di tiap telinga dan pada volume berapa, jawaban pada percobaan hening, serta hasil pengulangan nada 1000 Hz.",
+    "limitations": "Volume ponsel tidak setara alat ukur pendengaran resmi (dB HL), jadi yang dinilai adalah bentuk hasilnya: nada yang lebih lemah, perbedaan kiri dan kanan, dan konsistensi. Tes ini tidak bisa memastikan pendengaran normal atau menentukan penyebabnya.",
     "sources": [
       {
         "title": "Panduan audiometri nada murni ASHA",
@@ -93,19 +93,9 @@
         "summary": "Audiometri ambang nada membutuhkan peralatan terkalibrasi dan kondisi pengukuran yang terkendali."
       },
       {
-        "title": "Smits, Goverts, dan Festen, 2013",
-        "href": "https://pubmed.ncbi.nlm.nih.gov/23464039/",
-        "summary": "Menilai uji angka dalam bising untuk mengukur kemampuan mengenali ujaran pada prosedur dan perangkat penelitian tersebut."
-      },
-      {
-        "title": "Newman, Jacobson, dan Spitzer, 1996",
-        "href": "https://pubmed.ncbi.nlm.nih.gov/8630207/",
-        "summary": "Mengembangkan Tinnitus Handicap Inventory untuk menilai dampak tinnitus yang dilaporkan pasien."
-      },
-      {
-        "title": "Bashiruddin dkk., validasi THI Bahasa Indonesia",
-        "href": "https://mji.ui.ac.id/journal/index.php/mji/article/download/1193/1080",
-        "summary": "Menilai validitas dan reliabilitas adaptasi THI Bahasa Indonesia sebagai kuesioner dampak tinnitus."
+        "title": "ISO 389-1: nilai acuan ambang dengar untuk earphone",
+        "href": "https://www.iso.org/standard/71384.html",
+        "summary": "Nada rendah dan tinggi butuh bunyi lebih keras agar terdengar. Selisih ini dipakai untuk mengoreksi volume nada tes."
       }
     ]
   },

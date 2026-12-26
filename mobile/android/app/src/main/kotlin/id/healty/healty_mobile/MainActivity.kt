@@ -191,7 +191,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "playTone" -> {
                         val freq = (call.argument<Number>("frequencyHz")?.toDouble() ?: 1000.0).coerceIn(125.0, 12000.0)
                         val ear = call.argument<String>("ear") ?: "both"
-                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.15).coerceIn(0.004, 0.38)
+                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.15).coerceIn(0.0005, 0.9)
                         val durationMs = (call.argument<Number>("durationMs")?.toInt() ?: 800).coerceIn(120, 2000)
                         playPureTone(freq, ear, amp, durationMs)
                         result.success(true)

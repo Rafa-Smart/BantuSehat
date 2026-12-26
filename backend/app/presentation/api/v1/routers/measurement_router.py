@@ -22,7 +22,7 @@ router = APIRouter(prefix="/measurements", tags=["Pengukuran Kesehatan"])
 
 class MeasurementCreate(BaseModel):
     id: str | None = None
-    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry", "fetal_movement"]
+    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry", "fetal_movement", "body_temperature", "spo2_log", "sleep_log"]
     source_type: Literal["camera_ppg", "manual", "tumbling_e_response", "accelerometer", "astigmatic_dial_response", "color_plate_response", "pure_tone_response", "digits_in_noise_response", "cognitive_task_response", "contrast_plate_response", "amsler_grid_response", "jaeger_response", "duochrome_response", "visual_field_response", "touch_spiral", "touch_tapping", "imu_balance", "tinnitus_matching"]
     measured_at: datetime
     protocol_version: str = Field(default="ppg-1", min_length=1, max_length=40)
@@ -114,7 +114,7 @@ async def save_measurement(
 
 @router.get("", response_model=MeasurementList)
 async def list_measurements(
-    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry", "fetal_movement"] | None = Query(None),
+    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry", "fetal_movement", "body_temperature", "spo2_log", "sleep_log"] | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     user_id: str = Depends(get_current_user_id),

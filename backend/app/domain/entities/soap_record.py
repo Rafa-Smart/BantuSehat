@@ -9,6 +9,12 @@ class SubjectiveData:
     chronic_conditions: List[str] = field(default_factory=list)
     onset_duration: Optional[str] = None
     pain_scale: Optional[int] = None
+    # Asal catatan: interview | detection | scan | mixed | manual ("" = catatan lama).
+    source_kind: str = ""
+    # Tanya-jawab wawancara: [{"question": ..., "answer": ...}] agar dokter melihat apa yang sudah ditanyakan.
+    qa: List[Dict[str, str]] = field(default_factory=list)
+    # True bila keluhan belum diisi pasien (opsional untuk deteksi dini/pindai).
+    complaint_pending: bool = False
 
 @dataclass(frozen=True)
 class ObjectiveData:
@@ -16,6 +22,12 @@ class ObjectiveData:
     lab_findings: List[Dict[str, Any]] = field(default_factory=list)
     skin_findings: Optional[Dict[str, Any]] = None
     wound_findings: Optional[Dict[str, Any]] = None
+    # Hasil pemeriksaan terstruktur per sumber: [{"title","captured_at","status","lines":[..],"metrics":[{"label","value"}]}].
+    structured: List[Dict[str, Any]] = field(default_factory=list)
+    # Alasan bagian ini kosong (mis. wawancara AI: isinya sudah ada di keluhan).
+    omitted_reason: str = ""
+    # Catatan tambahan hasil pemeriksaan yang ditulis/diedit pasien.
+    notes: str = ""
 
 @dataclass(frozen=True)
 class AssessmentData:
@@ -74,3 +86,5 @@ class SoapMedicalRecord:
     version: int = 1
     regular_medications: List[str] = field(default_factory=list)
     ai_status: str = "template"  # "template" (legacy) | "ai" | "fallback"
+    # Bagian yang pernah diedit pasien: subjective | objective | assessment | plan.
+    edited_sections: List[str] = field(default_factory=list)

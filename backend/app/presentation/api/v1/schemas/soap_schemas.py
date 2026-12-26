@@ -138,6 +138,7 @@ class SoapPreviewResponse(BaseModel):
     version: int = 1
     regular_medications: List[str] = Field(default_factory=list)
     ai_status: str = "template"
+    edited_sections: List[str] = Field(default_factory=list)
 
 
 class SoapHistoryItemResponse(BaseModel):

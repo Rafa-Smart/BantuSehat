@@ -7,8 +7,11 @@ import {
   HughsonWestlakeEngine,
   type HughsonWestlakeSummary,
 } from '@/domain/services/hearing-screening';
+import { hearingToneAmplitude } from '@/domain/services/hearing-calibration';
+import { compareRetest, type HearingConsistency } from '@/domain/services/hearing-interpretation';
 import type { ReliabilityGrade } from '@/presentation/components/screening-flow-shell';
 import type { StereoCheckState } from '../hearing-screening-helpers';
+import { buildHearingRecord } from './hearing-record';
 import type { HearingAudio } from './use-hearing-audio';
 import type { HwView } from './hearing-types';
 
@@ -21,6 +24,10 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
   const [stereoCheck, setStereoCheck] = useState<StereoCheckState>('unchecked');
   const [hwStarted, setHwStarted] = useState(false);
   const hwEngineRef = useRef<HughsonWestlakeEngine>(new HughsonWestlakeEngine(HEARING_FREQUENCIES_HZ, 42));
+  // Pengulangan 1000 Hz di akhir tes: dipakai untuk memeriksa apakah jawaban Anda konsisten.
+  const retestEngineRef = useRef<HughsonWestlakeEngine | null>(null);
+  const mainSummaryRef = useRef<HughsonWestlakeSummary | null>(null);
+  const [consistency, setConsistency] = useState<HearingConsistency | null>(null);
   const [hwView, setHwView] = useState<HwView>({
     ear: 'right',
     frequencyHz: 250,
@@ -28,6 +35,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     relativeDb: -12,
     freqIndex: 0,
     progressFraction: 0.02,
+    retest: false,
   });
   const [hwSummary, setHwSummary] = useState<HughsonWestlakeSummary | null>(null);
   const [hwSaving, setHwSaving] = useState(false);
@@ -42,7 +50,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     return base;
   };
 
-  const syncHwView = (hw: HughsonWestlakeEngine) => {
+  const syncHwView = (hw: HughsonWestlakeEngine, retest = false) => {
     const p = hw.currentPrompt;
     setHwView({
       ear: p.ear,
@@ -51,6 +59,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
       relativeDb: p.relativeDb,
       freqIndex: hw.freqIndex,
       progressFraction: hw.progressFraction,
+      retest,
     });
   };
 
@@ -59,6 +68,9 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     const hw = new HughsonWestlakeEngine(HEARING_FREQUENCIES_HZ, Date.now() % 10000);
     hwEngineRef.current = hw;
     hwIdRef.current = null;
+    retestEngineRef.current = null;
+    mainSummaryRef.current = null;
+    setConsistency(null);
     setMeasurementId(undefined);
     syncHwView(hw);
     setHwStarted(true);
@@ -67,48 +79,24 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
   };
 
   const playCurrentHwPrompt = () => {
-    const prompt = hwEngineRef.current.currentPrompt;
+    const prompt = (retestEngineRef.current ?? hwEngineRef.current).currentPrompt;
     if (prompt.isCatchTrial) {
       engine.restartToneReset(750);
       return;
     }
-    engine.playTone(prompt.frequencyHz, prompt.ear, prompt.amplitude, 0.8);
+    engine.playTone(prompt.frequencyHz, prompt.ear, hearingToneAmplitude(prompt.frequencyHz, prompt.relativeDb), 0.8);
   };
 
-  const saveHwResult = async (summary: HughsonWestlakeSummary) => {
+  const saveHwResult = async (summary: HughsonWestlakeSummary, check: HearingConsistency | null = consistency) => {
     const id = (hwIdRef.current ??= createUuidV4());
     setMeasurementId(id);
     const rel = effectiveHwReliability(summary.reliabilityGrade);
     setHwSaving(true);
     setHwSaveError(null);
     try {
-      await saveMeasurementRecord({
-        id,
-        instrument_id: 'hearing_screening',
-        source_type: 'pure_tone_response',
-        measured_at: new Date().toISOString(),
-        protocol_version: 'hughson-westlake-uncalibrated-2.0',
-        algorithm_version: 'hw-adaptive-2.0',
-        quality_status: 'indicative',
-        result: {
-          right_heard_hz: summary.rightHeardHz,
-          left_heard_hz: summary.leftHeardHz,
-          right_threshold_rel_db: summary.rightThresholdRelDb,
-          left_threshold_rel_db: summary.leftThresholdRelDb,
-          catch_trials_total: summary.catchTrialsTotal,
-          catch_false_positives: summary.catchFalsePositives,
-          false_positive_rate: summary.falsePositiveRate,
-          asymmetric_alert: summary.asymmetricAlert,
-          calibrated: false,
-        },
-        metadata: {
-          platform: 'web',
-          headphone_confirmed: headphoneConfirmed,
-          quiet_room_confirmed: quietRoomConfirmed,
-          stereo_check: stereoCheck,
-          reliability_grade: rel,
-        },
-      });
+      await saveMeasurementRecord(
+        buildHearingRecord({ id, summary, check, reliability: rel, headphoneConfirmed, quietRoomConfirmed, stereoCheck }),
+      );
       await loadHistory();
     } catch (error) {
       setHwSaveError(error instanceof Error ? error.message : 'Gagal menyimpan hasil.');
@@ -117,15 +105,37 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     }
   };
 
+  const finishRetest = async (retest: HughsonWestlakeEngine) => {
+    const main = mainSummaryRef.current;
+    if (!main) return;
+    const rs = retest.summarize();
+    const check = compareRetest(main, {
+      rightRelDb: rs.rightThresholdRelDb[1000] ?? null,
+      leftRelDb: rs.leftThresholdRelDb[1000] ?? null,
+    });
+    setConsistency(check);
+    setHwSummary(main);
+    await saveHwResult(main, check);
+  };
+
   const recordHwResponse = async (heard: boolean) => {
-    hwEngineRef.current.recordResponse(heard);
-    if (hwEngineRef.current.isFinished) {
-      const summary = hwEngineRef.current.summarize();
-      setHwSummary(summary);
-      await saveHwResult(summary);
-    } else {
-      syncHwView(hwEngineRef.current);
+    const retest = retestEngineRef.current;
+    if (retest) {
+      retest.recordResponse(heard);
+      if (retest.isFinished) await finishRetest(retest);
+      else syncHwView(retest, true);
+      return;
     }
+    const hw = hwEngineRef.current;
+    hw.recordResponse(heard);
+    if (!hw.isFinished) {
+      syncHwView(hw);
+      return;
+    }
+    mainSummaryRef.current = hw.summarize();
+    const next = new HughsonWestlakeEngine([1000], Date.now() % 9973);
+    retestEngineRef.current = next;
+    syncHwView(next, true);
   };
 
   return {
@@ -141,6 +151,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     hwSaving,
     hwSaveError,
     measurementId,
+    consistency,
     effectiveHwReliability,
     startHwTest,
     playCurrentHwPrompt,

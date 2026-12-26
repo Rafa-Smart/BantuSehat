@@ -3,6 +3,7 @@
 import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
 
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { ScreeningStageStepper, type MethodologyReference } from '@/presentation/components/screening-flow-shell';
 import { useAstigmatismScreen } from './use-astigmatism-screen';
 import { AstigmatismActiveStage, AstigmatismResultStage } from './astigmatism-screen-stages';
@@ -33,6 +34,8 @@ export function AstigmatismScreen() {
     >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
+
+      {stage !== 'result' && <TestGuideCard id="astigmatism" compact={stage !== 'prepare'} defaultOpen={stage === 'prepare'} />}
 
       {!started && (
         <FrostedGlassCard padding="p-6" className="space-y-4">

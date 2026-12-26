@@ -3,6 +3,8 @@
 import { REFERENCE_CARD_WIDTH_MM } from '@/composition/measurements';
 import type { MeasurementRecordDto } from '@/composition/measurements';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { TEST_GUIDES } from '@/domain/early-detection/test-guides';
+import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { BarComparisonChart, SparklineTrendChart } from '@/presentation/components/screening-charts';
 import { ScreeningPracticeBanner, ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import type { IndicativeStatus, ReliabilityGrade } from '@/presentation/components/screening-flow-shell';
@@ -53,6 +55,15 @@ function OptotypeDisplay({ sizePx, crowdingBars, optotype, direction }: { sizePx
   );
 }
 
+function AcuityQuestion({ optotype }: { optotype: 'tumbling_e' | 'landolt_c' }) {
+  return (
+    <div className="rounded-xl bg-sky-50 p-3 text-center">
+      <p className="text-sm font-bold text-navy-800">{optotype === 'tumbling_e' ? 'Ke mana jari-jari huruf E menghadap?' : 'Ke mana celah lingkaran menghadap?'}</p>
+      <p className="mt-0.5 text-xs text-text-muted">Tekan tombol arah yang sama di bawah huruf. Contoh: jari-jari E menghadap ke kanan, tekan &quot;Kanan →&quot;.</p>
+    </div>
+  );
+}
+
 function AcuityDpad({ onSelect, allowUnsure }: { onSelect: (dir: AcuityDirection | null) => void; allowUnsure: boolean }) {
   return (
     <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
@@ -80,38 +91,36 @@ export interface PrepareStageProps {
 export function PrepareStage({ optotype, setOptotype, crowdingBars, setCrowdingBars, usesLens, setUsesLens, calibrationWidthPx, setCalibrationWidthPx, pixelsPerMm, calibrated, showRecalibrate, setShowRecalibrate, handleSaveCalibration, startPractice }: PrepareStageProps) {
   return (
     <div className="space-y-4">
+      <TestGuideCard id="acuity" />
       <FrostedGlassCard padding="p-6" className="space-y-4">
-        <h2 className="text-lg font-bold text-navy-800">Persiapan Tes (Jarak 2 Meter)</h2>
-        <ul className="space-y-1.5 text-sm text-text-body">
-          <li>• Jaga jarak sekitar 2 meter dari layar dengan ruangan terang tanpa silau.</li>
-          <li>• Tes mata kanan dan kiri bergantian; tutup mata lainnya tanpa menekan kelopak.</li>
-          <li>• Gunakan tombol <strong>Buram</strong> bila huruf tidak jelas. Jangan menebak.</li>
-        </ul>
-        <div className="flex flex-wrap gap-2">
+        <h2 className="text-lg font-bold text-navy-800">Langkah 1 · Pilih bentuk huruf</h2>
+        <p className="text-sm text-text-body">Pilih salah satu. Bila ragu, biarkan pilihan awal (huruf E).</p>
+        <div className="grid gap-2 sm:grid-cols-2">
           {(['tumbling_e', 'landolt_c'] as const).map((op) => (
-            <button key={op} type="button" onClick={() => setOptotype(op)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${optotype === op ? 'bg-navy-800 text-white' : 'border border-sky-200 bg-white text-navy-800'}`}>
-              {op === 'tumbling_e' ? 'Tumbling E' : 'Landolt C'}
+            <button key={op} type="button" aria-pressed={optotype === op} onClick={() => setOptotype(op)} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left ${optotype === op ? 'bg-navy-800 text-white' : 'border border-sky-200 bg-white text-navy-800'}`}>
+              <span className={`shrink-0 ${optotype === op ? 'text-white' : 'text-navy-900'}`}>{op === 'tumbling_e' ? <TumblingE direction="right" size={36} /> : <LandoltC direction="right" size={36} />}</span>
+              <span className="text-sm"><strong className="block">{op === 'tumbling_e' ? 'Huruf E (disarankan)' : 'Lingkaran bercelah'}</strong>{op === 'tumbling_e' ? 'Jawab ke mana jari-jari E menghadap.' : 'Jawab ke mana celah lingkaran menghadap.'}</span>
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-navy-800">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={crowdingBars} onChange={(e) => setCrowdingBars(e.target.checked)} />Tampilkan bingkai di sekitar huruf (opsional, belum diuji)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={crowdingBars} onChange={(e) => setCrowdingBars(e.target.checked)} />Tampilkan garis pembatas di sekitar huruf (opsional)</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={usesLens} onChange={(e) => setUsesLens(e.target.checked)} />Menggunakan kacamata / lensa kontak</label>
         </div>
       </FrostedGlassCard>
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-navy-800">Atur Layar dengan Kartu ({REFERENCE_CARD_WIDTH_MM} mm)</h3>
+          <h3 className="text-base font-bold text-navy-800">Langkah 2 · Atur ukuran layar dengan kartu ({REFERENCE_CARD_WIDTH_MM} mm)</h3>
           {calibrated ? <button type="button" onClick={() => setShowRecalibrate(true)} className="text-xs font-bold text-sky-700 hover:underline">Atur Ulang Layar</button> : null}
         </div>
         {calibrated ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">Layar sudah diatur ({pixelsPerMm!.toFixed(2)} px/mm) &amp; tersimpan untuk semua tes mata.</div>
-            <button type="button" onClick={startPractice} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Lanjut ke Latihan Singkat (2x)</button>
+            <button type="button" onClick={startPractice} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Langkah 3 · Mulai Latihan (2 kali)</button>
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-text-muted">Tempelkan kartu ATM/KTP (lebar 85,6 mm) ke layar, lalu geser penggeser sampai kotak sama lebar dengan kartu.</p>
+            <p className="text-xs text-text-muted">Supaya ukuran huruf tepat, tempelkan kartu ATM/KTP ke layar, lalu geser penggeser sampai kotak biru di bawah sama lebar dengan kartu Anda. Cukup dilakukan sekali.</p>
             <div style={{ width: `${calibrationWidthPx}px` }} className="mx-auto flex h-11 items-center justify-center rounded-xl border-2 border-navy-800 bg-sky-100 text-xs font-extrabold text-navy-800">85,6 mm</div>
             <input type="range" min={180} max={520} value={calibrationWidthPx} onChange={(e) => setCalibrationWidthPx(Number(e.target.value))} className="w-full" />
             <button type="button" onClick={handleSaveCalibration} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Simpan Pengaturan Layar</button>
@@ -131,8 +140,9 @@ export interface PracticeStageProps {
 export function PracticeStage({ practiceDone, practiceFeedback, crowdingBars, optotype, direction, startActive, handlePracticeAnswer }: PracticeStageProps) {
   return (
     <div className="space-y-4">
-      <ScreeningPracticeBanner message={`Latihan ${practiceDone + 1}/2: pilih arah bukaan huruf di layar.`} onSkip={startActive} />
+      <ScreeningPracticeBanner message={`Latihan ${practiceDone + 1} dari 2: belum dihitung sebagai hasil.`} onSkip={startActive} />
       <FrostedGlassCard padding="p-6" className="space-y-4">
+        <AcuityQuestion optotype={optotype} />
         <OptotypeDisplay sizePx={84} crowdingBars={crowdingBars} optotype={optotype} direction={direction} />
         {practiceFeedback ? <p className="text-center text-sm font-semibold text-navy-800">{practiceFeedback}</p> : null}
         <AcuityDpad onSelect={handlePracticeAnswer} allowUnsure={false} />
@@ -153,21 +163,28 @@ export function ActiveStage({ eye, eyeReady, setEyeReady, currentLogMar, stairVi
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">Langkah {eye === 'right' ? '1' : '2'} dari 2</p>
       <h2 className="text-xl font-bold text-navy-800">Siapkan {eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'}</h2>
-      <p className="text-sm text-text-body">Tutup mata {eye === 'right' ? 'kiri' : 'kanan'} tanpa menekan kelopak. Jaga jarak 2 meter.</p>
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-text-body">
+        <li>Tutup mata {eye === 'right' ? 'kiri' : 'kanan'} dengan telapak tangan, tanpa menekan kelopak.</li>
+        <li>Duduk sekitar 2 meter dari layar.</li>
+        <li>Tekan tombol di bawah, lalu jawab arah setiap huruf yang muncul.</li>
+      </ol>
       <button type="button" onClick={() => setEyeReady(true)} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Mulai Uji {eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'}</button>
     </FrostedGlassCard>
   );
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <div className="flex items-center justify-between text-xs font-bold text-navy-800">
-        <span>{eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'} · {currentLogMar.toFixed(1)} logMAR</span>
-        <span className="text-text-muted">Tes #{stairView.trialCount + 1} · Titik balik {stairView.reversalCount}/4</span>
+        <span>Sedang menguji: {eye === 'right' ? 'Mata Kanan (tutup mata kiri)' : 'Mata Kiri (tutup mata kanan)'}</span>
+        <span className="text-text-muted" title={`Tingkat kesulitan ${currentLogMar.toFixed(1)} logMAR`}>Huruf ke-{stairView.trialCount + 1}</span>
       </div>
+      <AcuityQuestion optotype={optotype} />
       <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
         <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${Math.round(stairView.progressFraction * 100)}%` }} />
       </div>
       <OptotypeDisplay sizePx={optotypePx} crowdingBars={crowdingBars} optotype={optotype} direction={direction} />
       <AcuityDpad onSelect={(d) => void handleActiveAnswer(d)} allowUnsure />
+      <p className="text-center text-xs text-text-muted">Tidak yakin atau huruf sudah buram? Tekan <strong>Buram</strong>. Jangan menebak.</p>
+      <TestGuideCard id="acuity" compact />
     </FrostedGlassCard>
   );
 }
@@ -188,7 +205,7 @@ export function ResultStage({ rightSummary, leftSummary, history, optotype, uses
   const summaryText = `Ketajaman Mata (Perkiraan Awal): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar.toFixed(2)} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar.toFixed(2)} logMAR) · Optotype: ${optotype} · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}`;
   return (
     <ScreeningResultCard
-      title="Hasil Tes Ketajaman Mata" status={status} reliability={rel}
+      title="Hasil Tes Ketajaman Mata" status={status} reliability={rel} purpose={TEST_GUIDES.acuity.purpose}
       reliabilityNote={`Konsistensi jawaban · titik balik (reversal) Ka ${rightSummary.reversals}, Ki ${leftSummary.reversals}`}
       metrics={[
         { label: 'Mata Kanan', value: rightSummary.snellenEquivalent, sublabel: `${rightSummary.estimatedLogMar.toFixed(2)} logMAR` },

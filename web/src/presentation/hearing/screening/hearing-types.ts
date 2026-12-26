@@ -5,12 +5,8 @@ export interface HwView {
   relativeDb: number;
   freqIndex: number;
   progressFraction: number;
+  /** True saat pengulangan 1000 Hz di akhir tes. */
+  retest: boolean;
 }
 
-export interface DinView {
-  trialIndex: number;
-  snrDb: number;
-}
-
-export type TinnitusEar = 'right' | 'left' | 'both';
 export type PlayToneFn = (hz: number, ear: 'right' | 'left' | 'both', amplitude: number, durationSec?: number) => void;

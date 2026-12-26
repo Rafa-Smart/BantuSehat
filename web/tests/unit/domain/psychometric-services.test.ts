@@ -10,7 +10,6 @@ import {
   buildExtendedColorSession,
   scoreColorSession,
 } from '@/domain/services/color-plate-generator';
-import { DigitsInNoiseSession } from '@/domain/services/digits-in-noise';
 import {
   HEARING_FREQUENCIES_HZ,
   HughsonWestlakeEngine,
@@ -19,7 +18,6 @@ import {
   analyzeArchimedesSpiral,
   analyzeFingerTapping,
 } from '@/domain/services/motor-assessment';
-import { evaluateThi25 } from '@/domain/services/thi-questionnaire';
 import {
   buildContrastLetterChoices,
   buildVisualFieldSchedule,
@@ -77,7 +75,7 @@ describe('v4 psychometric & signal-processing domain services', () => {
     expect(score.outcome).toBe('no_indication');
   });
 
-  it('Hughson-Westlake, THI-25, and Digits-in-Noise produce valid summaries', () => {
+  it('Hughson-Westlake produces a valid summary', () => {
     const hw = new HughsonWestlakeEngine(HEARING_FREQUENCIES_HZ, 10);
     while (!hw.isFinished) {
       const p = hw.currentPrompt;
@@ -86,18 +84,6 @@ describe('v4 psychometric & signal-processing domain services', () => {
     const summary = hw.summarize();
     expect(summary.rightHeardHz.length).toBe(7);
     expect(summary.reliabilityGrade).toBe('high');
-
-    const thiAll = evaluateThi25(
-      Object.fromEntries(Array.from({ length: 25 }, (_, i) => [i + 1, 4])),
-    );
-    expect(thiAll.totalScore).toBe(100);
-    expect(thiAll.grade).toBe(5);
-
-    const din = new DigitsInNoiseSession(7);
-    while (!din.isFinished) {
-      din.submitResponse(din.currentTriplet);
-    }
-    expect(din.summarize().srtRelDb).toBeLessThan(-5);
   });
 
   it('Cognitive spatial TMT, 24-trial Stroop, DigitSpanEngine, and ClockDrawing kinematics', () => {

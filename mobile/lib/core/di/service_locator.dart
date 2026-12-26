@@ -1,4 +1,7 @@
 import '../../data/services/journey_storage_repository_impl.dart';
+import '../../data/repositories/soap_edit_repository_impl.dart';
+import '../../domain/entities/soap_entity.dart';
+import '../../presentation/controllers/soap_edit_controller.dart';
 import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/datasources/multi_account_vault.dart';
 import '../../data/repositories/community_repository.dart';
@@ -226,6 +229,15 @@ abstract final class ServiceLocator {
     useCase: ManageSoapGroupsUseCase(
       SoapGroupRepositoryImpl(ApiClient(auth: auth)),
     ),
+  );
+
+  /// Edit isi catatan SOAP; [onUpdated] menerima catatan hasil server.
+  static SoapEditController soapEditController({
+    required IAuthRepository auth,
+    required void Function(SoapRecordEntity) onUpdated,
+  }) => SoapEditController(
+    repository: SoapEditRepositoryImpl(ApiClient(auth: auth)),
+    onUpdated: onUpdated,
   );
 
   static ISosConfigRepository sosConfigRepository([Object? remoteDataSource]) =>

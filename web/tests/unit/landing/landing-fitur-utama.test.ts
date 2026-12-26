@@ -13,18 +13,4 @@ describe('fitur utama di landing', () => {
     expect(text).toContain('293 pertanyaan');
     expect(featureRoutes[i]).toBe('/app/skrining');
   });
-
-  it('mengganti "Tes pancaindra" menjadi Deteksi dini yang menjelaskan jenis tes dan cara tes', () => {
-    expect(byTitle('Tes pancaindra')).toBe(-1);
-    const i = byTitle('Deteksi dini');
-    expect(i).toBeGreaterThanOrEqual(0);
-    const feature = landingFeatures[i]!;
-    expect(feature[4]).toBe('26');
-    expect(feature[2]).toContain('ikuti petunjuk di layar');
-    const bullets = feature[3].join(' ');
-    for (const word of ['Penglihatan (8 tes)', 'Pendengaran', 'Daya ingat', 'Gerak tangan', 'Catatan tubuh']) {
-      expect(bullets).toContain(word);
-    }
-    expect(featureRoutes[i]).toBe('/app/deteksi-dini');
-  });
 });

@@ -93,11 +93,8 @@ Kolom **Bahasa awam** dipakai sebagai teks utama. Kolom **Tampilan** menunjukkan
 ### Pendengaran
 | Istilah | Bahasa awam | Tampilan |
 |---|---|---|
-| tinnitus | telinga berdenging | "Telinga berdenging (tinnitus)" |
 | audiometri / pure tone | tes nada | "Tes mendengar nada" |
-| DIN (digits in noise) | tes angka di tengah bising | "Tes angka di tengah bising" |
 | dB HL | tingkat suara (dB) | "suara 30 dB" |
-| THI | kuesioner dampak telinga berdenging (THI) | tetap dengan penjelasan |
 
 ### Kognitif dan motorik
 | Istilah | Bahasa awam | Tampilan |

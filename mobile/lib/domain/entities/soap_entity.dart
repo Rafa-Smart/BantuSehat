@@ -12,17 +12,63 @@ class PatientProfileEntity {
   });
 }
 
+/// Satu pasang pertanyaan-jawaban wawancara (agar dokter tahu apa yang sudah ditanyakan).
+class SoapQaEntity {
+  final String question;
+  final String answer;
+
+  const SoapQaEntity({required this.question, required this.answer});
+}
+
 class SoapSubjectiveEntity {
   final String chiefComplaint;
   final int? durationDays;
   final int? painScale;
   final String? consultationSummary;
 
+  /// interview | detection | scan | mixed | manual; kosong untuk catatan lama.
+  final String sourceKind;
+  final List<SoapQaEntity> qa;
+
+  /// True bila keluhan belum diisi pasien (opsional untuk deteksi dini/pindai).
+  final bool complaintPending;
+
   const SoapSubjectiveEntity({
     required this.chiefComplaint,
     required this.durationDays,
     required this.painScale,
     this.consultationSummary,
+    this.sourceKind = '',
+    this.qa = const [],
+    this.complaintPending = false,
+  });
+}
+
+class SoapExamMetricEntity {
+  final String label;
+  final String value;
+
+  const SoapExamMetricEntity({required this.label, required this.value});
+}
+
+/// Satu hasil pemeriksaan terstruktur (satu tes atau pindai).
+class SoapExamEntity {
+  final String title;
+  final String sourceType;
+  final String capturedAt;
+
+  /// normal | perhatian | segera | info
+  final String status;
+  final List<String> lines;
+  final List<SoapExamMetricEntity> metrics;
+
+  const SoapExamEntity({
+    required this.title,
+    this.sourceType = '',
+    this.capturedAt = '',
+    this.status = 'info',
+    this.lines = const [],
+    this.metrics = const [],
   });
 }
 
@@ -31,12 +77,20 @@ class SoapObjectiveEntity {
   final List<String> skinFindings;
   final List<String> woundFindings;
   final String summary;
+  final List<SoapExamEntity> structured;
+
+  /// Alasan bagian ini kosong (wawancara AI: isinya sudah ada di keluhan).
+  final String omittedReason;
+  final String notes;
 
   const SoapObjectiveEntity({
     required this.labFindings,
     required this.skinFindings,
     required this.woundFindings,
     required this.summary,
+    this.structured = const [],
+    this.omittedReason = '',
+    this.notes = '',
   });
 }
 
@@ -124,6 +178,9 @@ class SoapRecordEntity {
   final num version;
   final String aiStatus; // ai | fallback | template
   final List<SoapEntryEntity> entries;
+
+  /// Bagian yang pernah diedit pasien: subjective | objective | assessment | plan.
+  final List<String> editedSections;
   final String createdAt;
   final PatientProfileEntity patient;
   final SoapSubjectiveEntity subjective;
@@ -151,6 +208,7 @@ class SoapRecordEntity {
     this.version = 1,
     this.aiStatus = 'template',
     this.entries = const [],
+    this.editedSections = const [],
   });
 
   bool get isFallback => aiStatus == 'fallback';

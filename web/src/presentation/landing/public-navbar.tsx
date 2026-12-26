@@ -14,8 +14,8 @@ export interface PublicNavbarProps {
 const links = [
   { label: 'Fitur', href: '/#fitur' },
   { label: 'Cara kerja', href: '/#cara-pakai' },
-  { label: 'Batasan medis', href: '/#keamanan' },
   { label: 'Panduan', href: '/panduan' },
+  { label: 'Komunitas', href: '/komunitas' },
   { label: 'Unduh Android', href: '/unduh' },
 ];
 
@@ -33,18 +33,11 @@ export function PublicNavbar({ highContrast = false, className = '' }: PublicNav
           {links.map(({ label, href }) => <Link key={href} href={href} className="whitespace-nowrap text-sm font-medium text-text-body transition-colors duration-300 hover:text-navy-900">{label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/komunitas" className="hidden rounded-full bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-100 lg:inline-flex">Komunitas</Link>
           <Link
             href="/masuk"
             className="hidden sm:inline-flex items-center justify-center px-3.5 py-2 text-xs font-bold text-navy-800 hover:text-sky-600 transition-colors rounded-xl"
           >
             Masuk
-          </Link>
-          <Link
-            href="/daftar"
-            className="hidden sm:inline-flex items-center justify-center px-3.5 py-2 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 transition-colors rounded-full"
-          >
-            Daftar
           </Link>
           <Link href="/app" aria-label="Buka aplikasi" className="group hidden min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-navy-900 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 min-[360px]:inline-flex sm:pl-5">
             <span>Buka aplikasi</span>
@@ -60,7 +53,6 @@ export function PublicNavbar({ highContrast = false, className = '' }: PublicNav
         <div className="overflow-hidden">
           <nav aria-label="Menu publik" className="flex flex-col gap-1 px-4 pb-5 pt-2 sm:px-6">
             <Link href="/app" onClick={() => setMenuOpen(false)} className="rounded-2xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white">Buka aplikasi</Link>
-            <Link href="/komunitas" onClick={() => setMenuOpen(false)} className="rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800">Komunitas</Link>
             {links.map(({ label, href }) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="rounded-2xl px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-sky-50">{label}</Link>)}
             <div className="my-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
               <Link

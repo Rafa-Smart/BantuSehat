@@ -21,6 +21,8 @@ import { useVisionSave } from './suite/use-vision-save';
 import { useVisualFieldSession } from './suite/use-visual-field-session';
 import { VisualFieldActiveView } from './suite/visual-field-active-view';
 import { VisualFieldResultView } from './suite/visual-field-result-view';
+import { TestGuideCard } from '@/presentation/components/test-guide-card';
+import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { VISION_METHODOLOGY, type VisionTab } from './vision-suite-helpers';
 
 const METHODOLOGY = VISION_METHODOLOGY;
@@ -33,8 +35,8 @@ const TABS = [
   ['visual_field', 'Luas Pandangan'],
 ] as const;
 
-export function VisionSuiteScreen() {
-  const [activeTab, setActiveTab] = useState<VisionTab>('contrast');
+export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) {
+  const [activeTab, setActiveTab] = useState<VisionTab>(() => pickInitialTest(initialTab, TABS.map(([id]) => id), 'contrast'));
   const { saving, saveMessage, saveError, persistMeasurement, clearSaveStatus } = useVisionSave();
   const { calibrationWidthPx, setCalibrationWidthPx, savedPpm, pixelsPerMm } = useDisplayCalibration();
   const contrast = useContrastSession(persistMeasurement);
@@ -47,8 +49,9 @@ export function VisionSuiteScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="advancedVision"
-      title="Lima Tes Penglihatan Lainnya"
-      eyebrow="Penglihatan · 5 Tes Tambahan"
+      title="Tes Penglihatan Lanjutan"
+      eyebrow="Penglihatan · pilih satu dari 5 tes"
+      description="Setiap tes punya panduan sendiri di bawah pilihan. Kerjakan satu per satu, tidak harus berurutan."
     >
 
       <ScreeningStageStepper
@@ -84,6 +87,8 @@ export function VisionSuiteScreen() {
           </button>
         ))}
       </div>
+
+      <TestGuideCard id={activeTab} compact defaultOpen />
 
       {saveMessage ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">

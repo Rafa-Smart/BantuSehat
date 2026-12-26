@@ -114,6 +114,7 @@ def from_jsonable(payload: Dict[str, Any]) -> SoapMedicalRecord:
         version=int(payload.get("version", 1)),
         regular_medications=list(payload.get("regular_medications") or []),
         ai_status=str(payload.get("ai_status", "template")),
+        edited_sections=[str(x) for x in (payload.get("edited_sections") or [])],
     )
 
 

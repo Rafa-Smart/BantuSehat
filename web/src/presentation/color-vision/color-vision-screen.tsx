@@ -6,6 +6,7 @@ import { deleteMeasurementRecord } from '@/composition/measurements';
 import { rgbToHex } from '@/domain/services/color-plate-generator';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { BarComparisonChart } from '@/presentation/components/screening-charts';
+import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { ScreeningResultCard, ScreeningStageStepper, type MethodologyReference } from '@/presentation/components/screening-flow-shell';
 import { useColorVisionScreen } from './use-color-vision-screen';
 
@@ -29,6 +30,8 @@ export function ColorVisionScreen() {
     >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
+
+      {stage !== 'result' && <TestGuideCard id="color_vision" compact={stage !== 'prepare'} defaultOpen={stage === 'prepare'} />}
 
       {!started ? (
         <FrostedGlassCard padding="p-6" className="space-y-4">

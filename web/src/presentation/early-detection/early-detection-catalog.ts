@@ -7,13 +7,23 @@ import {
   MotorSpiralIcon,
   TremorPulseIcon,
 } from '../components/icons';
+import { TEST_GUIDES, type TestGuideId } from '@/domain/early-detection/test-guides';
 import type { EarlyEvidenceTopic } from './early-evidence-button';
+
+type Icon = DomainModule['icon'];
+
+/** Satu kartu per tes: judul, kalimat tujuan, dan lama tes diambil dari panduan tes agar selalu sama. */
+function guideCard(id: TestGuideId, href: string, icon: Icon, badge: string, evidenceTopic?: EarlyEvidenceTopic, title?: string): DomainModule {
+  const g = TEST_GUIDES[id];
+  return { title: title ?? g.title, subtitle: g.summary, badge, duration: g.duration, href, icon, evidenceTopic };
+}
 
 export type DomainId = 'vision' | 'hearing' | 'cognitive' | 'motor' | 'metabolik';
 
 export interface DomainModule {
   title: string;
-  evidenceTopic: EarlyEvidenceTopic;
+  /** Rujukan ilmiah per halaman tes; kartu lain di halaman yang sama tidak mengulanginya. */
+  evidenceTopic?: EarlyEvidenceTopic;
   subtitle: string;
   badge: string;
   duration: string;
@@ -30,58 +40,22 @@ export const DOMAIN_META: Record<
     accent: 'bg-sky-600 text-white border-sky-600',
     pill: 'bg-sky-50 text-sky-800',
     modules: [
-      {
-        title: 'Tes Ketajaman Mata',
-        subtitle: 'Tunjuk arah huruf E atau C yang makin kecil untuk melihat seberapa jelas penglihatan Anda (skala logMAR & Snellen).',
-        badge: 'Huruf E / C',
-        duration: '±2 mnt',
-        href: '/app/tes-penglihatan',
-        evidenceTopic: 'visualAcuity',
-        icon: EyeAcuityIcon,
-      },
-      {
-        title: 'Lima Tes Penglihatan Lainnya',
-        subtitle: 'Tes awal di layar: warna samar (kontras), garis kotak di tengah pandangan, baca dekat, merah-hijau, dan titik di tepi pandangan.',
-        badge: '5 Tes Awal',
-        duration: '±2–5 mnt',
-        href: '/app/tes-penglihatan-lanjutan',
-        evidenceTopic: 'advancedVision',
-        icon: EyeAcuityIcon,
-      },
-      {
-        title: 'Tes Pola Garis Memancar',
-        subtitle: 'Lihat apakah ada garis yang tampak lebih tegas. Ini bukan tes ukuran kacamata dan bukan diagnosis mata silinder (astigmatisme).',
-        badge: 'Tes Awal',
-        duration: '±1 mnt',
-        href: '/app/tes-astigmatisme',
-        evidenceTopic: 'radialLines',
-        icon: AstigmatismDialIcon,
-      },
-      {
-        title: 'Tes Membedakan Warna (12 Gambar)',
-        subtitle: 'Gambar titik warna buatan aplikasi untuk tes awal. Bukan tes buta warna resmi (Ishihara/HRR).',
-        badge: 'Merah · Hijau · Biru',
-        duration: '±2 mnt',
-        href: '/app/skrining-warna',
-        evidenceTopic: 'colorVision',
-        icon: ColorPaletteIcon,
-      },
+      guideCard('acuity', '/app/tes-penglihatan', EyeAcuityIcon, 'Jarak jauh', 'visualAcuity', 'Tes Ketajaman Mata'),
+      guideCard('contrast', '/app/tes-penglihatan-lanjutan?tes=contrast', EyeAcuityIcon, 'Cahaya redup', 'advancedVision'),
+      guideCard('amsler', '/app/tes-penglihatan-lanjutan?tes=amsler', EyeAcuityIcon, 'Pusat pandangan'),
+      guideCard('jaeger', '/app/tes-penglihatan-lanjutan?tes=jaeger', EyeAcuityIcon, 'Jarak dekat'),
+      guideCard('duochrome', '/app/tes-penglihatan-lanjutan?tes=duochrome', EyeAcuityIcon, 'Kacamata'),
+      guideCard('visual_field', '/app/tes-penglihatan-lanjutan?tes=visual_field', EyeAcuityIcon, 'Tepi pandangan'),
+      guideCard('astigmatism', '/app/tes-astigmatisme', AstigmatismDialIcon, 'Mata silinder', 'radialLines'),
+      guideCard('color_vision', '/app/skrining-warna', ColorPaletteIcon, 'Merah · Hijau · Biru', 'colorVision'),
     ],
   },
   hearing: {
-    label: 'Pendengaran & Telinga Berdenging',
+    label: 'Pendengaran (1 Tes)',
     accent: 'bg-teal-700 text-white border-teal-700',
     pill: 'bg-teal-50 text-teal-800',
     modules: [
-      {
-        title: 'Tes Pendengaran & Telinga Berdenging',
-        subtitle: 'Dengar nada dari rendah ke tinggi, tangkap angka di tengah bising (belum teruji resmi), dan isi kuesioner telinga berdenging (THI-25).',
-        badge: 'Nada · Angka · Kuesioner',
-        duration: '±3–5 mnt',
-        href: '/app/tes-pendengaran',
-        evidenceTopic: 'hearing',
-        icon: EarWaveIcon,
-      },
+      guideCard('pure_tone', '/app/tes-pendengaran?tes=pure_tone', EarWaveIcon, 'Headphone', 'hearing'),
     ],
   },
   cognitive: {
@@ -89,15 +63,14 @@ export const DOMAIN_META: Record<
     accent: 'bg-indigo-600 text-white border-indigo-600',
     pill: 'bg-indigo-50 text-indigo-800',
     modules: [
-      {
-        title: 'Tes Daya Ingat & Berpikir (8 Tes)',
-        subtitle: 'Tes reaksi, mengingat 5 kata, menyambung titik, kata dan warna, urutan angka, mencocokkan simbol, dan menggambar jam. Bukan pengganti pemeriksaan dokter.',
-        badge: 'Tes Awal',
-        duration: '±2–8 mnt',
-        href: '/app/pemantauan-kognitif',
-        evidenceTopic: 'cognitive',
-        icon: BrainSparkIcon,
-      },
+      guideCard('reaction', '/app/pemantauan-kognitif?tes=reaction', BrainSparkIcon, 'Perhatian', 'cognitive'),
+      guideCard('recall', '/app/pemantauan-kognitif?tes=recall', BrainSparkIcon, 'Ingatan'),
+      guideCard('trail', '/app/pemantauan-kognitif?tes=trail', BrainSparkIcon, 'Kecepatan berpikir'),
+      guideCard('tmt_b', '/app/pemantauan-kognitif?tes=tmt_b', BrainSparkIcon, 'Kelenturan berpikir'),
+      guideCard('stroop', '/app/pemantauan-kognitif?tes=stroop', BrainSparkIcon, 'Fokus'),
+      guideCard('digit_span', '/app/pemantauan-kognitif?tes=digit_span', BrainSparkIcon, 'Ingatan kerja'),
+      guideCard('sdmt', '/app/pemantauan-kognitif?tes=sdmt', BrainSparkIcon, 'Kecepatan berpikir'),
+      guideCard('clock_drawing', '/app/pemantauan-kognitif?tes=clock_drawing', BrainSparkIcon, 'Merencanakan'),
     ],
   },
   motor: {
@@ -155,6 +128,38 @@ export const DOMAIN_META: Record<
         duration: '±1 mnt',
         href: '/app/antropometri',
         evidenceTopic: 'anthropometry',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Catat Suhu Tubuh',
+        subtitle: 'Catat suhu dari termometer dan lihat apakah Anda demam, normal, atau terlalu rendah.',
+        badge: 'Kemenkes',
+        duration: '±1 mnt',
+        href: '/app/suhu-tubuh',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Catat Kadar Oksigen (SpO₂)',
+        subtitle: 'Catat angka dari oksimeter jari. Di bawah 95% perlu diperhatikan, di bawah 90% perlu pertolongan segera.',
+        badge: 'WHO',
+        duration: '±1 mnt',
+        href: '/app/saturasi-oksigen',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Catat Tidur',
+        subtitle: 'Catat lama dan kualitas tidur tiap hari, lalu lihat apakah tidur Anda cukup (7–9 jam untuk dewasa).',
+        badge: 'Kemenkes',
+        duration: '±1 mnt',
+        href: '/app/log-tidur',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Linimasa Tubuh',
+        subtitle: 'Lihat semua catatan tubuh per tanggal dan status tiap hari: baik, perlu perhatian, atau segera periksa.',
+        badge: 'Ringkasan',
+        duration: 'Riwayat',
+        href: '/app/linimasa-tubuh',
         icon: TremorPulseIcon,
       },
       {

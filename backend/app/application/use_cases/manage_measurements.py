@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
+from app.application.use_cases.body_log_validators import BODY_LOG_VALIDATORS
 from app.domain.repositories.base_measurement_repository import BaseMeasurementRepository
 
 
@@ -293,6 +294,7 @@ _EXTRA_VALIDATORS = {
     "glucose_log": _validate_glucose_log,
     "anthropometry": _validate_anthropometry,
     "fetal_movement": _validate_fetal_movement,
+    **BODY_LOG_VALIDATORS,
 }
 
 _INSTRUMENT_VALIDATORS = {

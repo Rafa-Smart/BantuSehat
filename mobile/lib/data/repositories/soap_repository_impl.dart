@@ -1,5 +1,6 @@
 import '../mappers/soap_evidence_mapper.dart' show stringifyFindings;
 import '../mappers/soap_record_extras_mapper.dart';
+import '../mappers/soap_section_extras_mapper.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_soap_repository.dart';
 import '../mappers/soap_findings_mapper.dart' as findings;
@@ -110,21 +111,27 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     );
 
     final rawSub = res['subjective'] as Map<String, dynamic>? ?? {};
-    final subjective = SoapSubjectiveEntity(
-      chiefComplaint: rawSub['chief_complaint'] ?? 'Belum tercatat',
-      durationDays: (rawSub['duration_days'] as num?)?.toInt(),
-      painScale: (rawSub['pain_scale'] as num?)?.toInt(),
-      consultationSummary:
-          rawSub['consultation_summary'] ??
-          rawSub['history_of_present_illness'],
+    final subjective = withSubjectiveExtras(
+      SoapSubjectiveEntity(
+        chiefComplaint: rawSub['chief_complaint'] ?? 'Belum tercatat',
+        durationDays: (rawSub['duration_days'] as num?)?.toInt(),
+        painScale: (rawSub['pain_scale'] as num?)?.toInt(),
+        consultationSummary:
+            rawSub['consultation_summary'] ??
+            rawSub['history_of_present_illness'],
+      ),
+      rawSub,
     );
 
     final rawObj = res['objective'] as Map<String, dynamic>? ?? {};
-    final objective = SoapObjectiveEntity(
-      labFindings: _stringifyFindings(rawObj['lab_findings']),
-      skinFindings: summarizeSkinFindings(rawObj['skin_findings']),
-      woundFindings: summarizeWoundFindings(rawObj['wound_findings']),
-      summary: rawObj['summary'] ?? rawObj['vital_signs']?.toString() ?? '',
+    final objective = withObjectiveExtras(
+      SoapObjectiveEntity(
+        labFindings: _stringifyFindings(rawObj['lab_findings']),
+        skinFindings: summarizeSkinFindings(rawObj['skin_findings']),
+        woundFindings: summarizeWoundFindings(rawObj['wound_findings']),
+        summary: rawObj['summary'] ?? rawObj['vital_signs']?.toString() ?? '',
+      ),
+      rawObj,
     );
 
     final rawAss = res['assessment'] as Map<String, dynamic>? ?? {};
@@ -178,6 +185,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       version: extras.version,
       aiStatus: extras.aiStatus,
       entries: extras.entries,
+      editedSections: mapEditedSections(res['edited_sections']),
     );
   }
 
@@ -222,6 +230,11 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
   @override
   Future<SoapRecordEntity> loadSavedSoapRecord(String recordId) async {
     final response = await _remoteDataSource.getSavedSoapRecord(recordId);
+    return mapSavedRecord(response);
+  }
+
+  /// Memetakan respons dokumen tersimpan (riwayat, hasil edit) ke entitas.
+  static SoapRecordEntity mapSavedRecord(Map<String, dynamic> response) {
     validatePreviewResponse(response);
     final rawPatient = response['patient'] as Map<String, dynamic>? ?? const {};
     final subjective = response['subjective'] as Map<String, dynamic>;
@@ -249,19 +262,25 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
             (rawPatient['age_years'] as num?)?.toInt() ??
             (response['patient_age'] as num?)?.toInt(),
       ),
-      subjective: SoapSubjectiveEntity(
-        chiefComplaint:
-            subjective['chief_complaint']?.toString() ?? 'Belum tercatat',
-        durationDays: (subjective['duration_days'] as num?)?.toInt(),
-        painScale: (subjective['pain_scale'] as num?)?.toInt(),
-        consultationSummary: subjective['history_of_present_illness']
-            ?.toString(),
+      subjective: withSubjectiveExtras(
+        SoapSubjectiveEntity(
+          chiefComplaint:
+              subjective['chief_complaint']?.toString() ?? 'Belum tercatat',
+          durationDays: (subjective['duration_days'] as num?)?.toInt(),
+          painScale: (subjective['pain_scale'] as num?)?.toInt(),
+          consultationSummary: subjective['history_of_present_illness']
+              ?.toString(),
+        ),
+        subjective,
       ),
-      objective: SoapObjectiveEntity(
-        labFindings: _stringifyFindings(objective['lab_findings']),
-        skinFindings: summarizeSkinFindings(objective['skin_findings']),
-        woundFindings: summarizeWoundFindings(objective['wound_findings']),
-        summary: objective['vital_signs']?.toString() ?? '',
+      objective: withObjectiveExtras(
+        SoapObjectiveEntity(
+          labFindings: _stringifyFindings(objective['lab_findings']),
+          skinFindings: summarizeSkinFindings(objective['skin_findings']),
+          woundFindings: summarizeWoundFindings(objective['wound_findings']),
+          summary: objective['vital_signs']?.toString() ?? '',
+        ),
+        objective,
       ),
       assessment: SoapAssessmentEntity(
         primaryDiagnoses: _diagnosisNames(assessment['primary_diagnosis']),
@@ -286,6 +305,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       version: extras.version,
       aiStatus: extras.aiStatus,
       entries: extras.entries,
+      editedSections: mapEditedSections(response['edited_sections']),
     );
   }
 
@@ -307,7 +327,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     return response;
   }
 
-  List<String> _stringifyFindings(dynamic value) {
+  static List<String> _stringifyFindings(dynamic value) {
     if (value is! List) return const [];
     return value
         .map((item) {
@@ -324,7 +344,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
   static List<String> summarizeWoundFindings(dynamic value) =>
       findings.summarizeWoundFindings(value);
 
-  List<String> _diagnosisNames(dynamic value) {
+  static List<String> _diagnosisNames(dynamic value) {
     if (value is Map) {
       final name = value['name']?.toString();
       return name == null || name.isEmpty ? const [] : [name];
@@ -341,7 +361,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     return const [];
   }
 
-  List<String> _diagnosisCodes(dynamic value) {
+  static List<String> _diagnosisCodes(dynamic value) {
     if (value is Map) {
       final code = value['icd10']?.toString();
       return code == null || code.isEmpty ? const [] : [code];
@@ -355,7 +375,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     return const [];
   }
 
-  String? _facilityName(dynamic value) {
+  static String? _facilityName(dynamic value) {
     if (value is Map) {
       final name = value['facility_name'] ?? value['name'];
       return name?.toString();

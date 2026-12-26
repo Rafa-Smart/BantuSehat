@@ -13,6 +13,33 @@ export interface SoapSubjective {
   allergies?: string[];
   chronicConditions?: string[];
   regularMedications?: string[];
+  /** Asal catatan: interview | detection | scan | mixed | manual. Kosong untuk catatan lama. */
+  sourceKind?: string;
+  /** Tanya-jawab wawancara agar dokter melihat apa yang sudah ditanyakan. */
+  qa?: SoapQaItem[];
+  /** True bila keluhan belum diisi pasien (opsional untuk deteksi dini/pindai). */
+  complaintPending?: boolean;
+}
+
+export interface SoapQaItem {
+  question: string;
+  answer: string;
+}
+
+export interface SoapExamMetric {
+  label: string;
+  value: string;
+}
+
+/** Satu hasil pemeriksaan terstruktur (satu tes/pindai). */
+export interface SoapExamEntry {
+  title: string;
+  sourceType?: string;
+  capturedAt?: string;
+  /** normal | perhatian | segera | info */
+  status?: string;
+  lines: string[];
+  metrics: SoapExamMetric[];
 }
 
 export interface SoapObjective {
@@ -20,6 +47,10 @@ export interface SoapObjective {
   skinFindings: string[];
   woundFindings: string[];
   summary: string;
+  structured?: SoapExamEntry[];
+  /** Alasan bagian ini kosong (wawancara AI). */
+  omittedReason?: string;
+  notes?: string;
 }
 
 export interface SoapAssessment {
@@ -152,6 +183,8 @@ export interface SoapRecord {
   version?: number;
   regularMedications?: string[];
   aiStatus?: string;
+  /** Bagian yang pernah diedit pasien: subjective | objective | assessment | plan. */
+  editedSections?: string[];
 }
 
 export interface ExportedDocument {

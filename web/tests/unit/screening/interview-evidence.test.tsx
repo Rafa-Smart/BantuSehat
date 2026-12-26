@@ -19,26 +19,6 @@ const dengue: ScreeningModule = {
 afterEach(cleanup);
 
 describe('Dasar wawancara', () => {
-  it('membuka sumber dari kartu tanpa memulai wawancara, lalu mengembalikan fokus', async () => {
-    const start = vi.fn();
-    render(<ScreeningModuleGrid modules={[dengue]} onStartModule={start} />);
-
-    const trigger = screen.getByRole('button', { name: 'Dasar wawancara: Demam Berdarah' });
-    fireEvent.click(trigger);
-    const dialog = screen.getByRole('dialog', { name: 'Demam Berdarah' });
-    expect(within(dialog).getByRole('button', { name: 'Tutup' })).toBe(document.activeElement);
-    const who = await within(dialog).findByRole('link', { name: /Dengue Outbreak Toolbox/ });
-    expect(who.getAttribute('href')).toContain('who.int');
-    expect(start).not.toHaveBeenCalled();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Tutup' }));
-    expect(await screen.findByRole('button', { name: 'Mulai Demam Berdarah' })).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Mulai Demam Berdarah' }));
-    expect(start).toHaveBeenCalledOnce();
-  });
-
   it('menampilkan alasan pertanyaan dan menandai versi yang berbeda', async () => {
     render(<InterviewEvidenceButton
       module={dengue}

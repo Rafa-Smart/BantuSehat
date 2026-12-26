@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SoapGroup, SoapGroupTarget } from '@/domain/entities/soap-group';
 import { SoapGroupRecordRow } from './soap-group-record-row';
 
@@ -11,10 +11,11 @@ export interface SoapGroupCardProps {
   onRename: (groupId: string, name: string) => Promise<boolean>;
   onRenameRecord: (recordId: string, title: string) => Promise<boolean>;
   onMoveRecord: (recordId: string, target: SoapGroupTarget) => Promise<boolean>;
+  renderRecordDetail?: (recordId: string) => ReactNode;
 }
 
 /** Satu grup beserta rekamnya: nama grup bisa diubah, rekam bisa dipindah. */
-export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMoveRecord }: SoapGroupCardProps) {
+export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMoveRecord, renderRecordDetail }: SoapGroupCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(group.name);
   const [isBusy, setIsBusy] = useState(false);
@@ -71,6 +72,7 @@ export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMo
               targets={targets}
               onRename={(title) => onRenameRecord(record.recordId, title)}
               onMove={(target) => onMoveRecord(record.recordId, target)}
+              renderDetail={renderRecordDetail}
             />
           ))}
         </ul>

@@ -22,6 +22,9 @@ def _subjective_response(record: SoapMedicalRecord) -> dict:
         "chronic_conditions": record.subjective.chronic_conditions,
         "regular_medications": list(getattr(record, "regular_medications", []) or []),
         "pain_scale": record.subjective.pain_scale,
+        "source_kind": record.subjective.source_kind,
+        "qa": record.subjective.qa,
+        "complaint_pending": record.subjective.complaint_pending,
     }
 
 
@@ -31,6 +34,9 @@ def _objective_response(record: SoapMedicalRecord) -> dict:
         "lab_findings": record.objective.lab_findings,
         "skin_findings": record.objective.skin_findings,
         "wound_findings": record.objective.wound_findings,
+        "structured": record.objective.structured,
+        "omitted_reason": record.objective.omitted_reason,
+        "notes": record.objective.notes,
     }
 
 
@@ -98,6 +104,7 @@ def _soap_record_response(
         version=getattr(record, "version", 1) or 1,
         regular_medications=list(getattr(record, "regular_medications", []) or []),
         ai_status=getattr(record, "ai_status", "template") or "template",
+        edited_sections=list(getattr(record, "edited_sections", []) or []),
     )
 
 

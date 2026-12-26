@@ -11,59 +11,49 @@ interface Props {
   recordHwResponse: (heard: boolean) => Promise<void>;
 }
 
+function stepLabel(view: HwView): string {
+  const ear = view.ear === 'right' ? 'telinga kanan' : 'telinga kiri';
+  return view.retest ? `Pengulangan 1000 Hz · ${ear}` : `${ear[0]?.toUpperCase()}${ear.slice(1)}`;
+}
+
 export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, recordHwResponse }: Props) {
+  const percent = Math.round(hwView.progressFraction * 100);
   return (
-    <FrostedGlassCard padding="p-6" className="space-y-4 text-center">
-      <div className="flex items-center justify-between text-xs font-bold text-navy-800">
-        <span>
-          {hwView.ear === 'right'
-            ? 'Langkah 1/2 · Telinga Kanan'
-            : 'Langkah 2/2 · Telinga Kiri'}
-        </span>
-        <span>
-          Nada {hwView.freqIndex + 1}/{HEARING_FREQUENCIES_HZ.length}
-        </span>
-      </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
-        <div
-          className="h-full rounded-full bg-sky-600 transition-all"
-          style={{ width: `${Math.round(hwView.progressFraction * 100)}%` }}
-        />
+    <FrostedGlassCard padding="p-5 sm:p-6" className="space-y-5">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3 text-xs font-bold text-navy-800">
+          <span className="rounded-full bg-sky-100 px-3 py-1 text-sky-800">{stepLabel(hwView)}</span>
+          <span>{hwView.retest ? 'Hampir selesai' : `Nada ${hwView.freqIndex + 1} dari ${HEARING_FREQUENCIES_HZ.length}`}</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Kemajuan tes nada">
+          <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${percent}%` }} />
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-sky-200/80 bg-slate-50/80 py-6 px-4 space-y-3">
-        <p className="text-3xl font-extrabold text-navy-800">{hwView.frequencyHz} Hz</p>
-        <p className="text-xs text-text-muted">
-          Volume: {hwView.relativeDb} dB rel (tingkat {hwView.levelIndex + 1}/7)
-        </p>
+      <div className="rounded-2xl border border-sky-200/80 bg-slate-50/80 px-4 py-6 text-center">
+        <p className="text-sm font-semibold text-navy-800">1. Tekan tombol, lalu dengarkan baik-baik</p>
         <button
           type="button"
           disabled={playingTone}
           onClick={playCurrentHwPrompt}
-          className="rounded-xl bg-sky-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-60"
+          className="mt-3 min-h-12 w-full max-w-xs rounded-xl bg-sky-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-sky-700 disabled:opacity-60"
         >
-          {playingTone ? 'Memutar Stimulus...' : `Putar Nada ${hwView.frequencyHz} Hz`}
+          {playingTone ? 'Sedang memutar…' : 'Putar Nada'}
         </button>
+        <p className="mt-2 text-xs text-text-muted">Bunyi bisa sangat pelan atau bahkan hening. Boleh diputar ulang sebelum menjawab.</p>
       </div>
 
-      <p className="text-xs text-text-muted">
-        Jawab sesuai yang benar-benar terdengar. Sebagian percobaan sengaja hening untuk mengecek jawaban.
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => void recordHwResponse(false)}
-          className="rounded-xl border border-slate-300 py-3 text-sm font-bold text-navy-800 hover:bg-slate-50"
-        >
-          Tidak Terdengar
-        </button>
-        <button
-          type="button"
-          onClick={() => void recordHwResponse(true)}
-          className="rounded-xl bg-navy-800 py-3 text-sm font-bold text-white hover:bg-navy-700"
-        >
-          Terdengar
-        </button>
+      <div className="space-y-3">
+        <p className="text-center text-sm font-semibold text-navy-800">2. Apakah Anda mendengar bunyi?</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => void recordHwResponse(false)} className="min-h-12 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-navy-800 transition hover:bg-slate-50">
+            Tidak Terdengar
+          </button>
+          <button type="button" onClick={() => void recordHwResponse(true)} className="min-h-12 rounded-xl bg-navy-800 py-3 text-sm font-bold text-white transition hover:bg-navy-700">
+            Terdengar
+          </button>
+        </div>
+        <p className="text-center text-xs text-text-muted">Jawab jujur sesuai yang terdengar, jangan menebak.</p>
       </div>
     </FrostedGlassCard>
   );

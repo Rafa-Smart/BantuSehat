@@ -21,18 +21,6 @@ const hearingRelativeLevels = <double>[
 
 const hearingRelativeDbSteps = <double>[-36, -30, -24, -18, -12, -6, 0];
 
-const tinnitusPitchPresetsHz = <int>[
-  500,
-  1000,
-  2000,
-  3000,
-  4000,
-  6000,
-  8000,
-  10000,
-  12000,
-];
-
 class HearingEarResult {
   final List<int> heardHz;
   final Map<int, int> lowestLevelIndexByHz;
@@ -298,8 +286,4 @@ String summarizeHearingOutcome({
     return 'Sebagian besar nada terdengar ($totalHeard/$totalExpected nada). Jika Anda merasa pendengaran menurun, periksakan ke puskesmas atau dokter THT.';
   }
   return 'Beberapa nada tidak terdengar pada volume yang wajar ($totalHeard/$totalExpected).$asymNote Sebaiknya periksakan ke dokter THT untuk tes pendengaran resmi (audiometri).';
-}
-
-int computeThiShortScore(List<int> itemScores) {
-  return itemScores.fold<int>(0, (sum, v) => sum + v);
 }

@@ -9,6 +9,8 @@ import {
   saveMeasurementRecord,
 } from '@/composition/measurements';
 import { GLUCOSE_CONTEXT_LABEL, classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
+import { checkNumber } from '@/domain/services/number-input';
+import { NumberField } from './number-field';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
@@ -17,7 +19,7 @@ import { GlucoseHistory } from './health-log-history';
 
 export function GlucoseLogScreen() {
   const [context, setContext] = useState<GlucoseContext>('fasting');
-  const [valueStr, setValueStr] = useState('95');
+  const [valueStr, setValueStr] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
@@ -48,15 +50,11 @@ export function GlucoseLogScreen() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const val = Number.parseFloat(valueStr);
-    if (!Number.isFinite(val)) {
-      setSaveError('Masukkan angka yang valid.');
-      return;
-    }
-    if (context === 'hba1c' ? val < 3.5 || val > 20 : val < 20 || val > 800) {
-      setSaveError(context === 'hba1c' ? 'HbA1c harus 3,5–20%.' : 'Gula darah harus 20–800 mg/dL.');
-      return;
-    }
+    const chk = context === 'hba1c'
+      ? checkNumber(valueStr, { label: 'HbA1c', unit: '%', min: 3.5, max: 20 })
+      : checkNumber(valueStr, { label: 'Gula darah', unit: 'mg/dL', min: 20, max: 800 });
+    if ('error' in chk) return setSaveError(chk.error);
+    const val = chk.value;
     const id = createUuidV4();
     setMeasurementId(id);
     setSubmitted({ ctx: context, val });
@@ -87,10 +85,14 @@ export function GlucoseLogScreen() {
               ))}
             </select>
           </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-semibold text-navy-800">{context === 'hba1c' ? 'Nilai (%)' : 'Nilai (mg/dL)'}</span>
-            <input type="number" step="0.1" value={valueStr} onChange={(e) => setValueStr(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" required />
-          </label>
+          <NumberField
+            label={context === 'hba1c' ? 'Nilai HbA1c' : 'Nilai gula darah'}
+            unit={context === 'hba1c' ? '%' : 'mg/dL'}
+            value={valueStr}
+            onChange={setValueStr}
+            placeholder={context === 'hba1c' ? '5,6' : '95'}
+          />
+          {saveError && !submitted ? <p role="alert" className="text-sm font-medium text-rose-700 sm:col-span-2">{saveError}</p> : null}
           <div className="sm:col-span-2">
             <button type="submit" disabled={saving} className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50">
               {saving ? <><BusySkeleton /> Menyimpan...</> : 'Catat & Evaluasi'}
