@@ -87,7 +87,7 @@ export function useTrailMakingTask({ stopAllTasks, setResultView, saveCognitiveR
         completion_ms: elapsedMs,
         errors: tmtErrors,
         items: tmtTargetSeq.length,
-        answer_sheet: buildTrailAnswerSheet(tmtLogRef.current),
+        answer_sheet: buildTrailAnswerSheet(tmtLogRef.current, tmtNodes),
         max_hesitation_ms: maxH,
         ...(score.ratioBA != null ? { tmt_b_to_a_ratio: score.ratioBA } : {}),
       },

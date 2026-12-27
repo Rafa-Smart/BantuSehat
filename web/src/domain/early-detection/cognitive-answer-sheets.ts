@@ -1,5 +1,6 @@
 import { STROOP_COLORS } from '@/domain/services/cognitive-screening';
-import { replaySections } from './replay-sheet';
+import { replaySections, stimOf } from './replay-sheet';
+import type { SpatialTrailNode } from '@/domain/services/cognitive-screening';
 import { ANSWER_COLUMNS, OBSERVATION_COLUMNS, answerText, buildAnswerSheet, verdict, type AnswerSheet } from './answer-sheet';
 
 const LAPSE_MS = 500;
@@ -13,8 +14,14 @@ export function buildReactionAnswerSheet(samplesMs: readonly number[], falseStar
       rows: samplesMs.map((ms, i) => [`Percobaan ${i + 1}`, 'Lampu hijau muncul', `${Math.round(ms)} ms`, ms >= LAPSE_MS ? 'Lambat (≥500 ms)' : 'Normal']),
     },
     { title: 'Kontrol', columns: OBSERVATION_COLUMNS, rows: [['Menekan sebelum lampu hijau', `${falseStarts} kali`]] },
-    ...replaySections(samplesMs.map((ms) => ({ stim: 'Lampu hijau muncul', resp: 'Menekan', rtMs: ms, ok: ms < LAPSE_MS }))),
+    ...replaySections(samplesMs.map((ms) => ({ stim: stimOf('pvt'), resp: 'Menekan', rtMs: ms, ok: ms < LAPSE_MS }))),
   ]);
+}
+
+function mathAnswer(prompt: string): number {
+  const m = /(\d+)\s*([−+-])\s*(\d+)/.exec(prompt);
+  if (!m) return Number.NaN;
+  return m[2] === '+' ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]);
 }
 
 export interface RecallInput {
@@ -23,6 +30,10 @@ export interface RecallInput {
   readonly picked: readonly string[];
   readonly mathCorrect: number;
   readonly mathTotal: number;
+  /** Soal pengalih: teks, pilihan, jawaban yang dipilih pasien. */
+  readonly math?: readonly { readonly prompt: string; readonly choices: readonly number[]; readonly chosen: number }[];
+  /** Kumpulan kata yang ditampilkan saat mengenali kembali. */
+  readonly pool?: readonly string[];
 }
 
 /** Ingat 5 kata: tiap kata target, apakah disebut bebas, apakah dipilih saat dikenali; plus pilihan keliru. */
@@ -50,10 +61,10 @@ export function buildRecallAnswerSheet(input: RecallInput): AnswerSheet {
       ],
     },
     ...replaySections([
-      ...input.targets.map((word) => ({ stim: `Ingat kata: ${word}` })),
-      { stim: 'Tulis kata yang diingat', resp: answerText(input.freeText.trim(), 'Tidak mengetik apa pun') },
-      { stim: 'Pilih kata yang tadi dilihat', resp: input.picked.length > 0 ? input.picked.join(', ') : 'Tidak memilih' },
-      { stim: 'Hitung selingan', resp: `${input.mathCorrect} dari ${input.mathTotal} benar` },
+      { stim: stimOf('words', input.targets.join('|')) },
+      ...(input.math ?? []).map((q) => ({ stim: stimOf('math', `${q.prompt}|${q.choices.join(',')}`), resp: String(q.chosen), ok: mathAnswer(q.prompt) === q.chosen })),
+      { stim: stimOf('free'), resp: answerText(input.freeText.trim(), 'Tidak mengetik apa pun') },
+      { stim: stimOf('pick', (input.pool ?? []).join('|')), resp: input.picked.length > 0 ? input.picked.join('|') : 'Tidak memilih' },
     ]),
   ]);
 }
@@ -82,7 +93,7 @@ export function buildStroopAnswerSheet(log: readonly StroopLogEntry[], images: r
         verdict(e.chosenLabel === e.inkLabel),
       ]),
     },
-    ...replaySections(log.map((e) => ({ stim: e.word, ink: STROOP_COLORS.find((c) => c.label === e.inkLabel)?.css, resp: e.chosenLabel, rtMs: e.rtMs, ok: e.chosenLabel === e.inkLabel }))),
+    ...replaySections(log.map((e) => ({ stim: stimOf('stroop', e.word), ink: STROOP_COLORS.find((c) => c.label === e.inkLabel)?.css, resp: e.chosenLabel, rtMs: e.rtMs, ok: e.chosenLabel === e.inkLabel }))),
   ]);
 }
 
@@ -102,7 +113,7 @@ export function buildDigitSpanAnswerSheet(attempts: readonly DigitAttempt[]): An
       columns: ['Butir', 'Jawaban yang benar', 'Jawaban pasien', 'Hasil'],
       rows: attempts.map((a, i) => [`Urutan ${i + 1} · ${a.backward ? 'mundur' : 'maju'}, ${a.length} angka`, a.expected, answerText(a.input.trim(), 'Kosong'), verdict(a.correct)]),
     },
-    ...replaySections(attempts.map((a) => ({ stim: `${a.backward ? 'Ucapkan mundur' : 'Ucapkan maju'}: ${a.expected.split('').join(' ')}`, resp: answerText(a.input.trim(), 'Kosong'), ok: a.correct }))),
+    ...replaySections(attempts.map((a) => ({ stim: stimOf('digits', `${a.backward ? 'mundur' : 'maju'}|${(a.backward ? a.expected.split('').reverse() : a.expected.split('')).join(' ')}`), resp: answerText(a.input.trim(), 'Kosong'), ok: a.correct }))),
   ]);
 }
 
@@ -112,15 +123,24 @@ export interface TrailTap {
   readonly sinceLastMs: number;
 }
 
+/** Letak tiap lingkaran (persen), dipecah per 6 titik agar muat di satu sel. */
+function trailLayoutSteps(nodes: readonly SpatialTrailNode[]): { stim: string }[] {
+  const steps: { stim: string }[] = [];
+  for (let i = 0; i < nodes.length; i += 6) {
+    steps.push({ stim: stimOf('layout', nodes.slice(i, i + 6).map((n) => `${n.label}@${Math.round(n.nx * 100)},${Math.round(n.ny * 100)}`).join(';')) });
+  }
+  return steps;
+}
+
 /** Sambung titik: tiap ketukan (titik yang seharusnya, titik yang diketuk, jeda sejak ketukan sebelumnya). */
-export function buildTrailAnswerSheet(taps: readonly TrailTap[]): AnswerSheet {
+export function buildTrailAnswerSheet(taps: readonly TrailTap[], nodes: readonly SpatialTrailNode[] = []): AnswerSheet {
   return buildAnswerSheet([
     {
       title: 'Ketukan berurutan',
       columns: ['Butir', 'Titik yang seharusnya', 'Titik yang diketuk', 'Hasil'],
       rows: taps.map((t, i) => [`Ketukan ${i + 1} (+${Math.round(t.sinceLastMs)} ms)`, t.expected, t.tapped, verdict(t.expected === t.tapped)]),
     },
-    ...replaySections(taps.map((t) => ({ stim: `Ketuk titik ${t.expected}`, resp: `Mengetuk ${t.tapped}`, rtMs: t.sinceLastMs, ok: t.expected === t.tapped }))),
+    ...replaySections([...trailLayoutSteps(nodes), ...taps.map((t) => ({ stim: stimOf('trail', t.expected), resp: t.tapped, rtMs: t.sinceLastMs, ok: t.expected === t.tapped }))]),
   ]);
 }
 
@@ -142,6 +162,6 @@ export function buildSdmtAnswerSheet(segments: readonly number[], correct: numbe
         ['Total', `${correct} benar dari ${attempts} percobaan`],
       ],
     },
-    ...replaySections(log.map((a) => ({ stim: `Simbol ${a.symbol} (kunci: ${a.expected})`, resp: `Menekan ${a.pressed}`, rtMs: a.sinceLastMs, ok: a.pressed === a.expected }))),
+    ...replaySections(log.map((a) => ({ stim: stimOf('sdmt', a.symbol), resp: String(a.pressed), rtMs: a.sinceLastMs, ok: a.pressed === a.expected }))),
   ]);
 }

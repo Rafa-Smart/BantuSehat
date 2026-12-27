@@ -14,6 +14,14 @@ import '../../domain/services/early_detection/cognitive_answer_sheets.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
+import '../../domain/services/early_detection/replay_sheet.dart';
+import '../widgets/cognitive/cognitive_test_card.dart';
+import '../widgets/cognitive/digit_stage.dart';
+import '../widgets/cognitive/pvt_stage.dart';
+import '../widgets/cognitive/recall_stages.dart';
+import '../widgets/cognitive/sdmt_stage.dart';
+import '../widgets/cognitive/stroop_stage.dart';
+import '../widgets/cognitive/trail_stage.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
@@ -107,6 +115,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   int _recallStep = 0; // 0 idle, 1 memorize, 2 distract, 3 recall
   int _recallMathIdx = 0;
   int _recallMathCorrect = 0;
+  final List<int> _recallMathChosen = [];
   final TextEditingController _freeRecallCtrl = TextEditingController();
   final Set<String> _pickedWords = {};
   List<String> _recognitionPool = const [];
@@ -126,12 +135,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   int? _lastTmtAMs;
 
   // --- 5. Stroop (4 practice + 24 balanced trials) ---
-  static const _stroopColors = <(String label, Color color)>[
-    ('MERAH', Color(0xFFDC2626)),
-    ('HIJAU', Color(0xFF16A34A)),
-    ('BIRU', Color(0xFF2563EB)),
-    ('KUNING', Color(0xFFCA8A04)),
-  ];
+  static const _stroopColors = stroopChoices;
   bool _stroopActive = false;
   bool _stroopPractice = false;
   List<StroopTrialSpec> _stroopTrials = const [];
@@ -450,6 +454,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _recallStep = 1;
       _recallMathIdx = 0;
       _recallMathCorrect = 0;
+      _recallMathChosen.clear();
       _pickedWords.clear();
       _recognitionPool = pool;
       _resultView = null;
@@ -459,6 +464,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   void _answerRecallMath(int chosen) {
     final currentSet = recallWordSets[_recallSetIdx];
     final q = currentSet.mathDistractors[_recallMathIdx];
+    _recallMathChosen.add(chosen);
     if (chosen == q.answer) _recallMathCorrect++;
     if (_recallMathIdx + 1 < currentSet.mathDistractors.length) {
       setState(() => _recallMathIdx++);
@@ -501,6 +507,17 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           picked: _pickedWords.toList(),
           mathCorrect: _recallMathCorrect,
           mathTotal: currentSet.mathDistractors.length,
+          math: [
+            for (var i = 0; i < currentSet.mathDistractors.length; i++)
+              RecallMathAnswer(
+                prompt: currentSet.mathDistractors[i].prompt,
+                choices: currentSet.mathDistractors[i].choices,
+                chosen: i < _recallMathChosen.length
+                    ? _recallMathChosen[i]
+                    : -1,
+              ),
+          ],
+          pool: _recognitionPool,
         ),
       },
       view: _CognitiveResultView(
@@ -632,7 +649,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'errors': errors,
         'items': _tmtTargetSeq.length,
         'max_hesitation_ms': maxH,
-        'answer_sheet': buildTrailAnswerSheet(_tmtLog),
+        'answer_sheet': buildTrailAnswerSheet(_tmtLog, _trailPoints),
         'tmt_b_to_a_ratio': ?ratioBA,
       },
       view: _CognitiveResultView(
@@ -1261,593 +1278,307 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   }
 
   Widget _buildPvtCard() {
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tes Kecepatan Reaksi (PVT · 10 Kali)',
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Ketuk kotak secepatnya saat berubah HIJAU. Ada 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 detik.',
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          if (!_pvtActive)
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _ageConfirmed
-                        ? () => _startPvt(withPractice: true)
-                        : null,
-                    child: const Text('Mulai Tes Reaksi (Latihan + 10 Kali)'),
-                  ),
-                ),
-              ],
-            )
-          else ...[
-            if (_pvtPracticeMode)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ScreeningPracticeBanner(
-                  message:
-                      'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Biasakan dulu sebelum dinilai.',
-                  onSkip: () => setState(() {
-                    _pvtPracticeMode = false;
-                    _pvtReady = false;
-                    _schedulePvtStimulus();
-                  }),
-                ),
-              ),
-            GestureDetector(
-              onTap: _tapPvt,
-              child: Container(
-                height: 240,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _pvtReady ? AppColors.triageGreen : AppColors.navy800,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  _pvtReady
-                      ? 'KETUK SEKARANG!'
-                      : (_pvtTooEarly
-                            ? 'Terlalu cepat! Tunggu warna hijau...'
-                            : _pvtPracticeMode
-                            ? 'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Tunggu hijau...'
-                            : 'Percobaan ${_pvtSamples.length + 1}/$_pvtScoredTarget · Tunggu hijau...'),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.titleLarge.copyWith(color: Colors.white),
-                ),
+    return CognitiveTestCard(
+      title: 'Tes Kecepatan Reaksi (PVT · 10 Kali)',
+      hint: 'Ketuk kotak secepatnya saat berubah HIJAU. Ada 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 detik.',
+      children: [
+        if (!_pvtActive)
+          FilledButton(
+            onPressed: _ageConfirmed
+                ? () => _startPvt(withPractice: true)
+                : null,
+            child: const Text('Mulai Tes Reaksi (Latihan + 10 Kali)'),
+          )
+        else ...[
+          if (_pvtPracticeMode)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ScreeningPracticeBanner(
+                message:
+                    'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Biasakan dulu sebelum dinilai.',
+                onSkip: () => setState(() {
+                  _pvtPracticeMode = false;
+                  _pvtReady = false;
+                  _schedulePvtStimulus();
+                }),
               ),
             ),
-          ],
+          PvtStage(
+            onTap: _tapPvt,
+            state: _pvtReady
+                ? PvtState.go
+                : _pvtTooEarly
+                ? PvtState.early
+                : PvtState.wait,
+            label: _pvtReady
+                ? 'KETUK SEKARANG!'
+                : (_pvtTooEarly
+                      ? 'Terlalu cepat! Tunggu warna hijau...'
+                      : _pvtPracticeMode
+                      ? 'Latihan ${_pvtPracticeDone + 1}/$_pvtPracticeTarget · Tunggu hijau...'
+                      : 'Percobaan ${_pvtSamples.length + 1}/$_pvtScoredTarget · Tunggu hijau...'),
+          ),
         ],
-      ),
+      ],
     );
   }
 
+  static const _recallHints = [
+    'Hafalkan 5 kata, kerjakan beberapa soal hitung, lalu ingat kembali kata tadi.',
+    'Langkah 1 dari 3 · Hafalkan 5 kata berikut. Setelah lanjut, kata tidak tampil lagi.',
+    'Langkah 2 dari 3 · Kerjakan soal hitung berikut.',
+    'Langkah 3 dari 3 · Ingat kembali kata tadi.',
+  ];
+
   Widget _buildRecallCard() {
-    final currentSet = recallWordSets[_recallSetIdx];
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Tes Ingat 5 Kata (Acak)', style: AppTypography.titleMedium),
-          const SizedBox(height: 8),
-          if (_recallStep == 0)
-            FilledButton(
-              onPressed: _ageConfirmed ? _startRecall : null,
-              child: const Text('Mulai Tes Ingat 5 Kata'),
-            )
-          else if (_recallStep == 1) ...[
-            Text(
-              'Hafalkan 5 kata berikut dengan saksama:',
-              style: AppTypography.bodyMedium,
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final w in currentSet.targets)
-                  Chip(
-                    label: Text(w, style: AppTypography.titleMedium),
-                    backgroundColor: AppColors.sky100,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: () => setState(() => _recallStep = 2),
-              child: const Text('Sudah Hafal, Lanjut ke Soal Pengalih'),
-            ),
-          ] else if (_recallStep == 2) ...[
-            Text(
-              'Soal Pengalih (${_recallMathIdx + 1}/${currentSet.mathDistractors.length}): '
-              '${currentSet.mathDistractors[_recallMathIdx].prompt}',
-              style: AppTypography.titleMedium,
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final c
-                    in currentSet.mathDistractors[_recallMathIdx].choices)
-                  FilledButton.tonal(
-                    onPressed: () => _answerRecallMath(c),
-                    child: Text('$c'),
-                  ),
-              ],
-            ),
-          ] else ...[
-            Text(
-              'Langkah A · Ingat Sendiri (opsional): ketik kata yang Anda ingat',
-              style: AppTypography.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _freeRecallCtrl,
-              decoration: const InputDecoration(
-                hintText: 'Contoh: meja, melati, sepeda...',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Langkah B · Kenali Kembali: pilih 5 kata yang tadi ditampilkan',
-              style: AppTypography.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final w in _recognitionPool)
-                  FilterChip(
-                    label: Text(w),
-                    selected: _pickedWords.contains(w),
-                    onSelected: (sel) => setState(() {
-                      if (sel) {
-                        _pickedWords.add(w);
-                      } else {
-                        _pickedWords.remove(w);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: _finishRecall,
-              child: const Text('Simpan Jawaban Memori'),
-            ),
-          ],
+    final set = recallWordSets[_recallSetIdx];
+    return CognitiveTestCard(
+      title: 'Tes Ingat 5 Kata (Acak)',
+      hint: _recallHints[_recallStep],
+      children: [
+        if (_recallStep == 0)
+          FilledButton(
+            onPressed: _ageConfirmed ? _startRecall : null,
+            child: const Text('Mulai Tes Ingat 5 Kata'),
+          )
+        else if (_recallStep == 1) ...[
+          RecallWordsStage(words: set.targets),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () => setState(() => _recallStep = 2),
+            child: const Text('Sudah Hafal, Lanjut ke Soal Pengalih'),
+          ),
+        ] else if (_recallStep == 2)
+          RecallMathStage(
+            index: _recallMathIdx,
+            total: set.mathDistractors.length,
+            prompt: set.mathDistractors[_recallMathIdx].prompt,
+            choices: set.mathDistractors[_recallMathIdx].choices,
+            onPick: _answerRecallMath,
+          )
+        else ...[
+          RecallAnswerStage(
+            controller: _freeRecallCtrl,
+            pool: _recognitionPool,
+            picked: _pickedWords.toList(),
+            onToggle: (w) => setState(() {
+              if (!_pickedWords.remove(w)) _pickedWords.add(w);
+            }),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _finishRecall,
+            child: const Text('Simpan Jawaban Memori'),
+          ),
         ],
-      ),
+      ],
     );
   }
 
   Widget _buildTmtCard({required bool isPartB}) {
     final activeHere = _tmtActive && _tmtIsPartB == isPartB;
-    final title = isPartB
-        ? 'Tes Sambung Titik B (1–A–2–B ... 8–H)'
-        : 'Tes Sambung Titik A (1–15)';
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: AppTypography.titleMedium),
-          const SizedBox(height: 6),
-          Text(
-            isPartB
-                ? 'Ketuk 16 lingkaran secara bergantian angka dan huruf (1 → A → 2 → B ... → 8 → H).'
-                : 'Ketuk 15 lingkaran bernomor 1 sampai 15 secara berurutan.',
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          if (!activeHere)
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _ageConfirmed
-                        ? () => _startTmt(isPartB: isPartB, practice: true)
-                        : null,
-                    child: const Text('Latihan 4 Titik'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _ageConfirmed
-                        ? () => _startTmt(isPartB: isPartB, practice: false)
-                        : null,
-                    child: Text(
-                      isPartB
-                          ? 'Mulai Sambung Titik B (16 Titik)'
-                          : 'Mulai Sambung Titik A (15 Titik)',
-                    ),
-                  ),
-                ),
-              ],
-            )
-          else ...[
-            if (_tmtPractice)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ScreeningPracticeBanner(
-                  message: 'Latihan 4 titik · Setelah selesai, tes utama langsung dimulai.',
-                  onSkip: () => _startTmt(isPartB: isPartB, practice: false),
+    return CognitiveTestCard(
+      title: isPartB
+          ? 'Tes Sambung Titik B (1–A–2–B ... 8–H)'
+          : 'Tes Sambung Titik A (1–15)',
+      hint: isPartB
+          ? 'Ketuk 16 lingkaran secara bergantian angka dan huruf (1 → A → 2 → B ... → 8 → H).'
+          : 'Ketuk 15 lingkaran bernomor 1 sampai 15 secara berurutan.',
+      children: [
+        if (!activeHere)
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _ageConfirmed
+                      ? () => _startTmt(isPartB: isPartB, practice: true)
+                      : null,
+                  child: const Text('Latihan 4 Titik'),
                 ),
               ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Target berikutnya: ${_tmtTargetSeq[_tmtNextIdx]}',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: AppColors.sky600,
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _ageConfirmed
+                      ? () => _startTmt(isPartB: isPartB, practice: false)
+                      : null,
+                  child: Text(
+                    isPartB
+                        ? 'Mulai Sambung Titik B (16 Titik)'
+                        : 'Mulai Sambung Titik A (15 Titik)',
                   ),
                 ),
-                Text(
-                  'Kemajuan: $_tmtNextIdx/${_tmtTargetSeq.length} · Salah: $_tmtErrors',
-                  style: AppTypography.caption,
+              ),
+            ],
+          )
+        else ...[
+          if (_tmtPractice)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ScreeningPracticeBanner(
+                message: 'Latihan 4 titik · Setelah selesai, tes utama langsung dimulai.',
+                onSkip: () => _startTmt(isPartB: isPartB, practice: false),
+              ),
+            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Target berikutnya: ${_tmtTargetSeq[_tmtNextIdx]}',
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.sky600,
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            LayoutBuilder(
-              builder: (ctx, constraints) {
-                final w = constraints.maxWidth;
-                const h = 340.0;
-                return Container(
-                  width: w,
-                  height: h,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceOff,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.sky200),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _SpatialTrailPathPainter(
-                            nodes: _tmtNodes,
-                            completedCount: _tmtNextIdx,
-                          ),
-                        ),
-                      ),
-                      for (var i = 0; i < _tmtNodes.length; i++)
-                        Positioned(
-                          left: (_tmtNodes[i].nx * w - 21).clamp(4.0, w - 46.0),
-                          top: (_tmtNodes[i].ny * h - 21).clamp(4.0, h - 46.0),
-                          child: GestureDetector(
-                            onTap: () => _tapTmtNode(_tmtNodes[i].label),
-                            child: Container(
-                              width: 42,
-                              height: 42,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: i < _tmtNextIdx
-                                    ? AppColors.triageGreen
-                                    : Colors.white,
-                                border: Border.all(
-                                  color: i < _tmtNextIdx
-                                      ? AppColors.triageGreen
-                                      : AppColors.navy800,
-                                  width: 2,
-                                ),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x18000000),
-                                    blurRadius: 4,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                _tmtNodes[i].label,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                  color: i < _tmtNextIdx
-                                      ? Colors.white
-                                      : AppColors.navy800,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
+              ),
+              Text(
+                'Kemajuan: $_tmtNextIdx/${_tmtTargetSeq.length} · Salah: $_tmtErrors',
+                style: AppTypography.caption,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TrailStage(
+            nodes: _trailPoints,
+            doneCount: _tmtNextIdx,
+            onTap: _tapTmtNode,
+          ),
         ],
-      ),
+      ],
     );
   }
+
+  List<TrailPoint> get _trailPoints => [
+    for (final n in _tmtNodes) TrailPoint(n.label, n.nx, n.ny),
+  ];
 
   Widget _buildStroopCard() {
     final current = (_stroopActive && _stroopIdx < _stroopTrials.length)
         ? _stroopTrials[_stroopIdx]
         : null;
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tes Warna & Kata · Stroop (Pilih WARNA TULISAN, Bukan Kata)',
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (!_stroopActive)
-            FilledButton(
-              onPressed: _ageConfirmed
-                  ? () => _startStroop(withPractice: true)
-                  : null,
-              child: const Text('Mulai Tes Warna & Kata (Latihan + 24 Kali)'),
+    return CognitiveTestCard(
+      title: 'Tes Warna & Kata · Stroop (Pilih WARNA TULISAN, Bukan Kata)',
+      hint: 'Pilih WARNA tulisan, bukan arti katanya. Contoh: kata MERAH yang ditulis berwarna biru, jawabannya BIRU.',
+      children: [
+        if (!_stroopActive)
+          FilledButton(
+            onPressed: _ageConfirmed
+                ? () => _startStroop(withPractice: true)
+                : null,
+            child: const Text('Mulai Tes Warna & Kata (Latihan + 24 Kali)'),
+          )
+        else if (current != null) ...[
+          if (_stroopPractice)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ScreeningPracticeBanner(
+                message:
+                    'Latihan ${_stroopIdx + 1}/${_stroopTrials.length} · Abaikan arti kata, pilih warna tulisannya.',
+                onSkip: () => _startStroop(withPractice: false),
+              ),
             )
-          else if (current != null) ...[
-            if (_stroopPractice)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ScreeningPracticeBanner(
-                  message:
-                      'Latihan ${_stroopIdx + 1}/${_stroopTrials.length} · Abaikan arti kata, pilih warna tulisannya.',
-                  onSkip: () => _startStroop(withPractice: false),
-                ),
-              )
-            else
-              Text(
-                'Percobaan ${_stroopIdx + 1}/${_stroopTrials.length}',
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                'Percobaan ${_stroopIdx + 1} dari ${_stroopTrials.length}',
                 style: AppTypography.caption,
                 textAlign: TextAlign.center,
               ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 26),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.sky200),
-              ),
-              child: Center(
-                child: Text(
-                  current.displayWord,
-                  style: TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 3,
-                    color: _stroopColors[current.inkIndex].$2,
-                  ),
-                ),
-              ),
             ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                for (var i = 0; i < _stroopColors.length; i++)
-                  FilledButton.tonal(
-                    onPressed: () => _answerStroop(i),
-                    child: Text(_stroopColors[i].$1),
-                  ),
-              ],
-            ),
-          ],
+          StroopStage(
+            word: current.displayWord,
+            ink: _stroopColors[current.inkIndex].$2,
+            onPick: _answerStroop,
+          ),
         ],
-      ),
+      ],
     );
   }
 
   Widget _buildDigitSpanCard() {
+    final seq = _digitEngine.currentSequence;
     final currentDigit =
-        (_digitShowing &&
-            _digitRevealPos >= 0 &&
-            _digitRevealPos < _digitEngine.currentSequence.length)
-        ? _digitEngine.currentSequence[_digitRevealPos]
+        (_digitShowing && _digitRevealPos >= 0 && _digitRevealPos < seq.length)
+        ? seq[_digitRevealPos]
         : '';
-
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return CognitiveTestCard(
+      title: 'Tes Ingat Angka (Maju & Mundur · 1 Angka/Detik)',
+      hint: 'Angka muncul satu per satu. Tiap jumlah angka dicoba 2 kali (berhenti bila keduanya salah). Masukkan jawaban lewat keypad layar di bawah.',
+      children: [
+        if (!_digitActive)
+          FilledButton(
+            onPressed: _ageConfirmed ? _startDigitSpan : null,
+            child: const Text('Mulai Tes Ingat Angka'),
+          )
+        else ...[
           Text(
-            'Tes Ingat Angka (Maju & Mundur · 1 Angka/Detik)',
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Angka muncul satu per satu. Tiap jumlah angka dicoba 2 kali (berhenti bila keduanya salah). '
-            'Masukkan jawaban lewat keypad layar di bawah.',
-            style: AppTypography.bodySmall,
+            '${_digitEngine.backward ? "URUTAN MUNDUR (dibalik!)" : "URUTAN MAJU (sama seperti tadi)"} · '
+            'Panjang ${_digitEngine.currentLength} · Percobaan ${_digitEngine.trialAtLength + 1}/2',
+            style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          if (!_digitActive)
-            FilledButton(
-              onPressed: _ageConfirmed ? _startDigitSpan : null,
-              child: const Text('Mulai Tes Ingat Angka'),
-            )
-          else ...[
-            Text(
-              '${_digitEngine.backward ? "URUTAN MUNDUR (dibalik!)" : "URUTAN MAJU (sama seperti tadi)"} · '
-              'Panjang ${_digitEngine.currentLength} · Percobaan ${_digitEngine.trialAtLength + 1}/2',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
+          if (_digitShowing)
+            DigitShowStage(digit: currentDigit)
+          else
+            DigitPadStage(
+              value: _digitInput,
+              onDigit: (d) => setState(() => _digitInput += d),
+              onBackspace: () => setState(
+                () => _digitInput = _digitInput.substring(
+                  0,
+                  _digitInput.length - 1,
+                ),
               ),
-              textAlign: TextAlign.center,
+              onSubmit: _submitDigitSpan,
             ),
-            const SizedBox(height: 12),
-            if (_digitShowing)
-              Container(
-                height: 160,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.navy800,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  currentDigit,
-                  style: const TextStyle(
-                    fontSize: 64,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                  ),
-                ),
-              )
-            else ...[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 16,
-                ),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceOff,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.sky300),
-                ),
-                child: Text(
-                  _digitInput.isEmpty ? 'Ketuk angka di bawah...' : _digitInput,
-                  style: AppTypography.headlineMedium.copyWith(
-                    letterSpacing: 6,
-                    color: _digitInput.isEmpty
-                        ? AppColors.textMuted
-                        : AppColors.navy800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 2.2,
-                children: [
-                  for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
-                    OutlinedButton(
-                      onPressed: () => setState(() => _digitInput += d),
-                      child: Text(d, style: AppTypography.titleLarge),
-                    ),
-                  OutlinedButton(
-                    onPressed: _digitInput.isEmpty
-                        ? null
-                        : () => setState(
-                            () => _digitInput = _digitInput.substring(
-                              0,
-                              _digitInput.length - 1,
-                            ),
-                          ),
-                    child: const Icon(Icons.backspace_outlined, size: 18),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => setState(() => _digitInput += '0'),
-                    child: Text('0', style: AppTypography.titleLarge),
-                  ),
-                  FilledButton(
-                    onPressed: _digitInput.isNotEmpty ? _submitDigitSpan : null,
-                    child: const Text('Kirim'),
-                  ),
-                ],
-              ),
-            ],
-          ],
         ],
-      ),
+      ],
     );
   }
 
   Widget _buildSdmtCard() {
-    return FrostedGlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tes Cocokkan Simbol (SDMT · 9 Simbol · 90 Detik)',
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          // 9-symbol reference key grid
-          GridView.count(
-            crossAxisCount: 9,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 4,
-            crossAxisSpacing: 4,
-            childAspectRatio: 0.72,
+    return CognitiveTestCard(
+      title: 'Tes Cocokkan Simbol (SDMT · 9 Simbol · 90 Detik)',
+      hint: 'Lihat kunci simbol dan angkanya, lalu tekan angka yang cocok dengan simbol yang tampil secepat dan setepat mungkin.',
+      children: [
+        const SdmtKey(),
+        const SizedBox(height: 14),
+        if (!_sdmtActive)
+          Row(
             children: [
-              for (var i = 0; i < sdmtSymbols9.length; i++)
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceOff,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.sky200),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        sdmtSymbols9[i],
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      Text(
-                        '${i + 1}',
-                        style: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _ageConfirmed
+                      ? () => _startSdmt(practice: true)
+                      : null,
+                  child: const Text('Latihan (6 Item)'),
                 ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _ageConfirmed
+                      ? () => _startSdmt(practice: false)
+                      : null,
+                  child: const Text('Mulai Tes Simbol (90 Detik)'),
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 12),
-          if (!_sdmtActive)
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _ageConfirmed
-                        ? () => _startSdmt(practice: true)
-                        : null,
-                    child: const Text('Latihan (6 Item)'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _ageConfirmed
-                        ? () => _startSdmt(practice: false)
-                        : null,
-                    child: const Text('Mulai Tes Simbol (90 Detik)'),
-                  ),
-                ),
-              ],
+          )
+        else ...[
+          if (_sdmtPractice)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ScreeningPracticeBanner(
+                message:
+                    'Latihan ${_sdmtPracticeDone + 1}/6 · Timer 90 detik mulai setelah latihan.',
+                onSkip: () => _startSdmt(practice: false),
+              ),
             )
-          else ...[
-            if (_sdmtPractice)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ScreeningPracticeBanner(
-                  message:
-                      'Latihan ${_sdmtPracticeDone + 1}/6 · Timer 90 detik mulai setelah latihan.',
-                  onSkip: () => _startSdmt(practice: false),
-                ),
-              )
-            else
-              Row(
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -1862,39 +1593,13 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                   ),
                 ],
               ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.sky300, width: 1.5),
-              ),
-              child: Text(
-                sdmtSymbols9[_sdmtCurrentSymIdx],
-                style: const TextStyle(fontSize: 64, color: AppColors.navy800),
-              ),
             ),
-            const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 2.3,
-              children: [
-                for (var n = 1; n <= 9; n++)
-                  FilledButton.tonal(
-                    onPressed: () => _answerSdmt(n),
-                    child: Text('$n', style: AppTypography.titleLarge),
-                  ),
-              ],
-            ),
-          ],
+          SdmtStage(
+            symbol: sdmtSymbols9[_sdmtCurrentSymIdx],
+            onPick: _answerSdmt,
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -1960,38 +1665,4 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       ),
     );
   }
-}
-
-class _SpatialTrailPathPainter extends CustomPainter {
-  final List<SpatialTrailNode> nodes;
-  final int completedCount;
-
-  const _SpatialTrailPathPainter({
-    required this.nodes,
-    required this.completedCount,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (completedCount < 2) return;
-    final paint = Paint()
-      ..color = AppColors.sky600.withValues(alpha: 0.7)
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    for (var i = 1; i < completedCount && i < nodes.length; i++) {
-      final a = Offset(
-        nodes[i - 1].nx * size.width,
-        nodes[i - 1].ny * size.height,
-      );
-      final b = Offset(nodes[i].nx * size.width, nodes[i].ny * size.height);
-      canvas.drawLine(a, b, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SpatialTrailPathPainter oldDelegate) =>
-      oldDelegate.completedCount != completedCount ||
-      oldDelegate.nodes != nodes;
 }

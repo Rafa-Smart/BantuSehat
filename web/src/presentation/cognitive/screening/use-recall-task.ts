@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { buildRecallAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
 import { RECALL_WORD_SETS } from '@/domain/services/cognitive-screening';
 import { scoreRecall } from '@/domain/services/cognitive-task-scoring';
@@ -17,6 +17,7 @@ export function useRecallTask({ stopAllTasks, setResultView, saveCognitiveResult
   const [freeRecallInput, setFreeRecallInput] = useState('');
   const [pickedWords, setPickedWords] = useState<string[]>([]);
   const [recognitionPool, setRecognitionPool] = useState<string[]>([]);
+  const mathChosenRef = useRef<number[]>([]);
 
   const startRecall = () => {
     stopAllTasks();
@@ -26,6 +27,7 @@ export function useRecallTask({ stopAllTasks, setResultView, saveCognitiveResult
     setRecallStep(1);
     setRecallMathIdx(0);
     setRecallMathCorrect(0);
+    mathChosenRef.current = [];
     setFreeRecallInput('');
     setPickedWords([]);
     setRecognitionPool(shuffleStrings([...set.targets, ...set.distractors]));
@@ -35,6 +37,7 @@ export function useRecallTask({ stopAllTasks, setResultView, saveCognitiveResult
   const answerRecallMath = (choice: number) => {
     const set = RECALL_WORD_SETS[recallSetIdx]!;
     const q = set.mathDistractors[recallMathIdx]!;
+    mathChosenRef.current.push(choice);
     if (choice === q.answer) setRecallMathCorrect((c) => c + 1);
     if (recallMathIdx + 1 < set.mathDistractors.length) {
       setRecallMathIdx((i) => i + 1);
@@ -58,7 +61,7 @@ export function useRecallTask({ stopAllTasks, setResultView, saveCognitiveResult
         false_alarms: score.falseAlarms,
         math_distractor_correct: recallMathCorrect,
         word_set_index: recallSetIdx,
-        answer_sheet: buildRecallAnswerSheet({ targets: set.targets, freeText: freeRecallInput, picked: pickedWords, mathCorrect: recallMathCorrect, mathTotal: set.mathDistractors.length }),
+        answer_sheet: buildRecallAnswerSheet({ targets: set.targets, freeText: freeRecallInput, picked: pickedWords, mathCorrect: recallMathCorrect, mathTotal: set.mathDistractors.length, math: set.mathDistractors.map((q, i) => ({ prompt: q.prompt, choices: q.choices, chosen: mathChosenRef.current[i] ?? Number.NaN })), pool: recognitionPool }),
       },
       score.rel,
       recallResultView(score, recallMathCorrect, recallSetIdx),

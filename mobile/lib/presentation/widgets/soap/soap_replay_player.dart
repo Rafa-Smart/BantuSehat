@@ -6,16 +6,37 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
 import '../../../domain/services/early_detection/replay_sheet.dart';
+import 'soap_replay_stage.dart';
 
-Color? _inkColor(String? hex) {
-  if (hex == null) return null;
-  var h = hex.substring(1);
-  if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
-  final value = int.tryParse(h.length == 6 ? 'FF$h' : h, radix: 16);
-  return value == null ? null : Color(value);
+const _labels = <String, String Function(String)>{
+  'stroop': _kata,
+  'trail': _ketuk,
+  'sdmt': _simbol,
+  'words': _hafal,
+  'digits': _urutan,
+};
+
+String _kata(String p) => 'Kata $p';
+String _ketuk(String p) => 'Ketuk titik $p';
+String _simbol(String p) => 'Simbol $p';
+String _hafal(String p) => 'Hafalkan: ${p.replaceAll('|', ', ')}';
+String _urutan(String p) {
+  final parts = p.split('|');
+  return 'Urutan ${parts.first}: ${parts.length > 1 ? parts[1] : ''}';
 }
 
-/// Memutar ulang tes dari data kejadian: stimulus tampil, jawaban pasien muncul sesuai waktu reaksi nyata.
+String _plain(ReplayStep s) {
+  final (:kind, :payload) = splitStim(s.stim);
+  return switch (kind) {
+    'pvt' => 'Lampu hijau muncul',
+    'math' => payload.split('|').first,
+    'free' => 'Kata yang diingat sendiri',
+    'pick' => 'Kenali kembali dari daftar kata',
+    _ => _labels[kind]?.call(payload) ?? payload,
+  };
+}
+
+/// Rekaman tes: kartu tes yang sama dengan yang dilihat pasien, dimainkan ulang dari data jawabannya (bukan video).
 class SoapReplayPlayer extends StatefulWidget {
   const SoapReplayPlayer({super.key, required this.section});
 
@@ -26,13 +47,14 @@ class SoapReplayPlayer extends StatefulWidget {
 }
 
 class _SoapReplayPlayerState extends State<SoapReplayPlayer> {
-  late final List<ReplayStep> _steps = parseReplaySteps(widget.section.rows);
-  late final List<ReplayMoment> _timeline = replayTimeline(_steps);
+  late final _parsed = splitReplay(parseReplaySteps(widget.section.rows));
+  late final List<ReplayMoment> _timeline = replayTimeline(_parsed.steps);
   late final int _endMs =
-      (_timeline.isEmpty ? 0 : _timeline.last.respAtMs) + 400;
+      (_timeline.isEmpty ? 0 : _timeline.last.respAtMs) + 600;
   final Stopwatch _watch = Stopwatch();
   Timer? _timer;
-  int? _clock;
+  int _base = 0;
+  int _clock = 0;
   bool _playing = false;
 
   @override
@@ -41,83 +63,100 @@ class _SoapReplayPlayerState extends State<SoapReplayPlayer> {
     super.dispose();
   }
 
-  void _play() {
+  void _run(int from) {
     _timer?.cancel();
+    _base = from;
     _watch
       ..reset()
       ..start();
-    setState(() {
-      _clock = 0;
-      _playing = true;
-    });
-    _timer = Timer.periodic(const Duration(milliseconds: 60), (t) {
-      final elapsed = _watch.elapsedMilliseconds;
-      if (elapsed >= _endMs) {
+    setState(() => _playing = true);
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (t) {
+      final next = _base + _watch.elapsedMilliseconds;
+      if (!mounted) return t.cancel();
+      if (next >= _endMs) {
         t.cancel();
-        if (mounted) {
-          setState(() {
-            _clock = _endMs;
-            _playing = false;
-          });
-        }
-      } else if (mounted) {
-        setState(() => _clock = elapsed);
+        setState(() {
+          _clock = _endMs;
+          _playing = false;
+        });
+      } else {
+        setState(() => _clock = next);
       }
     });
   }
 
-  int get _index {
-    final clock = _clock;
-    if (clock == null) return -1;
-    var index = -1;
-    for (var i = 0; i < _timeline.length; i++) {
-      if (_timeline[i].stimAtMs <= clock) index = i;
-    }
-    return index;
+  void _pause() {
+    _timer?.cancel();
+    setState(() => _playing = false);
+  }
+
+  void _seek(int ms) {
+    setState(() => _clock = ms);
+    if (_playing) _run(ms);
   }
 
   @override
   Widget build(BuildContext context) {
-    final index = _index;
-    final step = index >= 0 ? _steps[index] : null;
-    final answered = step != null && _clock! >= _timeline[index].respAtMs;
+    final steps = _parsed.steps;
+    final frame = frameAt(_timeline, _clock);
+    final current = frame.index >= 0 ? steps[frame.index] : null;
     return Container(
       key: const Key('soap-replay-player'),
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.sky100.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.sky200),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Putar ulang tes (${_steps.length} langkah)',
+                  'Rekaman tes · ${steps.length} langkah',
                   style: AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               OutlinedButton.icon(
-                onPressed: _play,
+                onPressed: _playing
+                    ? _pause
+                    : () => _run(_clock >= _endMs ? 0 : _clock),
                 icon: Icon(
-                  _playing ? Icons.replay_rounded : Icons.play_arrow_rounded,
+                  _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   size: 18,
                 ),
-                label: Text(_playing ? 'Ulangi' : 'Putar'),
+                label: Text(_playing ? 'Jeda' : 'Putar'),
+              ),
+              IconButton(
+                tooltip: 'Dari awal',
+                onPressed: () {
+                  setState(() => _clock = 0);
+                  _run(0);
+                },
+                icon: const Icon(Icons.replay_rounded),
               ),
             ],
           ),
-          _stage(step, answered),
-          if (index >= 0)
+          const SizedBox(height: 10),
+          ReplayStage(steps: steps, nodes: _parsed.nodes, frame: frame),
+          if (current != null && frame.answered) ...[
+            const SizedBox(height: 10),
+            _answer(current),
+          ],
+          Slider(
+            value: _clock.clamp(0, _endMs).toDouble(),
+            max: _endMs.toDouble(),
+            onChanged: (v) => _seek(v.round()),
+          ),
+          if (frame.index >= 0)
             Center(
               child: Text(
-                'Langkah ${index + 1} dari ${_steps.length}',
+                'Langkah ${frame.index + 1} dari ${steps.length}',
                 style: AppTypography.caption,
               ),
             ),
@@ -133,76 +172,56 @@ class _SoapReplayPlayerState extends State<SoapReplayPlayer> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              children: [for (final s in _steps) _stepLine(s)],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _stage(ReplayStep? step, bool answered) {
-    if (step == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(
-          child: Text(
-            'Tekan Putar untuk melihat tes sebagaimana dijalani pasien.',
-          ),
-        ),
-      );
-    }
-    final detail = [
-      step.resp ?? '—',
-      if (step.rtMs != null) '${step.rtMs} ms',
-      if (step.ok != null) step.ok! ? 'Benar' : 'Salah',
-    ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Column(
-        children: [
-          Text(
-            step.stim,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: _inkColor(step.ink),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 24,
-            child: answered
-                ? Text(
-                    detail,
-                    style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: step.ok == null
-                          ? null
-                          : step.ok!
-                          ? AppColors.triageGreen
-                          : AppColors.rose500,
+              children: [
+                for (var i = 0; i < steps.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(
+                      '${i + 1}. ${_plain(steps[i])} → ${(steps[i].resp ?? '—').replaceAll('|', ', ')}'
+                      '${steps[i].rtMs == null ? '' : ' (${steps[i].rtMs} ms)'}'
+                      '${steps[i].ok == null
+                          ? ''
+                          : steps[i].ok!
+                          ? ' · Benar'
+                          : ' · Salah'}',
+                      style: AppTypography.caption,
                     ),
-                  )
-                : null,
+                  ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _stepLine(ReplayStep s) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Text(
-      '${s.stim} → ${s.resp ?? '—'}'
-      '${s.rtMs == null ? '' : ' (${s.rtMs} ms)'}'
-      '${s.ok == null
-          ? ''
-          : s.ok!
-          ? ' · Benar'
-          : ' · Salah'}',
-      style: AppTypography.caption.copyWith(color: _inkColor(s.ink)),
-    ),
-  );
+  Widget _answer(ReplayStep s) {
+    final color = s.ok == null
+        ? AppColors.navy800
+        : s.ok!
+        ? AppColors.triageGreen
+        : AppColors.rose600;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Text(
+        'Jawaban pasien: ${(s.resp ?? '—').replaceAll('|', ', ')}'
+        '${s.rtMs == null ? '' : ' · ${s.rtMs} ms'}'
+        '${s.ok == null
+            ? ''
+            : s.ok!
+            ? ' · Benar'
+            : ' · Salah'}',
+        textAlign: TextAlign.center,
+        style: AppTypography.bodySmall.copyWith(
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
 }

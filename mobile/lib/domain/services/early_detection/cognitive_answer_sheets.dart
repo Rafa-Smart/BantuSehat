@@ -39,13 +39,35 @@ Map<String, Object> buildReactionAnswerSheet(
   ...replaySections([
     for (final ms in samplesMs)
       ReplayStep(
-        stim: 'Lampu hijau muncul',
+        stim: stimOf('pvt'),
         resp: 'Menekan',
         rtMs: ms,
         ok: ms < _lapseMs,
       ),
   ]),
 ]);
+
+class RecallMathAnswer {
+  const RecallMathAnswer({
+    required this.prompt,
+    required this.choices,
+    required this.chosen,
+  });
+
+  final String prompt;
+  final List<int> choices;
+  final int chosen;
+}
+
+final _mathPrompt = RegExp(r'(\d+)\s*([−+-])\s*(\d+)');
+
+int? _mathAnswer(String prompt) {
+  final m = _mathPrompt.firstMatch(prompt);
+  if (m == null) return null;
+  final a = int.parse(m.group(1)!);
+  final b = int.parse(m.group(3)!);
+  return m.group(2) == '+' ? a + b : a - b;
+}
 
 /// Ingat 5 kata: tiap kata target, apakah disebut bebas, apakah dipilih saat dikenali; plus pilihan keliru.
 Map<String, Object> buildRecallAnswerSheet({
@@ -54,6 +76,8 @@ Map<String, Object> buildRecallAnswerSheet({
   required List<String> picked,
   required int mathCorrect,
   required int mathTotal,
+  List<RecallMathAnswer> math = const [],
+  List<String> pool = const [],
 }) {
   final free = freeText
       .toLowerCase()
@@ -97,18 +121,20 @@ Map<String, Object> buildRecallAnswerSheet({
       ],
     ),
     ...replaySections([
-      for (final word in targets) ReplayStep(stim: 'Ingat kata: $word'),
+      ReplayStep(stim: stimOf('words', targets.join('|'))),
+      for (final q in math)
+        ReplayStep(
+          stim: stimOf('math', '${q.prompt}|${q.choices.join(',')}'),
+          resp: '${q.chosen}',
+          ok: _mathAnswer(q.prompt) == q.chosen,
+        ),
       ReplayStep(
-        stim: 'Tulis kata yang diingat',
+        stim: stimOf('free'),
         resp: answerText(freeText.trim(), empty: 'Tidak mengetik apa pun'),
       ),
       ReplayStep(
-        stim: 'Pilih kata yang tadi dilihat',
-        resp: picked.isEmpty ? 'Tidak memilih' : picked.join(', '),
-      ),
-      ReplayStep(
-        stim: 'Hitung selingan',
-        resp: '$mathCorrect dari $mathTotal benar',
+        stim: stimOf('pick', pool.join('|')),
+        resp: picked.isEmpty ? 'Tidak memilih' : picked.join('|'),
       ),
     ]),
   ]);
@@ -165,7 +191,7 @@ Map<String, Object> buildStroopAnswerSheet(
   ...replaySections([
     for (final e in log)
       ReplayStep(
-        stim: e.word,
+        stim: stimOf('stroop', e.word),
         ink: _stroopInkHex[e.inkLabel],
         resp: e.chosenLabel,
         rtMs: e.rtMs,
@@ -210,8 +236,10 @@ Map<String, Object> buildDigitSpanAnswerSheet(
   ...replaySections([
     for (final a in attempts)
       ReplayStep(
-        stim:
-            '${a.backward ? 'Ucapkan mundur' : 'Ucapkan maju'}: ${a.expected.split('').join(' ')}',
+        stim: stimOf(
+          'digits',
+          '${a.backward ? 'mundur' : 'maju'}|${(a.backward ? a.expected.split('').reversed : a.expected.split('')).join(' ')}',
+        ),
         resp: answerText(a.input.trim(), empty: 'Kosong'),
         ok: a.correct,
       ),
@@ -231,36 +259,57 @@ class TrailTap {
 }
 
 /// Sambung titik: tiap ketukan (titik yang seharusnya, titik yang diketuk, jeda sejak ketukan sebelumnya).
-Map<String, Object> buildTrailAnswerSheet(List<TrailTap> taps) =>
-    buildAnswerSheet([
-      AnswerSheetSection(
-        title: 'Ketukan berurutan',
-        columns: const [
-          'Butir',
-          'Titik yang seharusnya',
-          'Titik yang diketuk',
-          'Hasil',
-        ],
-        rows: [
-          for (var i = 0; i < taps.length; i++)
-            [
-              'Ketukan ${i + 1} (+${taps[i].sinceLastMs} ms)',
-              taps[i].expected,
-              taps[i].tapped,
-              verdict(taps[i].expected == taps[i].tapped),
-            ],
-        ],
+/// Letak tiap lingkaran (persen), dipecah per 6 titik agar muat di satu sel.
+List<ReplayStep> _trailLayoutSteps(List<TrailPoint> nodes) => [
+  for (var i = 0; i < nodes.length; i += 6)
+    ReplayStep(
+      stim: stimOf(
+        'layout',
+        nodes
+            .skip(i)
+            .take(6)
+            .map(
+              (n) =>
+                  '${n.label}@${(n.nx * 100).round()},${(n.ny * 100).round()}',
+            )
+            .join(';'),
       ),
-      ...replaySections([
-        for (final t in taps)
-          ReplayStep(
-            stim: 'Ketuk titik ${t.expected}',
-            resp: 'Mengetuk ${t.tapped}',
-            rtMs: t.sinceLastMs,
-            ok: t.expected == t.tapped,
-          ),
-      ]),
-    ]);
+    ),
+];
+
+Map<String, Object> buildTrailAnswerSheet(
+  List<TrailTap> taps, [
+  List<TrailPoint> nodes = const [],
+]) => buildAnswerSheet([
+  AnswerSheetSection(
+    title: 'Ketukan berurutan',
+    columns: const [
+      'Butir',
+      'Titik yang seharusnya',
+      'Titik yang diketuk',
+      'Hasil',
+    ],
+    rows: [
+      for (var i = 0; i < taps.length; i++)
+        [
+          'Ketukan ${i + 1} (+${taps[i].sinceLastMs} ms)',
+          taps[i].expected,
+          taps[i].tapped,
+          verdict(taps[i].expected == taps[i].tapped),
+        ],
+    ],
+  ),
+  ...replaySections([
+    ..._trailLayoutSteps(nodes),
+    for (final t in taps)
+      ReplayStep(
+        stim: stimOf('trail', t.expected),
+        resp: t.tapped,
+        rtMs: t.sinceLastMs,
+        ok: t.expected == t.tapped,
+      ),
+  ]),
+]);
 
 class SdmtAttempt {
   const SdmtAttempt({
@@ -295,8 +344,8 @@ Map<String, Object> buildSdmtAnswerSheet(
   ...replaySections([
     for (final a in log)
       ReplayStep(
-        stim: 'Simbol ${a.symbol} (kunci: ${a.expected})',
-        resp: 'Menekan ${a.pressed}',
+        stim: stimOf('sdmt', a.symbol),
+        resp: '${a.pressed}',
         rtMs: a.sinceLastMs,
         ok: a.pressed == a.expected,
       ),
