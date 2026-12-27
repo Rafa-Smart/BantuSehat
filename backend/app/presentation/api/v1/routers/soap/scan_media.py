@@ -15,7 +15,7 @@ from app.domain.services.soap_overview import build_overview
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse
 
 logger = logging.getLogger(__name__)
-_URL_SECONDS = 6 * 3600
+_URL_SECONDS = 3600  # batas penyimpanan: 60..3600 detik; tautan diperbarui tiap halaman dibuka
 
 
 def _remaining_seconds(photo_hours: int, shared_at: Any) -> Optional[int]:
