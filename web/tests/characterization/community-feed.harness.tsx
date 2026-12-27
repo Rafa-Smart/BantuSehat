@@ -168,7 +168,7 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.advance(0, 'mount selesai');
-      await d.click('Bagikan cerita', 'buka komposer dari hero');
+      await d.clickSelector('.community-composer-prompt', 'buka komposer dari hero');
       await d.advance(0, 'fokus komposer');
       await d.submit('form.community-composer', 'submit kosong diabaikan');
       await d.fill('#community-caption', '  Cerita baru saya  ', 'isi cerita');
