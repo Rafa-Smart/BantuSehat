@@ -70,7 +70,7 @@ function ContactStep({ draft, set }: StepProps) {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nomor HP (terdaftar di Telegram)" hint="Otomatis terhubung dengan pengingat obat & luka di Telegram.">
+        <Field label="Nomor HP" hint="Dipakai untuk pengingat obat & perawatan luka.">
           <input type="tel" value={draft.phone} onChange={(e) => set('phone', e.target.value)} placeholder="081234567890 atau +6281234567890" className={FIELD_CLASS} />
         </Field>
         <Field label="Alamat">
@@ -82,6 +82,7 @@ function ContactStep({ draft, set }: StepProps) {
       </Field>
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <EmergencyContactsManager
+          deferInvite
           onSaved={(contacts) => {
             const first = contacts[0];
             if (first) set('emergencyContact', `${first.name} (${first.phone})`);

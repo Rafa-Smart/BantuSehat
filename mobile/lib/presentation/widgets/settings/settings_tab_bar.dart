@@ -38,7 +38,7 @@ class SettingsTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 44,
+      height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -57,7 +57,7 @@ class SettingsTabBar extends StatelessWidget {
               onTap: () => onSelect(tab),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
                 decoration: BoxDecoration(
                   color: active ? AppColors.navy800 : Colors.white,
                   borderRadius: BorderRadius.circular(22),
@@ -70,14 +70,14 @@ class SettingsTabBar extends StatelessWidget {
                   children: [
                     Icon(
                       tab.icon,
-                      size: 18,
+                      size: 21,
                       color: active ? Colors.white : AppColors.navy700,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       tab.label,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: active ? Colors.white : AppColors.navy800,
                       ),

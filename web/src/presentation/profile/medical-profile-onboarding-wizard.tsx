@@ -12,13 +12,12 @@ import { WorkspacePanel } from '../workspace/workspace-panel';
 import { BusySkeleton, LoadingSkeleton } from '../components/loading-skeleton';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
-import { OnboardingPhoneStatus } from './onboarding-phone-status';
 
 const TOTAL_STEPS = 7;
 const STEP_META = [
   { title: 'Siapa nama lengkap Anda?', subtitle: 'Nama ini digunakan untuk mempersonalisasi ringkasan SOAP dan rujukan dokter.' },
   { title: 'Tanggal lahir & jenis kelamin', subtitle: 'Membantu AI menghitung usia dan konteks klinis secara akurat.' },
-  { title: 'Nomor HP Pasien (Terdaftar di Telegram)', subtitle: 'Nomor ini sekaligus terhubung ke pengingat minum obat dan perawatan luka di Telegram.' },
+  { title: 'Nomor HP Pasien', subtitle: 'Cukup isi nomor HP Anda. Nomor ini dipakai untuk pengingat dan kontak.' },
   { title: 'Kontak darurat & alamat', subtitle: 'Opsional — berguna saat kondisi darurat atau saat Anda membagikan ringkasan medis.' },
   { title: 'Apakah Anda memiliki alergi?', subtitle: 'Pilih dari saran katalog medis, atau ketik sendiri lalu klik + Tambah.' },
   { title: 'Penyakit atau kondisi kronis?', subtitle: 'Pilih kondisi yang sedang atau pernah Anda alami, atau tambahkan sendiri.' },
@@ -130,16 +129,14 @@ export function MedicalProfileOnboardingWizard() {
 
         {step === 2 && (
           <div className="space-y-3">
-            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs text-sky-900"><strong>1. Nomor HP Pasien (Terdaftar di Telegram)</strong> — Nomor dicek ke database saat diketik. Untuk memverifikasi kepemilikan, hubungkan Telegram lalu tekan &quot;Verifikasi nomor&quot; di bot.</div>
-            <label htmlFor="onb-phone" className="block text-xs font-semibold text-slate-700">Nomor HP (terdaftar di Telegram)</label>
+            <label htmlFor="onb-phone" className="block text-xs font-semibold text-slate-700">Nomor HP</label>
             <input id="onb-phone" type="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="081234567890 atau +6281234567890" className={inputCls} />
-            <OnboardingPhoneStatus phone={phone} />
           </div>
         )}
 
         {step === 3 && (
           <div className="space-y-4">
-            <EmergencyContactsManager compact onSaved={(contacts) => { const first = contacts[0]; if (first) setEmergencyContact(`${first.name} (${first.phone})`); }} />
+            <EmergencyContactsManager compact deferInvite onSaved={(contacts) => { const first = contacts[0]; if (first) setEmergencyContact(`${first.name} (${first.phone})`); }} />
             <div className="space-y-2"><label htmlFor="onb-emergency" className="block text-xs font-semibold text-slate-700">Ringkasan kontak darurat utama (opsional)</label><input id="onb-emergency" type="text" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="Terisi otomatis dari kontak pertama di atas" className={inputCls} /></div>
             <div className="space-y-2"><label htmlFor="onb-address" className="block text-xs font-semibold text-slate-700">Alamat tempat tinggal</label><textarea id="onb-address" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Contoh: Jl. Merdeka No. 12, Jakarta Selatan" className={inputCls} /></div>
           </div>

@@ -175,10 +175,6 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
     final nameCtrl = TextEditingController(text: existing?.name ?? '');
     final phoneCtrl = TextEditingController(text: existing?.phone ?? '');
     final relationCtrl = TextEditingController(text: existing?.relation ?? '');
-    Timer? debounce;
-    var checking = false;
-    SosPhoneValidationResult? checkResult;
-    String? checkError;
     String? formError;
     var submitting = false;
 
@@ -187,40 +183,6 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) {
-          void schedulePhoneCheck(String raw) {
-            debounce?.cancel();
-            setDialog(() {
-              checkResult = null;
-              checkError = null;
-              formError = null;
-            });
-            final clean = raw.trim();
-            if (clean.length < 8) {
-              setDialog(() => checking = false);
-              return;
-            }
-            debounce = Timer(const Duration(milliseconds: 600), () async {
-              setDialog(() {
-                checking = true;
-                checkError = null;
-              });
-              try {
-                final res = await _repo.validatePhone(clean);
-                if (!ctx.mounted) return;
-                setDialog(() {
-                  checking = false;
-                  checkResult = res;
-                });
-              } catch (e) {
-                if (!ctx.mounted) return;
-                setDialog(() {
-                  checking = false;
-                  checkError = _errorText(e);
-                });
-              }
-            });
-          }
-
           Future<void> submit() async {
             final name = nameCtrl.text.trim();
             final phone = phoneCtrl.text.trim();
@@ -231,14 +193,11 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
               );
               return;
             }
-            debounce?.cancel();
             setDialog(() {
               submitting = true;
               formError = null;
             });
             try {
-              // Selalu cek ulang saat simpan agar status Telegram tidak basi.
-              final check = await _repo.validatePhone(phone);
               final relation = relationCtrl.text.trim();
               final item = SosEmergencyContactItem(
                 id: existing?.id,
@@ -249,8 +208,9 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                 // Tersambung hanya setelah penerima menekan Start di tautan undangan.
                 telegramLinked: false,
                 telegramUsername: null,
-                inviteToken: check.inviteToken,
-                inviteLink: check.inviteLink,
+                // Token undangan dibuat server saat kontak disimpan; link tampil di daftar setelah itu.
+                inviteToken: existing?.inviteToken,
+                inviteLink: existing?.inviteLink,
               );
               final next = index == null
                   ? [..._contacts, item]
@@ -304,36 +264,11 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                     controller: phoneCtrl,
                     enabled: !submitting,
                     keyboardType: TextInputType.phone,
-                    onChanged: schedulePhoneCheck,
                     decoration: const InputDecoration(
                       labelText: 'Nomor Telepon',
                       hintText: '081234567890',
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  if (checking)
-                    const Text(
-                      'Memeriksa status Telegram otomatis...',
-                      style: TextStyle(fontSize: 12, color: Colors.blueGrey),
-                    )
-                  else if (checkError != null)
-                    Text(
-                      checkError!,
-                      style: const TextStyle(fontSize: 12, color: Colors.red),
-                    )
-                  else if (checkResult != null)
-                    Text(
-                      checkResult!.found
-                          ? 'Nomor sudah terverifikasi lewat Telegram di BantuSehat. Bagikan undangan agar penerima konfirmasi.'
-                          : 'Nomor belum terverifikasi. Bagikan link undangan setelah disimpan.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: checkResult!.found
-                            ? Colors.teal.shade700
-                            : Colors.amber.shade800,
-                      ),
-                    ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: relationCtrl,
@@ -357,10 +292,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
               TextButton(
                 onPressed: submitting
                     ? null
-                    : () {
-                        debounce?.cancel();
-                        Navigator.of(ctx).pop(false);
-                      },
+                    : () => Navigator.of(ctx).pop(false),
                 child: const Text('Batal'),
               ),
               FilledButton(
@@ -375,7 +307,6 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
         },
       ),
     );
-    debounce?.cancel();
     nameCtrl.dispose();
     phoneCtrl.dispose();
     relationCtrl.dispose();
@@ -542,7 +473,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Nomor dicek ke database Telegram. Jika belum terdaftar, salin link undangan lalu minta kontak menekan Start 1x.',
+                        'Simpan kontak dulu, lalu bagikan link undangan agar kontak menekan Start 1x di Telegram.',
                         style: AppTypography.caption.copyWith(
                           color: AppColors.textMuted,
                         ),

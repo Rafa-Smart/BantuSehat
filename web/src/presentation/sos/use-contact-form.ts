@@ -17,9 +17,10 @@ interface ContactFormDeps {
     settings: EmergencySosSettings,
     successMsg: string,
   ) => Promise<void>;
+  deferInvite?: boolean;
 }
 
-export function useContactForm({ contacts, settings, setError, persistAll }: ContactFormDeps) {
+export function useContactForm({ contacts, settings, setError, persistAll, deferInvite = false }: ContactFormDeps) {
   const [validating, setValidating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nameInput, setNameInput] = useState('');
@@ -50,12 +51,12 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
   useEffect(() => {
     const clean = phoneInput.trim();
     // phoneCheck sudah dikosongkan oleh changePhone/startEdit/resetForm di setiap perubahan nomor.
-    if (clean.length < 8) return;
+    if (deferInvite || clean.length < 8) return;
     const timer = window.setTimeout(() => {
       void runPhoneValidation(clean);
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [phoneInput, runPhoneValidation]);
+  }, [phoneInput, runPhoneValidation, deferInvite]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -75,7 +76,7 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
 
     // Validate against Telegram DB if not yet validated for current phone
     let check = phoneCheck;
-    if (!check) {
+    if (!check && !deferInvite) {
       setValidating(true);
       try {
         check = await validateSosPhone(phone);
@@ -98,8 +99,8 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
       // Tersambung hanya setelah penerima menekan Start di tautan undangan (server yang menentukan).
       telegram_linked: false,
       telegram_username: null,
-      invite_token: check.invite_token,
-      invite_link: check.invite_link,
+      invite_token: check?.invite_token ?? null,
+      invite_link: check?.invite_link ?? null,
     };
 
     const nextContacts = editingId
@@ -109,7 +110,7 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
     await persistAll(
       nextContacts,
       settings,
-      check.found
+      check?.found
         ? `Kontak ${name} tersimpan & terhubung ke Telegram.`
         : `Kontak ${name} tersimpan. Bagikan link undangan Telegram agar aktif menerima SOS.`,
     );

@@ -98,6 +98,10 @@ class ManageMedicalProfileUseCase:
             address=_clean_opt_str(data.get("address"), 300),
             phone=phone,
             emergency_contact=_clean_opt_str(data.get("emergency_contact"), 160),
+            # Kontak darurat & pengaturan SOS dikelola lewat /sos; menyimpan profil tidak boleh menimpanya
+            # (jika ditimpa, kontak yang sudah menekan Start di Telegram kembali "belum terhubung").
+            emergency_contacts=[c for c in (existing.emergency_contacts or []) if c.id != "legacy-1"],
+            sos_settings=existing.sos_settings,
             allergies=_clean_list(data.get("allergies")),
             chronic_conditions=_clean_list(data.get("chronic_conditions")),
             regular_medications=_clean_list(data.get("regular_medications")),

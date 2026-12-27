@@ -17,6 +17,7 @@ interface ContactFormCardProps {
   phoneCheck: SosValidatePhoneResponse | null;
   copiedId: string | null;
   onCopy: (key: string, link: string) => void;
+  deferInvite?: boolean;
   onSubmit: () => void;
   onCancelEdit: () => void;
 }
@@ -38,7 +39,7 @@ export function ContactFormCard(props: ContactFormCardProps) {
             type="tel"
             value={props.phoneInput}
             onChange={(e) => props.onPhoneChange(e.target.value)}
-            placeholder="No HP (0812xxx) — dicek otomatis"
+            placeholder={props.deferInvite ? "No HP (0812xxx)" : "No HP (0812xxx) — dicek otomatis"}
             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
           />
           {validating ? (
@@ -56,7 +57,7 @@ export function ContactFormCard(props: ContactFormCardProps) {
         />
       </div>
 
-      {phoneCheck ? (
+      {phoneCheck && !props.deferInvite ? (
         <ContactPhoneCheck
           phoneCheck={phoneCheck}
           copiedId={props.copiedId}

@@ -18,11 +18,14 @@ import { useSosConfig } from './use-sos-config';
 
 interface EmergencyContactsManagerProps {
   compact?: boolean;
+  /** Link undangan baru muncul setelah kontak disimpan (tanpa pratinjau/pengecekan saat mengetik nomor). */
+  deferInvite?: boolean;
   onSaved?: (contacts: EmergencyContactItem[], settings: EmergencySosSettings) => void;
 }
 
 export function EmergencyContactsManager({
   compact = false,
+  deferInvite = false,
   onSaved,
 }: EmergencyContactsManagerProps) {
   const config = useSosConfig(onSaved);
@@ -32,6 +35,7 @@ export function EmergencyContactsManager({
     settings,
     setError: config.setError,
     persistAll: config.persistAll,
+    deferInvite,
   });
   const invites = useInviteSharing(config.setError);
 
@@ -64,7 +68,9 @@ export function EmergencyContactsManager({
             Kontak Darurat Telegram (Gratis & Otomatis)
           </h3>
           <p className="text-xs text-slate-500">
-            Nomor dicek ke database Telegram. Jika belum terdaftar, salin link undangan lalu minta kontak menekan Start 1x.
+            {deferInvite
+              ? 'Simpan kontak dulu, lalu bagikan link undangan agar kontak menekan Start 1x di Telegram.'
+              : 'Nomor dicek ke database Telegram. Jika belum terdaftar, salin link undangan lalu minta kontak menekan Start 1x.'}
           </p>
         </div>
         <button
@@ -103,6 +109,7 @@ export function EmergencyContactsManager({
         phoneCheck={form.phoneCheck}
         copiedId={invites.copiedId}
         onCopy={(key, link) => void invites.handleCopyInvite(key, link)}
+        deferInvite={deferInvite}
         onSubmit={() => void form.handleAddOrUpdateContact()}
         onCancelEdit={form.resetForm}
       />

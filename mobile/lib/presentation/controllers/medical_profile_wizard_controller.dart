@@ -25,10 +25,7 @@ class MedicalProfileWizardController extends ChangeNotifier {
       'Tanggal lahir & jenis kelamin',
       'Membantu menyesuaikan informasi kesehatan Anda.',
     ),
-    WizardStepMeta(
-      'Nomor HP Pasien (Terdaftar di Telegram)',
-      'Untuk pengingat obat melalui Telegram.',
-    ),
+    WizardStepMeta('Nomor HP Pasien', 'Cukup isi nomor HP Anda.'),
     WizardStepMeta(
       'Kontak darurat & alamat',
       'Berguna saat darurat atau saat berbagi ringkasan medis.',

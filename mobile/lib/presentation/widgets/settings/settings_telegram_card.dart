@@ -297,7 +297,7 @@ class _SettingsTelegramCardState extends State<SettingsTelegramCard> {
                 icon: const Icon(Icons.login_rounded, size: 18),
                 label: const Text(
                   'Hubungkan Telegram',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
               ),
             )

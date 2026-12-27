@@ -199,7 +199,7 @@ class _ActiveAccountCard extends StatelessWidget {
                   'SESI PASIEN AKTIF',
                   style: AppTypography.eyebrow.copyWith(
                     color: const Color(0xFF065F46),
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -232,7 +232,7 @@ class _ActiveAccountCard extends StatelessWidget {
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.navy800,
-                        fontSize: 17,
+                        fontSize: 19,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -242,7 +242,7 @@ class _ActiveAccountCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textMuted,
-                        fontSize: 13,
+                        fontSize: 15,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -315,7 +315,7 @@ class _AccountRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textMuted,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 ),
               ],
@@ -411,7 +411,7 @@ class _Badge extends StatelessWidget {
       style: AppTypography.caption.copyWith(
         color: color,
         fontWeight: FontWeight.bold,
-        fontSize: 12,
+        fontSize: 14,
       ),
     ),
   );
