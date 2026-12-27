@@ -1,6 +1,6 @@
 """Pure domain validator for SOAP clinical evidence and de-identified patient profile."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import math
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -65,6 +65,16 @@ def sanitize_string_list(values: Optional[Iterable[Any]]) -> List[str]:
     return cleaned
 
 
+def _age_from_birth_date(birth_date: Any) -> Optional[int]:
+    """Umur dari tanggal lahir profil (profil menyimpan tanggal lahir, bukan umur)."""
+    try:
+        born = date.fromisoformat(str(birth_date))
+    except ValueError:
+        return None
+    today = date.today()
+    return max(0, today.year - born.year - ((today.month, today.day) < (born.month, born.day)))
+
+
 def build_deidentified_profile(raw_profile: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], List[str]]:
     """Extract only clinically relevant, de-identified profile fields and report missing items.
 
@@ -72,6 +82,8 @@ def build_deidentified_profile(raw_profile: Optional[Dict[str, Any]]) -> Tuple[D
     """
     raw = raw_profile or {}
     age = raw.get("age")
+    if age is None:
+        age = _age_from_birth_date(raw.get("birth_date"))
     valid_age = age if isinstance(age, int) and not isinstance(age, bool) and age >= 0 else None
 
     gender_raw = raw.get("gender")

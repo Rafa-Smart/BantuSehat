@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../widgets/soap/soap_bundle_share_picker.dart';
@@ -104,77 +106,134 @@ class _SoapShareCardState extends State<SoapShareCard> {
     }
   }
 
+  static final _primaryStyle = FilledButton.styleFrom(
+    backgroundColor: AppColors.teal700,
+    minimumSize: const Size(0, 48),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  );
+
+  static final _dangerStyle = OutlinedButton.styleFrom(
+    foregroundColor: AppColors.triageRed,
+    minimumSize: const Size(0, 48),
+    side: const BorderSide(color: Color(0xFFF0C9CF)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  );
+
+  Widget _optionsPanel(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 14),
+    padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFD3E4E5)),
+    ),
+    child: Theme(
+      data: Theme.of(context).copyWith(
+        checkboxTheme: CheckboxThemeData(
+          fillColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? AppColors.teal700
+                : null,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 2),
+            child: Text(
+              'Data tambahan yang ikut dibagikan (opsional)',
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy800,
+              ),
+            ),
+          ),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Sertakan alamat'),
+            value: _includeAddress,
+            onChanged: (v) => setState(() => _includeAddress = v ?? false),
+          ),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Sertakan nomor telepon'),
+            value: _includePhone,
+            onChanged: (v) => setState(() => _includePhone = v ?? false),
+          ),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Sertakan kontak darurat'),
+            value: _includeEmergencyContact,
+            onChanged: (v) =>
+                setState(() => _includeEmergencyContact = v ?? false),
+          ),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Sertakan NIK penuh'),
+            value: _includeNik,
+            onChanged: (v) => setState(() => _includeNik = v ?? false),
+          ),
+          const SizedBox(height: 6),
+          const Text('Foto hasil scan (kulit/luka), bila ada:'),
+          DropdownButton<int>(
+            key: const Key('soap-photo-hours'),
+            isExpanded: true,
+            value: _photoHours,
+            items: const [
+              DropdownMenuItem(
+                value: -1,
+                child: Text('Tanpa batas (selama QR aktif)'),
+              ),
+              DropdownMenuItem(value: 1, child: Text('Hilang setelah 1 jam')),
+              DropdownMenuItem(value: 24, child: Text('Hilang setelah 24 jam')),
+              DropdownMenuItem(
+                value: 168,
+                child: Text('Hilang setelah 7 hari'),
+              ),
+              DropdownMenuItem(value: 0, child: Text('Jangan sertakan foto')),
+            ],
+            onChanged: (v) => setState(() => _photoHours = v ?? -1),
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: AppColors.teal50,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFFD3E9E8)),
+    ),
     child: Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Bagikan catatan',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: AppTypography.titleMedium.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: AppColors.teal800,
+            ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Pilih catatan yang ingin dibagikan, lalu QR dibuat. Siapa pun yang memiliki QR ini bisa melihat catatan yang dipilih sampai Anda mencabut akses. Secara bawaan, QR menampilkan catatan serta identitas dasar dan profil medis terbaru.',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textMuted,
+              height: 1.55,
+            ),
           ),
-          if (_url == null && !_picking) ...[
-            const SizedBox(height: 8),
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sertakan alamat'),
-              value: _includeAddress,
-              onChanged: (v) => setState(() => _includeAddress = v ?? false),
-            ),
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sertakan nomor telepon'),
-              value: _includePhone,
-              onChanged: (v) => setState(() => _includePhone = v ?? false),
-            ),
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sertakan kontak darurat'),
-              value: _includeEmergencyContact,
-              onChanged: (v) =>
-                  setState(() => _includeEmergencyContact = v ?? false),
-            ),
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sertakan NIK penuh'),
-              value: _includeNik,
-              onChanged: (v) => setState(() => _includeNik = v ?? false),
-            ),
-            const SizedBox(height: 6),
-            const Text('Foto hasil scan (kulit/luka), bila ada:'),
-            DropdownButton<int>(
-              key: const Key('soap-photo-hours'),
-              isExpanded: true,
-              value: _photoHours,
-              items: const [
-                DropdownMenuItem(
-                  value: -1,
-                  child: Text('Tanpa batas (selama QR aktif)'),
-                ),
-                DropdownMenuItem(value: 1, child: Text('Hilang setelah 1 jam')),
-                DropdownMenuItem(
-                  value: 24,
-                  child: Text('Hilang setelah 24 jam'),
-                ),
-                DropdownMenuItem(
-                  value: 168,
-                  child: Text('Hilang setelah 7 hari'),
-                ),
-                DropdownMenuItem(value: 0, child: Text('Jangan sertakan foto')),
-              ],
-              onChanged: (v) => setState(() => _photoHours = v ?? -1),
-            ),
-          ],
+          if (_url == null && !_picking) _optionsPanel(context),
           if (_active && _url == null && !_picking)
             const Padding(
               padding: EdgeInsets.only(top: 8),
@@ -197,29 +256,85 @@ class _SoapShareCardState extends State<SoapShareCard> {
               onShared: _onShared,
             ),
           if (_url != null) ...[
-            const SizedBox(height: 12),
-            Center(
-              child: QrImageView(
-                data: _url!,
-                size: 220,
-                backgroundColor: Colors.white,
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFD3E4E5)),
               ),
-            ),
-            SelectableText(_url!),
-            TextButton.icon(
-              onPressed: () => Clipboard.setData(ClipboardData(text: _url!)),
-              icon: const Icon(Icons.copy),
-              label: const Text('Salin tautan'),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.surfaceLine),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.teal700.withValues(alpha: 0.1),
+                          blurRadius: 22,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: QrImageView(
+                      data: _url!,
+                      size: 210,
+                      backgroundColor: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceOff,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.surfaceLine),
+                    ),
+                    child: SelectableText(
+                      _url!,
+                      style: const TextStyle(
+                        color: AppColors.teal700,
+                        fontSize: 12.5,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.teal700,
+                    ),
+                    onPressed: () =>
+                        Clipboard.setData(ClipboardData(text: _url!)),
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    label: const Text('Salin tautan'),
+                  ),
+                ],
+              ),
             ),
           ],
           if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: AppColors.triageRed),
+              ),
+            ),
+          const SizedBox(height: 14),
           Wrap(
-            spacing: 8,
+            spacing: 10,
+            runSpacing: 8,
             children: [
               if (_url == null)
                 FilledButton(
+                  style: _primaryStyle,
                   onPressed: _busy
                       ? null
                       : () => setState(() => _picking = !_picking),
@@ -233,6 +348,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
                 )
               else
                 FilledButton(
+                  style: _primaryStyle,
                   onPressed: () => setState(() {
                     _url = null;
                     _picking = true;
@@ -241,11 +357,13 @@ class _SoapShareCardState extends State<SoapShareCard> {
                 ),
               if (_url != null)
                 OutlinedButton(
+                  style: _dangerStyle,
                   onPressed: _busy ? null : _revokeBundle,
                   child: const Text('Cabut QR ini'),
                 ),
               if (_active)
                 OutlinedButton(
+                  style: _dangerStyle,
                   onPressed: _busy ? null : _revoke,
                   child: const Text('Cabut akses'),
                 ),

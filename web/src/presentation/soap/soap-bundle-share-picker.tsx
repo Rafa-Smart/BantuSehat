@@ -94,58 +94,61 @@ export function SoapBundleSharePicker({ initialRecordId, options }: SoapBundleSh
 
   if (url) {
     return (
-      <div className="space-y-3">
-        {qr && <Image src={qr} width={240} height={240} alt="QR untuk membuka catatan yang dipilih" unoptimized />}
-        <p className="text-sm text-slate-700">QR berisi {selected.size} catatan.</p>
-        <a href={url} className="block break-all text-sm text-teal-800 underline">{url}</a>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => { setUrl(''); setQr(''); }} className="rounded-xl border border-teal-700 px-4 py-2 text-teal-900">
-            Ubah pilihan
-          </button>
-          <button type="button" onClick={() => void revokeQr()} disabled={isBusy} className="rounded-xl bg-rose-700 px-4 py-2 text-white disabled:opacity-50">
-            Cabut QR ini
-          </button>
+      <div className="soap-qr">
+        <div className="soap-qr__frame">
+          {qr && <Image src={qr} width={240} height={240} alt="QR untuk membuka catatan yang dipilih" unoptimized />}
+        </div>
+        <div className="soap-qr__info">
+          <p className="soap-qr__count">QR berisi {selected.size} catatan.</p>
+          <a href={url} className="soap-qr__link">{url}</a>
+          <div className="soap-qr__actions">
+            <button type="button" onClick={() => { setUrl(''); setQr(''); }} className="soap-btn soap-btn--ghost">
+              Ubah pilihan
+            </button>
+            <button type="button" onClick={() => void revokeQr()} disabled={isBusy} className="soap-btn soap-btn--danger">
+              Cabut QR ini
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      {groups.length === 0 && <p className="text-sm text-slate-600">Belum ada catatan SOAP tersimpan.</p>}
+    <div className="soap-pick">
+      {groups.length === 0 && <p className="soap-pick__empty">Belum ada catatan SOAP tersimpan.</p>}
       {groups.map((group) => {
         const ids = group.items.map((item) => item.record_id);
         const allChecked = ids.every((id) => selected.has(id));
         return (
-          <fieldset key={group.dayKey || 'unknown'} className="space-y-2 rounded-xl border border-teal-200 bg-white p-3 text-sm">
-            <legend className="px-1 font-semibold text-slate-900">{formatSoapDayLabel(group.dayKey)}</legend>
-            <label className="flex items-center gap-2 font-semibold text-slate-800">
+          <fieldset key={group.dayKey || 'unknown'} className="soap-pick__day">
+            <legend>{formatSoapDayLabel(group.dayKey)}</legend>
+            <label className="soap-pick__all">
               <input type="checkbox" checked={allChecked} onChange={() => setIds(ids, !allChecked)} />
               <span>Pilih semua catatan hari ini ({ids.length})</span>
             </label>
             {group.items.map((item) => (
-              <label key={item.record_id} className="flex items-start gap-2 pl-4">
+              <label key={item.record_id} className="soap-pick__item">
                 <input
                   type="checkbox"
-                  className="mt-1"
                   checked={selected.has(item.record_id)}
                   onChange={() => setIds([item.record_id], !selected.has(item.record_id))}
                 />
                 <span>
-                  <span className="block text-xs text-slate-500">{formatTime(item.created_at)} • {item.record_number}</span>
-                  <span className="block text-slate-800">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
+                  <span className="soap-pick__meta">{formatTime(item.created_at)} • {item.record_number}</span>
+                  <span className="soap-pick__title">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
                 </span>
               </label>
             ))}
           </fieldset>
         );
       })}
-      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {error && <p role="alert" className="soap-share__error">{error}</p>}
       <button
         type="button"
         disabled={isBusy || selected.size === 0}
         onClick={() => void createQr()}
-        className="rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
+        className="soap-btn soap-btn--primary"
       >
         {isBusy ? <><BusySkeleton /> Menyiapkan...</> : `Buat QR untuk ${selected.size} catatan`}
       </button>

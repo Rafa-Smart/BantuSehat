@@ -7,6 +7,16 @@ from datetime import date
 from typing import Optional
 
 
+def mask_nik(nik: Optional[str]) -> Optional[str]:
+    """NIK tersamar (UU PDP): 4 digit awal dan 4 digit akhir saja."""
+    if not nik:
+        return None
+    clean = nik.strip()
+    if len(clean) < 8:
+        return "*" * len(clean)
+    return f"{clean[:4]}{'*' * (len(clean) - 8)}{clean[-4:]}"
+
+
 @dataclass
 class EmergencyContactItem:
     """Single emergency contact capable of receiving Telegram SOS alerts."""
@@ -63,12 +73,7 @@ class PatientMedicalProfile:
         return max(0, years)
 
     def masked_nik(self) -> Optional[str]:
-        if not self.nik:
-            return None
-        clean = self.nik.strip()
-        if len(clean) < 8:
-            return "*" * len(clean)
-        return f"{clean[:4]}{'*' * (len(clean) - 8)}{clean[-4:]}"
+        return mask_nik(self.nik)
 
     def needs_onboarding(self) -> bool:
         if self.medical_profile_prompted_at or self.medical_profile_updated_at:

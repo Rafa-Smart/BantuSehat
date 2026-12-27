@@ -1,0 +1,253 @@
+/* Palet satu keluarga untuk halaman Catatan: teal (aksi), tinta biru-laut (teks), kertas putih kehijauan (latar). */
+.soap-page {
+  --soap-ink: #183f50;
+  --soap-ink-soft: #4f6b75;
+  --soap-teal: #0d6873;
+  --soap-teal-deep: #0b5360;
+  --soap-tint: #edf7f7;
+  --soap-line: #dbe8eb;
+  --soap-paper: #fbfdfd;
+  --soap-danger: #b42335;
+}
+
+/* Tombol bersama */
+.soap-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 800;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.soap-btn:active { transform: scale(.985); }
+.soap-btn:disabled { opacity: .5; cursor: not-allowed; }
+.soap-btn--primary { background: var(--soap-teal); color: #fff; }
+.soap-btn--primary:hover:not(:disabled) { background: var(--soap-teal-deep); }
+.soap-btn--ghost { border-color: var(--soap-line); background: #fff; color: var(--soap-ink); }
+.soap-btn--ghost:hover { border-color: #9dc9cc; background: var(--soap-tint); }
+.soap-btn--danger { border-color: #f0c9cf; background: #fff5f6; color: var(--soap-danger); }
+.soap-btn--danger:hover:not(:disabled) { background: #fde8eb; }
+
+/* Identitas pasien */
+.soap-ident {
+  overflow: hidden;
+  border: 1px solid var(--soap-line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 29px rgb(20 68 82 / 5%);
+}
+.soap-ident__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid #e7eff0;
+  background: var(--soap-paper);
+}
+.soap-ident__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff3df;
+  color: #9a5a05;
+  font-size: 13px;
+  font-weight: 800;
+}
+.soap-ident__number { color: var(--soap-ink); font: 700 14px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .02em; }
+.soap-ident__date { margin-left: auto; color: var(--soap-ink-soft); font-size: 13px; }
+.soap-ident__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: 22px;
+}
+.soap-ident__who { display: flex; min-width: 0; align-items: center; gap: 16px; }
+.soap-ident__avatar {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--soap-tint);
+  color: var(--soap-teal);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: .02em;
+}
+.soap-ident__label { color: var(--soap-ink-soft); font-size: 13px; font-weight: 700; }
+.soap-ident__name { margin: 2px 0 0; color: var(--soap-ink); font-size: 24px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.soap-ident__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--soap-line);
+  border-radius: 16px;
+  background: var(--soap-paper);
+}
+.soap-ident__fact { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 14px 20px; }
+.soap-ident__fact + .soap-ident__fact { border-left: 1px solid var(--soap-line); }
+.soap-ident__fact dt { color: var(--soap-ink-soft); font-size: 12.5px; font-weight: 700; }
+.soap-ident__fact dd { margin: 0; color: var(--soap-ink); font-size: 16px; font-weight: 800; }
+.soap-ident__mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .04em; }
+.soap-ident__note { display: inline-flex; align-items: center; gap: 4px; color: var(--soap-ink-soft); font-size: 11.5px; }
+
+/* Kartu bagikan */
+.soap-share {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #d3e9e8;
+  border-radius: 22px;
+  background: var(--soap-tint);
+}
+.soap-share h3 { margin: 0; color: #174653; font-size: 19px; font-weight: 900; letter-spacing: -.01em; }
+.soap-share__lead { max-width: 72ch; margin: 0; color: var(--soap-ink-soft); font-size: 14.5px; line-height: 1.65; }
+.soap-share__options {
+  display: grid;
+  gap: 4px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  margin: 0;
+  padding: 16px 18px 14px;
+  border: 1px solid #d3e4e5;
+  border-radius: 16px;
+  background: #fff;
+}
+.soap-share__options legend { padding: 0 8px; color: var(--soap-ink); font-size: 14px; font-weight: 800; }
+.soap-share__check, .soap-share__photo { display: flex; min-height: 40px; align-items: center; gap: 10px; color: var(--soap-ink); font-size: 14.5px; cursor: pointer; }
+.soap-share__photo { grid-column: 1 / -1; flex-wrap: wrap; cursor: default; }
+.soap-share input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--soap-teal); }
+.soap-share__select { min-height: 40px; padding: 0 12px; border: 1px solid var(--soap-line); border-radius: 12px; background: var(--soap-paper); color: var(--soap-ink); font-size: 14px; }
+.soap-share__error { margin: 0; color: var(--soap-danger); font-size: 14px; }
+.soap-share > .soap-btn { align-self: flex-start; }
+
+/* Pilih catatan */
+.soap-pick { display: flex; flex-direction: column; gap: 14px; }
+.soap-pick__empty { margin: 0; color: var(--soap-ink-soft); font-size: 14.5px; }
+.soap-pick__day { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px 16px 14px; border: 1px solid #d3e4e5; border-radius: 16px; background: #fff; }
+.soap-pick__day legend { padding: 0 8px; color: var(--soap-ink); font-size: 14.5px; font-weight: 800; }
+.soap-pick__all { display: flex; align-items: center; gap: 10px; padding: 8px 0; color: var(--soap-teal); font-size: 14.5px; font-weight: 800; border-bottom: 1px dashed var(--soap-line); }
+.soap-pick__item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0 8px 4px; }
+.soap-pick__item input, .soap-pick__all input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--soap-teal); }
+.soap-pick__meta { display: block; color: var(--soap-ink-soft); font-size: 12.5px; }
+.soap-pick__title { display: block; color: var(--soap-ink); font-size: 14.5px; }
+
+/* Tampilan QR */
+.soap-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px 28px;
+  padding: 20px;
+  border: 1px solid #d3e4e5;
+  border-radius: 20px;
+  background: #fff;
+}
+.soap-qr__frame {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 14px;
+  border: 1px solid var(--soap-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 26px rgb(13 104 115 / 10%);
+}
+.soap-qr__frame img { display: block; width: 216px; height: 216px; border-radius: 8px; }
+.soap-qr__info { display: flex; min-width: min(100%, 240px); flex: 1; flex-direction: column; gap: 10px; }
+.soap-qr__count { margin: 0; color: var(--soap-ink); font-size: 17px; font-weight: 900; }
+.soap-qr__link {
+  padding: 10px 12px;
+  border: 1px solid var(--soap-line);
+  border-radius: 12px;
+  background: var(--soap-paper);
+  color: var(--soap-teal);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.soap-qr__link:hover { background: var(--soap-tint); }
+.soap-qr__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+/* Form catatan baru */
+.soap-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--soap-line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 29px rgb(20 68 82 / 5%);
+}
+.soap-create-card__title { margin: 0; color: var(--soap-ink); font-size: 19px; font-weight: 900; letter-spacing: -.01em; }
+.soap-create-card__hint { max-width: 68ch; margin: 6px 0 0; color: var(--soap-ink-soft); font-size: 14.5px; line-height: 1.6; }
+.soap-create-card__primary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--soap-teal);
+  color: #fff;
+  text-align: left;
+  transition: background .2s, transform .2s;
+}
+.soap-create-card__primary:hover:not(:disabled) { background: var(--soap-teal-deep); }
+.soap-create-card__primary:active { transform: scale(.992); }
+.soap-create-card__primary:disabled { opacity: .5; }
+.soap-create-card__primary-title { font-size: 16px; font-weight: 900; }
+.soap-create-card__primary-note { font-size: 13px; opacity: .9; }
+.soap-create-card__or { display: flex; align-items: center; gap: 14px; color: #7a929a; font-size: 13px; font-weight: 700; }
+.soap-create-card__or span { height: 1px; flex: 1; background: var(--soap-line); }
+.soap-manual-form { display: flex; flex-direction: column; gap: 10px; }
+.soap-manual-form__label { color: var(--soap-ink); font-size: 15px; font-weight: 800; }
+.soap-manual-form__input {
+  width: 100%;
+  min-height: 104px;
+  padding: 14px;
+  border: 1px solid var(--soap-line);
+  border-radius: 14px;
+  background: var(--soap-paper);
+  color: var(--soap-ink);
+  font-size: 15px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.soap-manual-form__input:focus { border-color: #75b3b9; outline: 0; box-shadow: 0 0 0 3px rgb(117 179 185 / 20%); }
+.soap-manual-form__actions { display: flex; justify-content: flex-end; }
+
+/* Tab dan form edit: samakan dari biru ke teal */
+.soap-page [class*='border-sky-'] { border-color: var(--soap-line); }
+.soap-page [class*='bg-sky-50'] { background-color: var(--soap-tint); }
+.soap-page [class*='text-sky-'] { color: var(--soap-teal); }
+.soap-page .bg-sky-600 { background-color: var(--soap-teal); }
+
+@media (max-width: 767px) {
+  .soap-ident__top { padding: 12px 16px; }
+  .soap-ident__date { margin-left: 0; width: 100%; }
+  .soap-ident__body { padding: 16px; }
+  .soap-ident__name { font-size: 21px; }
+  .soap-ident__facts { width: 100%; grid-template-columns: 1fr; }
+  .soap-ident__fact + .soap-ident__fact { border-left: 0; border-top: 1px solid var(--soap-line); }
+  .soap-share, .soap-create-card { padding: 17px; border-radius: 19px; }
+  .soap-qr { justify-content: center; padding: 16px; }
+  .soap-qr__frame img { width: 200px; height: 200px; }
+  .soap-share > .soap-btn, .soap-manual-form__actions .soap-btn, .soap-qr__actions .soap-btn { width: 100%; }
+}
+.soap-export-btn { width: 100%; }

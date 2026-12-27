@@ -368,13 +368,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                         const SizedBox(height: 12),
                         SoapNarrativeTimeline(record: record),
                         const SizedBox(height: 12),
-                        _buildIntegrityHashCard(record),
-                        const SizedBox(height: 12),
-                        SoapQuickActions(
-                          key: ValueKey('actions-${record.recordId}'),
-                          record: record,
-                        ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 8),
                         SoapShareCard(
                           key: ValueKey(record.recordId),
                           recordId: record.recordId,

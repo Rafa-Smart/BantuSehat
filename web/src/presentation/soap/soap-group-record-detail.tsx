@@ -9,14 +9,12 @@ import { SoapRecordContent } from './soap-screen-sections';
 
 export interface SoapGroupRecordDetailProps {
   recordId: string;
-  onExport: (recordId: string) => void;
-  isExporting: boolean;
   /** Dipanggil setelah catatan diedit agar tab Terbaru ikut dimuat ulang. */
   onChanged: () => void;
 }
 
 /** Dokumen SOAP lengkap satu catatan, dimuat saat baris grup dibuka. */
-export function SoapGroupRecordDetail({ recordId, onExport, isExporting, onChanged }: SoapGroupRecordDetailProps) {
+export function SoapGroupRecordDetail({ recordId, onChanged }: SoapGroupRecordDetailProps) {
   const [record, setRecord] = useState<SoapRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,8 +31,6 @@ export function SoapGroupRecordDetail({ recordId, onExport, isExporting, onChang
   return (
     <SoapRecordContent
       record={record}
-      onExport={() => onExport(recordId)}
-      isExporting={isExporting}
       onRecordUpdated={(updated) => { setRecord(updated); onChanged(); }}
     />
   );

@@ -8,58 +8,13 @@
   padding-bottom: 24px;
 }
 
-.soap-actions-overview,
-.soap-manual-form,
+
 .soap-history-preview {
   border-color: #e0ebee !important;
   border-radius: 23px !important;
   background: rgb(255 255 255 / 94%) !important;
   box-shadow: 0 14px 38px rgb(20 68 82 / 6%) !important;
 }
-
-.soap-actions-overview {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px 21px;
-}
-
-.soap-actions-overview > p {
-  max-width: 43ch;
-  margin: 0;
-  color: #637f89;
-  font-size: 12px;
-  line-height: 1.55;
-}
-.soap-actions-overview > p strong { color: #1d6670; }
-.soap-actions-overview > div { display: flex; gap: 9px; flex-wrap: wrap; }
-.soap-actions-overview button { min-height: 42px; transition: background .2s, transform .2s, border-color .2s; }
-.soap-actions-overview button:active { transform: scale(.985); }
-.soap-primary-action { background: #0d6873; white-space: nowrap; }
-.soap-primary-action:hover { background: #0b5360; }
-.soap-history-action { border-color: #d9e8eb; color: #245365; white-space: nowrap; }
-.soap-history-action:hover { border-color: #a9d0d4; background: #edf8f8; }
-
-.soap-manual-form { padding: 20px 22px !important; }
-.soap-manual-form > label {
-  color: #183f50;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-}
-.soap-manual-form textarea {
-  min-height: 81px;
-  resize: vertical;
-  border-color: #dbe8eb;
-  background: #f7fafb;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.soap-manual-form textarea:focus { border-color: #75b3b9; box-shadow: 0 0 0 3px rgb(117 179 185 / 15%); }
-.soap-manual-form button { background: #0d5362; font-size: 12px; transition: background .2s, transform .2s; }
-.soap-manual-form button:hover { background: #0b4057; }
-.soap-manual-form button:active { transform: scale(.985); }
 
 .soap-history-preview { padding: 20px !important; }
 .soap-history-preview h2 { color: #183f50; font-size: 15px; }
@@ -110,7 +65,6 @@
 
 .soap-record > section,
 .soap-record > div[aria-label],
-.soap-record > div[aria-label='Aksi Cepat Rekam Medis'],
 .soap-record > .grid > article {
   border-color: #dfeaec;
   border-radius: 20px;
@@ -128,48 +82,17 @@
 .soap-page a:focus-visible,
 .soap-page textarea:focus-visible { outline: 3px solid #8dc8cf; outline-offset: 2px; }
 
-.soap-share {
-  padding: 22px !important;
-  border-color: #d3e9e8 !important;
-  background: #edf7f7 !important;
-}
-.soap-share h3 { color: #174653; font-size: 16px; }
-.soap-share > p { max-width: 90ch; color: #54717a; font-size: 12px; line-height: 1.6; }
-.soap-share fieldset { border-color: #d9e9e8; border-radius: 14px; }
-.soap-share fieldset label { min-height: 32px; font-size: 12px; }
-.soap-share fieldset input { width: 16px; height: 16px; accent-color: #0d6873; }
-.soap-share > button { min-height: 41px; padding: 9px 15px; font-size: 12px; font-weight: 800; transition: background .2s, transform .2s; }
-.soap-share > button:active { transform: scale(.985); }
-.soap-share > img { padding: 8px; border: 1px solid #d6e9e7; border-radius: 13px; background: white; }
-.soap-share > a { word-break: break-all; font-size: 12px; }
 
 .soap-history-dialog { border: 1px solid #dfeaed; border-radius: 22px; }
 .soap-history-dialog h2 { color: #183f50; }
 .soap-history-dialog > div:last-child button { border-color: #e0ebee; transition: background .2s, border-color .2s; }
 .soap-history-dialog > div:last-child button:hover { border-color: #9dc9cc; background: #eef8f8; }
 
-@media (max-width: 900px) {
-  .soap-actions-overview { align-items: flex-start; flex-direction: column; }
-}
 
 @media (max-width: 767px) {
   .soap-page { gap: 12px; padding-bottom: 12px; }
-
-  .soap-actions-overview { gap: 13px; padding: 17px; border-radius: 19px !important; }
-  .soap-actions-overview > p { max-width: none; }
-  .soap-actions-overview > div { width: 100%; }
-  .soap-actions-overview button { flex: 1; justify-content: center; white-space: normal; text-align: center; }
-  .soap-manual-form { padding: 17px !important; border-radius: 19px !important; }
-  .soap-manual-form textarea { min-height: 77px; }
-  .soap-manual-form button { width: 100%; }
   .soap-history-preview { padding: 17px !important; border-radius: 19px !important; }
   .soap-history-preview > div:first-child { align-items: flex-start; flex-direction: column; gap: 4px; }
   .soap-empty { min-height: 275px; border-radius: 19px !important; }
   .soap-record > section, .soap-record > div[aria-label], .soap-record > .grid > article { border-radius: 18px; }
-  .soap-share { padding: 17px !important; }
-}
-
-@media (max-width: 360px) {
-
-  .soap-actions-overview > div { flex-direction: column; }
 }

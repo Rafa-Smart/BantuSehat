@@ -17,6 +17,7 @@ import { SoapGroupRecordDetail } from './soap-group-record-detail';
 import { SoapCreatePanel, SoapTabBar, type SoapTab } from './soap-create-panel';
 import './soap-screen.css';
 import './soap-readable.css';
+import './soap-design.css';
 
 export interface SoapScreenProps {
   repository?: ISoapRepository;
@@ -174,8 +175,6 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
           renderRecordDetail={(recordId) => (
             <SoapGroupRecordDetail
               recordId={recordId}
-              onExport={(id) => void handleExport(id)}
-              isExporting={isExporting}
               onChanged={() => setGroupsDirty(true)}
             />
           )}
@@ -195,7 +194,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
       {tab === 'latest' && !isLoading && record && fromHistory && <SoapOldRecordBanner onBack={backToLatest} />}
 
       {tab === 'latest' && !isLoading && record && (
-        <SoapRecordContent record={record} onExport={() => void handleExport()} isExporting={isExporting} onRecordUpdated={setRecord} />
+        <SoapRecordContent record={record} onRecordUpdated={setRecord} onExport={() => void handleExport()} isExporting={isExporting} />
       )}
 
       <SoapHistoryDialog

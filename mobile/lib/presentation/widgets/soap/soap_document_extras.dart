@@ -1,130 +1,14 @@
 import 'dart:async';
 
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/widgets/loading/app_skeleton.dart';
 import 'soap_create_flow.dart';
 
-import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
-import '../../../domain/services/soap_text_formatter.dart';
-import '../../controllers/soap_document_controller.dart';
 import '../../state/healty_app_state.dart';
-
-/// "Aksi Cepat Dokumen SOAP" web: salin teks lengkap + ekspor dokumen resmi.
-class SoapQuickActions extends StatefulWidget {
-  const SoapQuickActions({super.key, required this.record});
-
-  final SoapRecordEntity record;
-
-  @override
-  State<SoapQuickActions> createState() => _SoapQuickActionsState();
-}
-
-class _SoapQuickActionsState extends State<SoapQuickActions> {
-  late final SoapDocumentController _controller =
-      ServiceLocator.soapDocumentController();
-  bool _copied = false;
-  Timer? _resetCopied;
-
-  @override
-  void dispose() {
-    _resetCopied?.cancel();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _copyFullText() async {
-    try {
-      await Clipboard.setData(
-        ClipboardData(text: formatSoapFullText(widget.record)),
-      );
-      if (!mounted) return;
-      setState(() => _copied = true);
-      _resetCopied?.cancel();
-      _resetCopied = Timer(const Duration(milliseconds: 2500), () {
-        if (mounted) setState(() => _copied = false);
-      });
-    } catch (_) {
-      // Sama dengan web: gagal menyalin diabaikan tanpa pesan.
-    }
-  }
-
-  Future<void> _export() async {
-    await _controller.shareExport(widget.record.recordId);
-    final error = _controller.error;
-    if (error != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error), behavior: SnackBarBehavior.floating),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfacePure,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sky200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Salin atau bagikan',
-            style: AppTypography.bodyMedium.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Salin teks lengkap catatan, atau unduh dokumennya.',
-            style: AppTypography.caption,
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                key: const Key('soap-copy-full-text'),
-                onPressed: _copyFullText,
-                icon: Icon(
-                  _copied ? Icons.check_rounded : Icons.copy_rounded,
-                  size: 16,
-                ),
-                label: Text(
-                  _copied ? 'Tersalin ke Clipboard' : 'Salin teks catatan',
-                ),
-              ),
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => FilledButton.icon(
-                  key: const Key('soap-export-share'),
-                  onPressed: _controller.busy
-                      ? null
-                      : () => unawaited(_export()),
-                  icon: _controller.busy
-                      ? const SkeletonAction(inverse: true)
-                      : const Icon(Icons.ios_share_rounded, size: 16),
-                  label: Text(
-                    _controller.busy ? 'Menyiapkan Dokumen…' : 'Unduh dokumen',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// Kartu "Buat catatan SOAP baru": dari data pasien, atau dari tulisan sendiri.
 /// Keduanya lewat dialog pilihan grup sebelum catatan dibuat.
@@ -173,11 +57,11 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('soap-create-card'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surfacePure,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sky200),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.surfaceLine),
       ),
       child: ValueListenableBuilder<TextEditingValue>(
         valueListenable: _note,
@@ -187,7 +71,14 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Buat catatan SOAP baru', style: AppTypography.titleMedium),
+              Text(
+                'Buat catatan SOAP baru',
+                style: AppTypography.titleMedium.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.navy800,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 'Pilih cara membuatnya. Sebelum disimpan, Anda memilih grup atau tanpa grup.',
@@ -196,10 +87,17 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('soap-create-from-data'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.teal700,
+                  minimumSize: const Size.fromHeight(56),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
                 onPressed: disabled ? null : () => unawaited(_create()),
                 child: SkeletonLabel('Buat dari data saya', busy: _busy),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 'Mengambil data dari chat, skrining, pindai, dan lab yang sudah ada.',
                 style: AppTypography.caption,
@@ -236,14 +134,38 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
                 maxLines: 4,
                 maxLength: 2000,
                 enabled: !_busy,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…',
-                  border: OutlineInputBorder(),
+                  filled: true,
+                  fillColor: AppColors.surfaceOff,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.surfaceLine),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.surfaceLine),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.teal700,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 key: const Key('soap-manual-note-submit'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.teal700,
+                  minimumSize: const Size.fromHeight(50),
+                  side: const BorderSide(color: AppColors.teal700),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 onPressed: canSubmitNote && !widget.appState.isLoadingSoap
                     ? () => unawaited(_create(note: value.text.trim()))
                     : null,

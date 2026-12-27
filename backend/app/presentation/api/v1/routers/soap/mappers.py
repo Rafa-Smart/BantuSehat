@@ -3,6 +3,7 @@ from typing import Any, Optional
 
 from app.application.use_cases.collect_soap_evidence import SoapSourcesInput
 from app.domain.entities.soap_record import SoapEntry, SoapMedicalRecord
+from app.domain.services.readable_codes import humanize_codes, humanize_value
 from app.presentation.api.v1.schemas.soap_schemas import (
     SoapEntryResponse,
     SoapPreviewResponse,
@@ -65,15 +66,15 @@ def _entry_response(entry: SoapEntry) -> SoapEntryResponse:
         entry_id=entry.entry_id,
         created_at=entry.created_at,
         sources=entry.sources,
-        subjective_narrative=entry.subjective_narrative,
-        objective_narrative=entry.objective_narrative,
-        assessment_narrative=entry.assessment_narrative,
-        plan_narrative=entry.plan_narrative,
+        subjective_narrative=humanize_codes(entry.subjective_narrative or ""),
+        objective_narrative=humanize_codes(entry.objective_narrative or ""),
+        assessment_narrative=humanize_codes(entry.assessment_narrative or ""),
+        plan_narrative=humanize_codes(entry.plan_narrative or ""),
         evidence_refs=entry.evidence_refs,
         ai_status=entry.ai_status,
         completeness_warnings=entry.completeness_warnings,
-        plain_summary=entry.plain_summary,
-        basis=entry.basis,
+        plain_summary=humanize_codes(entry.plain_summary or ""),
+        basis=humanize_value(entry.basis),
     )
 
 
@@ -90,17 +91,17 @@ def _soap_record_response(
         patient_age=record.patient_age,
         patient_gender=record.patient_gender,
         created_at=record.created_at,
-        subjective=_subjective_response(record),
-        objective=_objective_response(record),
-        assessment=_assessment_response(record),
-        plan=_plan_response(record),
+        subjective=humanize_value(_subjective_response(record)),
+        objective=humanize_value(_objective_response(record)),
+        assessment=humanize_value(_assessment_response(record)),
+        plan=humanize_value(_plan_response(record)),
         integrity_hash_sha256=record.integrity_hash_sha256,
         verification_url=record.verification_url,
         legal_disclaimer=record.legal_disclaimer,
         latest_medical_profile=latest_medical_profile,
         share_options=share_options,
         entries=[_entry_response(entry) for entry in (getattr(record, "entries", None) or [])],
-        unified_summary=getattr(record, "unified_summary", "") or "",
+        unified_summary=humanize_codes(getattr(record, "unified_summary", "") or ""),
         version=getattr(record, "version", 1) or 1,
         regular_medications=list(getattr(record, "regular_medications", []) or []),
         ai_status=getattr(record, "ai_status", "template") or "template",

@@ -11,8 +11,6 @@ import { SoapObjectiveCard } from './soap-objective-card';
 import { SoapAssessmentCard } from './soap-assessment-card';
 import { SoapPlanCard } from './soap-plan-card';
 import { SoapEditableSections } from './soap-editable-sections';
-import { IntegritySealCard } from './integrity-seal-card';
-import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapShareCard } from './soap-share-card';
 import type { SoapRecord } from '@/domain/entities/soap';
 import { recordLastSoapDate } from '@/composition/soap';
@@ -119,13 +117,14 @@ export function SoapEmptyState({ requestedConsultationId, activeJourney, onSaved
 
 interface SoapRecordContentProps {
   record: SoapRecord;
-  onExport: () => void;
-  isExporting: boolean;
   /** Bila diberikan, setiap bagian bisa diedit dan hasilnya dikembalikan lewat callback ini. */
   onRecordUpdated?: (record: SoapRecord) => void;
+  /** Membuka HTML rekam medis untuk disalin; tombol hanya tampil bila diberikan. */
+  onExport?: () => void;
+  isExporting?: boolean;
 }
 
-export function SoapRecordContent({ record, onExport, isExporting, onRecordUpdated }: SoapRecordContentProps) {
+export function SoapRecordContent({ record, onRecordUpdated, onExport, isExporting = false }: SoapRecordContentProps) {
   return (
     <div className="soap-record space-y-6 animate-fade-in">
       <PatientMetaBanner patient={record.patient} recordNumber={record.recordNumber} createdAt={record.createdAt} />
@@ -140,9 +139,12 @@ export function SoapRecordContent({ record, onExport, isExporting, onRecordUpdat
           <SoapPlanCard plan={record.plan} />
         </div>
       )}
-      <IntegritySealCard digitalSignatureSha256={record.digitalSignatureSha256} verificationQrUrl={record.verificationQrUrl} legalDisclaimer={record.legalDisclaimer} />
-      <SoapActionToolbar record={record} onExport={onExport} isExporting={isExporting} />
       <SoapShareCard key={record.recordId} recordId={record.recordId} />
+      {onExport && (
+        <button type="button" onClick={onExport} disabled={isExporting} className="soap-btn soap-btn--ghost soap-export-btn">
+          {isExporting ? 'Menyiapkan HTML…' : 'Lihat & salin HTML rekam medis'}
+        </button>
+      )}
     </div>
   );
 }

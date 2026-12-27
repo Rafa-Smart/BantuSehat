@@ -74,7 +74,7 @@ describe('Catatan SOAP: tab, Tanya-Jawab, pemeriksaan terstruktur, edit', () => 
   it('bagian yang pernah diedit diberi lencana; tanpa callback tampilan lama dipakai', () => {
     const record = parseSoapPreviewResponse(apiRecord({ edited: ['assessment'] }));
     expect(renderToString(<SoapEditableSections record={record} onUpdated={() => {}} />)).toContain('Sudah diedit');
-    const legacy = renderToString(<SoapRecordContent record={record} onExport={() => {}} isExporting={false} />);
+    const legacy = renderToString(<SoapRecordContent record={record} />);
     expect(legacy).not.toContain('Ubah bagian');
   });
 });

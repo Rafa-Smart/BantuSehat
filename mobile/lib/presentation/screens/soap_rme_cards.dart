@@ -3,66 +3,60 @@ part of 'soap_rme_screen.dart';
 extension _SoapRmeCards on _SoapRmeScreenState {
   Widget _buildPatientCard(PatientProfileEntity patient) {
     final highContrast = MediaQuery.highContrastOf(context);
+    final ink = highContrast ? AppColors.textMain : AppColors.navy800;
+    final muted = highContrast ? AppColors.textMain : AppColors.textMuted;
+    final age = patient.ageYears == null
+        ? 'Belum tercatat'
+        : '${patient.ageYears} tahun';
     return FrostedGlassCard(
       enableDoubleBezel: !highContrast,
       radius: 24,
-      borderColor: highContrast ? AppColors.textMain : null,
+      borderColor: highContrast ? AppColors.textMain : AppColors.surfaceLine,
       borderWidth: highContrast ? 1.5 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Identitas pasien',
-              style: AppTypography.eyebrow.copyWith(
-                fontSize: 12,
-                letterSpacing: 0.8,
-                color: highContrast ? AppColors.textMain : AppColors.sky600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Text(
-                patient.fullName,
-                style: AppTypography.heading2.copyWith(fontSize: 17),
-              ),
-              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: highContrast ? Colors.white : AppColors.sky100,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: highContrast ? AppColors.textMain : AppColors.sky200,
-                    width: highContrast ? 1.5 : 1,
+                  color: AppColors.teal50,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: Text(
+                  _patientInitials(patient.fullName),
+                  style: const TextStyle(
+                    color: AppColors.teal700,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.navy700,
-                      size: 14,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Identitas pasien',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    SizedBox(width: 5),
+                    const SizedBox(height: 2),
                     Text(
-                      'NIK ditampilkan tersamarkan',
-                      style: TextStyle(
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.navy700,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      patient.fullName,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 20,
+                        color: ink,
                       ),
                     ),
                   ],
@@ -70,41 +64,109 @@ extension _SoapRmeCards on _SoapRmeScreenState {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              Text(
-                'NIK: ${patient.maskedNik}',
-                style: TextStyle(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
-                  fontFamily: 'monospace',
+          const SizedBox(height: 14),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceOff,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.surfaceLine),
+            ),
+            child: Column(
+              children: [
+                _identityFact(
+                  'Nomor Induk (NIK)',
+                  patient.maskedNik,
+                  ink: ink,
+                  muted: muted,
+                  mono: true,
+                  note: 'NIK ditampilkan tersamarkan',
                 ),
-              ),
-              Text(
-                'Usia: ${patient.ageYears == null ? 'Belum tercatat' : '${patient.ageYears} tahun'}',
-                style: TextStyle(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
+                _identityFact('Usia Pasien', age, ink: ink, muted: muted),
+                _identityFact(
+                  'Jenis Kelamin',
+                  _genderLabel(patient.gender),
+                  ink: ink,
+                  muted: muted,
+                  last: true,
                 ),
-              ),
-              Text(
-                'Jenis kelamin: ${patient.gender}',
-                style: TextStyle(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  String _patientInitials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return '?';
+    final list = parts.toList();
+    final text = list.length > 1
+        ? '${list[0][0]}${list[1][0]}'
+        : list[0].substring(0, list[0].length < 2 ? 1 : 2);
+    return text.toUpperCase();
+  }
+
+  String _genderLabel(String gender) {
+    switch (gender.toLowerCase()) {
+      case 'male':
+        return 'Laki-laki';
+      case 'female':
+        return 'Perempuan';
+      default:
+        return gender;
+    }
+  }
+
+  Widget _identityFact(
+    String label,
+    String value, {
+    required Color ink,
+    required Color muted,
+    bool mono = false,
+    bool last = false,
+    String? note,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: AppColors.surfaceLine)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: TextStyle(
+              color: ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              fontFamily: mono ? 'monospace' : null,
+              letterSpacing: mono ? 0.6 : null,
+            ),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 3),
+            Row(
+              children: [
+                Icon(Icons.lock_outline_rounded, size: 12, color: muted),
+                const SizedBox(width: 4),
+                Text(note, style: TextStyle(color: muted, fontSize: 11.5)),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -213,76 +275,6 @@ extension _SoapRmeCards on _SoapRmeScreenState {
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIntegrityHashCard(SoapRecordEntity record) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return FrostedGlassCard(
-      padding: EdgeInsets.zero,
-      backgroundColor: highContrast
-          ? Colors.white
-          : AppColors.surfacePure.withValues(alpha: 0.78),
-      borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
-      borderWidth: highContrast ? 1.5 : 1,
-      child: ExpansionTile(
-        leading: Icon(
-          Icons.fingerprint_rounded,
-          color: highContrast ? AppColors.navy800 : AppColors.sky500,
-          size: 25,
-        ),
-        title: Text(
-          'Cek keaslian dokumen',
-          style: AppTypography.titleMedium.copyWith(fontSize: 14),
-        ),
-        subtitle: Text(
-          'Kode SHA-256 untuk memeriksa keutuhan isi catatan.',
-          style: AppTypography.caption.copyWith(
-            color: highContrast ? AppColors.textMain : AppColors.textMuted,
-          ),
-        ),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 12, 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        collapsedShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SelectableText(
-                  record.digitalSignatureSha256,
-                  style: const TextStyle(
-                    color: AppColors.navy800,
-                    fontSize: 12,
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Salin kode keaslian',
-                icon: Icon(
-                  Icons.copy_rounded,
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  size: 18,
-                ),
-                onPressed: () async {
-                  await _copyToClipboard(
-                    record.digitalSignatureSha256,
-                    'Hash SHA-256',
-                  );
-                },
-              ),
-            ],
-          ),
         ],
       ),
     );

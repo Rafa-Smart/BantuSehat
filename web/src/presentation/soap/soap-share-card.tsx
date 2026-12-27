@@ -54,16 +54,16 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
   };
 
   return (
-    <section className="soap-share rounded-2xl border border-teal-200 bg-teal-50 p-5 space-y-3">
-      <h3 className="font-bold text-slate-900">Bagikan catatan</h3>
-      <p className="text-sm text-slate-700">
+    <section className="soap-share">
+      <h3>Bagikan catatan</h3>
+      <p className="soap-share__lead">
         Pilih catatan yang ingin dibagikan, lalu QR dibuat. Siapa pun yang memiliki tautan atau QR ini bisa melihat catatan yang dipilih sampai Anda mencabut aksesnya. Secara bawaan, yang terlihat adalah catatan dan identitas dasar (nama, usia, jenis kelamin). Salinan yang sudah disimpan dokter tetap ada meski akses dicabut.
       </p>
 
       {!isPicking && (
-        <fieldset className="space-y-2 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800">
-          <legend className="px-1 font-semibold text-slate-900">Data tambahan yang ikut dibagikan (opsional)</legend>
-          <label className="flex items-center gap-2 cursor-pointer">
+        <fieldset className="soap-share__options">
+          <legend>Data tambahan yang ikut dibagikan (opsional)</legend>
+          <label className="soap-share__check">
             <input type="checkbox" checked={options.include_address} onChange={() => toggle('include_address')} />
             <span>Sertakan alamat</span>
           </label>
@@ -79,12 +79,12 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
             <input type="checkbox" checked={options.include_nik} onChange={() => toggle('include_nik')} />
             <span>Sertakan NIK penuh</span>
           </label>
-          <label className="flex flex-wrap items-center gap-2">
+          <label className="soap-share__photo">
             <span>Foto hasil scan (kulit/luka), bila ada:</span>
             <select
               value={options.photo_hours ?? -1}
               onChange={(e) => setOptions((prev) => ({ ...prev, photo_hours: Number(e.target.value) }))}
-              className="rounded-lg border border-teal-200 bg-white px-2 py-1"
+              className="soap-share__select"
               aria-label="Masa tayang foto scan"
             >
               {PHOTO_CHOICES.map((c) => <option key={c.hours} value={c.hours}>{c.label}</option>)}
@@ -99,7 +99,7 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
         <button
           type="button"
           onClick={() => setIsPicking(true)}
-          className="rounded-xl bg-teal-700 px-4 py-2 text-white"
+          className="soap-btn soap-btn--primary"
         >
           Pilih catatan lalu buat QR
         </button>
@@ -110,12 +110,12 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
           type="button"
           disabled={busy}
           onClick={() => void revoke()}
-          className="rounded-xl bg-rose-700 px-4 py-2 text-white disabled:opacity-50"
+          className="soap-btn soap-btn--danger"
         >
           {busy ? <><BusySkeleton /> Mencabut...</> : 'Cabut akses QR lama'}
         </button>
       )}
-      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {error && <p role="alert" className="soap-share__error">{error}</p>}
     </section>
   );
 }
