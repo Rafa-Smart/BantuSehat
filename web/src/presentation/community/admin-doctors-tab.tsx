@@ -21,7 +21,7 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
             value={doctorQuery}
             onChange={(e) => setDoctorQuery(e.target.value)}
             placeholder="Cari nama atau spesialisasi dokter…"
-            className="w-full max-w-xs rounded-full border border-sky-200 px-4 py-2 text-xs text-navy-900 outline-none focus:border-sky-500"
+            className="w-full max-w-xs rounded-full border border-sky-200 px-4 py-2.5 text-sm text-navy-900 outline-none focus:border-sky-500"
           />
         </div>
         <div className="mt-5 space-y-4">
@@ -44,12 +44,12 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-navy-900">{doc.display_name}</h3>
-                    <p className="text-xs text-text-muted">
+                    <p className="text-sm text-text-muted">
                       {doc.specialty} · {doc.license_reference}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                       isSuspended ? 'bg-rose-100 text-rose-900' : 'bg-teal-50 text-teal-800'
                     }`}
                   >
@@ -62,13 +62,13 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
                     value={notes[doc.user_id] ?? ''}
                     onChange={(e) => setNotes((prev) => ({ ...prev, [doc.user_id]: e.target.value }))}
                     placeholder="Catatan penangguhan / aktivasi kembali…"
-                    className="min-w-0 flex-1 rounded-xl border border-sky-200 px-3 py-2 text-xs"
+                    className="min-w-0 flex-1 rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm"
                   />
                   {isSuspended ? (
                     <button
                       type="button"
                       onClick={() => void toggleDoctorSuspension(doc, false)}
-                      className="rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white"
+                      className="rounded-full bg-teal-700 px-4 py-2 text-sm font-bold text-white"
                     >
                       Aktifkan Kembali
                     </button>
@@ -76,7 +76,7 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
                     <button
                       type="button"
                       onClick={() => void toggleDoctorSuspension(doc, true)}
-                      className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700"
+                      className="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"
                     >
                       Tangguhkan
                     </button>

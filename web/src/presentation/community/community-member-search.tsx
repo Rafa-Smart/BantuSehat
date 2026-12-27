@@ -26,9 +26,9 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
         onChange={(event) => search.setQuery(event.target.value)}
         placeholder="Nama atau @username"
         maxLength={40}
-        className="w-full rounded-xl border border-sky-200 p-3 text-sm"
+        className="w-full rounded-xl border border-sky-200 p-3.5 text-sm"
       />
-      <p className="mt-1.5 text-xs text-text-muted">
+      <p className="mt-2 text-sm text-text-muted">
         {me.role === 'doctor'
           ? 'Untuk mencari pasien, ketik username lengkapnya.'
           : 'Ketik minimal 2 huruf nama atau username dokter.'}

@@ -212,7 +212,6 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               DoctorApplicationCard(
                 controller: _apply,
                 member: me,
-                onLeaveDoctorMode: () => widget.appState.setDoctorIntent(false),
               ),
             ],
           ],

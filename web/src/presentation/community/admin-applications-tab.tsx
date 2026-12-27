@@ -50,7 +50,7 @@ export function AdminApplicationsTab({ applications, filteredApps, pendingCount,
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-bold text-navy-900">{app.display_name}</h3>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                     app.has_proof ? 'bg-teal-50 text-teal-800' : 'bg-amber-100 text-amber-900'
                   }`}
                 >
@@ -76,7 +76,7 @@ export function AdminApplicationsTab({ applications, filteredApps, pendingCount,
                   value={notes[app.user_id] ?? ''}
                   onChange={(e) => setNotes((prev) => ({ ...prev, [app.user_id]: e.target.value }))}
                   placeholder="Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)"
-                  className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="mt-3 flex gap-2">
@@ -84,14 +84,14 @@ export function AdminApplicationsTab({ applications, filteredApps, pendingCount,
                   type="button"
                   disabled={!app.has_proof}
                   onClick={() => void reviewDoctor(app.user_id, true)}
-                  className="rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
+                  className="rounded-full bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
                 >
                   Setujui
                 </button>
                 <button
                   type="button"
                   onClick={() => void reviewDoctor(app.user_id, false)}
-                  className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700"
+                  className="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"
                 >
                   Tolak
                 </button>

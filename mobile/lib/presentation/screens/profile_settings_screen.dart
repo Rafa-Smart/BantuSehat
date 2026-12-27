@@ -39,6 +39,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           appState: widget.appState,
           onSignOut: widget.onSignOut,
           onSignOutAll: widget.onSignOutAll,
+          showFamilyAccounts: widget.appState.isPatientRole,
         );
       case SettingsTab.medical:
         return SettingsMedicalTab(appState: widget.appState);

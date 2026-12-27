@@ -31,7 +31,7 @@ export function AdminReportsTab({ reports, commentReports, reviewPostReport, rev
                     href={report.post_image_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-block text-xs font-bold text-sky-700 underline"
+                    className="mt-2 inline-block text-sm font-bold text-sky-700 underline"
                   >
                     Lihat foto posting
                   </a>
@@ -40,14 +40,14 @@ export function AdminReportsTab({ reports, commentReports, reviewPostReport, rev
                   <button
                     type="button"
                     onClick={() => void reviewPostReport(report.id, true)}
-                    className="rounded-full bg-rose-700 px-4 py-2 text-xs font-bold text-white"
+                    className="rounded-full bg-rose-700 px-4 py-2 text-sm font-bold text-white"
                   >
                     Sembunyikan
                   </button>
                   <button
                     type="button"
                     onClick={() => void reviewPostReport(report.id, false)}
-                    className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900"
+                    className="rounded-full border border-sky-200 px-4 py-2 text-sm font-bold text-navy-900"
                   >
                     Abaikan
                   </button>
@@ -75,14 +75,14 @@ export function AdminReportsTab({ reports, commentReports, reviewPostReport, rev
                   <button
                     type="button"
                     onClick={() => void reviewCommentReport(report.id, true)}
-                    className="rounded-full bg-rose-700 px-4 py-2 text-xs font-bold text-white"
+                    className="rounded-full bg-rose-700 px-4 py-2 text-sm font-bold text-white"
                   >
                     Sembunyikan komentar
                   </button>
                   <button
                     type="button"
                     onClick={() => void reviewCommentReport(report.id, false)}
-                    className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900"
+                    className="rounded-full border border-sky-200 px-4 py-2 text-sm font-bold text-navy-900"
                   >
                     Abaikan
                   </button>

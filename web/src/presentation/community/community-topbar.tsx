@@ -14,7 +14,7 @@ export function CommunityTopbar({ screen }: { screen: CommunityScreenState }) {
         <BrandMark className="size-8" />
         <span className="hidden lg:inline">BantuSehat</span>
       </Link>
-      <label className="order-last flex min-h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-500 focus-within:border-sky-600 sm:order-0 sm:mr-auto sm:max-w-xl sm:flex-1">
+      <label className="order-last flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 text-slate-500 shadow-xs transition focus-within:border-sky-500 focus-within:shadow-sm sm:order-0 sm:mr-auto sm:max-w-xl sm:flex-1">
         <CommunityIcon name="search" className="shrink-0" />
         <span className="sr-only">Cari posting komunitas</span>
         <input

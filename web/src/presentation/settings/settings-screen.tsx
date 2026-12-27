@@ -62,7 +62,7 @@ export function SettingsScreen({
   return (
     <div className={`settings-page ${highContrast ? 'settings-page--hc' : ''}`}>
       {/* Hero Banner */}
-      <SettingsHero onAddGoogleAccount={onAddGoogleAccount} />
+      <SettingsHero onAddGoogleAccount={onAddGoogleAccount} showAddGoogleAccount={isPatient} />
 
       {/* Interactive Tab Navbar */}
       <SettingsTabBar tabs={tabs} activeTab={activeTab} onSelect={setActiveTab} />
@@ -71,18 +71,25 @@ export function SettingsScreen({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {activeTab === 'akun' && (
           <>
-            {/* Card 1: Hero Profil Akun Aktif (Span 8) */}
-            <AccountProfileCard activeAccount={activeAccount} onLogout={onLogout} onLogoutAll={onLogoutAll} />
-
-            {/* Card 2: Multi-Account Switcher Vault (Span 4) */}
-            <AccountSwitcherCard
-              accounts={accounts}
+            {/* Card 1: Hero Profil Akun Aktif (Span 8 untuk pasien, penuh untuk dokter/admin) */}
+            <AccountProfileCard
               activeAccount={activeAccount}
-              switchError={switchError}
-              switcher={switcher}
-              onRemoveAccount={onRemoveAccount}
-              onAddGoogleAccount={onAddGoogleAccount}
+              onLogout={onLogout}
+              onLogoutAll={onLogoutAll}
+              fullWidth={!isPatient}
             />
+
+            {/* Card 2: Multi-Account Switcher Vault (Span 4) — khusus pasien; dokter/admin tidak kelola banyak akun */}
+            {isPatient && (
+              <AccountSwitcherCard
+                accounts={accounts}
+                activeAccount={activeAccount}
+                switchError={switchError}
+                switcher={switcher}
+                onRemoveAccount={onRemoveAccount}
+                onAddGoogleAccount={onAddGoogleAccount}
+              />
+            )}
           </>
         )}
 

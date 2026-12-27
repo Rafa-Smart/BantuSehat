@@ -35,7 +35,7 @@ export function AdminAuditTab({ usage, auditLogs }: AdminAuditTabProps) {
             {auditLogs.map((log) => (
               <div
                 key={log.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-100 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-100 p-3.5 text-sm"
               >
                 <div>
                   <span className="font-bold text-navy-900">{log.actor_name || 'Admin'}</span>{' '}

@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { BrandMark } from '../components/brand-mark';
+import { BinoMascot } from '../components/bino-mascot';
 
 const POINTS: ReadonlyArray<{ title: string; detail: string }> = [
   { title: '35 skrining mandiri', detail: 'Pertanyaan singkat, dipandu langkah demi langkah.' },
@@ -11,8 +11,20 @@ const POINTS: ReadonlyArray<{ title: string; detail: string }> = [
 /** Panel biru di sisi kiri halaman masuk/daftar: hanya logo di ponsel, lengkap mulai layar md. */
 export function AccountBrandPanel() {
   return (
-    <aside className="bg-navy-900 text-white">
-      <div className="flex h-full flex-col gap-10 px-4 py-4 sm:px-6 md:p-8">
+    <aside className="relative overflow-hidden bg-navy-900 text-white">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-white/[0.06]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-16 top-1/3 size-56 rounded-full bg-white/[0.05]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-20 -right-20 size-64 rounded-full bg-white/[0.05]"
+      />
+      <div className="relative flex h-full flex-col gap-10 px-4 py-4 sm:px-6 md:p-8">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" aria-label="BantuSehat, kembali ke beranda" className="inline-flex min-w-0 items-center gap-3 font-bold text-white">
             <BrandMark className="size-10 shrink-0" />
@@ -46,7 +58,7 @@ export function AccountBrandPanel() {
           <Link href="/privasi" className="pb-1 text-sm text-sky-100 underline-offset-4 hover:underline">
             Kebijakan Privasi
           </Link>
-          <Image src="/mascot/bino-waving.png" alt="" width={120} height={120} className="h-24 w-auto" />
+          <BinoMascot pose="waving" className="h-28 w-auto" sizes="140px" />
         </div>
       </div>
     </aside>

@@ -7,15 +7,16 @@ interface AccountProfileCardProps {
   activeAccount: StoredAccountSession | null | undefined;
   onLogout?: () => void;
   onLogoutAll?: () => void;
+  fullWidth?: boolean;
 }
 
-export function AccountProfileCard({ activeAccount, onLogout, onLogoutAll }: AccountProfileCardProps) {
+export function AccountProfileCard({ activeAccount, onLogout, onLogoutAll, fullWidth = false }: AccountProfileCardProps) {
   return (
         <section
           id="panel-akun"
           role="tabpanel"
           aria-labelledby="tab-akun"
-          className="settings-card lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between"
+          className={`settings-card ${fullWidth ? 'lg:col-span-12' : 'lg:col-span-8'} p-6 sm:p-7 flex flex-col justify-between`}
         >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf3f5] pb-4 mb-6">

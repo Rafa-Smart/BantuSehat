@@ -15,11 +15,15 @@ class SettingsAccountTab extends StatefulWidget {
     required this.appState,
     this.onSignOut,
     this.onSignOutAll,
+    this.showFamilyAccounts = true,
   });
 
   final HealtyAppState appState;
   final VoidCallback? onSignOut;
   final Future<void> Function()? onSignOutAll;
+
+  /// Beralih akun keluarga & tambah akun Google: khusus pasien, tidak untuk dokter/admin.
+  final bool showFamilyAccounts;
 
   @override
   State<SettingsAccountTab> createState() => _SettingsAccountTabState();
@@ -104,47 +108,49 @@ class _SettingsAccountTabState extends State<SettingsAccountTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _ActiveAccountCard(active: active),
-        const SizedBox(height: 22),
-        const SettingsSectionHeader(
-          'Akun Keluarga di Perangkat',
-          subtitle: 'Beralih instan tanpa logout berulang. Sesi klinis terisolasi penuh.',
-        ),
-        if (accounts.isEmpty)
-          Text(
-            'Belum ada akun lain yang tersimpan.',
-            style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-          )
-        else
-          for (final acc in accounts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _AccountRow(
-                account: acc,
-                isCurrent: acc.userId == active?.userId,
-                switching: _isSwitching,
-                onSwitch: () => _switchTo(acc.userId),
-                onEdit: () => _editNickname(acc.userId, acc.nickname),
+        if (widget.showFamilyAccounts) ...[
+          const SizedBox(height: 22),
+          const SettingsSectionHeader(
+            'Akun Keluarga di Perangkat',
+            subtitle: 'Beralih instan tanpa logout berulang. Sesi klinis terisolasi penuh.',
+          ),
+          if (accounts.isEmpty)
+            Text(
+              'Belum ada akun lain yang tersimpan.',
+              style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+            )
+          else
+            for (final acc in accounts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _AccountRow(
+                  account: acc,
+                  isCurrent: acc.userId == active?.userId,
+                  switching: _isSwitching,
+                  onSwitch: () => _switchTo(acc.userId),
+                  onEdit: () => _editNickname(acc.userId, acc.nickname),
+                ),
               ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            onPressed: _isAddingGoogle ? null : _addGoogle,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.navy700,
+              side: const BorderSide(color: AppColors.sky300),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
             ),
-        const SizedBox(height: 4),
-        OutlinedButton.icon(
-          onPressed: _isAddingGoogle ? null : _addGoogle,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.navy700,
-            side: const BorderSide(color: AppColors.sky300),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+            icon: _isAddingGoogle
+                ? const SizedBox(width: 20, height: 20, child: SkeletonAction())
+                : const Icon(Icons.add_circle_outline_rounded, size: 20),
+            label: const Text(
+              '+ Tambahkan Akun Google',
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
           ),
-          icon: _isAddingGoogle
-              ? const SizedBox(width: 20, height: 20, child: SkeletonAction())
-              : const Icon(Icons.add_circle_outline_rounded, size: 20),
-          label: const Text(
-            '+ Tambahkan Akun Google',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
+        ],
         const SizedBox(height: 22),
         SettingsCard(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -59,7 +59,7 @@ export function AdminSummary({ pendingCount, doctors, openReportCount, usage, ac
           key={tab}
           type="button"
           onClick={() => setActiveTab(tab)}
-          className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+          className={`rounded-full px-4 py-2.5 text-sm font-bold transition ${
             activeTab === tab
               ? 'bg-navy-900 text-white'
               : 'border border-sky-200 bg-white text-navy-900 hover:bg-sky-50'

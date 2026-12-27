@@ -19,14 +19,10 @@ class DoctorApplicationCard extends StatefulWidget {
     super.key,
     required this.controller,
     required this.member,
-    this.onLeaveDoctorMode,
   });
 
   final DoctorApplicationController controller;
   final CommunityMemberEntity member;
-
-  /// Aksi "Saya bukan dokter" untuk akun yang memilih dokter saat masuk tetapi belum mengajukan.
-  final VoidCallback? onLeaveDoctorMode;
 
   @override
   State<DoctorApplicationCard> createState() => _DoctorApplicationCardState();
@@ -197,12 +193,6 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
             'Lencana dan jadwal baru aktif setelah diverifikasi admin.',
             style: AppTypography.bodySmall,
           ),
-          if (widget.member.role == 'patient' &&
-              widget.onLeaveDoctorMode != null)
-            TextButton(
-              onPressed: widget.onLeaveDoctorMode,
-              child: const Text('Saya bukan dokter, kembali ke beranda pasien'),
-            ),
           const SizedBox(height: 12),
           TextField(
             controller: _specialty,
