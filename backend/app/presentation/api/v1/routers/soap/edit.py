@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from app.application.use_cases.edit_soap_record import EditSoapRecordUseCase, SoapSectionEdits
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse
 from app.presentation.dependencies import get_edit_soap_record_use_case
 from app.presentation.patient_consent_security import require_patient_consent
@@ -67,7 +68,7 @@ async def edit_soap_sections(
         record = await use_case.update_sections(user_id, record_id, edits)
     except _MAPPED as exc:
         raise _http_error(exc) from None
-    return _soap_record_response(record)
+    return await attach_scan_images(_soap_record_response(record), record.user_id)
 
 
 @router.post(
@@ -84,4 +85,4 @@ async def regenerate_soap_assessment(
         record = await use_case.regenerate_assessment(user_id, record_id)
     except _MAPPED as exc:
         raise _http_error(exc) from None
-    return _soap_record_response(record)
+    return await attach_scan_images(_soap_record_response(record), record.user_id)

@@ -8,7 +8,7 @@ from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
 from app.core.errors import EntityNotFoundException, ThirdPartyServiceError
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
-from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images, attach_snapshot_images
 from app.presentation.api.v1.schemas.soap_schemas import (
     SoapExportRequest,
     SoapExportResponse,
@@ -42,7 +42,7 @@ async def doctor_soap_history(user_id: str = Depends(get_current_user_id),
     try:
         if await use_case.shares.doctor_role(user_id) not in ("doctor", "doctor_applicant"):
             raise HTTPException(403, "Akun dokter diperlukan.")
-        return {"records": await use_case.shares.list_copies(user_id)}
+        return {"records": await attach_snapshot_images(await use_case.shares.list_copies(user_id))}
     except ThirdPartyServiceError:
         raise HTTPException(503, "Riwayat SOAP dokter belum dapat dimuat.") from None
 

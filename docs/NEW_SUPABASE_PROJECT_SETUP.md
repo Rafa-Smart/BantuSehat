@@ -58,6 +58,7 @@ scripts/migration_clinical_screening_seed.sql
 scripts/migration_screening_catalog_parity.sql
 scripts/migration_clinical_screening_v2.sql
 scripts/migration_audit_readiness_and_screening_gate.sql
+scripts/migration_lab_source_image.sql
 scripts/migration_patient_screening_records.sql
 scripts/migration_screening_record_version.sql
 scripts/migration_patient_measurement_records.sql

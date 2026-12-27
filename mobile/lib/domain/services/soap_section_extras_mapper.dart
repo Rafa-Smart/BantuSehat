@@ -50,6 +50,7 @@ List<SoapExamEntity> mapSoapExams(Object? raw) {
             answerSheet: mapSoapAnswerSheet(row['answer_sheet']),
             plain: mapPatientScanSummary(row['plain']),
             imageUrl: _text(row['image_url']),
+            labRows: _mapLabRows(row['lab_rows']),
           ),
         )
         .where((entry) => entry.title.isNotEmpty),
@@ -105,3 +106,19 @@ SoapObjectiveEntity withObjectiveExtras(
   omittedReason: _text(raw['omitted_reason']),
   notes: _text(raw['notes']),
 );
+
+List<SoapLabRowEntity> _mapLabRows(Object? raw) {
+  if (raw is! List) return const [];
+  return List.unmodifiable([
+    for (final row in raw.whereType<Map>())
+      if (_text(row['name']).isNotEmpty)
+        SoapLabRowEntity(
+          name: _text(row['name']),
+          value: row['value'] is num ? '${row['value']}' : _text(row['value']),
+          unit: _text(row['unit']),
+          ref: _text(row['ref']),
+          statusLabel: _text(row['status_label']),
+          level: _text(row['level']).isEmpty ? 'info' : _text(row['level']),
+        ),
+  ]);
+}

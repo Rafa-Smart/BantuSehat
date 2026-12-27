@@ -66,6 +66,27 @@ class SoapAnswerSectionEntity {
   });
 }
 
+/// Satu baris tabel hasil lab (satu parameter).
+class SoapLabRowEntity {
+  final String name;
+  final String value;
+  final String unit;
+  final String ref;
+  final String statusLabel;
+
+  /// normal | perhatian | segera | info
+  final String level;
+
+  const SoapLabRowEntity({
+    required this.name,
+    this.value = '',
+    this.unit = '',
+    this.ref = '',
+    this.statusLabel = '',
+    this.level = 'info',
+  });
+}
+
 /// Satu hasil pemeriksaan terstruktur (satu tes atau pindai).
 class SoapExamEntity {
   final String title;
@@ -86,6 +107,9 @@ class SoapExamEntity {
   /// Foto scan (tautan sementara) agar dokter dapat memvalidasi.
   final String imageUrl;
 
+  /// Tabel hasil lab per parameter (kosong bila bukan hasil lab).
+  final List<SoapLabRowEntity> labRows;
+
   const SoapExamEntity({
     required this.title,
     this.sourceType = '',
@@ -96,6 +120,7 @@ class SoapExamEntity {
     this.answerSheet = const [],
     this.plain,
     this.imageUrl = '',
+    this.labRows = const [],
   });
 }
 

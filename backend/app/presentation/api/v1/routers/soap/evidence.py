@@ -5,6 +5,7 @@ from app.application.use_cases.save_to_soap import SaveToSoapInput, SaveToSoapUs
 from app.application.use_cases.manage_soap_groups import ManageSoapGroupsUseCase
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response, _to_sources_input
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.api.v1.schemas.soap_schemas import (
     EvidenceItemResponse,
     SoapEvidencePreviewResponse,
@@ -113,4 +114,4 @@ async def save_to_soap(
                 detail="SOAP tersimpan, tetapi belum masuk grup. Pindahkan dari halaman SOAP.",
             ) from None
 
-    return _soap_record_response(result.record)
+    return await attach_scan_images(_soap_record_response(result.record), result.record.user_id)

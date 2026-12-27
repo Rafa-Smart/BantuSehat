@@ -50,6 +50,9 @@ def install_scan_summary_ai() -> None:
     """Pasang layanan AI untuk ringkasan awam hasil scan (dipanggil saat server start, bukan saat impor)."""
     from app.application.use_cases.scan_patient_summary import register_summary_ai
     register_summary_ai(get_gemini_service)
+    from app.application.use_cases.lab_source_image import register_lab_image_storage
+    from app.infrastructure.vision.lab_image_jpeg import to_clean_jpeg
+    register_lab_image_storage(get_medical_scan_storage, to_clean_jpeg)
 
 
 @lru_cache()

@@ -57,7 +57,7 @@ def _kept_media(existing: List[Dict[str, Any]], title: str, captured_at: Any) ->
     """Foto dan penjelasan awam hanya berasal dari catatan tersimpan, tidak dari kiriman klien."""
     for old in existing:
         if old.get("title") == title and old.get("captured_at") == captured_at:
-            return {k: old[k] for k in ("image_path", "plain") if old.get(k)}
+            return {k: old[k] for k in ("image_path", "plain", "lab_rows") if old.get(k)}
     return {}
 
 

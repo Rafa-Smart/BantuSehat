@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+
+/** Tampilan baca-saja (QR dokter): tombol Ubah disembunyikan, isi bagian sama dengan tampilan pasien. */
+export const SoapReadOnlyContext = createContext(false);
 
 export const fieldClass = 'w-full rounded-xl border border-sky-200 bg-white p-3 text-sm text-navy-900 outline-none focus:border-sky-500';
 
@@ -16,9 +19,10 @@ export interface SoapSectionFrameProps {
 
 /** Bingkai satu bagian SOAP: tombol Ubah di pojok, lencana "diedit", dan penukar tampilan/formulir. */
 export function SoapSectionFrame({ label, editing, disabled, edited, onEdit, children, form }: SoapSectionFrameProps) {
+  const readOnly = useContext(SoapReadOnlyContext);
   return (
     <div className="relative">
-      {!editing && (
+      {!editing && !readOnly && (
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
           {edited && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700 border border-violet-200">Sudah diedit</span>}
           <button

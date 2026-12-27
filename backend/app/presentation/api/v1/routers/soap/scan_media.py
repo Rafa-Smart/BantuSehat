@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.composition.core import get_medical_scan_storage
+from app.domain.services.soap_lab_group import group_lab_entries
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse
 
 logger = logging.getLogger(__name__)
@@ -28,19 +29,17 @@ def _remaining_seconds(photo_hours: int, shared_at: Any) -> Optional[int]:
     return int(photo_hours * 3600 - (datetime.now(timezone.utc) - start).total_seconds())
 
 
-async def attach_scan_images(
-    response: SoapPreviewResponse, owner_id: str,
-    share_options: Optional[dict[str, Any]] = None, shared_at: Any = None,
-) -> SoapPreviewResponse:
-    """Ganti ``image_path`` internal dengan ``image_url``; path mentah tidak pernah keluar ke klien."""
-    structured = response.objective.get("structured") or []
+async def _sign_structured(
+    structured: list[dict[str, Any]], owner_id: str,
+    share_options: Optional[dict[str, Any]], shared_at: Any,
+) -> list[dict[str, Any]]:
     hours = (share_options or {}).get("photo_hours", -1)
     remaining = _remaining_seconds(hours, shared_at) if shared_at is not None or hours >= 0 else None
     allowed = remaining is None or remaining > 0
     ttl = _URL_SECONDS if remaining is None else max(60, min(remaining, _URL_SECONDS))
     storage = get_medical_scan_storage()
     rebuilt: list[dict[str, Any]] = []
-    for entry in structured:
+    for entry in group_lab_entries(structured):
         item = dict(entry)
         path = item.pop("image_path", None)
         if allowed and isinstance(path, str) and path:
@@ -51,6 +50,32 @@ async def attach_scan_images(
             except Exception as exc:  # foto hilang tidak boleh menggagalkan catatan
                 logger.warning("Foto scan SOAP tidak dapat ditautkan (%s).", type(exc).__name__)
         rebuilt.append(item)
+    return rebuilt
+
+
+async def attach_scan_images(
+    response: SoapPreviewResponse, owner_id: str,
+    share_options: Optional[dict[str, Any]] = None, shared_at: Any = None,
+) -> SoapPreviewResponse:
+    """Ganti ``image_path`` internal dengan ``image_url``; path mentah tidak pernah keluar ke klien."""
+    structured = response.objective.get("structured") or []
     if structured:
-        response.objective["structured"] = rebuilt
+        response.objective["structured"] = await _sign_structured(structured, owner_id, share_options, shared_at)
     return response
+
+
+async def attach_snapshot_images(copies: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Salinan SOAP dokter: tautan foto dibuat dari snapshot yang tersimpan (mengikuti pilihan pasien)."""
+    out: list[dict[str, Any]] = []
+    for copy in copies:
+        snap = copy.get("snapshot")
+        objective = snap.get("objective") if isinstance(snap, dict) else None
+        structured = objective.get("structured") if isinstance(objective, dict) else None
+        if not structured or not snap.get("user_id"):
+            out.append(copy)
+            continue
+        signed = await _sign_structured(
+            structured, snap["user_id"], snap.get("share_options"), snap.get("snapshot_saved_at")
+        )
+        out.append({**copy, "snapshot": {**snap, "objective": {**objective, "structured": signed}}})
+    return out

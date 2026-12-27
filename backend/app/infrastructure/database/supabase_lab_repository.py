@@ -87,7 +87,8 @@ class SupabaseLabRepository(BaseLabRepository):
         self,
         user_id: str,
         consultation_id: Optional[str],
-        records: List[LabTestItem]
+        records: List[LabTestItem],
+        source_image_path: Optional[str] = None,
     ) -> List[str]:
         """
         Menyimpan batch item pemeriksaan laboratorium ke tabel lab_records.
@@ -110,6 +111,8 @@ class SupabaseLabRepository(BaseLabRepository):
                 "status": item.status.value,
                 "is_user_edited": False
             }
+            if source_image_path:
+                payload["source_image_path"] = source_image_path
             payloads.append(payload)
 
         try:

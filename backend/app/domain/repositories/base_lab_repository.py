@@ -13,9 +13,10 @@ class BaseLabRepository(ABC):
         self,
         user_id: str,
         consultation_id: Optional[str],
-        records: List[LabTestItem]
+        records: List[LabTestItem],
+        source_image_path: Optional[str] = None,
     ) -> List[str]:
-        """Menyimpan daftar item hasil tes laboratorium ke database."""
+        """Menyimpan daftar item hasil tes laboratorium ke database (opsional dengan path foto sumber)."""
         pass
 
     @abstractmethod

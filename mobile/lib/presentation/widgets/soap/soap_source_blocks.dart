@@ -204,6 +204,7 @@ class _ExamCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (exam.labRows.isNotEmpty) _LabRowsTable(rows: exam.labRows),
           if (exam.plain != null) ...[
             const SizedBox(height: 10),
             PatientScanSummaryCard(summary: exam.plain!),
@@ -232,6 +233,77 @@ class _ExamCard extends StatelessWidget {
             sections: exam.answerSheet,
             initiallyExpanded: expandSheet,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tabel hasil lab per parameter: nama, hasil, batas normal, dan keterangan berwarna.
+class _LabRowsTable extends StatelessWidget {
+  const _LabRowsTable({required this.rows});
+
+  final List<SoapLabRowEntity> rows;
+
+  Color _color(String level) => switch (level) {
+    'segera' => const Color(0xFFE11D48),
+    'perhatian' => const Color(0xFFD97706),
+    'normal' => const Color(0xFF059669),
+    _ => AppColors.textMuted,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        key: const Key('soap-lab-rows'),
+        children: [
+          for (final r in rows)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _color(r.level).withValues(alpha: 0.4),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.name,
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        r.statusLabel,
+                        style: AppTypography.caption.copyWith(
+                          color: _color(r.level),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Hasil: ${r.value.isEmpty ? '-' : '${r.value} ${r.unit}'.trim()}',
+                    style: AppTypography.bodySmall,
+                  ),
+                  Text(
+                    'Batas normal: ${r.ref.isEmpty ? 'tidak tercantum' : '${r.ref} ${r.unit}'.trim()}',
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

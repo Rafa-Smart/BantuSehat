@@ -26,7 +26,7 @@ class SupabaseMedicalScanStorage(BaseMedicalScanStorage):
         original_image: bytes,
         focus_overlay: Optional[bytes] = None,
     ) -> Tuple[str, Optional[str]]:
-        if scan_kind not in {"derma", "wound"}:
+        if scan_kind not in {"derma", "wound", "lab"}:
             raise ValueError("Jenis pemindaian medis tidak dikenal.")
         try:
             owner_id = str(UUID(user_id))
@@ -86,7 +86,7 @@ class SupabaseMedicalScanStorage(BaseMedicalScanStorage):
         if not isinstance(path, str):
             return False
         parts = path.split("/")
-        if len(parts) != 4 or parts[1] not in {"derma", "wound"}:
+        if len(parts) != 4 or parts[1] not in {"derma", "wound", "lab"}:
             return False
         try:
             owner_id, scan_id = str(UUID(parts[0])), str(UUID(parts[2]))

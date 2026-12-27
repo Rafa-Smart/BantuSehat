@@ -13,6 +13,16 @@ from app.domain.services.soap_evidence_validator import (
     validate_evidence_item,
 )
 
+def _lab_ref_range(row: Dict[str, Any]) -> str:
+    """Rentang rujukan dari kolom ``ref_min``/``ref_max`` (atau ``ref_range`` bila sudah berupa teks)."""
+    if row.get("ref_range"):
+        return str(row["ref_range"])
+    low, high = row.get("ref_min"), row.get("ref_max")
+    if low is not None and high is not None:
+        return f"{low:g}-{high:g}" if isinstance(low, (int, float)) and isinstance(high, (int, float)) else f"{low}-{high}"
+    return ""
+
+
 @dataclass(frozen=True)
 class SoapSourcesInput:
     """Explicitly selected clinical source IDs for building or appending a SOAP entry."""
@@ -155,10 +165,13 @@ class CollectSoapEvidenceUseCase:
             facts = {
                 "test_name": row.get("test_name", ""),
                 "loinc_code": row.get("loinc_code", ""),
-                "value": row.get("value"),
+                "value": row.get("extracted_value", row.get("value")),
                 "unit": row.get("unit", ""),
                 "status": row.get("status", "unknown"),
-                "ref_range": row.get("ref_range", ""),
+                "ref_range": _lab_ref_range(row),
+                "ref_min": row.get("ref_min"),
+                "ref_max": row.get("ref_max"),
+                "image_path": row.get("source_image_path"),
             }
             items.append(
                 validate_evidence_item(

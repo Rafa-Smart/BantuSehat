@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.dependencies import get_soap_share_use_case
 from app.presentation.patient_security import get_current_user_id
 
@@ -36,7 +37,7 @@ async def get_session_soap(appointment_id: str, user_id: str = Depends(get_curre
         raise HTTPException(404, str(exc)) from None
     except ThirdPartyServiceError:
         raise HTTPException(503, "SOAP sesi belum dapat dimuat.") from None
-    return {"records": [_soap_record_response(record) for record in records]}
+    return {"records": [await attach_scan_images(_soap_record_response(record), record.user_id) for record in records]}
 
 
 @router.post("/session/{appointment_id}/{record_id}/save")

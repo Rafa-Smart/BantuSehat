@@ -7,6 +7,7 @@ from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepos
 from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.application.dtos.lab_dtos import LabScanInput, LabScanOutput
+from app.application.use_cases.lab_source_image import store_lab_source_image
 from app.application.use_cases.scan_patient_summary import compose_patient_summary
 from app.domain.services.scan_explanation import build_lab_explanation
 from app.domain.services.scan_plain_language import lab_plain_summary
@@ -62,10 +63,13 @@ class NormalizeLabReportUseCase:
         # 4. Simpan rekam medis ke Supabase lab_records
         record_ids: List[str] = []
         if items:
+            image_path = await store_lab_source_image(input_data.user_id, input_data.file_path)
+            extra = {"source_image_path": image_path} if image_path else {}
             record_ids = await self._lab_repo.save_lab_records(
                 user_id=input_data.user_id,
                 consultation_id=input_data.consultation_id,
-                records=items
+                records=items,
+                **extra,
             )
 
         return LabScanOutput(

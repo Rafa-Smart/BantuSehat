@@ -1,5 +1,5 @@
 import { parsePatientSummary } from '@/domain/scanner/patient-summary';
-import type { SoapAnswerSection, SoapExamEntry, SoapQaItem } from '@/domain/entities/soap';
+import type { SoapAnswerSection, SoapExamEntry, SoapLabRow, SoapQaItem } from '@/domain/entities/soap';
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -37,6 +37,14 @@ function answerSheetField(raw: unknown): { answerSheet: SoapAnswerSection[] } | 
 }
 
 /** Hasil pemeriksaan terstruktur dari API; entri tanpa judul dibuang. */
+function parseLabRows(raw: unknown): SoapLabRow[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  return raw.map((item) => {
+    const r = (item ?? {}) as Record<string, unknown>;
+    return { name: str(r.name), value: str(r.value) || (typeof r.value === 'number' ? String(r.value) : ''), unit: str(r.unit), ref: str(r.ref), statusLabel: str(r.status_label), level: str(r.level) || 'info' };
+  }).filter((r) => r.name.length > 0);
+}
+
 export function parseExams(raw: unknown): SoapExamEntry[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -58,6 +66,7 @@ export function parseExams(raw: unknown): SoapExamEntry[] {
         metrics,
         ...answerSheetField(row.answer_sheet),
         plain: parsePatientSummary(row.plain),
+        labRows: parseLabRows(row.lab_rows),
         imageUrl: str(row.image_url) || undefined,
       };
     })

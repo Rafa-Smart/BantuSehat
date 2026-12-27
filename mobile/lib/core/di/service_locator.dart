@@ -83,6 +83,15 @@ import '../../presentation/controllers/sos_countdown_controller.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
+  /// Memetakan respons SOAP bersama (QR dokter) ke entitas yang sama dengan tampilan pasien; null bila tidak lengkap.
+  static SoapRecordEntity? mapSharedSoapRecord(Map<String, dynamic> raw) {
+    try {
+      return SoapRepositoryImpl.mapSavedRecord(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static PpgCameraSession ppgCameraSession() => PpgCameraSession();
 
   static final IInterviewEvidenceRepository interviewEvidence =

@@ -34,6 +34,16 @@ export interface SoapExamMetric {
   value: string;
 }
 
+export interface SoapLabRow {
+  name: string;
+  value: string;
+  unit: string;
+  ref: string;
+  statusLabel: string;
+  /** normal | perhatian | segera | info */
+  level: string;
+}
+
 /** Satu hasil pemeriksaan terstruktur (satu tes/pindai). */
 export interface SoapExamEntry {
   title: string;
@@ -47,6 +57,8 @@ export interface SoapExamEntry {
   answerSheet?: SoapAnswerSection[];
   /** Penjelasan awam hasil scan kulit/luka (disusun dari data tersimpan). */
   plain?: PatientScanSummary;
+  /** Tabel hasil lab per parameter (untuk entri hasil laboratorium). */
+  labRows?: SoapLabRow[];
   /** Foto scan (tautan sementara bertanda tangan) agar dokter dapat memvalidasi. */
   imageUrl?: string;
 }
