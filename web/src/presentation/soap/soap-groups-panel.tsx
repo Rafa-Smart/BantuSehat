@@ -75,6 +75,8 @@ export function SoapGroupsPanel({ groups, renderRecordDetail }: SoapGroupsPanelP
           onRename={groups.renameGroup}
           onRenameRecord={groups.renameRecord}
           onMoveRecord={groups.moveRecord}
+          onDeleteRecord={groups.deleteRecord}
+          onDeleteGroup={groups.deleteGroup}
           renderRecordDetail={renderRecordDetail}
         />
       ))}
@@ -92,6 +94,7 @@ export function SoapGroupsPanel({ groups, renderRecordDetail }: SoapGroupsPanelP
                 targets={groups.groups}
                 onRename={(title) => groups.renameRecord(record.recordId, title)}
                 onMove={(target) => groups.moveRecord(record.recordId, target)}
+                onDelete={() => groups.deleteRecord(record.recordId)}
                 renderDetail={renderRecordDetail}
               />
             ))}

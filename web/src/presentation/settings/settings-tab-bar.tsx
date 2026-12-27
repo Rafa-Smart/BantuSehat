@@ -3,18 +3,19 @@
 import { SETTINGS_TABS, type SettingsTabId } from './settings-tabs';
 
 interface SettingsTabBarProps {
+  tabs?: ReadonlyArray<{ id: SettingsTabId; label: string }>;
   activeTab: SettingsTabId;
   onSelect: (tab: SettingsTabId) => void;
 }
 
-export function SettingsTabBar({ activeTab, onSelect }: SettingsTabBarProps) {
+export function SettingsTabBar({ tabs = SETTINGS_TABS, activeTab, onSelect }: SettingsTabBarProps) {
   return (
     <div
       role="tablist"
       aria-label="Navigasi bagian pengaturan"
       className="settings-tabs"
     >
-      {SETTINGS_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const selected = activeTab === tab.id;
         return (
           <button

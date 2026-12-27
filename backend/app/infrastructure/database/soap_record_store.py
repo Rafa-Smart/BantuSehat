@@ -164,6 +164,21 @@ class SoapRecordStore:
             return record
         return None
 
+    async def delete(self, record_id: str, user_id: str) -> bool:
+        """Hapus rekam milik user; grup-anggota dan tautan bagi terhapus lewat ON DELETE CASCADE."""
+        existing = self.local_records.get(record_id)
+        if existing is not None and existing.user_id != user_id:
+            return False
+        self.local_records.pop(record_id, None)
+        if self.supabase is None:
+            return existing is not None
+        try:
+            rows = await self.supabase.delete("soap_records", {"id": f"eq.{record_id}", "user_id": f"eq.{user_id}"})
+        except Exception as exc:
+            logger.warning("Gagal menghapus SOAP persisten (%s).", type(exc).__name__)
+            raise ThirdPartyServiceError("SOAP belum berhasil dihapus. Coba lagi.") from exc
+        return bool(rows)
+
     async def list_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
         if not isinstance(limit, int) or not 1 <= limit <= MAX_LIST_RECORDS:
             raise ValueError("Batas riwayat SOAP tidak valid.")

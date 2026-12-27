@@ -31,7 +31,7 @@ export function ScreeningModuleGrid({ modules, onStartModule }: {
   onStartModule: (module: ScreeningModule) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
       {modules.map((module) => <ScreeningModuleCard key={module.id} module={module} onStart={() => onStartModule(module)} />)}
     </div>
   );
@@ -51,10 +51,10 @@ function ScreeningModuleCard({ module, onStart }: { module: ScreeningModule; onS
     <article className={`${moduleCardSurface} ${isAvailable ? '' : 'bg-slate-50/70'}`}>
       <div className={moduleCardHeader}>
         <div className={`${moduleCardIcon} ${tone}`}>
-          <UiGlyph name={getModuleIcon(module.id)} size={22} />
+          <UiGlyph name={getModuleIcon(module.id)} size={26} />
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{module.category}</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{module.category}</span>
           <h2 className={`${moduleCardTitle} mt-0.5`}>{module.title}</h2>
         </div>
         <div className={moduleCardInfoSlot}>
@@ -63,13 +63,13 @@ function ScreeningModuleCard({ module, onStart }: { module: ScreeningModule; onS
       </div>
 
       <div className={`${moduleCardBody} mt-3 space-y-3`}>
-        <p className={`${moduleCardDescription} line-clamp-3`}>{module.description}</p>
+        <p className={`${moduleCardDescription} line-clamp-4`}>{module.description}</p>
         {isEvidencePreview && <span className={`${moduleCardChip} bg-sky-50 text-sky-800`}>Pratinjau berbasis pedoman · bukan diagnosis</span>}
         {!isAvailable && <span className={`${moduleCardChip} bg-amber-50 text-amber-800`}>Belum tersedia · menunggu tinjauan klinis</span>}
       </div>
 
       <div className={moduleCardFooter}>
-        <span className="text-[11px] font-semibold text-text-muted">{isAvailable ? 'Wawancara terpandu' : 'Menunggu tinjauan'}</span>
+        <span className="text-sm font-semibold text-slate-500">{isAvailable ? 'Wawancara terpandu' : 'Menunggu tinjauan'}</span>
         <button
           type="button"
           disabled={!isAvailable}
@@ -78,7 +78,7 @@ function ScreeningModuleCard({ module, onStart }: { module: ScreeningModule; onS
           className={`${moduleCardCta} ${moduleCardStretchedAction} enabled:cursor-pointer disabled:bg-slate-100 disabled:text-text-muted disabled:after:pointer-events-none`}
         >
           {isAvailable ? 'Mulai Wawancara' : 'Belum tersedia'}
-          {isAvailable && <span aria-hidden="true"><ArrowRightIcon size={13} /></span>}
+          {isAvailable && <span aria-hidden="true"><ArrowRightIcon size={15} /></span>}
         </button>
       </div>
     </article>

@@ -12,6 +12,8 @@ export interface SoapGroupRecordRowProps {
   targets: SoapGroup[];
   onRename: (title: string) => Promise<boolean>;
   onMove: (target: SoapGroupTarget) => Promise<boolean>;
+  /** Hapus permanen rekam ini; pemanggil memuat ulang daftar. */
+  onDelete: () => Promise<boolean>;
   /** Bila ada, tombol "Lihat isi" membuka dokumen SOAP lengkap di bawah baris ini. */
   renderDetail?: (recordId: string) => ReactNode;
 }
@@ -20,7 +22,7 @@ const fieldClass = 'min-h-11 rounded-xl border border-sky-200 bg-white px-3 py-2
 const buttonClass = 'min-h-11 rounded-xl bg-navy-900 px-4 py-2 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50';
 
 /** Satu rekam di dalam grup: judul bisa diubah, dan rekam bisa dipindah ke grup lain. */
-export function SoapGroupRecordRow({ record, targets, onRename, onMove, renderDetail }: SoapGroupRecordRowProps) {
+export function SoapGroupRecordRow({ record, targets, onRename, onMove, onDelete, renderDetail }: SoapGroupRecordRowProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(record.title);
@@ -43,6 +45,13 @@ export function SoapGroupRecordRow({ record, targets, onRename, onMove, renderDe
       setChoice('');
       setNewName('');
     }
+  }
+
+  async function deleteRecord() {
+    if (!window.confirm(`Hapus catatan "${record.title}" secara permanen? Tindakan ini tidak bisa dibatalkan.`)) return;
+    setIsBusy(true);
+    await onDelete();
+    setIsBusy(false);
   }
 
   const canMove = choice !== '' && (choice !== NEW_GROUP_CHOICE || newName.trim().length > 0);
@@ -77,6 +86,9 @@ export function SoapGroupRecordRow({ record, targets, onRename, onMove, renderDe
             )}
             <button type="button" onClick={() => setIsEditing(true)} className="min-h-11 px-2 text-xs font-bold text-sky-800 hover:underline">
               Ubah judul
+            </button>
+            <button type="button" disabled={isBusy} onClick={() => void deleteRecord()} className="min-h-11 px-2 text-xs font-bold text-rose-700 hover:underline disabled:opacity-50">
+              Hapus
             </button>
           </div>
         </div>

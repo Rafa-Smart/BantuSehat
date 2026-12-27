@@ -515,8 +515,8 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 Text(
                   q.headline,
                   style: AppTypography.titleLarge.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
                     height: 1.35,
                     color: AppColors.textMain,
                   ),
@@ -526,7 +526,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                   Text(
                     'Istilah dokter: ${q.textDoctorStyle}',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       height: 1.4,
                       color: AppColors.textMuted,
                     ),
@@ -652,7 +652,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
               maxNum == null
                   ? 'Pilih jumlah'
                   : 'Pilih jumlah ($minNum – $maxNum${unit.isEmpty ? '' : ' $unit'})',
-              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+              style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
             ),
             const SizedBox(height: 10),
             Row(
@@ -674,7 +674,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                     Text(
                       '$currentNum',
                       style: const TextStyle(
-                        fontSize: 38,
+                        fontSize: 44,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMain,
                       ),
@@ -683,7 +683,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                       Text(
                         unit,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 15,
                           color: AppColors.textMuted,
                         ),
                       ),
@@ -747,7 +747,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => _onAnswerSelected(opt.value),
                 child: Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFF0FDF4) : Colors.white,
                     borderRadius: BorderRadius.circular(18),
@@ -763,8 +763,8 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                   child: Row(
                     children: [
                       Container(
-                        width: 26,
-                        height: 26,
+                        width: 30,
+                        height: 30,
                         decoration: BoxDecoration(
                           shape: isMulti ? BoxShape.rectangle : BoxShape.circle,
                           borderRadius: isMulti
@@ -783,7 +783,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                         child: isSelected
                             ? const Icon(
                                 Icons.check,
-                                size: 16,
+                                size: 19,
                                 color: Colors.white,
                               )
                             : null,
@@ -793,10 +793,10 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                         child: Text(
                           opt.label,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? const Color(0xFF14532D)
                                 : AppColors.textMain,

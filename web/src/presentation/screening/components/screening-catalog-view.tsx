@@ -41,30 +41,30 @@ function ScreeningConflictBanner({ conflictJourney, onStartModule }: { conflictJ
 }
 
 function ScreeningTabNav({ activeTab, onActiveTabChange }: { activeTab: 'catalog' | 'history'; onActiveTabChange: (n: 'catalog' | 'history') => void }) {
-  const base = 'min-h-10 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer';
+  const base = 'min-h-12 px-5 py-2.5 rounded-full text-sm sm:text-base font-bold transition-colors cursor-pointer';
   const active = 'bg-navy-800 text-white shadow-sm';
   const inactive = 'text-text-muted hover:bg-white hover:text-navy-800';
   return (
     <div className="flex w-fit max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-100/80 p-1">
       <button type="button" onClick={() => onActiveTabChange('catalog')} className={`${base} ${activeTab === 'catalog' ? active : inactive}`}>Katalog Modul</button>
       <button type="button" onClick={() => onActiveTabChange('history')} className={`${base} ${activeTab === 'history' ? active : inactive} flex items-center gap-1.5`}>
-        <UiGlyph name="document" size={14} /><span>Riwayat & Tren Risiko</span>
+        <UiGlyph name="document" size={18} /><span>Riwayat & Tren Risiko</span>
       </button>
     </div>
   );
 }
 
 function ScreeningCategoryFilter({ modules, mildCount, chronicCount, categoryFilter, onCategoryFilterChange }: Pick<ScreeningCatalogViewProps, 'modules' | 'mildCount' | 'chronicCount' | 'categoryFilter' | 'onCategoryFilterChange'>) {
-  const base = 'min-h-9 px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer';
+  const base = 'min-h-11 px-4 py-2 rounded-full border transition-colors cursor-pointer';
   const idle = 'border-slate-200 bg-white text-text-muted hover:border-sky-300 hover:text-navy-800';
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+    <div className="flex flex-wrap items-center gap-2.5 text-sm font-bold">
       <button type="button" onClick={() => onCategoryFilterChange('all')} className={`${base} ${categoryFilter === 'all' ? 'border-navy-800 bg-navy-800 text-white' : idle}`}>Semua ({modules.length})</button>
       <button type="button" onClick={() => onCategoryFilterChange('mild')} className={`${base} flex items-center gap-1 ${categoryFilter === 'mild' ? 'border-emerald-600 bg-emerald-600 text-white' : idle}`}>
-        <UiGlyph name="leaf" size={14} /><span>Keluhan Ringan ({mildCount})</span>
+        <UiGlyph name="leaf" size={16} /><span>Keluhan Ringan ({mildCount})</span>
       </button>
       <button type="button" onClick={() => onCategoryFilterChange('chronic')} className={`${base} flex items-center gap-1 ${categoryFilter === 'chronic' ? 'border-sky-700 bg-sky-700 text-white' : idle}`}>
-        <UiGlyph name="health" size={14} /><span>Penyakit Prioritas ({chronicCount})</span>
+        <UiGlyph name="health" size={16} /><span>Penyakit Prioritas ({chronicCount})</span>
       </button>
     </div>
   );
@@ -76,8 +76,8 @@ const quickToolIcon = 'grid size-10 place-items-center rounded-xl bg-sky-50 text
 function ScreeningQuickTools() {
   return (
     <div className="pt-5 border-t border-slate-200/80 space-y-3">
-      <h2 className="text-xs font-bold text-navy-800 uppercase tracking-wider">Alat Cepat Pemeriksaan</h2>
-      <div className="grid grid-cols-3 gap-3 text-center text-xs sm:max-w-xl">
+      <h2 className="text-sm font-bold text-navy-800">Alat Cepat Pemeriksaan</h2>
+      <div className="grid grid-cols-3 gap-3 text-center text-sm sm:max-w-xl">
         <Link href="/app/scan" className={quickToolClass}><span className={quickToolIcon}><UiGlyph name="document" size={20} /></span><span>Baca Lab</span></Link>
         <Link href="/app/scan" className={quickToolClass}><span className={quickToolIcon}><UiGlyph name="bandage" size={20} /></span><span>Cek Luka</span></Link>
         <Link href="/app/radar" className={quickToolClass}><span className={quickToolIcon}><UiGlyph name="pin" size={20} /></span><span>Radar Faskes</span></Link>

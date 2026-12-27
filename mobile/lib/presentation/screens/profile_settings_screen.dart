@@ -32,8 +32,8 @@ class ProfileSettingsScreen extends StatefulWidget {
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   SettingsTab _tab = SettingsTab.account;
 
-  Widget _tabBody() {
-    switch (_tab) {
+  Widget _tabBody(SettingsTab tab) {
+    switch (tab) {
       case SettingsTab.account:
         return SettingsAccountTab(
           appState: widget.appState,
@@ -55,7 +55,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.appState,
+    builder: (context, _) => _buildScaffold(context),
+  );
+
+  Widget _buildScaffold(BuildContext context) {
+    final tabs = settingsTabsForRole(isPatient: widget.appState.isPatientRole);
+    final current = tabs.contains(_tab) ? _tab : tabs.first;
     final highContrast = MediaQuery.highContrastOf(context);
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
@@ -68,15 +75,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 const SizedBox(height: 8),
                 SettingsTabBar(
-                  selected: _tab,
+                  tabs: tabs,
+                  selected: current,
                   onSelect: (tab) => setState(() => _tab = tab),
                 ),
                 Expanded(
                   child: ListView(
-                    key: ValueKey(_tab),
+                    key: ValueKey(current),
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                     physics: const BouncingScrollPhysics(),
-                    children: [_tabBody()],
+                    children: [_tabBody(current)],
                   ),
                 ),
               ],

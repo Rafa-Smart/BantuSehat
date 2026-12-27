@@ -13,6 +13,8 @@ export interface SoapDayGroupItem extends DatedSoapRecord {
 interface SoapDayGroupListProps {
   items: readonly SoapDayGroupItem[];
   onSelectRecord: (recordId: string) => void;
+  /** Bila ada, tiap catatan punya tombol hapus. */
+  onDeleteRecord?: (recordId: string) => void;
 }
 
 function formatTime(value: string): string {
@@ -20,7 +22,7 @@ function formatTime(value: string): string {
 }
 
 /** Riwayat SOAP per hari. Tiap hari bisa dibuka menjadi timeline catatan dengan jamnya. */
-export function SoapDayGroupList({ items, onSelectRecord }: SoapDayGroupListProps) {
+export function SoapDayGroupList({ items, onSelectRecord, onDeleteRecord }: SoapDayGroupListProps) {
   const groups = groupSoapByDay(items);
   const [openDays, setOpenDays] = useState<ReadonlySet<string>>(() => new Set(groups[0] ? [groups[0].dayKey] : []));
 
@@ -53,11 +55,11 @@ export function SoapDayGroupList({ items, onSelectRecord }: SoapDayGroupListProp
             {isOpen && (
               <ol className="space-y-2 border-t border-slate-100 p-3">
                 {group.items.map((item) => (
-                  <li key={item.record_id}>
+                  <li key={item.record_id} className="flex items-stretch gap-2">
                     <button
                       type="button"
                       onClick={() => onSelectRecord(item.record_id)}
-                      className="w-full rounded-lg border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50"
                     >
                       <span className="block text-xs font-bold text-sky-800">
                         {formatTime(item.created_at)} • {item.record_number}
@@ -69,6 +71,16 @@ export function SoapDayGroupList({ items, onSelectRecord }: SoapDayGroupListProp
                         {item.clinical_summary || item.record_number}
                       </span>
                     </button>
+                    {onDeleteRecord && (
+                      <button
+                        type="button"
+                        aria-label={`Hapus catatan ${item.record_number}`}
+                        onClick={() => onDeleteRecord(item.record_id)}
+                        className="min-h-11 shrink-0 rounded-lg border border-rose-200 px-3 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                      >
+                        Hapus
+                      </button>
+                    )}
                   </li>
                 ))}
               </ol>

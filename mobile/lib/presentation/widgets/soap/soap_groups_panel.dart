@@ -75,6 +75,46 @@ class _SoapGroupsPanelState extends State<SoapGroupsPanel> {
     await widget.controller.renameRecord(record.recordId, title);
   }
 
+  Future<bool> _confirm(String title, String message) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _deleteRecord(SoapGroupRecordEntity record) async {
+    final ok = await _confirm(
+      'Hapus catatan?',
+      'Catatan "${record.title}" dihapus permanen dan tidak bisa dikembalikan.',
+    );
+    if (ok) await widget.controller.deleteRecord(record.recordId);
+  }
+
+  Future<void> _deleteGroup(SoapGroupEntity group) async {
+    final ok = await _confirm(
+      'Hapus grup?',
+      group.records.isEmpty
+          ? 'Grup "${group.name}" akan dihapus.'
+          : 'Grup "${group.name}" dihapus. Catatan di dalamnya tidak ikut terhapus dan kembali ke "Belum dikelompokkan".',
+    );
+    if (ok) await widget.controller.deleteGroup(group.id);
+  }
+
   Future<void> _moveRecord(
     SoapGroupRecordEntity record,
     List<SoapGroupEntity> targets,
@@ -108,6 +148,8 @@ class _SoapGroupsPanelState extends State<SoapGroupsPanel> {
               _GroupTile(
                 group: group,
                 onRename: () => _renameGroup(group),
+                onDelete: () => _deleteGroup(group),
+                onDeleteRecord: _deleteRecord,
                 onRenameRecord: _renameRecord,
                 onMoveRecord: (record) =>
                     _moveRecord(record, _targetsFor(group)),
@@ -116,6 +158,7 @@ class _SoapGroupsPanelState extends State<SoapGroupsPanel> {
             if (c.ungrouped.isNotEmpty)
               _UngroupedTile(
                 records: c.ungrouped,
+                onDeleteRecord: _deleteRecord,
                 onRenameRecord: _renameRecord,
                 onMoveRecord: (record) => _moveRecord(record, c.groups),
                 onOpenRecord: widget.onOpenRecord,
@@ -177,6 +220,8 @@ class _GroupTile extends StatelessWidget {
   const _GroupTile({
     required this.group,
     required this.onRename,
+    required this.onDelete,
+    required this.onDeleteRecord,
     required this.onRenameRecord,
     required this.onMoveRecord,
     this.onOpenRecord,
@@ -185,6 +230,8 @@ class _GroupTile extends StatelessWidget {
   final ValueChanged<SoapGroupRecordEntity>? onOpenRecord;
   final SoapGroupEntity group;
   final VoidCallback onRename;
+  final VoidCallback onDelete;
+  final ValueChanged<SoapGroupRecordEntity> onDeleteRecord;
   final ValueChanged<SoapGroupRecordEntity> onRenameRecord;
   final ValueChanged<SoapGroupRecordEntity> onMoveRecord;
 
@@ -194,10 +241,20 @@ class _GroupTile extends StatelessWidget {
       key: ValueKey(group.id),
       title: Text(group.name),
       subtitle: Text('${group.records.length} catatan'),
-      trailing: IconButton(
-        tooltip: 'Ganti nama grup',
-        icon: const Icon(Icons.edit_outlined),
-        onPressed: onRename,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Ganti nama grup',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: onRename,
+          ),
+          IconButton(
+            tooltip: 'Hapus grup',
+            icon: Icon(Icons.delete_outline, color: Colors.red.shade700),
+            onPressed: onDelete,
+          ),
+        ],
       ),
       children: [
         if (group.records.isEmpty)
@@ -207,6 +264,7 @@ class _GroupTile extends StatelessWidget {
             record: record,
             onRename: () => onRenameRecord(record),
             onMove: () => onMoveRecord(record),
+            onDelete: () => onDeleteRecord(record),
             onOpen: onOpenRecord == null ? null : () => onOpenRecord!(record),
           ),
       ],
@@ -217,6 +275,7 @@ class _GroupTile extends StatelessWidget {
 class _UngroupedTile extends StatelessWidget {
   const _UngroupedTile({
     required this.records,
+    required this.onDeleteRecord,
     required this.onRenameRecord,
     required this.onMoveRecord,
     this.onOpenRecord,
@@ -224,6 +283,7 @@ class _UngroupedTile extends StatelessWidget {
 
   final ValueChanged<SoapGroupRecordEntity>? onOpenRecord;
   final List<SoapGroupRecordEntity> records;
+  final ValueChanged<SoapGroupRecordEntity> onDeleteRecord;
   final ValueChanged<SoapGroupRecordEntity> onRenameRecord;
   final ValueChanged<SoapGroupRecordEntity> onMoveRecord;
 
@@ -239,6 +299,7 @@ class _UngroupedTile extends StatelessWidget {
             record: record,
             onRename: () => onRenameRecord(record),
             onMove: () => onMoveRecord(record),
+            onDelete: () => onDeleteRecord(record),
             onOpen: onOpenRecord == null ? null : () => onOpenRecord!(record),
           ),
       ],
@@ -251,6 +312,7 @@ class _RecordTile extends StatelessWidget {
     required this.record,
     required this.onRename,
     required this.onMove,
+    required this.onDelete,
     this.onOpen,
   });
 
@@ -258,6 +320,7 @@ class _RecordTile extends StatelessWidget {
   final SoapGroupRecordEntity record;
   final VoidCallback onRename;
   final VoidCallback onMove;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -267,10 +330,15 @@ class _RecordTile extends StatelessWidget {
       subtitle: Text(record.recordNumber),
       trailing: PopupMenuButton<String>(
         tooltip: 'Aksi catatan',
-        onSelected: (action) => action == 'rename' ? onRename() : onMove(),
+        onSelected: (action) => switch (action) {
+          'rename' => onRename(),
+          'delete' => onDelete(),
+          _ => onMove(),
+        },
         itemBuilder: (_) => const [
           PopupMenuItem(value: 'rename', child: Text('Ubah judul')),
           PopupMenuItem(value: 'move', child: Text('Pindahkan ke grup')),
+          PopupMenuItem(value: 'delete', child: Text('Hapus catatan')),
         ],
       ),
     );

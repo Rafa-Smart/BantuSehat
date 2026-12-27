@@ -119,6 +119,17 @@ class ManageSoapGroupsUseCase:
         ):
             raise LookupError("Rekam SOAP belum berada di grup. Pindahkan dulu ke grup.")
 
+    async def delete_group(self, patient_id: str, group_id: str) -> None:
+        """Hapus grup saja; rekam SOAP di dalamnya tetap ada dan kembali tanpa grup."""
+        if not await self._groups.delete_group(group_id, patient_id):
+            raise LookupError("Grup SOAP tidak ditemukan.")
+
+    async def delete_record(self, patient_id: str, record_id: str) -> None:
+        """Hapus permanen satu rekam SOAP beserta keanggotaan grup dan tautan bagi."""
+        await self._owned_record(patient_id, record_id)
+        if not await self._records.delete_soap_record(record_id, patient_id):
+            raise LookupError("SOAP tidak ditemukan.")
+
     async def assign_record(
         self,
         patient_id: str,

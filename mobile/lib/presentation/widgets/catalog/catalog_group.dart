@@ -23,9 +23,17 @@ class CatalogGroup extends StatelessWidget {
         header: true,
         child: Row(
           children: [
-            Expanded(child: Text(title, style: AppTypography.titleMedium)),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTypography.titleMedium.copyWith(fontSize: 20),
+              ),
+            ),
             const SizedBox(width: 12),
-            Text('${modules.length} $itemLabel', style: AppTypography.caption),
+            Text(
+              '${modules.length} $itemLabel',
+              style: AppTypography.caption.copyWith(fontSize: 14),
+            ),
           ],
         ),
       ),
@@ -33,7 +41,7 @@ class CatalogGroup extends StatelessWidget {
       const Divider(color: AppColors.surfaceLine),
       const SizedBox(height: 9),
       for (var index = 0; index < modules.length; index++) ...[
-        if (index > 0) const SizedBox(height: 8),
+        if (index > 0) const SizedBox(height: 12),
         modules[index],
       ],
     ],

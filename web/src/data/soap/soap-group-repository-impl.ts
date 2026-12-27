@@ -1,6 +1,9 @@
 import type { SoapGroupList, SoapGroupTarget } from '@/domain/entities/soap-group';
+import type { ISoapDeleteRepository } from '@/domain/repositories/soap-delete-repository';
 import type { ISoapGroupRepository } from '@/domain/repositories/soap-group-repository';
 import {
+  deleteSoapGroupRequest,
+  deleteSoapRecordRequest,
   fetchSoapGroups,
   patchSoapGroup,
   patchSoapRecordTitle,
@@ -15,7 +18,7 @@ function targetBody(target: SoapGroupTarget): { group_id?: string; new_group_nam
   return {};
 }
 
-export class SoapGroupRepositoryImpl implements ISoapGroupRepository {
+export class SoapGroupRepositoryImpl implements ISoapGroupRepository, ISoapDeleteRepository {
   async listGroups(): Promise<SoapGroupList> {
     return parseSoapGroupList(await fetchSoapGroups());
   }
@@ -31,6 +34,14 @@ export class SoapGroupRepositoryImpl implements ISoapGroupRepository {
 
   renameRecord(recordId: string, title: string): Promise<void> {
     return patchSoapRecordTitle(recordId, title);
+  }
+
+  deleteGroup(groupId: string): Promise<void> {
+    return deleteSoapGroupRequest(groupId);
+  }
+
+  deleteRecord(recordId: string): Promise<void> {
+    return deleteSoapRecordRequest(recordId);
   }
 
   async moveRecord(recordId: string, target: SoapGroupTarget): Promise<void> {

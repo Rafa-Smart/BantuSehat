@@ -59,3 +59,19 @@ export function putSoapRecordGroup(
     body: JSON.stringify(body),
   }).then(jsonOrThrow);
 }
+
+/** Hapus satu rekam SOAP secara permanen; rute di luar /soap agar kontrak lama tetap utuh. */
+export function deleteSoapRecordRequest(recordId: string): Promise<void> {
+  return fetch(`/api/healty/notes/soap/${encodeURIComponent(recordId)}`, {
+    method: 'DELETE',
+    headers: { [CSRF_HEADER]: '1' },
+  }).then(emptyOrThrow);
+}
+
+/** Hapus grup saja; rekam di dalamnya tetap ada dan kembali ke "belum dikelompokkan". */
+export function deleteSoapGroupRequest(groupId: string): Promise<void> {
+  return fetch(`/api/healty/notes/soap-groups/${encodeURIComponent(groupId)}`, {
+    method: 'DELETE',
+    headers: { [CSRF_HEADER]: '1' },
+  }).then(emptyOrThrow);
+}

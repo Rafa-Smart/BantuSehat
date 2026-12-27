@@ -92,6 +92,10 @@ class BaseSoapRepository(ABC):
         """Ambil dokumen SOAP untuk proses render/export."""
         return None
 
+    async def delete_soap_record(self, record_id: str, user_id: str) -> bool:
+        """Hapus permanen satu dokumen SOAP milik pasien; True bila ada yang terhapus."""
+        raise NotImplementedError
+
     async def list_soap_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
         """Ambil dokumen SOAP tersimpan milik pasien, terbaru lebih dahulu."""
         raise NotImplementedError

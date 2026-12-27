@@ -62,6 +62,13 @@ class SupabaseSoapGroupRepository(BaseSoapGroupRepository):
         )
         return bool(rows)
 
+    async def delete_group(self, group_id: str, patient_id: str) -> bool:
+        self._ready()
+        rows = await self._write(
+            "delete", _GROUPS, {"id": f"eq.{group_id}", "patient_id": f"eq.{patient_id}"}
+        )
+        return bool(rows)
+
     async def list_memberships(self, patient_id: str) -> list[dict[str, Any]]:
         self._ready()
         return await read_rows(self.client, _MEMBERS, {"patient_id": f"eq.{patient_id}"})

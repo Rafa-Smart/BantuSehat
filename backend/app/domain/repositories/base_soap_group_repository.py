@@ -9,6 +9,10 @@ class BaseSoapGroupRepository(ABC):
     enkripsi dan dekripsi dilakukan di lapisan use case.
     """
 
+    async def delete_group(self, group_id: str, patient_id: str) -> bool:
+        """Hapus grup; rekam anggotanya tidak ikut terhapus dan kembali tanpa grup."""
+        raise NotImplementedError
+
     @abstractmethod
     async def create_group(self, patient_id: str, name_ciphertext: str) -> dict[str, Any]: ...
 

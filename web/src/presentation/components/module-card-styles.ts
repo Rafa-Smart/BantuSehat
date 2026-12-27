@@ -7,28 +7,28 @@
  * menutupi kartu), sementara tombol info tetap di atasnya (`moduleCardInfoSlot`).
  */
 export const moduleCardSurface =
-  'group relative flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(8,40,56,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-[0_12px_28px_-14px_rgba(8,40,56,0.35)] focus-within:border-sky-400 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
+  'group relative flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(8,40,56,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-[0_12px_28px_-14px_rgba(8,40,56,0.35)] focus-within:border-sky-400 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
 
-export const moduleCardHeader = 'flex items-start gap-3.5';
+export const moduleCardHeader = 'flex items-start gap-4';
 
 /** Isi kartu tumbuh mengisi ruang agar footer semua kartu sejajar di bawah. */
 export const moduleCardBody = 'flex-1';
 
-export const moduleCardIcon = 'grid size-12 shrink-0 place-items-center rounded-2xl';
+export const moduleCardIcon = 'grid size-14 shrink-0 place-items-center rounded-2xl';
 
 export const moduleCardTitle =
-  'text-[15px] font-bold leading-snug text-navy-900 transition-colors group-hover:text-sky-800';
+  'text-lg font-extrabold leading-snug text-navy-900 transition-colors group-hover:text-sky-800';
 
-export const moduleCardDescription = 'mt-1.5 text-xs leading-relaxed text-text-muted';
+export const moduleCardDescription = 'mt-2 text-[15px] leading-relaxed text-slate-600';
 
 export const moduleCardFooter =
-  'mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 pt-4';
+  'mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 pt-4';
 
 export const moduleCardChip =
-  'inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold leading-tight';
+  'inline-flex max-w-full items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold leading-tight';
 
 export const moduleCardCta =
-  'inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 transition-colors group-hover:bg-navy-800 group-hover:text-white';
+  'inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-4 py-2.5 text-sm font-bold text-sky-800 transition-colors group-hover:bg-navy-800 group-hover:text-white';
 
 /** Menutupi seluruh kartu agar area klik luas; ring fokus digambar di kartu. */
 export const moduleCardStretchedAction =

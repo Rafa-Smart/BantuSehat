@@ -1,10 +1,12 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../domain/entities/soap_group_entity.dart';
+import '../../domain/repositories/i_soap_delete_repository.dart';
 import '../../domain/repositories/i_soap_group_repository.dart';
 import '../mappers/soap_group_mapper.dart';
 
-class SoapGroupRepositoryImpl implements ISoapGroupRepository {
+class SoapGroupRepositoryImpl
+    implements ISoapGroupRepository, ISoapDeleteRepository {
   SoapGroupRepositoryImpl(this._client);
 
   final ApiClient _client;
@@ -46,6 +48,22 @@ class SoapGroupRepositoryImpl implements ISoapGroupRepository {
       '$_base/records/$recordId/title',
       authenticated: true,
       body: {'title': title},
+    );
+  }
+
+  @override
+  Future<void> deleteRecord(String recordId) async {
+    await _client.delete(
+      '${ApiEndpoints.baseUrl}/notes/soap/$recordId',
+      authenticated: true,
+    );
+  }
+
+  @override
+  Future<void> deleteGroup(String groupId) async {
+    await _client.delete(
+      '${ApiEndpoints.baseUrl}/notes/soap-groups/$groupId',
+      authenticated: true,
     );
   }
 

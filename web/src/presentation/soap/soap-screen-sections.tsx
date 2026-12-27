@@ -68,9 +68,10 @@ interface SoapHistoryDialogProps {
   historyError: string | null;
   soapHistory: SoapHistoryItem[];
   onSelectRecord: (id: string) => void;
+  onDeleteRecord?: (id: string) => void;
 }
 
-export function SoapHistoryDialog({ isOpen, onClose, isHistoryLoading, historyError, soapHistory, onSelectRecord }: SoapHistoryDialogProps) {
+export function SoapHistoryDialog({ isOpen, onClose, isHistoryLoading, historyError, soapHistory, onSelectRecord, onDeleteRecord }: SoapHistoryDialogProps) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/45 p-4">
@@ -80,7 +81,7 @@ export function SoapHistoryDialog({ isOpen, onClose, isHistoryLoading, historyEr
           <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
         </div>
         <div className="max-h-[70dvh] space-y-2 overflow-y-auto p-4">
-          {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan.</p> : <SoapDayGroupList items={soapHistory} onSelectRecord={onSelectRecord} />}
+          {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan.</p> : <SoapDayGroupList items={soapHistory} onSelectRecord={onSelectRecord} onDeleteRecord={onDeleteRecord} />}
         </div>
       </section>
     </div>

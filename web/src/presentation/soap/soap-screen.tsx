@@ -10,6 +10,7 @@ import { SoapGroupsPanel } from './soap-groups-panel';
 import { SoapGroupChoiceDialog } from './soap-group-choice-dialog';
 import { useSoapGroups } from './use-soap-groups';
 import { useSoapScreen } from './use-soap-screen';
+import { useSoapHistoryDelete } from './use-soap-history-delete';
 import { useSoapHistoryView } from './use-soap-history-view';
 import { SoapEmptyState, SoapHistoryDialog, SoapRecordContent } from './soap-screen-sections';
 import { SoapGroupRecordDetail } from './soap-group-record-detail';
@@ -92,6 +93,13 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
       void refreshCurrentRecord();
     }
   }
+
+  const deleteFromHistory = useSoapHistoryDelete({
+    deleteRecord: soapGroups.deleteRecord,
+    currentRecordId: record?.recordId,
+    onDeletedCurrent: () => { setRecord(null); clearFromHistory(); },
+    refreshHistory: refreshHistoryList,
+  });
 
   function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -197,6 +205,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
         historyError={historyError}
         soapHistory={soapHistory}
         onSelectRecord={(id) => void selectFromHistory(id)}
+        onDeleteRecord={(id) => void deleteFromHistory(id)}
       />
 
       {exportedDoc && <SoapExportModal document={exportedDoc} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}

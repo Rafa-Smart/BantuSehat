@@ -11,11 +11,13 @@ export interface SoapGroupCardProps {
   onRename: (groupId: string, name: string) => Promise<boolean>;
   onRenameRecord: (recordId: string, title: string) => Promise<boolean>;
   onMoveRecord: (recordId: string, target: SoapGroupTarget) => Promise<boolean>;
+  onDeleteRecord: (recordId: string) => Promise<boolean>;
+  onDeleteGroup: (groupId: string) => Promise<boolean>;
   renderRecordDetail?: (recordId: string) => ReactNode;
 }
 
 /** Satu grup beserta rekamnya: nama grup bisa diubah, rekam bisa dipindah. */
-export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMoveRecord, renderRecordDetail }: SoapGroupCardProps) {
+export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMoveRecord, onDeleteRecord, onDeleteGroup, renderRecordDetail }: SoapGroupCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(group.name);
   const [isBusy, setIsBusy] = useState(false);
@@ -28,6 +30,14 @@ export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMo
     const ok = await onRename(group.id, draftName);
     setIsBusy(false);
     if (ok) setIsEditing(false);
+  }
+
+  async function deleteGroup() {
+    const note = group.records.length > 0 ? ' Catatan di dalamnya tidak dihapus dan kembali ke "Belum dikelompokkan".' : '';
+    if (!window.confirm(`Hapus grup "${group.name}"?${note}`)) return;
+    setIsBusy(true);
+    await onDeleteGroup(group.id);
+    setIsBusy(false);
   }
 
   return (
@@ -57,6 +67,9 @@ export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMo
             <button type="button" onClick={() => setIsEditing(true)} className="min-h-11 self-start sm:self-auto px-2 text-xs font-bold text-sky-800 hover:underline">
               Ganti nama grup
             </button>
+            <button type="button" disabled={isBusy} onClick={() => void deleteGroup()} className="min-h-11 self-start sm:self-auto px-2 text-xs font-bold text-rose-700 hover:underline disabled:opacity-50">
+              Hapus grup
+            </button>
           </>
         )}
       </header>
@@ -72,6 +85,7 @@ export function SoapGroupCard({ group, allGroups, onRename, onRenameRecord, onMo
               targets={targets}
               onRename={(title) => onRenameRecord(record.recordId, title)}
               onMove={(target) => onMoveRecord(record.recordId, target)}
+              onDelete={() => onDeleteRecord(record.recordId)}
               renderDetail={renderRecordDetail}
             />
           ))}

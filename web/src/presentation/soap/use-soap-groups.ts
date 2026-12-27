@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SoapGroupRepositoryImpl } from '@/composition/soap';
 import type { SoapGroupList, SoapGroupTarget } from '@/domain/entities/soap-group';
 import type { ISoapGroupRepository } from '@/domain/repositories/soap-group-repository';
+import { DeleteSoapNotesUseCase } from '@/domain/usecases/delete-soap-notes';
 import { ManageSoapGroupsUseCase } from '@/domain/usecases/manage-soap-groups';
 
 const EMPTY_LIST: SoapGroupList = { groups: [], ungrouped: [] };
@@ -18,6 +19,7 @@ export function useSoapGroups(repository?: ISoapGroupRepository) {
     () => new ManageSoapGroupsUseCase(repository ?? new SoapGroupRepositoryImpl()),
     [repository],
   );
+  const deleter = useMemo(() => new DeleteSoapNotesUseCase(new SoapGroupRepositoryImpl()), []);
   const [data, setData] = useState<SoapGroupList>(EMPTY_LIST);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,6 +77,8 @@ export function useSoapGroups(repository?: ISoapGroupRepository) {
     createGroup: (name: string) => runAction(() => useCase.createGroup(name)),
     renameGroup: (groupId: string, name: string) => runAction(() => useCase.renameGroup(groupId, name)),
     renameRecord: (recordId: string, title: string) => runAction(() => useCase.renameRecord(recordId, title)),
+    deleteGroup: (groupId: string) => runAction(() => deleter.deleteGroup(groupId)),
+    deleteRecord: (recordId: string) => runAction(() => deleter.deleteRecord(recordId)),
     moveRecord: (recordId: string, target: SoapGroupTarget) => runAction(() => useCase.moveRecord(recordId, target)),
   };
 }

@@ -88,7 +88,7 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
         const SizedBox(height: 4),
         Text(
           'Jawab pertanyaan untuk melihat saran tindak lanjut.',
-          style: AppTypography.bodySmall,
+          style: AppTypography.bodyMedium,
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -97,7 +97,10 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
             TextButton.icon(
               onPressed: widget.onOpenHistory,
               icon: const Icon(Icons.history_rounded, size: 18),
-              label: const Text('Riwayat Skrining'),
+              label: const Text(
+                'Riwayat Skrining',
+                style: TextStyle(fontSize: 15),
+              ),
             ),
             TextButton.icon(
               onPressed: () => Navigator.of(context).push(
@@ -107,7 +110,7 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
                 ),
               ),
               icon: const Icon(Icons.monitor_heart_outlined, size: 18),
-              label: const Text('Deteksi Dini'),
+              label: const Text('Deteksi Dini', style: TextStyle(fontSize: 15)),
             ),
           ],
         ),
@@ -160,6 +163,8 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
   }
 
   Widget _filter(String label, InterviewCategory? category) => ChoiceChip(
+    labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     label: Text(label),
     selected: _selected == category,
     showCheckmark: false,

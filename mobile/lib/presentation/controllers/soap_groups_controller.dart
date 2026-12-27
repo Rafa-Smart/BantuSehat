@@ -2,16 +2,20 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_client.dart';
 import '../../domain/entities/soap_group_entity.dart';
+import '../../domain/usecases/delete_soap_notes_usecase.dart';
 import '../../domain/usecases/manage_soap_groups_usecase.dart';
 
 /// State layar grup SOAP. Setiap perubahan memuat ulang daftar dari server.
 class SoapGroupsController extends ChangeNotifier {
-  SoapGroupsController({required this.useCase});
+  SoapGroupsController({required this.useCase, this.deleteNotes});
 
   static const loadFailedMessage = 'Grup SOAP belum dapat dimuat.';
   static const actionFailedMessage = 'Permintaan grup SOAP gagal. Coba lagi.';
 
   final ManageSoapGroupsUseCase useCase;
+
+  /// Hapus catatan/grup; null bila belum dipasang (tombol hapus tidak berfungsi).
+  final DeleteSoapNotesUseCase? deleteNotes;
 
   SoapGroupListEntity _list = SoapGroupListEntity.empty;
   bool _loading = true;
@@ -49,6 +53,18 @@ class SoapGroupsController extends ChangeNotifier {
 
   Future<bool> moveRecord(String recordId, SoapGroupTarget target) =>
       _runAction(() => useCase.moveRecord(recordId, target));
+
+  Future<bool> deleteRecord(String recordId) {
+    final deleter = deleteNotes;
+    if (deleter == null) return Future.value(false);
+    return _runAction(() => deleter.deleteRecord(recordId));
+  }
+
+  Future<bool> deleteGroup(String groupId) {
+    final deleter = deleteNotes;
+    if (deleter == null) return Future.value(false);
+    return _runAction(() => deleter.deleteGroup(groupId));
+  }
 
   void dismissError() {
     _error = null;

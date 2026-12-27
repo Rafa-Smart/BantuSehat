@@ -61,6 +61,7 @@ import '../../domain/repositories/i_journey_storage_repository.dart';
 import '../../data/repositories/scan_profile_preference_repository_impl.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
+import '../../domain/usecases/delete_soap_notes_usecase.dart';
 import '../../domain/usecases/manage_soap_groups_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
@@ -225,11 +226,13 @@ abstract final class ServiceLocator {
   /// Controller grup catatan SOAP: use case validasi di atas repositori REST.
   static SoapGroupsController soapGroupsController({
     required IAuthRepository auth,
-  }) => SoapGroupsController(
-    useCase: ManageSoapGroupsUseCase(
-      SoapGroupRepositoryImpl(ApiClient(auth: auth)),
-    ),
-  );
+  }) {
+    final repository = SoapGroupRepositoryImpl(ApiClient(auth: auth));
+    return SoapGroupsController(
+      useCase: ManageSoapGroupsUseCase(repository),
+      deleteNotes: DeleteSoapNotesUseCase(repository),
+    );
+  }
 
   /// Edit isi catatan SOAP; [onUpdated] menerima catatan hasil server.
   static SoapEditController soapEditController({

@@ -95,6 +95,9 @@ class SupabaseSoapRepository(BaseSoapRepository):
     async def get_soap_record(self, record_id: str) -> Optional[SoapMedicalRecord]:
         return await self._store().get(record_id)
 
+    async def delete_soap_record(self, record_id: str, user_id: str) -> bool:
+        return await self._store().delete(record_id, user_id)
+
     async def list_soap_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
         return await self._store().list_records(user_id, limit)
 

@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// Tab layar Pengaturan, urutannya sama dengan versi web.
+/// Tab yang boleh dilihat: pasien semuanya; dokter dan admin hanya Akun dan Keamanan
+/// (profil medis, notifikasi, serta privasi/aksesibilitas khusus pasien).
+List<SettingsTab> settingsTabsForRole({required bool isPatient}) => isPatient
+    ? SettingsTab.values
+    : const [SettingsTab.account, SettingsTab.security];
+
 enum SettingsTab {
   account('Akun', Icons.person_outline_rounded),
   medical('Profil Medis', Icons.medical_information_outlined),
@@ -21,8 +27,11 @@ class SettingsTabBar extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onSelect,
+    this.tabs = SettingsTab.values,
   });
 
+  /// Tab yang ditampilkan; dokter dan admin hanya melihat sebagian.
+  final List<SettingsTab> tabs;
   final SettingsTab selected;
   final ValueChanged<SettingsTab> onSelect;
 
@@ -33,10 +42,10 @@ class SettingsTabBar extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: SettingsTab.values.length,
+        itemCount: tabs.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final tab = SettingsTab.values[index];
+          final tab = tabs[index];
           final active = tab == selected;
           return Semantics(
             button: true,
