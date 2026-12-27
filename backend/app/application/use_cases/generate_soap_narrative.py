@@ -34,6 +34,9 @@ def _normalize_num_token(token: str) -> str:
     return token.replace(",", ".")
 
 
+_ISO_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
 def extract_numbers_from_data(data: Any) -> Set[str]:
     """Collect all numeric tokens present in structured evidence data."""
     found: Set[str] = set()
@@ -46,6 +49,9 @@ def extract_numbers_from_data(data: Any) -> Set[str]:
             found.add(text[:-2])
         return found
     if isinstance(data, str):
+        for year, month, day in _ISO_DATE_RE.findall(data):
+            # Tanggal ISO ditulis ulang AI sebagai "27 Desember 2026": hari, bulan, tahun adalah angka sah.
+            found.update({str(int(year)), str(int(month)), str(int(day))})
         for match in _NUMBER_RE.findall(data):
             norm = _normalize_num_token(match)
             found.add(norm)
