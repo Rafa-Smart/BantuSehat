@@ -18,7 +18,7 @@ class SoapBundleSharePicker extends StatefulWidget {
   final List<SoapHistoryItemEntity> items;
   final String initialRecordId;
   final ISoapBundleSharing repository;
-  final Map<String, bool> shareOptions;
+  final Map<String, Object> shareOptions;
   final ValueChanged<({String bundleId, String url})> onShared;
 
   @override

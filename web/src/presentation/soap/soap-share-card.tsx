@@ -13,6 +13,14 @@ const DEFAULT_OPTIONS: SoapShareOptions = {
   include_nik: false,
 };
 
+const PHOTO_CHOICES = [
+  { hours: -1, label: 'Tanpa batas (selama QR aktif)' },
+  { hours: 1, label: 'Hilang setelah 1 jam' },
+  { hours: 24, label: 'Hilang setelah 24 jam' },
+  { hours: 168, label: 'Hilang setelah 7 hari' },
+  { hours: 0, label: 'Jangan sertakan foto' },
+] as const;
+
 export function SoapShareCard({ recordId }: { recordId: string }) {
   const [isPicking, setIsPicking] = useState(false);
   const [active, setActive] = useState(false);
@@ -70,6 +78,17 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={options.include_nik} onChange={() => toggle('include_nik')} />
             <span>Sertakan NIK penuh</span>
+          </label>
+          <label className="flex flex-wrap items-center gap-2">
+            <span>Foto hasil scan (kulit/luka), bila ada:</span>
+            <select
+              value={options.photo_hours ?? -1}
+              onChange={(e) => setOptions((prev) => ({ ...prev, photo_hours: Number(e.target.value) }))}
+              className="rounded-lg border border-teal-200 bg-white px-2 py-1"
+              aria-label="Masa tayang foto scan"
+            >
+              {PHOTO_CHOICES.map((c) => <option key={c.hours} value={c.hours}>{c.label}</option>)}
+            </select>
           </label>
         </fieldset>
       )}

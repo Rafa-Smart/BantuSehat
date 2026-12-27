@@ -33,6 +33,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
   bool _includePhone = false;
   bool _includeEmergencyContact = false;
   bool _includeNik = false;
+  int _photoHours = -1;
   String? _url;
   String? _bundleId;
   String? _error;
@@ -149,6 +150,30 @@ class _SoapShareCardState extends State<SoapShareCard> {
               value: _includeNik,
               onChanged: (v) => setState(() => _includeNik = v ?? false),
             ),
+            const SizedBox(height: 6),
+            const Text('Foto hasil scan (kulit/luka), bila ada:'),
+            DropdownButton<int>(
+              key: const Key('soap-photo-hours'),
+              isExpanded: true,
+              value: _photoHours,
+              items: const [
+                DropdownMenuItem(
+                  value: -1,
+                  child: Text('Tanpa batas (selama QR aktif)'),
+                ),
+                DropdownMenuItem(value: 1, child: Text('Hilang setelah 1 jam')),
+                DropdownMenuItem(
+                  value: 24,
+                  child: Text('Hilang setelah 24 jam'),
+                ),
+                DropdownMenuItem(
+                  value: 168,
+                  child: Text('Hilang setelah 7 hari'),
+                ),
+                DropdownMenuItem(value: 0, child: Text('Jangan sertakan foto')),
+              ],
+              onChanged: (v) => setState(() => _photoHours = v ?? -1),
+            ),
           ],
           if (_active && _url == null && !_picking)
             const Padding(
@@ -167,6 +192,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
                 'include_phone': _includePhone,
                 'include_emergency_contact': _includeEmergencyContact,
                 'include_nik': _includeNik,
+                'photo_hours': _photoHours,
               },
               onShared: _onShared,
             ),

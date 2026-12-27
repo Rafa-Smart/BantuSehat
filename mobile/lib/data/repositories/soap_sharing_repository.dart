@@ -20,7 +20,7 @@ class SoapSharingRepository implements ISoapBundleSharing {
   @override
   Future<({String bundleId, String url})> shareBundle(
     List<String> recordIds, {
-    Map<String, bool>? shareOptions,
+    Map<String, Object>? shareOptions,
   }) async {
     final response = await _client.post(
       '$_base/share-bundles',

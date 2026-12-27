@@ -100,6 +100,8 @@ class SoapShareOptionsRequest(BaseModel):
     include_phone: bool = False
     include_emergency_contact: bool = False
     include_nik: bool = False
+    # Foto scan: -1 tanpa batas, 0 tanpa foto, N = hilang setelah N jam sejak QR dibuat.
+    photo_hours: Optional[int] = Field(default=None, ge=-1, le=720)
 
 
 class LatestMedicalProfileResponse(BaseModel):
@@ -132,7 +134,7 @@ class SoapPreviewResponse(BaseModel):
     verification_url: str
     legal_disclaimer: str
     latest_medical_profile: Optional[LatestMedicalProfileResponse] = None
-    share_options: Optional[Dict[str, bool]] = None
+    share_options: Optional[Dict[str, Any]] = None
     entries: List[SoapEntryResponse] = Field(default_factory=list)
     unified_summary: str = ""
     version: int = 1

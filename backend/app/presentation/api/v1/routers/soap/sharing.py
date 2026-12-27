@@ -23,7 +23,7 @@ async def share_soap_record(
     use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case),
 ):
     try:
-        opts = payload.model_dump() if payload is not None else None
+        opts = payload.model_dump(exclude_none=True) if payload is not None else None
         token, share = await use_case.create(record_id, user_id, share_options=opts)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from None
@@ -74,7 +74,7 @@ async def view_shared_soap(token: str, response: Response,
             latest_medical_profile=bundle.get("latest_medical_profile"),
             share_options=bundle.get("share_options"),
         )
-        return await attach_scan_images(payload, bundle["soap"].user_id)
+        return await attach_scan_images(payload, bundle["soap"].user_id, bundle.get("share_options"), bundle.get("shared_at"))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from None
     except ThirdPartyServiceError:

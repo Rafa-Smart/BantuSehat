@@ -7,6 +7,7 @@ from app.application.use_cases.share_soap_bundle import ShareSoapBundleUseCase
 from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.api.v1.schemas.soap_schemas import SoapShareOptionsRequest
 from app.presentation.dependencies import get_soap_share_bundle_use_case
 from app.presentation.patient_security import get_current_user_id
@@ -25,7 +26,7 @@ async def create_share_bundle(
     user_id: str = Depends(get_current_user_id),
     use_case: ShareSoapBundleUseCase = Depends(get_soap_share_bundle_use_case),
 ):
-    options = payload.share_options.model_dump() if payload.share_options else None
+    options = payload.share_options.model_dump(exclude_none=True) if payload.share_options else None
     try:
         token, bundle = await use_case.create(payload.record_ids, user_id, share_options=options)
     except ValueError as exc:
@@ -58,10 +59,13 @@ async def view_share_bundle(
         raise HTTPException(503, "SOAP belum dapat dibuka.") from None
     return {
         "records": [
-            _soap_record_response(
-                record,
-                latest_medical_profile=view["latest_medical_profile"],
-                share_options=view["share_options"],
+            await attach_scan_images(
+                _soap_record_response(
+                    record,
+                    latest_medical_profile=view["latest_medical_profile"],
+                    share_options=view["share_options"],
+                ),
+                record.user_id, view["share_options"], view.get("shared_at"),
             )
             for record in view["records"]
         ],

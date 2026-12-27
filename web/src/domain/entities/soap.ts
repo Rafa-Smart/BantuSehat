@@ -86,6 +86,8 @@ export interface SoapShareOptions {
   include_phone: boolean;
   include_emergency_contact: boolean;
   include_nik: boolean;
+  /** Masa tayang foto scan: -1 tanpa batas, 0 tanpa foto, N jam sejak QR dibuat. */
+  photo_hours?: number;
 }
 
 export interface LatestMedicalProfile {

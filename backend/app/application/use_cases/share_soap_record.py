@@ -17,10 +17,15 @@ DEFAULT_SHARE_OPTIONS: dict[str, bool] = {
 }
 
 
-def normalize_share_options(raw: Any) -> dict[str, bool]:
+def normalize_share_options(raw: Any) -> dict[str, Any]:
+    """Opsi bagikan. ``photo_hours`` (opsional): -1 foto tanpa batas, 0 tanpa foto, N foto hilang setelah N jam."""
     if not isinstance(raw, dict):
         return dict(DEFAULT_SHARE_OPTIONS)
-    return {key: bool(raw.get(key, False)) for key in DEFAULT_SHARE_OPTIONS}
+    options: dict[str, Any] = {key: bool(raw.get(key, False)) for key in DEFAULT_SHARE_OPTIONS}
+    hours = raw.get("photo_hours")
+    if isinstance(hours, int) and not isinstance(hours, bool) and -1 <= hours <= 720:
+        options["photo_hours"] = hours
+    return options
 
 
 def _accepts_kwarg(fn: Any, name: str) -> bool:
@@ -107,6 +112,7 @@ class ShareSoapRecordUseCase:
             "soap": record,
             "share_options": options,
             "latest_medical_profile": latest_profile,
+            "shared_at": share.get("created_at"),
         }
 
     async def _save_copy(self, doctor_id: str, source_id: str, snapshot: dict[str, Any], patient_id: str):

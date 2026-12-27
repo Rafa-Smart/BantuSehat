@@ -70,7 +70,8 @@ class ShareSoapBundleUseCase:
         bundle, records = await self._resolve(token)
         options = normalize_share_options(bundle.get("share_options"))
         profile = await self.single.latest_profile(bundle["patient_id"], options)
-        return {"records": records, "share_options": options, "latest_medical_profile": profile}
+        return {"records": records, "share_options": options, "latest_medical_profile": profile,
+                "shared_at": bundle.get("created_at")}
 
     async def save_all(self, token: str, doctor_id: str) -> list[Any]:
         await self.single.ensure_doctor(doctor_id)
