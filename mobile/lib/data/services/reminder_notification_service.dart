@@ -109,6 +109,15 @@ class ReminderNotificationService implements IReminderNotificationService {
     }
   }
 
+  @override
+  Future<bool> requestPinWidget() async {
+    try {
+      return await channel.invokeMethod<bool>('requestPinWidget') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> checkOpenRemindersAction() async {
     try {
       final result = await channel.invokeMethod<bool>(

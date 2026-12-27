@@ -170,7 +170,11 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
 
   Future<void> _pickDemoSample(int tab) async {
     if (_isPickingInput || !mounted) return;
-    final kind = tab == 1 ? DemoScanKind.skin : DemoScanKind.wound;
+    final kind = switch (tab) {
+      0 => DemoScanKind.lab,
+      1 => DemoScanKind.skin,
+      _ => DemoScanKind.wound,
+    };
     final List<DemoScanSampleEntity> samples;
     try {
       samples = (await _demoScans.catalog())
@@ -190,7 +194,16 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           children: [
             for (final item in samples)
               ListTile(
-                leading: const Icon(Icons.science_rounded),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    item.assetPath,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    cacheWidth: 112,
+                  ),
+                ),
                 title: Text(item.title),
                 onTap: () => Navigator.pop(sheetContext, item),
               ),
@@ -204,7 +217,9 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       final file = await _demoScans.materialize(sample);
       if (!mounted) return;
       if (!await _validatePickedFile(file, tab)) return;
-      if (tab == 1) {
+      if (tab == 0) {
+        _selectLabFile(file);
+      } else if (tab == 1) {
         _clearFocusOverlayCache();
         _selectSkinFile(file);
       } else {
@@ -926,19 +941,23 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         : () => _pickImage(ImageSource.gallery),
                   ),
                 ),
-                if (currentTab != 0) ...[
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: isScanning || _isPickingInput
-                          ? null
-                          : () => _pickDemoSample(currentTab),
-                      icon: const Icon(Icons.science_rounded),
-                      label: const Text('Pakai contoh medis (demo)'),
+              ],
+              if (selectedFile == null) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: isScanning || _isPickingInput
+                        ? null
+                        : () => _pickDemoSample(currentTab),
+                    icon: const Icon(Icons.science_rounded),
+                    label: Text(
+                      currentTab == 0
+                          ? 'Pakai contoh hasil lab (demo)'
+                          : 'Pakai contoh medis (demo)',
                     ),
                   ),
-                ],
+                ),
               ],
             ],
           ),

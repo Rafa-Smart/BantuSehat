@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/presentation/shell/app-shell';
+import '@/presentation/reminders/reminder-page.css';
 import { ReminderScreen } from '@/presentation/reminders/reminder-screen';
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function PengingatPage() {
   return (
     <AppShell currentPath="/app/pengingat">
-      <ReminderScreen />
+      <div className="reminder-page">
+        <ReminderScreen />
+      </div>
     </AppShell>
   );
 }

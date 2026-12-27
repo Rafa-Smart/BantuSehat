@@ -22,6 +22,16 @@ class HealtyReminderWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        /** Minta peluncur menambahkan widget ke layar utama (Android 8+); false bila tidak didukung. */
+        fun requestPin(context: Context): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+            val manager = AppWidgetManager.getInstance(context)
+            if (!manager.isRequestPinAppWidgetSupported) return false
+            return manager.requestPinAppWidget(
+                ComponentName(context, HealtyReminderWidgetProvider::class.java), null, null
+            )
+        }
+
         private const val PREFS_NAME = "healty_widget_prefs"
         private const val KEY_TITLE = "widget_title"
         private const val KEY_DOSAGE = "widget_dosage"

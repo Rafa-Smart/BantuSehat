@@ -1,3 +1,4 @@
+import { TtlMemo } from '../shared/ttl-memo';
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
 import { CSRF_HEADER } from '@/core/security/csrf';
 
@@ -19,8 +20,25 @@ export interface RadarClient {
   fetchMedicineDetail(ref: string): Promise<unknown>;
 }
 
+const nearbyMemo = new TtlMemo<unknown>(2 * 60 * 1000, 30);
+
 export class DefaultRadarClient implements RadarClient {
   async fetchNearbyFacilities(body: {
+    latitude: number;
+    longitude: number;
+    radius_km?: number;
+    facility_type?: string | null;
+    medicine_keywords?: string[] | null;
+    only_open_24h?: boolean;
+    only_emergency?: boolean;
+    name_query?: string;
+  }): Promise<unknown> {
+    // Koordinat dibulatkan ±110 m agar pencarian berulang di tempat yang sama memakai hasil yang sama selama 2 menit.
+    const key = JSON.stringify({ ...body, latitude: body.latitude.toFixed(3), longitude: body.longitude.toFixed(3) });
+    return nearbyMemo.get(key, () => this.requestNearby(body));
+  }
+
+  private async requestNearby(body: {
     latitude: number;
     longitude: number;
     radius_km?: number;

@@ -1,6 +1,18 @@
 {
   "samples": [
     {
+      "id": "lab_cbc_anemia",
+      "tab": "lab",
+      "title": "Darah Lengkap (Hb rendah, leukosit tinggi)",
+      "file": "sample_lab_darah_lengkap.png"
+    },
+    {
+      "id": "lab_glucose_lipid",
+      "tab": "lab",
+      "title": "Gula Darah & Kolesterol (di atas rujukan)",
+      "file": "sample_lab_gula_lemak.png"
+    },
+    {
       "id": "mel_sample_melanoma",
       "tab": "skin",
       "title": "Melanoma Maligna (Kanker Kulit Ganas)",

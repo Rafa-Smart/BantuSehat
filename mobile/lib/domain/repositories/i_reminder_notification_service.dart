@@ -24,4 +24,7 @@ abstract interface class IReminderNotificationService {
     String? dosage,
     String? type,
   });
+
+  /// Minta peluncur Android menambahkan widget pengingat ke layar utama.
+  Future<bool> requestPinWidget();
 }

@@ -20,9 +20,11 @@ class DemoScanRepositoryImpl implements IDemoScanRepository {
         .map(
           (item) => DemoScanSampleEntity(
             id: item['id'] as String,
-            kind: item['tab'] == 'skin'
-                ? DemoScanKind.skin
-                : DemoScanKind.wound,
+            kind: switch (item['tab']) {
+              'lab' => DemoScanKind.lab,
+              'skin' => DemoScanKind.skin,
+              _ => DemoScanKind.wound,
+            },
             title: item['title'] as String,
             assetPath: '$_root/${item['file']}',
           ),

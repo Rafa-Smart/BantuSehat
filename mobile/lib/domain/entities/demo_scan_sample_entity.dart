@@ -1,4 +1,4 @@
-enum DemoScanKind { skin, wound }
+enum DemoScanKind { lab, skin, wound }
 
 class DemoScanSampleEntity {
   final String id;

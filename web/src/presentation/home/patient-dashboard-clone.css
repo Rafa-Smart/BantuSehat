@@ -447,18 +447,60 @@
 
 .hc-soap-detail {
   display: grid;
-  gap: .35rem;
-  margin-block: .5rem;
-  padding: .75rem;
-  border-radius: .75rem;
+  gap: .6rem;
+  margin-block: .6rem;
+}
+
+.hc-soap-detail section {
+  padding: .8rem .9rem;
+  border-radius: .85rem;
   background: #f7fafb;
+  border: 1px solid #e3edf0;
+}
+
+.hc-soap-detail h3 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .35rem;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.hc-soap-detail h3 i {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: #0b5e8a;
+  color: #fff;
+  font-size: .7rem;
+  font-style: normal;
 }
 
 .hc-soap-detail p {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: .75rem;
+  font-size: .9rem;
+  line-height: 1.5;
 }
+
+.hc-soap-rows {
+  display: grid;
+  gap: .4rem;
+  margin: 0;
+}
+
+.hc-soap-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: .9rem;
+}
+
+.hc-soap-rows dt { color: #52707c; }
+.hc-soap-rows dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 
 @media (max-width: 1279px) {
   .hc-activity, .hc-doctor { grid-column: span 6; }

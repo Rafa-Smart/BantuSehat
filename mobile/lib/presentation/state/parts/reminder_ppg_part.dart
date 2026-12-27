@@ -9,6 +9,10 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
   bool get isSyncingReminders => _isSyncingReminders;
   List<AdherenceLogEntity> get adherenceLogs =>
       List.unmodifiable(_adherenceLogs);
+
+  /// Minta peluncur menambahkan widget pengingat; false bila peluncur tidak mendukung.
+  Future<bool> requestHomeWidget() => _alarmService.requestPinWidget();
+
   void _updateNativeWidgetWithNextReminder() {
     if (_disposed) return;
     final now = DateTime.now();

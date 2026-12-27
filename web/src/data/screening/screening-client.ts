@@ -1,5 +1,6 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
 import { CSRF_HEADER } from '@/core/security/csrf';
+import { cachedScreeningModules } from './screening-modules-cache';
 
 export interface ScreeningClient {
   getModules(): Promise<unknown>;
@@ -51,7 +52,11 @@ async function parseScreeningError(response: Response, fallbackMessage: string):
 }
 
 export class DefaultScreeningClient implements ScreeningClient {
-  async getModules(): Promise<unknown> {
+  getModules(): Promise<unknown> {
+    return cachedScreeningModules(() => this.fetchModules());
+  }
+
+  private async fetchModules(): Promise<unknown> {
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.screeningModules}`, {
       method: 'GET',
       headers: {

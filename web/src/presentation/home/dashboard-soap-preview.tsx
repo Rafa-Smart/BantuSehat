@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SoapHistorySummary, SoapRecord } from '@/domain/entities/soap';
 import { LoadingSkeleton } from '../components/loading-skeleton';
+import { DashboardSoapDetail } from './dashboard-soap-detail';
 import { chevron, soapHref } from './patient-dashboard-shared';
 
 interface DashboardSoapPreviewProps {
@@ -47,28 +48,7 @@ export function DashboardSoapPreview({ soap, soapDate, setSoapOpen, soapOpen, so
             <b>{soapOpen ? "⌃" : "⌄"}</b>
           </button>
           {soapOpen && loading && <LoadingSkeleton variant="list" count={1} label="Memuat detail SOAP" />}
-          {soapRecord && soapOpen && (
-            <div className="hc-soap-detail">
-              <p>
-                <b>S · Subjektif:</b> {soapRecord.subjective.chiefComplaint}
-              </p>
-              <p>
-                <b>O · Objektif:</b>{" "}
-                {soapRecord.objective.summary || "Belum ada hasil pemeriksaan."}
-              </p>
-              <p>
-                <b>A · Asesmen:</b>{" "}
-                {soapRecord.assessment.clinicalImpression ||
-                  "Belum ada asesmen."}
-              </p>
-              <p>
-                <b>P · Rencana:</b>{" "}
-                {soapRecord.plan.referralRecommendation ||
-                  soapRecord.plan.firstAidAction ||
-                  "Belum ada rencana."}
-              </p>
-            </div>
-          )}
+          {soapRecord && soapOpen && <DashboardSoapDetail record={soapRecord} />}
         </>
       ) : loading ? (
         <LoadingSkeleton variant="list" count={1} label="Memuat catatan SOAP" />

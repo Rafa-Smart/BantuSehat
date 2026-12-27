@@ -75,6 +75,11 @@ export function getReminderSyncStatus(): ReminderSyncStatus | null {
   return lastSyncStatus;
 }
 
+/** Laporkan kegagalan konfirmasi dosis agar banner sinkron menampilkannya. */
+export function reportReminderServerIssue(message: string): void {
+  setSyncStatus({ issue: 'server', message });
+}
+
 function setSyncStatus(next: ReminderSyncStatus | null): void {
   const changed = (lastSyncStatus?.issue ?? null) !== (next?.issue ?? null);
   lastSyncStatus = next;

@@ -5,7 +5,7 @@ export interface SoapObjectiveCardProps {
 }
 
 /** Pecah ringkasan "Label: nilai" per baris; null bila bukan format itu. */
-function parseSummaryRows(summary: string): Array<{ label: string; value: string }> | null {
+export function parseSummaryRows(summary: string): Array<{ label: string; value: string }> | null {
   const lines = summary.split('\n').map((l) => l.trim()).filter(Boolean);
   const rows = lines.map((line) => {
     const at = line.indexOf(': ');

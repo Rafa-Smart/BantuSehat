@@ -113,6 +113,9 @@ class MainActivity : FlutterFragmentActivity() {
                         HealtyReminderWidgetProvider.updateWidgetData(this@MainActivity, title, time, dosage, type)
                         result.success(true)
                     }
+                    "requestPinWidget" -> {
+                        result.success(HealtyReminderWidgetProvider.requestPin(this@MainActivity))
+                    }
                     "checkOpenRemindersAction" -> {
                         val triggered = openRemindersTriggered || (intent?.action == "id.healty.mobile.OPEN_REMINDERS")
                         openRemindersTriggered = false

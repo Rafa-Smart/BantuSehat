@@ -1,0 +1,101 @@
+/*
+ * Tampilan besar halaman pengingat. Gaya diberikan dari pembungkus halaman agar markup layar
+ * pengingat tetap sama; semua aturan berada di dalam .reminder-page.
+ */
+.reminder-page .w-fit {
+  font-size: 1rem;
+}
+.reminder-page .w-fit > button {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+}
+
+/* Dosis hari ini */
+.reminder-page [aria-label="Dosis hari ini"] {
+  padding: 1.5rem;
+  border-width: 2px;
+  border-radius: 1.5rem;
+}
+.reminder-page [aria-label="Dosis hari ini"] h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.reminder-page [aria-label="Dosis hari ini"] > p {
+  font-size: 1rem;
+}
+.reminder-page [aria-label="Dosis hari ini"] > div {
+  margin-top: 1rem;
+  max-height: 32rem;
+  gap: .75rem;
+}
+.reminder-page [aria-label="Dosis hari ini"] > div > div {
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: #f8fbfc;
+  font-size: .95rem;
+}
+.reminder-page [aria-label="Dosis hari ini"] strong {
+  font-size: 1.1rem;
+}
+.reminder-page [aria-label="Dosis hari ini"] button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: .75rem;
+  font-size: 1rem;
+}
+
+/* Filter kategori */
+.reminder-page .flex.flex-wrap.items-center.gap-2 > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: .95rem;
+}
+
+/* Kartu jadwal pengingat: besar dan lega */
+.reminder-page .grid.grid-cols-1.gap-4 {
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .reminder-page .grid.grid-cols-1.gap-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div {
+  min-height: 14rem;
+  padding: 1.75rem;
+  border-width: 2px;
+  border-radius: 1.5rem;
+  gap: 1.25rem;
+  box-shadow: 0 6px 18px rgba(8, 40, 56, .07);
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div span.rounded-md {
+  padding: .25rem .75rem;
+  font-size: .85rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div p {
+  font-size: 1rem;
+  color: #475569;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div .font-mono {
+  padding: .25rem .75rem;
+  font-size: 1rem;
+  border-radius: .6rem;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div .text-\[11px\] {
+  font-size: .9rem;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: .75rem;
+  font-size: .95rem;
+}
+.reminder-page .grid.grid-cols-1.gap-4 > div .text-xs {
+  font-size: .9rem;
+}

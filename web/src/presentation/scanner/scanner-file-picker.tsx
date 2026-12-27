@@ -9,6 +9,7 @@ import {
 } from '@/presentation/components/icons';
 import { ScannerLabOptions, ScannerSkinOptions, ScannerWoundOptions } from './scanner-file-picker-sections';
 import { ScanProfileToggle } from './scan-profile-toggle';
+import { ScannerDemoSamples } from './scanner-demo-samples';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -140,6 +141,17 @@ export function ScannerFilePicker({ currentTab, selectedFile, previewUrl: extern
           </div>
         )}
       </div>
+      {!selectedFile && (
+        <ScannerDemoSamples
+          tab={currentTab}
+          disabled={isScanning}
+          onPick={(file) => {
+            if (currentTab === 0 && (!labGender || patientAgeYears === null)) { setPickerError('Isi umur pasien dan pilih jenis acuan laboratorium sebelum memilih contoh.'); return; }
+            handleValidateAndSelect(file);
+          }}
+          onError={setPickerError}
+        />
+      )}
     </FrostedGlassCard>
   );
 }
