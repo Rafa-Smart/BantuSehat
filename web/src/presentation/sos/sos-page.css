@@ -1,0 +1,64 @@
+/* Tampilan halaman SOS: bahasa visual landing, tanpa mengubah susunan elemen. */
+.sos-page { font-family: "Lexend", system-ui, sans-serif; }
+.sos-page main {
+  max-width: 1160px;
+  gap: 22px;
+  padding: 12px 20px 40px;
+}
+.sos-page main > * + * { margin-top: 0; }
+
+/* Kepala halaman */
+.sos-page [data-workspace-header] {
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 36px;
+  background:
+    radial-gradient(60% 120% at 90% 0%, rgba(28, 140, 216, 0.55), transparent 70%),
+    linear-gradient(135deg, #08283a, #0a3a55);
+  box-shadow: 0 30px 70px -40px rgba(8, 40, 58, 0.8);
+}
+.sos-page [data-workspace-header] h1 {
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sos-page [data-workspace-header] a { border-radius: 999px; padding-inline: 20px; }
+
+/* Dua tombol aksi besar */
+.sos-page main > div.space-y-3 { display: grid; gap: 16px; }
+@media (min-width: 900px) {
+  .sos-page main > div.space-y-3 { grid-template-columns: 1fr 1.25fr; }
+}
+.sos-page main > div.space-y-3 > * {
+  margin: 0;
+  min-height: 168px;
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: 32px;
+  border-width: 0;
+  align-items: center;
+}
+.sos-page main > div.space-y-3 > a[href="tel:119"] {
+  background: radial-gradient(80% 120% at 20% 0%, #fb7185, #e11d48 55%, #be123c);
+  box-shadow: 0 28px 60px -30px rgba(225, 29, 72, 0.9);
+}
+.sos-page main > div.space-y-3 > a[href="tel:119"] .text-3xl { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+.sos-page main > div.space-y-3 > button {
+  box-shadow: 0 28px 60px -34px rgba(234, 88, 12, 0.9);
+}
+
+/* Kartu isi */
+.sos-page main > div.grid > *,
+.sos-page main > div.rounded-2xl {
+  border-radius: 28px;
+  border: 1px solid #cbe4f5;
+  background: #fff;
+  box-shadow: 0 18px 50px -34px rgba(10, 109, 179, 0.5);
+}
+.sos-page main > div.grid { gap: 18px; }
+
+/* Panduan P3K */
+.sos-page details {
+  border-radius: 20px;
+  transition: background 0.18s ease;
+}
+.sos-page details[open] { background: #f4faff; }
+.sos-page summary { min-height: 56px; cursor: pointer; }

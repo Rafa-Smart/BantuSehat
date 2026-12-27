@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { EmergencySosScreen } from '@/presentation/sos/emergency-sos-screen';
+import '@/presentation/sos/sos-page.css';
 import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function SosPage() {
   return (
     <PublicDetailLayout frame={false}>
-      <EmergencySosScreen />
+      <div className="sos-page">
+        <EmergencySosScreen />
+      </div>
     </PublicDetailLayout>
   );
 }

@@ -73,11 +73,11 @@ class _RadarMedicineSheetState extends State<RadarMedicineSheet> {
               16,
               14,
               16,
-              16 + MediaQuery.of(context).viewInsets.bottom,
+              16 + MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.72,
+                maxHeight: MediaQuery.sizeOf(context).height * 0.72,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

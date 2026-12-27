@@ -177,7 +177,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                  bottom: MediaQuery.viewInsetsOf(ctx).bottom,
                   left: 16,
                   right: 16,
                   top: 16,

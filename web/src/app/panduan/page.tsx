@@ -1,4 +1,4 @@
-import { WorkspacePanel } from '@/presentation/workspace/workspace-panel';
+import { PageHero, PageKit, PageSection } from '@/presentation/landing/public-page-kit';
 import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 import { AlertTriangleIcon, CameraIcon, ChatIcon, CheckIcon, DocumentIcon, LocationIcon, RefreshIcon, PhoneIcon, ArrowRightIcon } from '@/presentation/components/icons';
 
@@ -9,43 +9,34 @@ export const metadata = {
 
 function PanduanTriaseSection() {
   return (
-    <section aria-labelledby="triase-colors-title" className="space-y-6">
-      <div className="space-y-2 text-left">
-        <span className="text-xs font-bold text-sky-700 uppercase tracking-wide">Mengacu pada standar Kemenkes (KMK 1186/2022)</span>
-        <h2 id="triase-colors-title" className="text-2xl font-extrabold text-navy-800 tracking-tight">Arti Warna Tingkat Darurat (Triase)</h2>
-        <p className="text-xs sm:text-sm text-text-body leading-relaxed">Saat Anda menceritakan keluhan, BantuSehat menandai seberapa mendesak kondisi Anda dengan salah satu dari 3 warna berikut:</p>
+    <PageSection
+      id="triase-colors-title"
+      kicker="Mengacu pada standar Kemenkes (KMK 1186/2022)"
+      title="Arti Warna Tingkat Darurat (Triase)"
+      lead="Saat Anda menceritakan keluhan, BantuSehat menandai seberapa mendesak kondisi Anda dengan salah satu dari 3 warna berikut:"
+    >
+      <div className="pk-grid pk-grid--3">
+        <article className="pk-card pk-tone-red">
+          <span className="pk-badge">PRIORITAS 1</span>
+          <h3>Merah: Darurat, Segera Ditangani</h3>
+          <p>Kondisi yang bisa mengancam nyawa atau organ penting. Perlu pertolongan medis saat itu juga, jangan ditunda.</p>
+          <div className="pk-note"><strong>Tanda Bahaya:</strong> Sesak napas berat, nyeri dada kiri yang menjalar ke punggung, pingsan atau sulit dibangunkan, perdarahan hebat, kejang.</div>
+          <a href="/sos" className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700"><span>Buka Akses Darurat 119</span><ArrowRightIcon size={14} /></a>
+        </article>
+        <article className="pk-card pk-tone-amber">
+          <span className="pk-badge">PRIORITAS 2</span>
+          <h3>Kuning: Perlu Diperiksa dalam Beberapa Jam</h3>
+          <p>Kondisi yang bisa memburuk bila tidak ditangani dalam beberapa jam. Sebaiknya segera diperiksa di puskesmas atau klinik.</p>
+          <div className="pk-note"><strong>Contoh:</strong> Demam tinggi lebih dari 3 hari, kurang cairan (dehidrasi) dengan muntah terus-menerus, sakit perut mendadak dan hebat, dugaan patah tulang tanpa luka terbuka.</div>
+        </article>
+        <article className="pk-card pk-tone-green">
+          <span className="pk-badge">PRIORITAS 3</span>
+          <h3>Hijau: Ringan, Bisa Dirawat di Rumah</h3>
+          <p>Kondisi yang tidak mendesak. Biasanya cukup dirawat di rumah, mengikuti saran perawatan, dan memakai obat bebas yang terdaftar di BPOM.</p>
+          <div className="pk-note"><strong>Contoh:</strong> Batuk pilek biasa tanpa sesak napas, luka lecet ringan, ruam atau gatal ringan karena iritasi (dermatitis kontak), maag ringan.</div>
+        </article>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-rose-500 text-left">
-          <div className="flex items-center justify-between">
-            <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">PRIORITAS 1</span>
-            <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
-          </div>
-          <h3 className="text-lg font-bold text-navy-800">Merah: Darurat, Segera Ditangani</h3>
-          <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi yang bisa mengancam nyawa atau organ penting. Perlu pertolongan medis saat itu juga, jangan ditunda.</p>
-          <div className="pt-2 border-t border-slate-200/70 text-xs text-rose-900 font-medium"><strong>Tanda Bahaya:</strong> Sesak napas berat, nyeri dada kiri yang menjalar ke punggung, pingsan atau sulit dibangunkan, perdarahan hebat, kejang.</div>
-          <a href="/sos" className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 pt-1"><span>Buka Akses Darurat 119</span><ArrowRightIcon size={14} /></a>
-        </WorkspacePanel>
-        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-amber-500 text-left">
-          <div className="flex items-center justify-between">
-            <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">PRIORITAS 2</span>
-            <span className="w-3 h-3 rounded-full bg-amber-500" />
-          </div>
-          <h3 className="text-lg font-bold text-navy-800">Kuning: Perlu Diperiksa dalam Beberapa Jam</h3>
-          <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi yang bisa memburuk bila tidak ditangani dalam beberapa jam. Sebaiknya segera diperiksa di puskesmas atau klinik.</p>
-          <div className="pt-2 border-t border-slate-200/70 text-xs text-amber-900 font-medium"><strong>Contoh:</strong> Demam tinggi lebih dari 3 hari, kurang cairan (dehidrasi) dengan muntah terus-menerus, sakit perut mendadak dan hebat, dugaan patah tulang tanpa luka terbuka.</div>
-        </WorkspacePanel>
-        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-emerald-500 text-left">
-          <div className="flex items-center justify-between">
-            <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">PRIORITAS 3</span>
-            <span className="w-3 h-3 rounded-full bg-emerald-500" />
-          </div>
-          <h3 className="text-lg font-bold text-navy-800">Hijau: Ringan, Bisa Dirawat di Rumah</h3>
-          <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi yang tidak mendesak. Biasanya cukup dirawat di rumah, mengikuti saran perawatan, dan memakai obat bebas yang terdaftar di BPOM.</p>
-          <div className="pt-2 border-t border-slate-200/70 text-xs text-emerald-900 font-medium"><strong>Contoh:</strong> Batuk pilek biasa tanpa sesak napas, luka lecet ringan, ruam atau gatal ringan karena iritasi (dermatitis kontak), maag ringan.</div>
-        </WorkspacePanel>
-      </div>
-    </section>
+    </PageSection>
   );
 }
 
@@ -59,24 +50,24 @@ function PanduanModulesSection() {
     { icon: <RefreshIcon size={18} />, bg: 'bg-indigo-100', text: 'text-indigo-700', title: 'Catatan Pemeriksaan & Pengingat Obat', sub: 'Catatan sesuai Permenkes 24/2022 & alarm obat', desc: 'Setiap konsultasi otomatis dirangkum menjadi catatan pemeriksaan (SOAP: keluhan, hasil periksa, penilaian, rencana) yang bisa dicetak atau disimpan sebagai PDF. Anda juga bisa langsung memasang alarm minum obat agar pengobatan tidak terlewat.' },
   ];
   return (
-    <section aria-labelledby="modules-guide-title" className="space-y-6">
-      <div className="space-y-2 text-left">
-        <span className="text-xs font-bold text-sky-700 uppercase tracking-wide">Kenali Fiturnya</span>
-        <h2 id="modules-guide-title" className="text-2xl font-extrabold text-navy-800 tracking-tight">Cara Memakai 6 Fitur Utama</h2>
-        <p className="text-xs sm:text-sm text-text-body leading-relaxed">Berikut cara memakai setiap fitur BantuSehat sesuai kebutuhan Anda:</p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <PageSection
+      id="modules-guide-title"
+      kicker="Kenali Fiturnya"
+      title="Cara Memakai 6 Fitur Utama"
+      lead="Berikut cara memakai setiap fitur BantuSehat sesuai kebutuhan Anda:"
+    >
+      <div className="pk-grid pk-grid--2">
         {modules.map((m) => (
-          <WorkspacePanel key={m.title} className="p-6 space-y-3 text-left">
+          <article key={m.title} className="pk-card">
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-xl ${m.bg} ${m.text} flex items-center justify-center shrink-0`}>{m.icon}</div>
-              <div><h3 className="text-base font-bold text-navy-800">{m.title}</h3><span className="text-[11px] text-text-muted">{m.sub}</span></div>
+              <div className={`pk-icon ${m.bg} ${m.text}`}>{m.icon}</div>
+              <div><h3>{m.title}</h3><small>{m.sub}</small></div>
             </div>
-            <p className="text-xs text-text-body leading-relaxed font-normal">{m.desc}</p>
-          </WorkspacePanel>
+            <p>{m.desc}</p>
+          </article>
         ))}
       </div>
-    </section>
+    </PageSection>
   );
 }
 
@@ -87,51 +78,55 @@ function PanduanPhotoTipsSection() {
     { bg: 'bg-amber-100', text: 'text-amber-700', title: 'Luka: Gunakan Cahaya Terang', desc: 'Buka perban atau kain penutup luka sebentar sebelum memotret. Pastikan cahaya terang dan merata agar tepi luka, kedalaman luka, dan warna cairan luka terlihat jelas.' },
   ];
   return (
-    <section aria-labelledby="photo-tips-title" className="space-y-6">
-      <div className="space-y-2 text-left">
-        <span className="text-xs font-bold text-sky-700 uppercase tracking-wide">Agar hasil lebih akurat</span>
-        <h2 id="photo-tips-title" className="text-2xl font-extrabold text-navy-800 tracking-tight">Tips Memotret untuk Pemindai</h2>
-        <p className="text-xs sm:text-sm text-text-body leading-relaxed">Foto yang jelas membuat aplikasi lebih tepat membaca dan menilai gambar:</p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <PageSection
+      id="photo-tips-title"
+      kicker="Agar hasil lebih akurat"
+      title="Tips Memotret untuk Pemindai"
+      lead="Foto yang jelas membuat aplikasi lebih tepat membaca dan menilai gambar:"
+    >
+      <div className="pk-grid pk-grid--3">
         {tips.map((t) => (
-          <WorkspacePanel key={t.title} className="p-6 space-y-3 text-left">
-            <div className="flex items-center gap-2">
-              <span className={`w-6 h-6 rounded-full ${t.bg} ${t.text} flex items-center justify-center shrink-0`}><CheckIcon size={14} /></span>
-              <h3 className="text-sm font-bold text-navy-800">{t.title}</h3>
+          <article key={t.title} className="pk-card pk-card--tint">
+            <div className="flex items-center gap-2.5">
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${t.bg} ${t.text}`}><CheckIcon size={15} /></span>
+              <h3 style={{ fontSize: '1.05rem' }}>{t.title}</h3>
             </div>
-            <p className="text-xs text-text-body leading-relaxed font-normal">{t.desc}</p>
-          </WorkspacePanel>
+            <p>{t.desc}</p>
+          </article>
         ))}
       </div>
-    </section>
+    </PageSection>
   );
 }
 
 function PanduanEmergencyCta() {
   return (
-    <div className="p-8 rounded-3xl bg-rose-600 text-white shadow-xl text-center space-y-4 max-w-3xl mx-auto">
-      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mx-auto text-white"><PhoneIcon size={24} /></div>
-      <h2 className="text-2xl font-black tracking-tight text-white">Darurat Medis?</h2>
-      <p className="text-xs sm:text-sm text-rose-100 max-w-xl mx-auto leading-relaxed">Jika Anda atau orang di dekat Anda mengalami nyeri dada hebat, sesak napas berat, pingsan, atau perdarahan yang tidak berhenti, jangan menunggu hasil dari aplikasi. Segera hubungi nomor darurat nasional:</p>
-      <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-        <a href="tel:119" className="px-6 py-3 rounded-2xl bg-white text-rose-700 font-black text-base shadow-lg hover:bg-rose-50 active:scale-[0.98] transition-all flex items-center gap-2"><PhoneIcon size={18} /><span>Panggil 119 Sekarang</span></a>
-        <a href="/sos" className="px-6 py-3 rounded-2xl bg-rose-700 text-white border border-rose-400 font-bold text-sm hover:bg-rose-800 active:scale-[0.98] transition-all"><span>Halaman Darurat SOS &amp; Kontak Darurat (ICE)</span></a>
+    <aside className="pk-emergency">
+      <div className="pk-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }}><PhoneIcon size={24} /></div>
+      <h2>Darurat Medis?</h2>
+      <p>Jika Anda atau orang di dekat Anda mengalami nyeri dada hebat, sesak napas berat, pingsan, atau perdarahan yang tidak berhenti, jangan menunggu hasil dari aplikasi. Segera hubungi nomor darurat nasional:</p>
+      <div className="pk-actions">
+        <a href="tel:119" className="pk-btn pk-btn--light"><PhoneIcon size={18} /><span>Panggil 119 Sekarang</span></a>
+        <a href="/sos" className="pk-btn pk-btn--ghost"><span>Halaman Darurat SOS &amp; Kontak Darurat (ICE)</span></a>
       </div>
-    </div>
+    </aside>
   );
 }
 
 export default function PanduanPage() {
   return (
-    <PublicDetailLayout>
-      <h1 className="sr-only">Panduan Penggunaan BantuSehat. Pusat Panduan &amp; Edukasi Kesehatan</h1>
-      <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
-      <PanduanTriaseSection />
-      <PanduanModulesSection />
-      <PanduanPhotoTipsSection />
-      <PanduanEmergencyCta />
-      </div>
+    <PublicDetailLayout frame={false}>
+      <PageKit>
+        <PageHero
+          title="Panduan Penggunaan BantuSehat"
+          intro="Pusat Panduan & Edukasi Kesehatan: cara memakai fitur utama, tips memotret untuk pemindai, dan arti warna tingkat darurat."
+          art="kaca-pembesar"
+        />
+        <PanduanTriaseSection />
+        <PanduanModulesSection />
+        <PanduanPhotoTipsSection />
+        <PanduanEmergencyCta />
+      </PageKit>
     </PublicDetailLayout>
   );
 }
