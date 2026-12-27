@@ -60,13 +60,14 @@ export interface StroopLogEntry {
 const CONDITION_LABEL: Record<string, string> = { neutral: 'netral', congruent: 'sejalan', incongruent: 'bertentangan' };
 
 /** Stroop: tiap kata, warna tintanya, warna yang dipilih pasien, waktu reaksi. */
-export function buildStroopAnswerSheet(log: readonly StroopLogEntry[]): AnswerSheet {
+export function buildStroopAnswerSheet(log: readonly StroopLogEntry[], images: readonly string[] = []): AnswerSheet {
   return buildAnswerSheet([
     {
       title: 'Jawaban per butir',
-      columns: ['Butir', 'Ditampilkan (kata → warna tinta)', 'Jawaban pasien', 'Hasil'],
+      columns: ['Butir', 'Gambar yang dilihat', 'Kata → warna tinta', 'Jawaban pasien', 'Hasil'],
       rows: log.map((e, i) => [
         `Butir ${i + 1} · ${CONDITION_LABEL[e.condition] ?? e.condition}`,
+        images[i] ?? '',
         `${e.word} → tinta ${e.inkLabel}`,
         `${e.chosenLabel} (${Math.round(e.rtMs)} ms)`,
         verdict(e.chosenLabel === e.inkLabel),

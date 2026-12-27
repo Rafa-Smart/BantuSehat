@@ -19,6 +19,7 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../early_detection/answer_thumbnail.dart';
+import '../early_detection/stimulus_painters.dart';
 import '../../domain/services/vision_suite_service.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -296,24 +297,68 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       _csLeftLogCs = computePelliRobsonLogCs(_csLeftTriplets);
       _csDone = true;
       final id = _csMeasurementId ??= generateUuidV4();
-      unawaited(
-        _saveMeasurement(
-          idOverride: id,
-          instrumentId: 'contrast_sensitivity',
-          sourceType: 'contrast_plate_response',
-          result: {
-            'right_log_cs': _csRightLogCs,
-            'left_log_cs': _csLeftLogCs,
-            'answer_sheet': buildContrastAnswerSheet(_csTrials),
-          },
-          journeyLabel: 'Tes Kontras Huruf',
-          extraMeta: const {
-            'gamma_corrected': true,
-            'protocol_mode': 'pelli_robson_6afc',
-          },
-        ),
-      );
+      unawaited(_saveContrast(id));
     }
+  }
+
+  Future<void> _saveContrast(String id) async {
+    final images = [
+      for (final t in _csTrials)
+        await paintToPngDataUri(
+          (c, s) => paintLetterThumbnail(
+            c,
+            s,
+            t.letter,
+            contrastGrayChannel(t.logCs),
+          ),
+          size: 56,
+        ),
+    ];
+    await _saveMeasurement(
+      idOverride: id,
+      instrumentId: 'contrast_sensitivity',
+      sourceType: 'contrast_plate_response',
+      result: {
+        'right_log_cs': _csRightLogCs,
+        'left_log_cs': _csLeftLogCs,
+        'answer_sheet': buildContrastAnswerSheet(_csTrials, images),
+      },
+      journeyLabel: 'Tes Kontras Huruf',
+      extraMeta: const {
+        'gamma_corrected': true,
+        'protocol_mode': 'pelli_robson_6afc',
+      },
+    );
+  }
+
+  List<({String quadrant, bool seen})> _fieldMapTrials(VisualFieldTrace t) => [
+    for (final x in t.trials) (quadrant: x.quadrant, seen: x.seen),
+  ];
+
+  Future<void> _saveJaeger(String id, double pixelsPerMm) async {
+    final images = [
+      for (final t in _jaegerTrials)
+        await paintToPngDataUri(
+          (c, s) => paintJaegerText(
+            c,
+            s,
+            jaegerPassages[t.level]?.sentence ?? '',
+            t.level,
+          ),
+        ),
+    ];
+    await _saveMeasurement(
+      idOverride: id,
+      instrumentId: 'near_vision_jaeger',
+      sourceType: 'jaeger_response',
+      result: {
+        'right_best_j': _jaegerRightBest ?? 15,
+        'left_best_j': _jaegerLeftBest ?? 15,
+        'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
+        'answer_sheet': buildJaegerAnswerSheet(_jaegerTrials, images),
+      },
+      journeyLabel: 'Tes Baca Dekat',
+    );
   }
 
   void _resetContrast() {
@@ -410,7 +455,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     _scheduleNextVfTrial();
   }
 
-  void _scheduleNextVfTrial() {
+  Future<void> _scheduleNextVfTrial() async {
     if (!_vfRunning || !mounted) return;
     if (_vfTrialIndex >= _vfSchedule.length) {
       final fp = _vfEye == 0 ? _vfRightFp : _vfLeftFp;
@@ -451,6 +496,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
             ? ReliabilityGrade.medium
             : ReliabilityGrade.high;
         final id = _vfMeasurementId ??= generateUuidV4();
+        final rightMap = await paintToPngDataUri(
+          (c, s) => paintFieldMap(c, s, _fieldMapTrials(_vfEyeTraces[0])),
+          size: 160,
+        );
+        final leftMap = await paintToPngDataUri(
+          (c, s) => paintFieldMap(c, s, _fieldMapTrials(_vfEyeTraces[1])),
+          size: 160,
+        );
         unawaited(
           _saveMeasurement(
             idOverride: id,
@@ -469,6 +522,8 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               'answer_sheet': buildVisualFieldAnswerSheet(
                 _vfEyeTraces[0],
                 _vfEyeTraces[1],
+                rightImage: rightMap,
+                leftImage: leftMap,
               ),
             },
             journeyLabel: 'Luas Pandangan',
@@ -1059,20 +1114,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         void saveJaegerIfDone() {
           if (!_jaegerDone) return;
           final id = _jaegerMeasurementId ??= generateUuidV4();
-          unawaited(
-            _saveMeasurement(
-              idOverride: id,
-              instrumentId: 'near_vision_jaeger',
-              sourceType: 'jaeger_response',
-              result: {
-                'right_best_j': _jaegerRightBest ?? 15,
-                'left_best_j': _jaegerLeftBest ?? 15,
-                'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
-                'answer_sheet': buildJaegerAnswerSheet(_jaegerTrials),
-              },
-              journeyLabel: 'Tes Baca Dekat',
-            ),
-          );
+          unawaited(_saveJaeger(id, pixelsPerMm));
         }
 
         return FrostedGlassCard(
@@ -1283,7 +1325,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           FilledButton(
             onPressed: _saving
                 ? null
-                : () {
+                : () async {
                     final rPref = _duoRightTrials.isEmpty
                         ? 'equal'
                         : (_duoRightTrials.length == 1
@@ -1296,6 +1338,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                               : leftSum.preference);
                     final id = _duoMeasurementId ??= generateUuidV4();
                     setState(() => _duoDone = true);
+                    final duoImage = await paintToPngDataUri(
+                      (c, s) => paintDuochromeDisplay(c, s),
+                      size: 160,
+                    );
                     unawaited(
                       _saveMeasurement(
                         idOverride: id,
@@ -1313,6 +1359,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                           'answer_sheet': buildDuochromeAnswerSheet(
                             _duoRightTrials,
                             _duoLeftTrials,
+                            image: duoImage,
                           ),
                         },
                         journeyLabel: 'Merah–Hijau (Duokrom)',

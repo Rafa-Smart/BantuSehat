@@ -106,13 +106,15 @@ const _conditionLabel = {
 
 /// Stroop: tiap kata, warna tintanya, warna yang dipilih pasien, waktu reaksi.
 Map<String, Object> buildStroopAnswerSheet(
-  List<StroopLogEntry> log,
-) => buildAnswerSheet([
+  List<StroopLogEntry> log, [
+  List<String> images = const [],
+]) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Jawaban per butir',
     columns: const [
       'Butir',
-      'Ditampilkan (kata → warna tinta)',
+      'Gambar yang dilihat',
+      'Kata → warna tinta',
       'Jawaban pasien',
       'Hasil',
     ],
@@ -120,6 +122,7 @@ Map<String, Object> buildStroopAnswerSheet(
       for (var i = 0; i < log.length; i++)
         [
           'Butir ${i + 1} · ${_conditionLabel[log[i].condition] ?? log[i].condition}',
+          i < images.length ? images[i] : '',
           '${log[i].word} → tinta ${log[i].inkLabel}',
           '${log[i].chosenLabel} (${log[i].rtMs} ms)',
           verdict(log[i].chosenLabel == log[i].inkLabel),

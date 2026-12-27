@@ -19,33 +19,52 @@ class ContrastTrial {
   final String? chosen;
 }
 
-List<List<String>> _eyeRows(List<ContrastTrial> trials) => [
-  for (var i = 0; i < trials.length; i++)
-    [
-      'Huruf ${i + 1} · log CS ${trials[i].logCs.toStringAsFixed(2)}',
-      'Huruf ${trials[i].letter}',
-      answerText(trials[i].chosen, empty: 'Tidak terbaca'),
-      verdict(trials[i].chosen == trials[i].letter),
-    ],
+const _columns = [
+  'Butir',
+  'Huruf yang ditampilkan',
+  'Huruf yang benar',
+  'Jawaban pasien',
+  'Hasil',
 ];
 
+List<List<String>> _eyeRows(List<ContrastTrial> trials, List<String> images) =>
+    [
+      for (var i = 0; i < trials.length; i++)
+        [
+          'Huruf ${i + 1} · log CS ${trials[i].logCs.toStringAsFixed(2)}',
+          i < images.length ? images[i] : '',
+          'Huruf ${trials[i].letter}',
+          answerText(trials[i].chosen, empty: 'Tidak terbaca'),
+          verdict(trials[i].chosen == trials[i].letter),
+        ],
+    ];
+
 /// Tiap huruf yang ditampilkan pada kontras tertentu, jawaban pasien, dan benar/salahnya.
-Map<String, Object> buildContrastAnswerSheet(List<ContrastTrial> trials) =>
-    buildAnswerSheet([
-      AnswerSheetSection(
-        title: 'Mata kanan',
-        columns: answerColumns,
-        rows: _eyeRows([
-          for (final t in trials)
-            if (t.eye == 0) t,
-        ]),
+/// [images] sejajar dengan [trials].
+Map<String, Object> buildContrastAnswerSheet(
+  List<ContrastTrial> trials, [
+  List<String> images = const [],
+]) => buildAnswerSheet([
+  for (final eye in const [0, 1]) ..._sections(trials, images, eye),
+]);
+
+List<AnswerSheetSection> _sections(
+  List<ContrastTrial> trials,
+  List<String> images,
+  int eye,
+) {
+  final picked = [
+    for (var i = 0; i < trials.length; i++)
+      if (trials[i].eye == eye) i,
+  ];
+  return [
+    AnswerSheetSection(
+      title: eye == 0 ? 'Mata kanan' : 'Mata kiri',
+      columns: _columns,
+      rows: _eyeRows(
+        [for (final i in picked) trials[i]],
+        [for (final i in picked) i < images.length ? images[i] : ''],
       ),
-      AnswerSheetSection(
-        title: 'Mata kiri',
-        columns: answerColumns,
-        rows: _eyeRows([
-          for (final t in trials)
-            if (t.eye == 1) t,
-        ]),
-      ),
-    ]);
+    ),
+  ];
+}

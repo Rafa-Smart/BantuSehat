@@ -16,7 +16,9 @@ class AstigmatismEyeAnswer {
   final bool orthoConfirmed;
 }
 
-List<List<String>> _eyeRows(AstigmatismEyeAnswer eye) => [
+List<List<String>> _eyeRows(AstigmatismEyeAnswer eye, String image) => [
+  if (image.isNotEmpty)
+    ['Piringan yang dilihat (garis merah = dipilih pasien)', image],
   ['Semua garis tampak sama tegas?', yesNo(eye.uniform)],
   if (!eye.uniform) ...[
     [
@@ -30,8 +32,10 @@ List<List<String>> _eyeRows(AstigmatismEyeAnswer eye) => [
 Map<String, Object> buildAstigmatismAnswerSheet(
   AstigmatismEyeAnswer right,
   AstigmatismEyeAnswer left,
-  bool usesLens,
-) => buildAnswerSheet([
+  bool usesLens, {
+  String rightImage = '',
+  String leftImage = '',
+}) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Kondisi tes',
     columns: observationColumns,
@@ -42,11 +46,11 @@ Map<String, Object> buildAstigmatismAnswerSheet(
   AnswerSheetSection(
     title: 'Mata kanan',
     columns: observationColumns,
-    rows: _eyeRows(right),
+    rows: _eyeRows(right, rightImage),
   ),
   AnswerSheetSection(
     title: 'Mata kiri',
     columns: observationColumns,
-    rows: _eyeRows(left),
+    rows: _eyeRows(left, leftImage),
   ),
 ]);

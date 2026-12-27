@@ -1,5 +1,7 @@
 'use client';
 
+import { dialSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { buildAstigmatismAnswerSheet } from '@/domain/early-detection/astigmatism-answer-sheet';
 import { useEffect, useState, useCallback } from 'react';
 import { createUuidV4, deleteMeasurementRecord, listMeasurementRecords, saveMeasurementRecord, type MeasurementRecordDto } from '@/composition/measurements';
@@ -59,11 +61,12 @@ export function useAstigmatismScreen() {
     const id = measurementId ?? createUuidV4(); setMeasurementId(id); setSaving(true); setSaveError(null);
     const consistent = (rightUniform || rightOrtho) && (leftUniform || leftOrtho);
     try {
+      const [rightImg, leftImg] = await Promise.all([svgToJpegDataUrl(dialSvg(rightUniform ? [] : rightAxes), 160), svgToJpegDataUrl(dialSvg(leftUniform ? [] : leftAxes), 160)]);
       await saveMeasurementRecord({
         id, instrument_id: 'astigmatism', source_type: 'astigmatic_dial_response',
         measured_at: new Date().toISOString(), protocol_version: 'astigmatism-dial-2.0', algorithm_version: 'astigmatism-ortho-2.0',
         quality_status: consistent ? 'indicative' : 'fair',
-        result: { right_uniform: rightUniform, right_darker_axes: rightUniform ? [] : rightAxes, left_uniform: leftUniform, left_darker_axes: leftUniform ? [] : leftAxes, right_ortho_confirmed: rightUniform ? true : rightOrtho, left_ortho_confirmed: leftUniform ? true : leftOrtho, uses_corrective_lens: usesLens, answer_sheet: buildAstigmatismAnswerSheet({ uniform: rightUniform, axes: rightAxes, orthoConfirmed: rightUniform ? true : rightOrtho }, { uniform: leftUniform, axes: leftAxes, orthoConfirmed: leftUniform ? true : leftOrtho }, usesLens) },
+        result: { right_uniform: rightUniform, right_darker_axes: rightUniform ? [] : rightAxes, left_uniform: leftUniform, left_darker_axes: leftUniform ? [] : leftAxes, right_ortho_confirmed: rightUniform ? true : rightOrtho, left_ortho_confirmed: leftUniform ? true : leftOrtho, uses_corrective_lens: usesLens, answer_sheet: buildAstigmatismAnswerSheet({ uniform: rightUniform, axes: rightAxes, orthoConfirmed: rightUniform ? true : rightOrtho }, { uniform: leftUniform, axes: leftAxes, orthoConfirmed: leftUniform ? true : leftOrtho }, usesLens, { right: rightImg, left: leftImg }) },
         metadata: { platform: 'web', viewing_distance_cm: 45, reliability_grade: consistent ? 'medium' : 'low' },
       });
       await loadHistory();

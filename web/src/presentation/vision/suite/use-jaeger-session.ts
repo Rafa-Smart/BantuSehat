@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { createUuidV4 } from '@/composition/measurements';
+import { jaegerSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgsToJpegDataUrls } from '@/presentation/early-detection/svg-thumbnail';
 import { buildJaegerAnswerSheet, type JaegerTrial } from '@/domain/early-detection/jaeger-answer-sheet';
 import { JAEGER_LEVELS, JAEGER_PASSAGES } from '@/domain/services/vision-suite';
 import type { PersistMeasurement } from './use-vision-save';
@@ -16,7 +18,8 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
   const trialsRef = useRef<JaegerTrial[]>([]);
   const [measurementId, setMeasurementId] = useState<string>();
 
-  const persistJaeger = (id: string, right: number | null, left: number | null) => {
+  const persistJaeger = async (id: string, right: number | null, left: number | null) => {
+    const images = await svgsToJpegDataUrls(trialsRef.current.map((t) => jaegerSvg(JAEGER_PASSAGES[t.level]?.sentence ?? '', t.level)), 112);
     void persistMeasurement(
       'near_vision_jaeger',
       'jaeger_response',
@@ -24,7 +27,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
         right_best_j: right ?? 15,
         left_best_j: left ?? 15,
         pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
-        answer_sheet: buildJaegerAnswerSheet(trialsRef.current),
+        answer_sheet: buildJaegerAnswerSheet(trialsRef.current, images),
       },
       'Tes Baca Dekat',
       undefined,
@@ -60,14 +63,14 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
       setJaegerDone(true);
       const id = (jaegerIdRef.current ??= createUuidV4());
       setMeasurementId(id);
-      persistJaeger(id, nextRight, nextLeft);
+      void persistJaeger(id, nextRight, nextLeft);
     }
   };
 
   const retrySaveJaeger = () => {
     const id = (jaegerIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    persistJaeger(id, jaegerRight, jaegerLeft);
+    void persistJaeger(id, jaegerRight, jaegerLeft);
   };
 
   const retakeJaeger = () => {

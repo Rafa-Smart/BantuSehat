@@ -16,6 +16,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../widgets/early_detection/test_guide_card.dart';
+import '../early_detection/answer_thumbnail.dart';
+import '../early_detection/stimulus_painters.dart';
 import '../../domain/services/early_detection/astigmatism_answer_sheet.dart';
 import '../../domain/services/early_detection/test_guides.dart';
 
@@ -159,6 +161,16 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
         (_leftUniform || _leftOrthoConfirmed);
 
     try {
+      final rightImage = await paintToPngDataUri(
+        (c, s) =>
+            paintAstigmatismDial(c, s, _rightUniform ? const [] : rightSorted),
+        size: 160,
+      );
+      final leftImage = await paintToPngDataUri(
+        (c, s) =>
+            paintAstigmatismDial(c, s, _leftUniform ? const [] : leftSorted),
+        size: 160,
+      );
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: id,
@@ -190,6 +202,8 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                 orthoConfirmed: _leftUniform ? true : _leftOrthoConfirmed,
               ),
               _usesCorrectiveLens,
+              rightImage: rightImage,
+              leftImage: leftImage,
             ),
           },
           metadata: {

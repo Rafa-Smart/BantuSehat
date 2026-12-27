@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { duochromeSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { buildDuochromeAnswerSheet } from '@/domain/early-detection/duochrome-answer-sheet';
 import { createUuidV4 } from '@/composition/measurements';
 import { summarizeDuochromeTrials, type DuochromePref } from '@/domain/services/vision-suite';
@@ -23,7 +25,8 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
   const rPref = duoRightTrials.length === 1 ? duoRightTrials[0] ?? 'equal' : rightDuoSum.preference;
   const lPref = duoLeftTrials.length === 1 ? duoLeftTrials[0] ?? 'equal' : leftDuoSum.preference;
 
-  const persistDuochrome = (id: string) => {
+  const persistDuochrome = async (id: string) => {
+    const image = await svgToJpegDataUrl(duochromeSvg(), 160);
     void persistMeasurement(
       'duochrome_balance',
       'duochrome_response',
@@ -33,7 +36,7 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
         right_consistent: rightDuoSum.consistent,
         left_consistent: leftDuoSum.consistent,
         trials_per_eye: Math.max(duoRightTrials.length, duoLeftTrials.length),
-        answer_sheet: buildDuochromeAnswerSheet(duoRightTrials, duoLeftTrials),
+        answer_sheet: buildDuochromeAnswerSheet(duoRightTrials, duoLeftTrials, image),
       },
       'Merah–Hijau (Duokrom)',
       {
@@ -54,13 +57,13 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
     const id = (duoIdRef.current ??= createUuidV4());
     setMeasurementId(id);
     setDuoDone(true);
-    persistDuochrome(id);
+    void persistDuochrome(id);
   };
 
   const retrySaveDuochrome = () => {
     const id = (duoIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    persistDuochrome(id);
+    void persistDuochrome(id);
   };
 
   const retakeDuochrome = () => {

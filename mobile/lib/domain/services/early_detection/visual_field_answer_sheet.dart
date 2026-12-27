@@ -19,7 +19,13 @@ const _quadrantLabel = {
   'lowerRight': 'Kanan bawah',
 };
 
-List<List<String>> _eyeRows(VisualFieldTrace trace) => [
+List<List<String>> _eyeRows(VisualFieldTrace trace, String image) => [
+  if (image.isNotEmpty)
+    [
+      'Peta pandangan (hijau terlihat, merah terlewat)',
+      'Titik tengah = tempat menatap',
+      image,
+    ],
   for (var i = 0; i < trace.trials.length; i++)
     [
       'Kilat ${i + 1}',
@@ -42,12 +48,14 @@ List<List<String>> _controlRows(VisualFieldTrace trace) => [
 /// Tiap kilat (kuadran, ditekan atau tidak, waktu reaksi) serta kontrol keandalan, per mata.
 Map<String, Object> buildVisualFieldAnswerSheet(
   VisualFieldTrace right,
-  VisualFieldTrace left,
-) => buildAnswerSheet([
+  VisualFieldTrace left, {
+  String rightImage = '',
+  String leftImage = '',
+}) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Mata kanan',
     columns: answerColumns,
-    rows: _eyeRows(right),
+    rows: _eyeRows(right, rightImage),
   ),
   AnswerSheetSection(
     title: 'Mata kanan · kontrol keandalan',
@@ -57,7 +65,7 @@ Map<String, Object> buildVisualFieldAnswerSheet(
   AnswerSheetSection(
     title: 'Mata kiri',
     columns: answerColumns,
-    rows: _eyeRows(left),
+    rows: _eyeRows(left, leftImage),
   ),
   AnswerSheetSection(
     title: 'Mata kiri · kontrol keandalan',

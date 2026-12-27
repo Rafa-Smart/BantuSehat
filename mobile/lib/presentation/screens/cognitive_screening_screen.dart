@@ -8,6 +8,8 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../early_detection/answer_thumbnail.dart';
+import '../early_detection/stimulus_painters.dart';
 import '../../domain/services/early_detection/cognitive_answer_sheets.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../../domain/services/cognitive_task_scoring.dart';
@@ -756,6 +758,18 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         )
         .toDouble();
 
+    final stroopImages = [
+      for (final e in _stroopLog)
+        await paintToPngDataUri(
+          (c, s) => paintStroopWord(
+            c,
+            s,
+            e.word,
+            _stroopColors.firstWhere((x) => x.$1 == e.inkLabel).$2,
+          ),
+          size: 56,
+        ),
+    ];
     await _saveCognitiveResult(
       task: 'stroop',
       reliabilityGrade: summary.reliabilityGrade,
@@ -766,7 +780,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'interference_ms': summary.interferenceMs,
         'accuracy_pct': summary.accuracyPct,
         'trials': _stroopTrials.length,
-        'answer_sheet': buildStroopAnswerSheet(_stroopLog),
+        'answer_sheet': buildStroopAnswerSheet(_stroopLog, stroopImages),
       },
       view: _CognitiveResultView(
         title: 'Hasil Tes Warna & Kata (Stroop)',

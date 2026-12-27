@@ -21,33 +21,48 @@ class JaegerTrial {
   final String? chosen;
 }
 
-List<List<String>> _eyeRows(List<JaegerTrial> trials) => [
-  for (final t in trials)
-    [
-      'Teks J${t.level}',
-      'Kata kunci "${t.keyword}"',
-      answerText(t.chosen, empty: 'Teks terlalu kecil / tidak terbaca'),
-      verdict(t.chosen == t.keyword),
-    ],
+const _columns = [
+  'Butir',
+  'Teks yang ditampilkan',
+  'Kata kunci yang benar',
+  'Jawaban pasien',
+  'Hasil',
+];
+
+List<List<String>> _eyeRows(List<JaegerTrial> trials, List<String> images) => [
+  for (var i = 0; i < trials.length; i++)
+    ..._row(trials[i], i < images.length ? images[i] : ''),
+];
+
+List<List<String>> _row(JaegerTrial t, String image) => [
+  [
+    'Teks J${t.level}',
+    image,
+    'Kata kunci "${t.keyword}"',
+    answerText(t.chosen, empty: 'Teks terlalu kecil / tidak terbaca'),
+    verdict(t.chosen == t.keyword),
+  ],
 ];
 
 /// Tiap ukuran teks yang dibaca, pilihan pasien, dan benar/salahnya, per mata.
-Map<String, Object> buildJaegerAnswerSheet(List<JaegerTrial> trials) =>
-    buildAnswerSheet([
-      AnswerSheetSection(
-        title: 'Mata kanan',
-        columns: answerColumns,
-        rows: _eyeRows([
+/// [images] sejajar dengan [trials].
+Map<String, Object> buildJaegerAnswerSheet(
+  List<JaegerTrial> trials, [
+  List<String> images = const [],
+]) => buildAnswerSheet([
+  for (final eye in const [0, 1])
+    AnswerSheetSection(
+      title: eye == 0 ? 'Mata kanan' : 'Mata kiri',
+      columns: _columns,
+      rows: _eyeRows(
+        [
           for (final t in trials)
-            if (t.eye == 0) t,
-        ]),
+            if (t.eye == eye) t,
+        ],
+        [
+          for (var i = 0; i < trials.length; i++)
+            if (trials[i].eye == eye) i < images.length ? images[i] : '',
+        ],
       ),
-      AnswerSheetSection(
-        title: 'Mata kiri',
-        columns: answerColumns,
-        rows: _eyeRows([
-          for (final t in trials)
-            if (t.eye == 1) t,
-        ]),
-      ),
-    ]);
+    ),
+]);

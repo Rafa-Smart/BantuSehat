@@ -1,4 +1,4 @@
-import { ANSWER_COLUMNS, answerText, buildAnswerSheet, verdict, type AnswerSheet } from './answer-sheet';
+import { answerText, buildAnswerSheet, verdict, type AnswerSheet } from './answer-sheet';
 
 export interface ContrastTrial {
   readonly eye: 'right' | 'left';
@@ -9,9 +9,12 @@ export interface ContrastTrial {
   readonly chosen: string | null;
 }
 
-function eyeRows(trials: readonly ContrastTrial[]): string[][] {
+const COLUMNS = ['Butir', 'Huruf yang ditampilkan', 'Huruf yang benar', 'Jawaban pasien', 'Hasil'];
+
+function eyeRows(trials: readonly ContrastTrial[], images: readonly string[]): string[][] {
   return trials.map((t, i) => [
     `Huruf ${i + 1} · log CS ${t.logCs.toFixed(2)}`,
+    images[i] ?? '',
     `Huruf ${t.letter}`,
     answerText(t.chosen, 'Tidak terbaca'),
     verdict(t.chosen === t.letter),
@@ -19,9 +22,11 @@ function eyeRows(trials: readonly ContrastTrial[]): string[][] {
 }
 
 /** Tiap huruf yang ditampilkan pada kontras tertentu, jawaban pasien, dan benar/salahnya. */
-export function buildContrastAnswerSheet(trials: readonly ContrastTrial[]): AnswerSheet {
+/** [images] sejajar dengan [trials]. */
+export function buildContrastAnswerSheet(trials: readonly ContrastTrial[], images: readonly string[] = []): AnswerSheet {
+  const pick = (eye: 'right' | 'left') => trials.map((t, i) => ({ t, img: images[i] ?? '' })).filter((x) => x.t.eye === eye);
   return buildAnswerSheet([
-    { title: 'Mata kanan', columns: ANSWER_COLUMNS, rows: eyeRows(trials.filter((t) => t.eye === 'right')) },
-    { title: 'Mata kiri', columns: ANSWER_COLUMNS, rows: eyeRows(trials.filter((t) => t.eye === 'left')) },
+    { title: 'Mata kanan', columns: COLUMNS, rows: eyeRows(pick('right').map((x) => x.t), pick('right').map((x) => x.img)) },
+    { title: 'Mata kiri', columns: COLUMNS, rows: eyeRows(pick('left').map((x) => x.t), pick('left').map((x) => x.img)) },
   ]);
 }

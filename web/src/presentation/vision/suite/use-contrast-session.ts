@@ -2,11 +2,14 @@
 
 import { useRef, useState } from 'react';
 import { createUuidV4 } from '@/composition/measurements';
+import { letterSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgsToJpegDataUrls } from '@/presentation/early-detection/svg-thumbnail';
 import { buildContrastAnswerSheet, type ContrastTrial } from '@/domain/early-detection/contrast-answer-sheet';
 import {
   CONTRAST_LOG_CS_LEVELS,
   buildContrastLetterChoices,
   computePelliRobsonLogCs,
+  contrastGrayChannel,
 } from '@/domain/services/vision-suite';
 import { pickRandomSloan, randomSeed } from '../vision-suite-helpers';
 import type { PersistMeasurement } from './use-vision-save';
@@ -33,13 +36,14 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
     setCsChoices(buildContrastLetterChoices(letter, randomSeed()));
   };
 
-  const persistContrast = (rLog: number, lLog: number) => {
+  const persistContrast = async (rLog: number, lLog: number) => {
     const id = (csIdRef.current ??= createUuidV4());
     setMeasurementId(id);
+    const images = await svgsToJpegDataUrls(trialsRef.current.map((t) => letterSvg(t.letter, contrastGrayChannel(t.logCs))), 56);
     void persistMeasurement(
       'contrast_sensitivity',
       'contrast_plate_response',
-      { right_log_cs: rLog, left_log_cs: lLog, answer_sheet: buildContrastAnswerSheet(trialsRef.current) },
+      { right_log_cs: rLog, left_log_cs: lLog, answer_sheet: buildContrastAnswerSheet(trialsRef.current, images) },
       'Tes Kontras Huruf',
       { gamma_corrected: true, protocol_mode: 'pelli_robson_6afc' },
       'indicative',
@@ -61,7 +65,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
       setCsRightLogCs(rLog);
       setCsLeftLogCs(lLog);
       setCsDone(true);
-      persistContrast(rLog, lLog);
+      void persistContrast(rLog, lLog);
     }
   };
 
@@ -117,7 +121,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
     nextContrastPrompt();
   };
 
-  const retrySaveContrast = () => persistContrast(csRightLogCs, csLeftLogCs);
+  const retrySaveContrast = () => void persistContrast(csRightLogCs, csLeftLogCs);
 
   return {
     csEye,

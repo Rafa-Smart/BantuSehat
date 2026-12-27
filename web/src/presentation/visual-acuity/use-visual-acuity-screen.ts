@@ -1,5 +1,7 @@
 'use client';
 
+import { optotypeSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgsToJpegDataUrls } from '@/presentation/early-detection/svg-thumbnail';
 import { buildVisualAcuityAnswerSheet } from '@/domain/early-detection/visual-acuity-answer-sheet';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
@@ -76,11 +78,13 @@ export function useVisualAcuityScreen() {
     const id = measurementId ?? createUuidV4(); setMeasurementId(id);
     const rel: ReliabilityGrade = r.reliabilityGrade === 'low' || l.reliabilityGrade === 'low' ? 'low' : r.reliabilityGrade === 'medium' || l.reliabilityGrade === 'medium' ? 'medium' : 'high';
     try {
+      const draw = (ts: readonly { expectedDirection: AcuityDirection }[]) => svgsToJpegDataUrls(ts.map((t) => optotypeSvg(optotype, t.expectedDirection)), 56);
+      const images = { right: await draw(rightStairRef.current.trials), left: await draw(leftStairRef.current.trials) };
       await saveMeasurementRecord({
         id, instrument_id: 'visual_acuity', source_type: 'tumbling_e_response',
         measured_at: new Date().toISOString(), protocol_version: 'visual-acuity-staircase-2.0', algorithm_version: 'peek-1up2down-logmar-2.0',
         quality_status: rel === 'low' ? 'fair' : 'indicative',
-        result: { right_correct: r.correct, right_trials: r.trials, left_correct: l.correct, left_trials: l.trials, right_logmar_estimate: r.estimatedLogMar, left_logmar_estimate: l.estimatedLogMar, right_snellen: r.snellenEquivalent, left_snellen: l.snellenEquivalent, right_reversals: r.reversals, left_reversals: l.reversals, uses_corrective_lens: usesLens, test_distance_mm: 2000, answer_sheet: buildVisualAcuityAnswerSheet(rightStairRef.current.trials, leftStairRef.current.trials) },
+        result: { right_correct: r.correct, right_trials: r.trials, left_correct: l.correct, left_trials: l.trials, right_logmar_estimate: r.estimatedLogMar, left_logmar_estimate: l.estimatedLogMar, right_snellen: r.snellenEquivalent, left_snellen: l.snellenEquivalent, right_reversals: r.reversals, left_reversals: l.reversals, uses_corrective_lens: usesLens, test_distance_mm: 2000, answer_sheet: buildVisualAcuityAnswerSheet(rightStairRef.current.trials, leftStairRef.current.trials, images) },
         metadata: { platform: 'web', optotype, crowding_bars: crowdingBars, display_calibration_mm: REFERENCE_CARD_WIDTH_MM, pixels_per_mm: pixelsPerMm ?? 3.8, reliability_grade: rel, protocol_note: 'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.' },
       });
       setHistory(await listMeasurementRecords('visual_acuity', 15));

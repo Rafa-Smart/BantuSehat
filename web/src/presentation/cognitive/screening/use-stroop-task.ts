@@ -1,5 +1,7 @@
 'use client';
 
+import { stroopSvg } from '@/domain/early-detection/stimulus-svg';
+import { svgsToJpegDataUrls } from '@/presentation/early-detection/svg-thumbnail';
 import { buildStroopAnswerSheet, type StroopLogEntry } from '@/domain/early-detection/cognitive-answer-sheets';
 import { useRef, useState } from 'react';
 import {
@@ -83,6 +85,7 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
       summary.incongruentMedianMs,
     );
 
+    const stroopImages = await svgsToJpegDataUrls(stroopLogRef.current.map((e) => stroopSvg(e.word, STROOP_COLORS.find((c) => c.label === e.inkLabel)?.css ?? '#000')), 56);
     await saveCognitiveResult(
       'stroop',
       {
@@ -92,7 +95,7 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
         interference_ms: summary.interferenceMs,
         accuracy_pct: summary.accuracyPct,
         trials: stroopTrials.length,
-        answer_sheet: buildStroopAnswerSheet(stroopLogRef.current),
+        answer_sheet: buildStroopAnswerSheet(stroopLogRef.current, stroopImages),
       },
       summary.reliabilityGrade,
       stroopResultView(summary, maxBar),

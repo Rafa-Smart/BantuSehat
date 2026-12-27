@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { buildVisualFieldAnswerSheet, type VisualFieldTrace } from '@/domain/early-detection/visual-field-answer-sheet';
+import type { VisualFieldTrace } from '@/domain/early-detection/visual-field-answer-sheet';
+import { buildVisualFieldSheetWithImages } from './visual-field-sheet';
 import type { AnswerSheet } from '@/domain/early-detection/answer-sheet';
 import { createUuidV4 } from '@/composition/measurements';
 import {
@@ -92,7 +93,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
   }, []);
 
   const vfEyeTraceRef = useRef<[VisualFieldTrace, VisualFieldTrace]>([EMPTY_TRACE, EMPTY_TRACE]);
-  const currentSheet = () => buildVisualFieldAnswerSheet(...vfEyeTraceRef.current);
+  const saveWithSheet = (id: string, r: VisualFieldSummary, l: VisualFieldSummary, rel: Reliability) => void buildVisualFieldSheetWithImages(vfEyeTraceRef.current).then((sheet) => persistVisualFieldResult(persistMeasurement, id, r, l, rel, sheet));
 
   const runVfTrial = (eye: 0 | 1, idx: number) => {
     const schedule = vfScheduleRef.current;
@@ -114,7 +115,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
         const rel = combineVfReliability(r, l);
         const id = (vfIdRef.current ??= createUuidV4());
         setMeasurementId(id);
-        persistVisualFieldResult(persistMeasurement, id, r, l, rel, currentSheet());
+        saveWithSheet(id, r, l, rel);
       }
       return;
     }
@@ -186,7 +187,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
   ) => {
     const id = (vfIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    persistVisualFieldResult(persistMeasurement, id, r, l, rel, currentSheet());
+    saveWithSheet(id, r, l, rel);
   };
 
   const retakeVisualField = () => {

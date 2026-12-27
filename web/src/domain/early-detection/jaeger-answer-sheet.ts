@@ -1,4 +1,4 @@
-import { ANSWER_COLUMNS, answerText, buildAnswerSheet, verdict, type AnswerSheet } from './answer-sheet';
+import { answerText, buildAnswerSheet, verdict, type AnswerSheet } from './answer-sheet';
 
 export interface JaegerTrial {
   readonly eye: 'right' | 'left';
@@ -10,9 +10,12 @@ export interface JaegerTrial {
   readonly chosen: string | null;
 }
 
-function eyeRows(trials: readonly JaegerTrial[]): string[][] {
-  return trials.map((t) => [
+const COLUMNS = ['Butir', 'Teks yang ditampilkan', 'Kata kunci yang benar', 'Jawaban pasien', 'Hasil'];
+
+function eyeRows(trials: readonly JaegerTrial[], images: readonly string[]): string[][] {
+  return trials.map((t, i) => [
     `Teks J${t.level}`,
+    images[i] ?? '',
     `Kata kunci "${t.keyword}"`,
     answerText(t.chosen, 'Teks terlalu kecil / tidak terbaca'),
     verdict(t.chosen === t.keyword),
@@ -20,9 +23,11 @@ function eyeRows(trials: readonly JaegerTrial[]): string[][] {
 }
 
 /** Tiap ukuran teks yang dibaca, pilihan pasien, dan benar/salahnya, per mata. */
-export function buildJaegerAnswerSheet(trials: readonly JaegerTrial[]): AnswerSheet {
+/** [images] sejajar dengan [trials]. */
+export function buildJaegerAnswerSheet(trials: readonly JaegerTrial[], images: readonly string[] = []): AnswerSheet {
+  const pick = (eye: 'right' | 'left') => trials.map((t, i) => ({ t, img: images[i] ?? '' })).filter((x) => x.t.eye === eye);
   return buildAnswerSheet([
-    { title: 'Mata kanan', columns: ANSWER_COLUMNS, rows: eyeRows(trials.filter((t) => t.eye === 'right')) },
-    { title: 'Mata kiri', columns: ANSWER_COLUMNS, rows: eyeRows(trials.filter((t) => t.eye === 'left')) },
+    { title: 'Mata kanan', columns: COLUMNS, rows: eyeRows(pick('right').map((x) => x.t), pick('right').map((x) => x.img)) },
+    { title: 'Mata kiri', columns: COLUMNS, rows: eyeRows(pick('left').map((x) => x.t), pick('left').map((x) => x.img)) },
   ]);
 }

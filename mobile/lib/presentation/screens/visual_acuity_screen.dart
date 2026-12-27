@@ -19,6 +19,8 @@ import '../../domain/services/visual_acuity_staircase.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/visual_acuity/visual_acuity_result_view.dart';
+import '../early_detection/answer_thumbnail.dart';
+import '../early_detection/stimulus_painters.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../../domain/services/early_detection/test_guides.dart';
@@ -213,6 +215,16 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
         : 'high';
 
     try {
+      Future<List<String>> draw(List<VisualAcuityTrialRecord> trials) async => [
+        for (final t in trials)
+          await paintToPngDataUri(
+            (c, s) =>
+                paintOptotypeThumbnail(c, s, _optotype, t.expectedDirection),
+            size: 56,
+          ),
+      ];
+      final rightImages = await draw(_rightStaircase.history);
+      final leftImages = await draw(_leftStaircase.history);
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: id,
@@ -238,6 +250,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             'answer_sheet': buildVisualAcuityAnswerSheet(
               _rightStaircase.history,
               _leftStaircase.history,
+              rightImages: rightImages,
+              leftImages: leftImages,
             ),
           },
           metadata: {
@@ -796,26 +810,8 @@ class _TumblingEPainter extends CustomPainter {
   const _TumblingEPainter({required this.direction, required this.color});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final cell = size.shortestSide / 5;
-    final paint = Paint()..color = color;
-    canvas.save();
-    final angle = switch (direction) {
-      'up' => 3 * pi / 2,
-      'right' => 0.0,
-      'down' => pi / 2,
-      'left' => pi,
-      _ => 0.0,
-    };
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate(angle);
-    canvas.translate(-size.width / 2, -size.height / 2);
-    canvas.drawRect(Rect.fromLTWH(0, 0, cell, size.height), paint);
-    for (final row in const [0, 2, 4]) {
-      canvas.drawRect(Rect.fromLTWH(0, row * cell, size.width, cell), paint);
-    }
-    canvas.restore();
-  }
+  void paint(Canvas canvas, Size size) =>
+      paintTumblingE(canvas, size, direction, color);
 
   @override
   bool shouldRepaint(covariant _TumblingEPainter oldDelegate) =>
@@ -829,37 +825,8 @@ class _LandoltCPainter extends CustomPainter {
   const _LandoltCPainter({required this.direction, required this.color});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = size.shortestSide / 5;
-    final radius = (size.shortestSide - stroke) / 2;
-    if (radius <= 0) return;
-
-    final gapAngle = 2 * asin((stroke / 2) / radius).clamp(0.0, 1.0);
-    final centerAngle = switch (direction) {
-      'right' => 0.0,
-      'down' => pi / 2,
-      'left' => pi,
-      'up' => 3 * pi / 2,
-      _ => 0.0,
-    };
-
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt;
-
-    canvas.drawArc(
-      Rect.fromCircle(
-        center: Offset(size.width / 2, size.height / 2),
-        radius: radius,
-      ),
-      centerAngle + gapAngle,
-      2 * pi - 2 * gapAngle,
-      false,
-      paint,
-    );
-  }
+  void paint(Canvas canvas, Size size) =>
+      paintLandoltC(canvas, size, direction, color);
 
   @override
   bool shouldRepaint(covariant _LandoltCPainter oldDelegate) =>

@@ -18,3 +18,8 @@ export async function svgToJpegDataUrl(svg: string, size = 112): Promise<string>
     return '';
   }
 }
+
+/** Gambar kecil untuk banyak SVG sekaligus, urutannya sama dengan masukan. */
+export function svgsToJpegDataUrls(svgs: readonly string[], size = 112): Promise<string[]> {
+  return Promise.all(svgs.map((svg) => svgToJpegDataUrl(svg, size)));
+}
