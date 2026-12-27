@@ -54,12 +54,7 @@ from app.composition.radar import (  # noqa: F401
     get_osm_gateway,
 )
 from app.composition.soap import (  # noqa: F401
-    get_claim_doctor_handshake_use_case,
     get_collect_soap_evidence_use_case,
-    get_complete_doctor_handshake_use_case,
-    get_create_doctor_handshake_use_case,
-    get_doctor_handshake_repository,
-    get_doctor_handshake_status_use_case,
     get_edit_soap_record_use_case,
     get_generate_soap_narrative_use_case,
     get_generate_soap_preview_use_case,

@@ -45,14 +45,11 @@ describe('Screening journey reopen & contextual handoff', () => {
 
   it('renders friendly recovery card when screening record is not found', () => {
     const res = render(
-      <ScreeningRecordNotFoundCard
-        onViewHistory={vi.fn()}
-        onBackCatalog={vi.fn()}
-      />,
+      <ScreeningRecordNotFoundCard onBackCatalog={vi.fn()} />,
     );
 
     expect(res.hasText('Rekaman skrining tidak ditemukan')).toBe(true);
-    expect(res.hasText('Lihat Semua Riwayat')).toBe(true);
+    expect(res.hasText('Lihat Semua Riwayat')).toBe(false);
     expect(res.hasText('Pilih Modul Lain')).toBe(true);
   });
 });

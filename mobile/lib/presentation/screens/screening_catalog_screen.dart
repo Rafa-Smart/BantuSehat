@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/home/home_screening_hub_section.dart';
 import '../widgets/interview_catalog/interview_evidence_button.dart';
-import 'screening_history_screen.dart';
 import 'screening_interview_screen.dart';
 import '../widgets/healty_app_bar.dart';
 
@@ -45,12 +44,6 @@ class ScreeningCatalogScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                  onOpenHistory: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          ScreeningHistoryScreen(appState: appState),
-                    ),
-                  ),
                 ),
               ],
             ),

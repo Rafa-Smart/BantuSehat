@@ -16,7 +16,6 @@ from app.presentation.api.v1.routers.soap_delete_router import router as soap_de
 from app.presentation.api.v1.routers.patient_account_router import router as patient_account_router
 from app.presentation.api.v1.routers.privacy_router import router as privacy_router
 from app.presentation.api.v1.routers.reminder_router import router as reminder_router
-from app.presentation.api.v1.routers.handshake_router import router as handshake_router
 from app.presentation.api.v1.routers.screening_router import router as screening_router
 from app.presentation.api.v1.routers.measurement_router import router as measurement_router
 from app.presentation.api.v1.routers.telegram_router import router as telegram_router
@@ -112,7 +111,6 @@ app.include_router(soap_router, prefix="/api/v1")
 app.include_router(patient_account_router, prefix="/api/v1")
 app.include_router(privacy_router, prefix="/api/v1")
 app.include_router(reminder_router, prefix="/api/v1")
-app.include_router(handshake_router, prefix="/api/v1")
 app.include_router(screening_router, prefix="/api/v1")
 app.include_router(measurement_router, prefix="/api/v1")
 app.include_router(telegram_router, prefix="/api/v1")

@@ -150,12 +150,6 @@ class ApiEndpoints {
     return base;
   }
 
-  // Feature 8: Doctor Handshake & Dual-View RME
-  static String get handshakeCreate => '$baseUrl/handshake/create';
-  static String get handshakeClaim => '$baseUrl/handshake/claim';
-  static String get handshakeComplete => '$baseUrl/handshake/complete';
-  static String handshakeStatus(String id) => '$baseUrl/handshake/status/$id';
-
   // Feature 9: Pusat Deteksi Dini (Kartu Skrining & Wawancara Terpandu)
   static String get screeningModules => '$baseUrl/screening/modules';
   static String screeningNext(String moduleId) =>

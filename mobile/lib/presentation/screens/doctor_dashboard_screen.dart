@@ -15,7 +15,6 @@ import '../widgets/doctor/doctor_dashboard_widgets.dart';
 import '../widgets/doctor/doctor_workspace_scaffold.dart';
 import '../widgets/doctor_application_card.dart';
 import 'community_screen.dart';
-import 'doctor_handshake_review_screen.dart';
 import 'doctor_soap_screen.dart';
 import 'shared_soap_screen.dart';
 
@@ -137,12 +136,6 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                 onPressed: _ws.loading ? null : _ws.load,
                 icon: const Icon(Icons.refresh_rounded),
               ),
-            IconButton(
-              tooltip: 'Buka Portal Periksa PIN Pasien',
-              onPressed: () =>
-                  _push(DoctorHandshakeReviewScreen(appState: widget.appState)),
-              icon: const Icon(Icons.qr_code_scanner_rounded),
-            ),
           ],
           children: [
             DoctorHeroCard(
@@ -151,13 +144,6 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               verified: isDoctor,
             ),
             const SizedBox(height: 14),
-            DoctorToolTile(
-              icon: Icons.qr_code_scanner_rounded,
-              title: 'Periksa PIN Handshake Pasien',
-              subtitle: 'Verifikasi PIN pasien sebelum membuka data.',
-              onTap: () =>
-                  _push(DoctorHandshakeReviewScreen(appState: widget.appState)),
-            ),
             if (canUseSoap) ...[
               DoctorToolTile(
                 icon: Icons.history_edu_rounded,

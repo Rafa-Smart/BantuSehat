@@ -11,7 +11,6 @@ interface StartParams {
   session: ScreeningSession;
   useCases: ReturnType<typeof useScreeningUseCases>;
   initialModuleId?: string;
-  resetHandshake: () => void;
 }
 
 export interface StartModuleOptions {
@@ -19,7 +18,7 @@ export interface StartModuleOptions {
   ignoreConflict?: boolean;
 }
 
-export function useScreeningStart({ session, useCases, initialModuleId, resetHandshake }: StartParams) {
+export function useScreeningStart({ session, useCases, initialModuleId }: StartParams) {
   const { evaluateUseCase, getNextQuestionUseCase } = useCases;
   const {
     questionLabels, setConflictJourney, setRecordNotFound, setSelectedModule, setAnswers,
@@ -62,7 +61,6 @@ export function useScreeningStart({ session, useCases, initialModuleId, resetHan
       setEvaluation(null);
       setNumericInput(1);
       setSelectedMultiOptions([]);
-      resetHandshake();
       setIsLoading(true);
       setError(null);
       try {
@@ -79,7 +77,7 @@ export function useScreeningStart({ session, useCases, initialModuleId, resetHan
       }
     },
     [
-      evaluateUseCase, getNextQuestionUseCase, initialModuleId, questionLabels, resetHandshake,
+      evaluateUseCase, getNextQuestionUseCase, initialModuleId, questionLabels,
       setConflictJourney, setRecordNotFound, setSelectedModule, setAnswers, setHistory, setEvaluation,
       setNumericInput, setSelectedMultiOptions, setIsLoading, setError, setCurrentQuestion,
       setQuestionLabels, setActiveJourneyId,

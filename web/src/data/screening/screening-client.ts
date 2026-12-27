@@ -12,9 +12,6 @@ export interface ScreeningClient {
     moduleId: string,
     answers: Record<string, unknown>,
   ): Promise<unknown>;
-  createHandshakeSession(
-    soapBundle: Record<string, unknown>,
-  ): Promise<unknown>;
   getHistory(
     moduleId?: string,
     category?: string,
@@ -108,24 +105,6 @@ export class DefaultScreeningClient implements ScreeningClient {
 
     if (!response.ok) {
       throw await parseScreeningError(response, 'Gagal mengevaluasi skrining.');
-    }
-
-    return response.json();
-  }
-
-  async createHandshakeSession(soapBundle: Record<string, unknown>): Promise<unknown> {
-    const url = `${BFF_BASE}${ApiEndpoints.handshakeCreate}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        [CSRF_HEADER]: '1',
-      },
-      body: JSON.stringify({ soap_bundle: soapBundle }),
-    });
-
-    if (!response.ok) {
-      throw await parseScreeningError(response, 'Gagal membuat sesi Doctor Handshake.');
     }
 
     return response.json();

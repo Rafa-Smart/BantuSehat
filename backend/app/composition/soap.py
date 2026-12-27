@@ -1,13 +1,9 @@
-"""SOAP composition: RME/SOAP repository, preview, save, render, sharing and doctor handshake."""
+"""SOAP composition: RME/SOAP repository, preview, save, render, and sharing."""
 
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from app.application.use_cases.claim_doctor_handshake_session import ClaimDoctorHandshakeSessionUseCase
-from app.application.use_cases.complete_doctor_handshake_session import CompleteDoctorHandshakeSessionUseCase
-from app.application.use_cases.create_doctor_handshake_session import CreateDoctorHandshakeSessionUseCase
 from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
-from app.application.use_cases.get_doctor_handshake_status import GetDoctorHandshakeStatusUseCase
 from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
 from app.composition.core import (
     get_data_encryptor,
@@ -16,8 +12,6 @@ from app.composition.core import (
     get_supabase_client,
 )
 from app.composition.radar import get_find_nearby_facilities_use_case
-from app.core.config import get_settings
-from app.infrastructure.database.supabase_doctor_handshake_repository import SupabaseDoctorHandshakeRepository
 from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
 
 if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
@@ -120,32 +114,3 @@ async def get_render_soap_document_use_case() -> RenderSoapDocumentUseCase:
     soap_repo = get_soap_repository()
     from app.infrastructure.document.medical_document_renderer import MedicalDocumentRenderer
     return RenderSoapDocumentUseCase(soap_repository=soap_repo, renderer=MedicalDocumentRenderer())
-
-
-@lru_cache()
-def get_doctor_handshake_repository() -> SupabaseDoctorHandshakeRepository:
-    client = get_supabase_client()
-    return SupabaseDoctorHandshakeRepository(client)
-
-
-async def get_create_doctor_handshake_use_case() -> CreateDoctorHandshakeSessionUseCase:
-    repo = get_doctor_handshake_repository()
-    settings = get_settings()
-    return CreateDoctorHandshakeSessionUseCase(
-        handshake_repo=repo, public_web_url=settings.PUBLIC_WEB_URL
-    )
-
-
-async def get_claim_doctor_handshake_use_case() -> ClaimDoctorHandshakeSessionUseCase:
-    repo = get_doctor_handshake_repository()
-    return ClaimDoctorHandshakeSessionUseCase(handshake_repo=repo)
-
-
-async def get_complete_doctor_handshake_use_case() -> CompleteDoctorHandshakeSessionUseCase:
-    repo = get_doctor_handshake_repository()
-    return CompleteDoctorHandshakeSessionUseCase(handshake_repo=repo)
-
-
-async def get_doctor_handshake_status_use_case() -> GetDoctorHandshakeStatusUseCase:
-    repo = get_doctor_handshake_repository()
-    return GetDoctorHandshakeStatusUseCase(handshake_repo=repo)

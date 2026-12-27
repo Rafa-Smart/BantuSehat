@@ -11,7 +11,6 @@ import {
 } from './screening-stages';
 import { useScreeningUseCases } from './use-screening-use-cases';
 import { useScreeningSession } from './use-screening-session';
-import { useScreeningHandshake } from './use-screening-handshake';
 import { useScreeningCatalog } from './use-screening-catalog';
 import { useScreeningStart } from './use-screening-start';
 import { useScreeningAnswers } from './use-screening-answers';
@@ -37,13 +36,11 @@ export function ScreeningScreen({
 }: ScreeningScreenProps) {
   const useCases = useScreeningUseCases(repository);
   const session = useScreeningSession(initialJourneyId);
-  const handshake = useScreeningHandshake(useCases.repo);
   const catalog = useScreeningCatalog(session.modules);
   const startModule = useScreeningStart({
     session,
     useCases,
     initialModuleId,
-    resetHandshake: handshake.resetHandshake,
   });
   useScreeningLoader({ session, useCases, initialModuleId, initialRecordId, startModule });
   const handlers = useScreeningAnswers({ session, useCases });
@@ -57,18 +54,14 @@ export function ScreeningScreen({
 
   // 1b. Rekaman ?record= tidak ditemukan
   if (session.recordNotFound) {
-    const leaveTo = (tab: 'catalog' | 'history') => {
+    const backToCatalog = () => {
       session.setRecordNotFound(false);
       session.setSelectedModule(null);
       session.setEvaluation(null);
-      catalog.setActiveTab(tab);
     };
     return (
       <div className={`w-full max-w-xl mx-auto py-8 pb-20 sm:pb-8 ${className}`}>
-        <ScreeningRecordNotFoundCard
-          onViewHistory={() => leaveTo('history')}
-          onBackCatalog={() => leaveTo('catalog')}
-        />
+        <ScreeningRecordNotFoundCard onBackCatalog={backToCatalog} />
       </div>
     );
   }
@@ -78,15 +71,12 @@ export function ScreeningScreen({
     return (
       <ScreeningCatalogView
         className={className}
-        repository={useCases.repo}
         modules={session.modules}
         filteredModules={catalog.filteredModules}
         mildCount={catalog.mildCount}
         chronicCount={catalog.chronicCount}
         categoryFilter={catalog.categoryFilter}
         onCategoryFilterChange={catalog.setCategoryFilter}
-        activeTab={catalog.activeTab}
-        onActiveTabChange={catalog.setActiveTab}
         conflictJourney={session.conflictJourney}
         error={session.error}
         onStartModule={startModule}
@@ -100,14 +90,7 @@ export function ScreeningScreen({
       <ScreeningResultStage
         className={className}
         session={session}
-        handshake={handshake}
         startModule={startModule}
-        onOpenHistory={() => {
-          session.setSelectedModule(null);
-          session.setCurrentQuestion(null);
-          session.setEvaluation(null);
-          catalog.setActiveTab('history');
-        }}
       />
     );
   }

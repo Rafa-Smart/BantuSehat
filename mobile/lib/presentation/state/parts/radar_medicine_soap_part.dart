@@ -309,17 +309,4 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
-
-  IDoctorHandshakeRepository get handshakeRepository => _handshakeRepository;
-  CreateDoctorHandshakeUseCase get createHandshakeUseCase =>
-      _createHandshakeUseCase;
-  GetDoctorHandshakeStatusUseCase get getHandshakeStatusUseCase =>
-      _getHandshakeStatusUseCase;
-  AutoConvertHandshakePrescriptionsUseCase
-  get autoConvertPrescriptionsUseCase => _autoConvertPrescriptionsUseCase;
-  Future<DoctorHandshakeSessionEntity> createDoctorHandshake(
-    Map<String, dynamic> soapBundle,
-  ) async {
-    return await _createHandshakeUseCase.execute(soapBundle: soapBundle);
-  }
 }

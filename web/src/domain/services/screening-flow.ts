@@ -154,42 +154,6 @@ export function buildFallbackFromJourney(
   };
 }
 
-export function buildHandshakeSoapBundle(
-  selectedModule: ScreeningModule,
-  evaluation: ScreeningEvaluation,
-  answers: Record<string, unknown>,
-) {
-  const answersDesc = Object.entries(answers)
-    .map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`)
-    .join('\n');
-  const triggeredDesc = evaluation.triggeredRules
-    .map((r) => `- ${r.description} (+${r.scoreImpact} poin)`)
-    .join('\n');
-
-  return {
-    subjective: `Hasil Skrining Wawancara Terpandu: ${selectedModule.title}\nJawaban Pasien:\n${answersDesc}`,
-    objective: `Tingkat Risiko: ${evaluation.riskLevel.toUpperCase()} (Skor: ${evaluation.score})\nFaktor Terpicu:\n${triggeredDesc || 'Tidak ada aturan risiko khusus terpicu.'}`,
-    assessment: `Terduga/Skrining Risiko: ${evaluation.title}\nRingkasan Klinis: ${evaluation.summary}`,
-    plan: `Langkah yang disarankan:\n${evaluation.nextSteps.map((s) => `- ${s}`).join('\n')}`,
-    prescriptions: [],
-    screening_result: {
-      module_id: selectedModule.id,
-      module_title: selectedModule.title,
-      risk_level: evaluation.riskLevel,
-      score: evaluation.score,
-      title: evaluation.title,
-      summary: evaluation.summary,
-      triggered_rules: evaluation.triggeredRules.map((r) => ({
-        rule_id: r.ruleId,
-        description: r.description,
-        score_impact: r.scoreImpact,
-      })),
-      red_flags: evaluation.redFlags,
-      answers,
-    },
-  };
-}
-
 /** Prompt awal obrolan Dokter AI dari hasil skrining, sudah di-encode untuk query string. */
 export function buildScreeningPrefillQuery(
   moduleTitle: string,

@@ -8,7 +8,7 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/entities/notification_entities.dart';
 import '../screens/reminder_screen.dart';
-import '../screens/screening_history_screen.dart';
+import '../screens/screening_catalog_screen.dart';
 import '../state/healty_app_state.dart';
 
 class NotificationBellButton extends StatelessWidget {
@@ -119,7 +119,7 @@ class _NotificationSheetBody extends StatelessWidget {
       case '/app/skrining':
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ScreeningHistoryScreen(appState: appState),
+            builder: (_) => ScreeningCatalogScreen(appState: appState),
           ),
         );
       case '/app/pengingat':

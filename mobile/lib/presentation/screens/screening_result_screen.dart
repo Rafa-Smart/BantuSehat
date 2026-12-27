@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../state/healty_app_state.dart';
-import '../widgets/doctor_handshake_dialog.dart';
 import '../widgets/interview_catalog/interview_evidence_button.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
 import 'reminder_screen.dart';
 import 'scanner_hub_screen.dart';
-import 'screening_history_screen.dart';
 import 'screening_interview_screen.dart';
 import '../widgets/healty_app_bar.dart';
 import '../../domain/entities/chat_result_context.dart';
@@ -46,7 +42,6 @@ class ScreeningResultScreen extends StatefulWidget {
 }
 
 class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
-  bool _isCreatingHandshake = false;
   ScreeningExplanationEntity? _explanation;
   bool _explanationLoading = true;
 
@@ -119,80 +114,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
       case 'low':
       default:
         return 'RISIKO RENDAH';
-    }
-  }
-
-  Future<void> _handleHandshake() async {
-    if (_isCreatingHandshake) return;
-    setState(() {
-      _isCreatingHandshake = true;
-    });
-    HapticFeedback.mediumImpact();
-
-    try {
-      // Build structured SOAP bundle from screening result
-      final eval = widget.evaluation;
-      final triggeredDesc = eval.triggeredRules
-          .map((r) => '- ${r.explanation}')
-          .join('\n');
-      final answersDesc = widget.answers.entries
-          .map((e) => '- ${e.key}: ${e.value}')
-          .join('\n');
-
-      final soapBundle = {
-        'subjective':
-            'Hasil Skrining Wawancara Terpandu: ${widget.moduleTitle}\nJawaban Pasien:\n$answersDesc',
-        'objective':
-            'Tingkat Risiko: ${eval.riskLevel.toUpperCase()} (Skor: ${eval.score})\nFaktor Terpicu:\n$triggeredDesc',
-        'assessment':
-            'Terduga/Skrining Risiko: ${eval.title}\nRingkasan Klinis: ${eval.summary}',
-        'plan':
-            'Langkah yang disarankan:\n${eval.nextSteps.map((s) => '- $s').join('\n')}',
-        'prescriptions': <Map<String, dynamic>>[],
-      };
-
-      final session = await widget.appState.createDoctorHandshake(soapBundle);
-
-      if (!mounted) return;
-
-      showDialog(
-        context: context,
-        barrierDismissible: true,
-        builder: (ctx) => DoctorHandshakeDialog(
-          session: session,
-          patientId: widget.appState.activeAccount?.displayName ?? 'Pasien',
-          statusUseCase: widget.appState.getHandshakeStatusUseCase,
-          autoConvertUseCase: widget.appState.autoConvertPrescriptionsUseCase,
-          onCompleted: (status, reminders) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  reminders.isNotEmpty
-                      ? 'Pemeriksaan selesai! ${reminders.length} resep disahkan dokter.'
-                      : 'Pemeriksaan selesai! Dokter telah menerima rangkuman skrining Anda.',
-                ),
-                backgroundColor: Colors.green.shade800,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          },
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal membuat sesi handshake: $e'),
-          backgroundColor: AppColors.rose500,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isCreatingHandshake = false;
-        });
-      }
     }
   }
 
@@ -757,40 +678,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Golden Handshake for ER Doctor
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD97706),
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: _isCreatingHandshake ? null : _handleHandshake,
-              icon: _isCreatingHandshake
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: SkeletonAction(inverse: true),
-                    )
-                  : const Icon(Icons.handshake_rounded, size: 22),
-              label: Text(
-                _isCreatingHandshake
-                    ? 'Menyiapkan Sesi Dokter...'
-                    : 'Serahkan ke Dokter IGD (Handshake PIN)',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
           // Companion AI Chat
           SizedBox(
             width: double.infinity,
@@ -883,40 +770,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Golden Handshake Button (Doctor Handshake)
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(
-                  0xFFD97706,
-                ), // Amber-600 golden tone
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: _isCreatingHandshake ? null : _handleHandshake,
-              icon: _isCreatingHandshake
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: SkeletonAction(inverse: true),
-                    )
-                  : const Icon(Icons.handshake_rounded, size: 22),
-              label: Text(
-                _isCreatingHandshake
-                    ? 'Menyiapkan Sesi Dokter...'
-                    : 'Serahkan ke Dokter (Handshake)',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
         ],
         const SizedBox(height: 12),
 
@@ -1000,43 +853,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
             ),
             label: const Text(
               'Cetak Resume',
-              style: TextStyle(
-                color: AppColors.sky600,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // History & Health Risk Tracking Button
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppColors.sky500, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      ScreeningHistoryScreen(appState: widget.appState),
-                ),
-              );
-            },
-            icon: const Icon(
-              Icons.history_rounded,
-              color: AppColors.sky600,
-              size: 20,
-            ),
-            label: const Text(
-              'Lihat Riwayat & Tren Risiko',
               style: TextStyle(
                 color: AppColors.sky600,
                 fontSize: 14,

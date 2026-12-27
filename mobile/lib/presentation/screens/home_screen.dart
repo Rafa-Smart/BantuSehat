@@ -7,7 +7,6 @@ import '../state/healty_app_state.dart';
 import '../widgets/sos_countdown_sheet.dart';
 import '../widgets/home/home_screening_hub_section.dart';
 import 'screening_interview_screen.dart';
-import 'screening_history_screen.dart';
 import 'profile_settings_screen.dart';
 import 'patient_dashboard_clone_mobile.dart';
 import 'patient_consultations_screen.dart';
@@ -60,16 +59,6 @@ class HomeScreen extends StatelessWidget {
           moduleTitle: title,
           moduleVersion: moduleVersion,
         ),
-      ),
-    );
-  }
-
-  void _openScreeningHistory(BuildContext context) {
-    HapticFeedback.selectionClick();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ScreeningHistoryScreen(appState: appState),
       ),
     );
   }
@@ -137,7 +126,6 @@ class HomeScreen extends StatelessWidget {
     return HomeScreeningHubSection(
       appState: appState,
       onOpenScreening: _openScreening,
-      onOpenHistory: () => _openScreeningHistory(context),
       loadModules: appState.canLoadScreeningCatalog
           ? appState.getScreeningModules
           : null,

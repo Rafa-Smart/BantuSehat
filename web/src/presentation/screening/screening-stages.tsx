@@ -6,7 +6,6 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { ScreeningInterviewView } from './components/screening-interview-view';
 import { ScreeningResultView } from './components/screening-result-view';
 import type { ScreeningSession } from './use-screening-session';
-import type { useScreeningHandshake } from './use-screening-handshake';
 import type { useScreeningAnswers } from './use-screening-answers';
 import type { StartModuleOptions } from './use-screening-start';
 
@@ -34,17 +33,13 @@ export function ScreeningLoadingView({
 interface ResultStageProps {
   className: string;
   session: ScreeningSession;
-  handshake: ReturnType<typeof useScreeningHandshake>;
   startModule: StartModule;
-  onOpenHistory: () => void;
 }
 
 export function ScreeningResultStage({
   className,
   session,
-  handshake,
   startModule,
-  onOpenHistory,
 }: ResultStageProps) {
   const { selectedModule, evaluation, activeJourneyId, answers, setSelectedModule } = session;
   if (!selectedModule || !evaluation) return null;
@@ -57,18 +52,10 @@ export function ScreeningResultStage({
       buildScanHref={(tab) =>
         buildScanHandoffHref(tab, evaluation.recordId, activeJourneyId ?? undefined)
       }
-      showHandshakeSuccess={handshake.showHandshakeSuccess}
-      handshakeSession={handshake.handshakeSession}
-      isGeneratingHandshake={handshake.isGeneratingHandshake}
-      handshakeError={handshake.handshakeError}
-      copiedSessionId={handshake.copiedSessionId}
-      onCopySessionId={handshake.copySessionId}
-      onGenerateHandshake={() => handshake.generateHandshake(selectedModule, evaluation, answers)}
       onBackToCatalog={() => setSelectedModule(null)}
       onRestartScreening={() =>
         startModule(selectedModule, { resetDraft: true, ignoreConflict: true })
       }
-      onOpenHistory={onOpenHistory}
     />
   );
 }

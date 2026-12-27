@@ -14,12 +14,12 @@ import app.presentation.dependencies as deps
 
 PROVIDERS = [
     "get_analyze_skin_lesion_use_case", "get_analyze_wound_use_case", "get_check_system_readiness_use_case",
-    "get_claim_doctor_handshake_use_case", "get_clinical_chat_use_case", "get_collect_soap_evidence_use_case",
-    "get_community_store", "get_complete_doctor_handshake_use_case", "get_consultation_notification_dispatcher",
+    "get_clinical_chat_use_case", "get_collect_soap_evidence_use_case",
+    "get_community_store", "get_consultation_notification_dispatcher",
     "get_consultation_video_service", "get_consume_patient_rate_limit_use_case",
-    "get_create_doctor_handshake_use_case", "get_data_encryptor", "get_delete_patient_account_use_case",
-    "get_delete_screening_record_use_case", "get_doctor_handshake_repository",
-    "get_doctor_handshake_status_use_case", "get_document_extractor", "get_facility_repository",
+    "get_data_encryptor", "get_delete_patient_account_use_case",
+    "get_delete_screening_record_use_case", 
+    "get_document_extractor", "get_facility_repository",
     "get_find_nearby_facilities_use_case", "get_gemini_service", "get_generate_soap_narrative_use_case",
     "get_generate_soap_preview_use_case", "get_geocode_address_use_case", "get_geocoding_gateway",
     "get_image_inspector", "get_knowledge_repository", "get_lab_repository",

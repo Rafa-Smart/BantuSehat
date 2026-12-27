@@ -9,7 +9,6 @@ const ALLOWED_PREFIXES = [
   'soap',
   'privacy',
   'reminders',
-  'handshake',
   'screening',
   'telegram',
   'measurements',

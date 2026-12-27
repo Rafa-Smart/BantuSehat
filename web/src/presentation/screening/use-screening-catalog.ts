@@ -6,7 +6,6 @@ import { MILD_SCREENING_MODULE_IDS } from '@/domain/services/screening-flow';
 
 export function useScreeningCatalog(modules: ScreeningModule[]) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'mild' | 'chronic'>('all');
-  const [activeTab, setActiveTab] = useState<'catalog' | 'history'>('catalog');
 
   const filteredModules = useMemo(() => {
     if (categoryFilter === 'mild') {
@@ -31,8 +30,6 @@ export function useScreeningCatalog(modules: ScreeningModule[]) {
   return {
     categoryFilter,
     setCategoryFilter,
-    activeTab,
-    setActiveTab,
     filteredModules,
     mildCount,
     chronicCount,

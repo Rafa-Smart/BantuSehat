@@ -4,23 +4,18 @@ import Link from 'next/link';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import type { ScreeningModule } from '@/domain/entities/screening';
-import type { IScreeningRepository } from '@/domain/repositories/screening-repository';
-import { ScreeningHistoryTab } from './screening-history-tab';
 import { FrostedGlassCard } from '../../components/frosted-glass-card';
 import { UiGlyph } from '../../components/ui-glyph';
 import { ScreeningModuleGrid } from './screening-module-grid';
 
 export interface ScreeningCatalogViewProps {
   className?: string;
-  repository: IScreeningRepository;
   modules: ScreeningModule[];
   filteredModules: ScreeningModule[];
   mildCount: number;
   chronicCount: number;
   categoryFilter: 'all' | 'mild' | 'chronic';
   onCategoryFilterChange: (next: 'all' | 'mild' | 'chronic') => void;
-  activeTab: 'catalog' | 'history';
-  onActiveTabChange: (next: 'catalog' | 'history') => void;
   conflictJourney: { existing: ClinicalJourney; pendingModule: ScreeningModule } | null;
   error: string | null;
   onStartModule: (mod: ScreeningModule, options?: { resetDraft?: boolean; ignoreConflict?: boolean }) => void;
@@ -37,20 +32,6 @@ function ScreeningConflictBanner({ conflictJourney, onStartModule }: { conflictJ
         <button type="button" onClick={() => onStartModule(conflictJourney.pendingModule, { ignoreConflict: true })} className="min-h-11 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition-colors">Mulai Skrining Baru</button>
       </div>
     </FrostedGlassCard>
-  );
-}
-
-function ScreeningTabNav({ activeTab, onActiveTabChange }: { activeTab: 'catalog' | 'history'; onActiveTabChange: (n: 'catalog' | 'history') => void }) {
-  const base = 'min-h-12 px-5 py-2.5 rounded-full text-sm sm:text-base font-bold text-center justify-center transition-colors cursor-pointer';
-  const active = 'bg-navy-800 text-white shadow-sm';
-  const inactive = 'text-text-muted hover:bg-white hover:text-navy-800';
-  return (
-    <div className="grid w-full grid-cols-2 items-center gap-1 rounded-full border border-slate-200 bg-slate-100/80 p-1">
-      <button type="button" onClick={() => onActiveTabChange('catalog')} className={`${base} ${activeTab === 'catalog' ? active : inactive}`}>Katalog Modul</button>
-      <button type="button" onClick={() => onActiveTabChange('history')} className={`${base} ${activeTab === 'history' ? active : inactive} flex items-center justify-center gap-1.5`}>
-        <UiGlyph name="document" size={18} /><span>Riwayat & Tren Risiko</span>
-      </button>
-    </div>
   );
 }
 
@@ -86,20 +67,13 @@ function ScreeningQuickTools() {
   );
 }
 
-export function ScreeningCatalogView({ className = '', repository, modules, filteredModules, mildCount, chronicCount, categoryFilter, onCategoryFilterChange, activeTab, onActiveTabChange, conflictJourney, error, onStartModule }: ScreeningCatalogViewProps) {
+export function ScreeningCatalogView({ className = '', modules, filteredModules, mildCount, chronicCount, categoryFilter, onCategoryFilterChange, conflictJourney, error, onStartModule }: ScreeningCatalogViewProps) {
   return (
     <div className={`w-full space-y-6 text-left ${className}`}>
       {conflictJourney && <ScreeningConflictBanner conflictJourney={conflictJourney} onStartModule={onStartModule} />}
       {error && <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800">{error}</div>}
-      <ScreeningTabNav activeTab={activeTab} onActiveTabChange={onActiveTabChange} />
-      {activeTab === 'history' ? (
-        <ScreeningHistoryTab repository={repository} modules={modules} onStartNewScreening={() => onActiveTabChange('catalog')} />
-      ) : (
-        <>
-          <ScreeningCategoryFilter modules={modules} mildCount={mildCount} chronicCount={chronicCount} categoryFilter={categoryFilter} onCategoryFilterChange={onCategoryFilterChange} />
-          <ScreeningModuleGrid modules={filteredModules} onStartModule={onStartModule} />
-        </>
-      )}
+      <ScreeningCategoryFilter modules={modules} mildCount={mildCount} chronicCount={chronicCount} categoryFilter={categoryFilter} onCategoryFilterChange={onCategoryFilterChange} />
+      <ScreeningModuleGrid modules={filteredModules} onStartModule={onStartModule} />
       <ScreeningQuickTools />
     </div>
   );

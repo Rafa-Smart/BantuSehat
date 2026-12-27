@@ -2,13 +2,7 @@
 
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 
-export function ScreeningRecordNotFoundCard({
-  onViewHistory,
-  onBackCatalog,
-}: {
-  onViewHistory: () => void;
-  onBackCatalog: () => void;
-}) {
+export function ScreeningRecordNotFoundCard({ onBackCatalog }: { onBackCatalog: () => void }) {
   return (
     <FrostedGlassCard
       radius={22}
@@ -19,16 +13,9 @@ export function ScreeningRecordNotFoundCard({
         Rekaman skrining tidak ditemukan
       </p>
       <p className="text-xs text-text-muted leading-relaxed">
-        Hasil skrining ini mungkin telah dihapus dari riwayat atau berasal dari sesi akun berbeda.
+        Hasil skrining ini mungkin telah dihapus atau berasal dari sesi akun berbeda.
       </p>
       <div className="pt-2 flex flex-wrap justify-center gap-2">
-        <button
-          type="button"
-          onClick={onViewHistory}
-          className="min-h-11 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition-colors"
-        >
-          Lihat Semua Riwayat
-        </button>
         <button
           type="button"
           onClick={onBackCatalog}

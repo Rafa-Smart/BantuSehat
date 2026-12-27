@@ -18,7 +18,6 @@ class HomeScreeningHubSection extends StatefulWidget {
     super.key,
     required this.appState,
     required this.onOpenScreening,
-    required this.onOpenHistory,
     this.loadModules,
     this.activeScreening,
     this.showEvidenceOverview = true,
@@ -26,7 +25,6 @@ class HomeScreeningHubSection extends StatefulWidget {
 
   final HealtyAppState appState;
   final OpenInterview onOpenScreening;
-  final VoidCallback onOpenHistory;
   final Future<List<ScreeningModuleEntity>> Function()? loadModules;
   final JourneyScreeningContext? activeScreening;
   final bool showEvidenceOverview;
@@ -94,14 +92,6 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
         Wrap(
           spacing: 6,
           children: [
-            TextButton.icon(
-              onPressed: widget.onOpenHistory,
-              icon: const Icon(Icons.history_rounded, size: 18),
-              label: const Text(
-                'Riwayat Skrining',
-                style: TextStyle(fontSize: 15),
-              ),
-            ),
             TextButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

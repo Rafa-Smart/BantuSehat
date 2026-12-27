@@ -3,44 +3,13 @@
 import Link from 'next/link';
 import type { ScreeningEvaluation } from '@/domain/entities/screening';
 import type { JourneyScanTab } from '@/domain/entities/clinical-journey';
-import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { UiGlyph } from '../../components/ui-glyph';
 import { ChatIcon, EmergencySirenIcon, NearMeIcon } from '../../components/icons';
 import { writeChatResultContext } from '@/composition/chat';
 
-interface HandshakeButtonProps {
-  show: boolean;
-  generating: boolean;
-  onClick: () => void;
-  className: string;
-  idleLabel: string;
-}
-
-function HandshakeButton({ show, generating, onClick, className, idleLabel }: HandshakeButtonProps) {
-  if (!show) return null;
-  return (
-    <button type="button" onClick={onClick} disabled={generating} className={className}>
-      {generating ? (
-        <>
-          <LoadingSkeleton variant="inline" label="Memproses hasil" />
-          <span>Menyiapkan Doctor Handshake...</span>
-        </>
-      ) : (
-        <>
-          <UiGlyph name="health" size={17} />
-          <span>{idleLabel}</span>
-        </>
-      )}
-    </button>
-  );
-}
-
 interface StandardActionsProps {
   evaluation: ScreeningEvaluation;
-  showHandshakeSuccess: boolean;
-  isGeneratingHandshake: boolean;
-  onGenerateHandshake: () => void;
   onConsultAi: () => void;
 }
 
@@ -51,9 +20,6 @@ interface ActionsProps extends Omit<StandardActionsProps, 'onConsultAi'> {
 export function ScreeningEmergencyActions({
   evaluation,
   prefillPrompt,
-  showHandshakeSuccess,
-  isGeneratingHandshake,
-  onGenerateHandshake,
 }: ActionsProps) {
   return (
     <div className="space-y-2.5">
@@ -73,14 +39,6 @@ export function ScreeningEmergencyActions({
           <span>Rute IGD Terdekat (Radar)</span>
         </Link>
       </div>
-
-      <HandshakeButton
-        show={!showHandshakeSuccess}
-        generating={isGeneratingHandshake}
-        onClick={onGenerateHandshake}
-        className="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-        idleLabel="Siapkan PIN Handshake untuk Dokter IGD"
-      />
 
       <div className="pt-1 space-y-2">
         <SaveToSoapButton
@@ -111,9 +69,6 @@ export function ScreeningEmergencyActions({
 
 export function ScreeningStandardActions({
   evaluation,
-  showHandshakeSuccess,
-  isGeneratingHandshake,
-  onGenerateHandshake,
   onConsultAi,
 }: StandardActionsProps) {
   return (
@@ -134,13 +89,6 @@ export function ScreeningStandardActions({
         <span>Konsultasikan Hasil Ini ke Dokter AI</span>
       </button>
 
-      <HandshakeButton
-        show={!showHandshakeSuccess}
-        generating={isGeneratingHandshake}
-        onClick={onGenerateHandshake}
-        className="w-full py-4 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 disabled:opacity-60 text-white font-extrabold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
-        idleLabel="Serahkan ke Dokter (Doctor Handshake)"
-      />
     </>
   );
 }
@@ -196,15 +144,9 @@ export function ScreeningHandoffButtons({ evaluation, buildScanHref, onNavigate 
   );
 }
 
-export function ScreeningResultFooterButtons({
-  onRestartScreening,
-  onOpenHistory,
-}: {
-  onRestartScreening: () => void;
-  onOpenHistory: () => void;
-}) {
+export function ScreeningResultFooterButtons({ onRestartScreening }: { onRestartScreening: () => void }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
       <Link
         href="/app/pengingat"
         className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors text-center"
@@ -235,14 +177,6 @@ export function ScreeningResultFooterButtons({
         <span>Ulangi Skrining</span>
       </button>
 
-      <button
-        type="button"
-        onClick={onOpenHistory}
-        className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-teal-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
-      >
-        <UiGlyph name="document" size={16} />
-        <span>Lihat Semua Riwayat</span>
-      </button>
     </div>
   );
 }

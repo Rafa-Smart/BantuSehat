@@ -35,9 +35,24 @@ def _option_label(question: Dict[str, Any], value: Any) -> str:
     return str(value)
 
 
+def _multi_answer_text(question: Dict[str, Any], picked: List[Any]) -> str:
+    """Jawaban centang: sebut yang dialami DAN yang disangkal, agar "Tidak" tetap bermakna bagi dokter."""
+    options = [o for o in question.get("options") or [] if isinstance(o, dict)]
+    # Opsi "tidak ada" (poin 0 & bernilai none) bukan gejala; ia hanya penanda penyangkalan.
+    symptoms = [o for o in options if o.get("value") != "none"]
+    chosen = [v for v in picked if v != "none"]
+    denied = [str(o.get("label") or o.get("value")) for o in symptoms if o.get("value") not in chosen]
+    if not chosen:
+        if not denied:
+            return "Tidak ada yang dipilih"
+        return "Tidak, menyangkal semua berikut: " + "; ".join(denied)
+    text = "Ya, dialami: " + "; ".join(_option_label(question, v) for v in chosen)
+    return text + (". Tidak dialami: " + "; ".join(denied) if denied else "")
+
+
 def _answer_text(question: Dict[str, Any], raw: Any) -> str:
     if isinstance(raw, list):
-        return "; ".join(_option_label(question, v) for v in raw) or "Tidak ada yang dipilih"
+        return _multi_answer_text(question, raw)
     return _option_label(question, raw)
 
 

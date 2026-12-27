@@ -7,7 +7,6 @@ function createMockClient(overrides: Partial<ScreeningClient> = {}): ScreeningCl
     getModules: vi.fn(),
     getNextQuestion: vi.fn(),
     evaluate: vi.fn(),
-    createHandshakeSession: vi.fn(),
     getHistory: vi.fn().mockResolvedValue({ records: [], summary: {} }),
     getRecordDetail: vi.fn().mockResolvedValue(null),
     saveRecord: vi.fn().mockResolvedValue({}),
@@ -152,24 +151,6 @@ describe('Screening Contract Tests', () => {
     expect(evaluation.triggeredRules).toHaveLength(2);
     expect(evaluation.handoffTriggers).toContain('lab_scan');
     expect(evaluation.nextSteps).toHaveLength(2);
-  });
-
-  it('calls client.createHandshakeSession and returns parsed ScreeningHandshakeSession', async () => {
-    const mockClient = createMockClient({
-      createHandshakeSession: vi.fn().mockResolvedValue({
-        handshakeId: 'test-session-123',
-        pin: '4821',
-        expiresAt: '2026-11-23T14:30:00Z',
-      }),
-    });
-
-    const repo = new ScreeningRepositoryImpl(mockClient);
-    const session = await repo.createHandshakeSession({ test: 'bundle' });
-
-    expect(mockClient.createHandshakeSession).toHaveBeenCalledWith({ test: 'bundle' });
-    expect(session.handshakeId).toBe('test-session-123');
-    expect(session.pin).toBe('4821');
-    expect(session.expiresAt).toBe('2026-11-23T14:30:00Z');
   });
 
   it('calls client.getHistory and returns mapped records and summary', async () => {

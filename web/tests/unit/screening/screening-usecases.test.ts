@@ -60,11 +60,6 @@ describe('Screening Use Cases', () => {
     getModules: vi.fn().mockResolvedValue(mockModules),
     getNextQuestion: vi.fn().mockResolvedValue({ question: mockQuestion, isComplete: false }),
     evaluate: vi.fn().mockResolvedValue(mockEvaluation),
-    createHandshakeSession: vi.fn().mockResolvedValue({
-      handshakeId: 'mock-handshake-123',
-      pin: '1234',
-      expiresAt: '2026-11-23T12:00:00Z',
-    }),
     getHistory: vi.fn().mockResolvedValue({
       records: [],
       summary: {

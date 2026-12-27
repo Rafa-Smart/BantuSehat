@@ -68,7 +68,7 @@ class AppColors {
   static const Color emerald600 = Color(0xFF059669);
   static const Color darkSurface = navy900;
 
-  // Teal Clinical Handshake Accents
+  // Teal clinical accents
   static const Color teal50 = Color(0xFFF0FDFA);
   static const Color teal200 = Color(0xFF99F6E4);
   static const Color teal700 = Color(0xFF0F766E);

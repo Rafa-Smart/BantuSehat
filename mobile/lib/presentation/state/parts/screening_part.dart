@@ -23,45 +23,4 @@ extension HealtyAppStateScreening on HealtyAppState {
       _getScreeningRecordDetailUseCase.execute(recordId);
   Future<bool> deleteScreeningRecord(String recordId) =>
       _deleteScreeningRecordUseCase.execute(recordId);
-  Future<DoctorHandshakeStatusEntity> pollDoctorHandshakeStatus(
-    String handshakeId,
-  ) async {
-    return await _getHandshakeStatusUseCase.execute(handshakeId: handshakeId);
-  }
-
-  Future<Map<String, dynamic>> claimHandshakeSession({
-    required String handshakeId,
-    required String pin,
-  }) async {
-    return await _handshakeRepository.claimSession(
-      handshakeId: handshakeId,
-      pin: pin,
-    );
-  }
-
-  Future<Map<String, dynamic>> completeHandshakeSession({
-    required String handshakeId,
-    required String sessionToken,
-    required List<Map<String, dynamic>> prescribedMedications,
-    String? doctorNotes,
-  }) async {
-    return await _handshakeRepository.completeSession(
-      handshakeId: handshakeId,
-      sessionToken: sessionToken,
-      prescribedMedications: prescribedMedications,
-      doctorNotes: doctorNotes,
-    );
-  }
-
-  Future<List<ReminderEntity>> applyDoctorHandshakePrescriptions(
-    List<PrescribedMedicationEntity> prescriptions,
-  ) async {
-    final patientId = await _requireCurrentPatientId();
-    final created = await _autoConvertPrescriptionsUseCase.execute(
-      patientId: patientId,
-      prescriptions: prescriptions,
-    );
-    await loadReminders();
-    return created;
-  }
 }

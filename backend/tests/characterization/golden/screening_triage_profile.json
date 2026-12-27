@@ -10019,17 +10019,6 @@
     }
    }
   },
-  "get_claim_doctor_handshake_use_case": {
-   "async": true,
-   "cached": false,
-   "same_object_twice": false,
-   "shape": {
-    "type": "app.application.use_cases.claim_doctor_handshake_session.ClaimDoctorHandshakeSessionUseCase",
-    "attrs": {
-     "handshake_repo": "SINGLETON:get_doctor_handshake_repository"
-    }
-   }
-  },
   "get_clinical_chat_use_case": {
    "async": true,
    "cached": false,
@@ -10136,17 +10125,6 @@
    "same_object_twice": true,
    "shape": "SINGLETON:get_community_store"
   },
-  "get_complete_doctor_handshake_use_case": {
-   "async": true,
-   "cached": false,
-   "same_object_twice": false,
-   "shape": {
-    "type": "app.application.use_cases.complete_doctor_handshake_session.CompleteDoctorHandshakeSessionUseCase",
-    "attrs": {
-     "handshake_repo": "SINGLETON:get_doctor_handshake_repository"
-    }
-   }
-  },
   "get_consultation_notification_dispatcher": {
    "async": false,
    "cached": false,
@@ -10221,18 +10199,6 @@
     }
    }
   },
-  "get_create_doctor_handshake_use_case": {
-   "async": true,
-   "cached": false,
-   "same_object_twice": false,
-   "shape": {
-    "type": "app.application.use_cases.create_doctor_handshake_session.CreateDoctorHandshakeSessionUseCase",
-    "attrs": {
-     "handshake_repo": "SINGLETON:get_doctor_handshake_repository",
-     "public_web_url": "<str>"
-    }
-   }
-  },
   "get_data_encryptor": {
    "async": false,
    "cached": true,
@@ -10263,23 +10229,6 @@
     "type": "app.application.use_cases.screening.delete_screening_record.DeleteScreeningRecordUseCase",
     "attrs": {
      "_repository": "SINGLETON:get_screening_repository"
-    }
-   }
-  },
-  "get_doctor_handshake_repository": {
-   "async": false,
-   "cached": true,
-   "same_object_twice": true,
-   "shape": "SINGLETON:get_doctor_handshake_repository"
-  },
-  "get_doctor_handshake_status_use_case": {
-   "async": true,
-   "cached": false,
-   "same_object_twice": false,
-   "shape": {
-    "type": "app.application.use_cases.get_doctor_handshake_status.GetDoctorHandshakeStatusUseCase",
-    "attrs": {
-     "handshake_repo": "SINGLETON:get_doctor_handshake_repository"
     }
    }
   },

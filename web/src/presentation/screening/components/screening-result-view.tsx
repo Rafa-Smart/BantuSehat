@@ -5,7 +5,6 @@ import type { JourneyScanTab } from '@/domain/entities/clinical-journey';
 import type { ScreeningEvaluation, ScreeningModule } from '@/domain/entities/screening';
 import { buildScreeningPrefillQuery } from '@/domain/services/screening-flow';
 import { useActiveJourney } from '../../journey/use-active-journey';
-import { ScreeningHandshakeCard } from './screening-handshake-card';
 import {
   ScreeningEmergencyActions,
   ScreeningHandoffButtons,
@@ -29,21 +28,8 @@ export interface ScreeningResultViewProps {
   evaluation: ScreeningEvaluation;
   answers: Record<string, unknown>;
   buildScanHref: (tab: JourneyScanTab) => string;
-  showHandshakeSuccess: boolean;
-  handshakeSession: {
-    handshakeId: string;
-    pin: string;
-    expiresAt: string;
-    webReviewUrl?: string;
-  } | null;
-  isGeneratingHandshake: boolean;
-  handshakeError: string | null;
-  copiedSessionId: boolean;
-  onCopySessionId: (handshakeId: string) => void;
-  onGenerateHandshake: () => void;
   onBackToCatalog: () => void;
   onRestartScreening: () => void;
-  onOpenHistory: () => void;
 }
 
 export function ScreeningResultView({
@@ -52,16 +38,8 @@ export function ScreeningResultView({
   evaluation,
   answers,
   buildScanHref,
-  showHandshakeSuccess,
-  handshakeSession,
-  isGeneratingHandshake,
-  handshakeError,
-  copiedSessionId,
-  onCopySessionId,
-  onGenerateHandshake,
   onBackToCatalog,
   onRestartScreening,
-  onOpenHistory,
 }: ScreeningResultViewProps) {
   const router = useRouter();
   const activeJourney = useActiveJourney();
@@ -101,22 +79,16 @@ export function ScreeningResultView({
       {/* Next Steps Checklist */}
       {evaluation.nextSteps.length > 0 && <ScreeningNextStepsCard evaluation={evaluation} />}
 
-      {/* Action Buttons: Handshake & Reminders */}
+      {/* Action Buttons: Simpan SOAP & Pengingat */}
       <div className="space-y-3 pt-2">
         {isEmergency ? (
           <ScreeningEmergencyActions
             evaluation={evaluation}
             prefillPrompt={prefillPrompt}
-            showHandshakeSuccess={showHandshakeSuccess}
-            isGeneratingHandshake={isGeneratingHandshake}
-            onGenerateHandshake={onGenerateHandshake}
           />
         ) : (
           <ScreeningStandardActions
             evaluation={evaluation}
-            showHandshakeSuccess={showHandshakeSuccess}
-            isGeneratingHandshake={isGeneratingHandshake}
-            onGenerateHandshake={onGenerateHandshake}
             onConsultAi={() => {
               writeChatResultContext({
                 title: `Hasil ${selectedModule.title}`,
@@ -131,15 +103,6 @@ export function ScreeningResultView({
           />
         )}
 
-        {showHandshakeSuccess && handshakeSession && (
-          <ScreeningHandshakeCard
-            handshakeSession={handshakeSession}
-            copiedSessionId={copiedSessionId}
-            onCopySessionId={onCopySessionId}
-            handshakeError={handshakeError}
-          />
-        )}
-
         {/* Actionable Feature Handoffs */}
         <ScreeningHandoffButtons
           evaluation={evaluation}
@@ -147,10 +110,7 @@ export function ScreeningResultView({
           onNavigate={(href) => router.push(href)}
         />
 
-        <ScreeningResultFooterButtons
-          onRestartScreening={onRestartScreening}
-          onOpenHistory={onOpenHistory}
-        />
+        <ScreeningResultFooterButtons onRestartScreening={onRestartScreening} />
       </div>
       </div>
       </div>

@@ -13,7 +13,6 @@ import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/chat_result_context.dart';
 import '../../domain/entities/clinical_journey.dart';
-import '../../domain/entities/doctor_handshake_entity.dart';
 import '../../domain/entities/heart_rate_entity.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/entities/lab_entity.dart';
@@ -32,7 +31,6 @@ import '../../domain/errors/scan_validation_exception.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/repositories/i_account_label_repository.dart';
-import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_heart_rate_repository.dart';
 import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_location_service.dart';
@@ -48,9 +46,7 @@ import '../../domain/services/role_landing_resolver.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
-import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
-import '../../domain/usecases/create_doctor_handshake_usecase.dart';
 import '../../domain/usecases/delete_screening_record_usecase.dart';
 import '../../domain/usecases/evaluate_screening_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
@@ -59,7 +55,6 @@ import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/get_active_reminders_usecase.dart';
 import '../../domain/usecases/get_adherence_logs_usecase.dart';
-import '../../domain/usecases/get_doctor_handshake_status_usecase.dart';
 import '../../domain/usecases/get_next_screening_question_usecase.dart';
 import '../../domain/usecases/get_screening_history_usecase.dart';
 import '../../domain/usecases/get_screening_record_detail_usecase.dart';
@@ -129,11 +124,6 @@ class HealtyAppState extends ChangeNotifier {
   late final GetActiveRemindersUseCase _getActiveRemindersUseCase;
   late final GetAdherenceLogsUseCase _getAdherenceLogsUseCase;
   late final IReminderRepository _reminderRepository;
-  final CreateDoctorHandshakeUseCase _createHandshakeUseCase;
-  final GetDoctorHandshakeStatusUseCase _getHandshakeStatusUseCase;
-  late final AutoConvertHandshakePrescriptionsUseCase
-  _autoConvertPrescriptionsUseCase;
-  late final IDoctorHandshakeRepository _handshakeRepository;
   late final IScreeningRepository _screeningRepository;
   late final ISkinRepository _skinRepository;
   late final IWoundRepository _woundRepository;
@@ -186,10 +176,6 @@ class HealtyAppState extends ChangeNotifier {
     GetActiveRemindersUseCase? getActiveRemindersUseCase,
     GetAdherenceLogsUseCase? getAdherenceLogsUseCase,
     IReminderRepository? reminderRepository,
-    CreateDoctorHandshakeUseCase? createHandshakeUseCase,
-    GetDoctorHandshakeStatusUseCase? getHandshakeStatusUseCase,
-    AutoConvertHandshakePrescriptionsUseCase? autoConvertPrescriptionsUseCase,
-    IDoctorHandshakeRepository? handshakeRepository,
     IScreeningRepository? screeningRepository,
     IHeartRateRepository? heartRateRepository,
     IHealthMeasurementRepository? healthMeasurementRepository,
@@ -234,19 +220,7 @@ class HealtyAppState extends ChangeNotifier {
            soapUseCase ?? ServiceLocator.soapUseCase(remoteDataSource),
        _exportSoapUseCase =
            exportSoapUseCase ??
-           ServiceLocator.exportSoapUseCase(remoteDataSource),
-       _createHandshakeUseCase =
-           createHandshakeUseCase ??
-           CreateDoctorHandshakeUseCase(
-             handshakeRepository ??
-                 ServiceLocator.handshakeRepository(remoteDataSource),
-           ),
-       _getHandshakeStatusUseCase =
-           getHandshakeStatusUseCase ??
-           GetDoctorHandshakeStatusUseCase(
-             handshakeRepository ??
-                 ServiceLocator.handshakeRepository(remoteDataSource),
-           ) {
+           ServiceLocator.exportSoapUseCase(remoteDataSource) {
     _accountLabelRepository =
         accountLabelRepository ??
         ServiceLocator.accountLabelRepository(remoteDataSource);
@@ -259,9 +233,6 @@ class HealtyAppState extends ChangeNotifier {
           remoteDataSource: remoteDataSource,
           currentPatientIdProvider: _tryGetCurrentPatientId,
         );
-    _handshakeRepository =
-        handshakeRepository ??
-        ServiceLocator.handshakeRepository(remoteDataSource);
     _scheduleMedicationUseCase =
         scheduleMedicationUseCase ??
         ScheduleMedicationReminderUseCase(_reminderRepository);
@@ -277,9 +248,6 @@ class HealtyAppState extends ChangeNotifier {
         GetActiveRemindersUseCase(_reminderRepository);
     _getAdherenceLogsUseCase =
         getAdherenceLogsUseCase ?? GetAdherenceLogsUseCase(_reminderRepository);
-    _autoConvertPrescriptionsUseCase =
-        autoConvertPrescriptionsUseCase ??
-        AutoConvertHandshakePrescriptionsUseCase(_scheduleMedicationUseCase);
     _screeningRepository =
         screeningRepository ??
         ServiceLocator.screeningRepository(remoteDataSource);
@@ -417,8 +385,6 @@ class HealtyAppState extends ChangeNotifier {
   bool _isExportingSoap = false;
   int _soapPreviewRequestId = 0;
   int _soapExportRequestId = 0;
-
-  // --- Feature 8: Doctor Handshake (Zero-Login Ephemeral Handshake) ---
 
   // --- Feature 9: Guided Screening Cards & Doctor-Style Interview ---
 

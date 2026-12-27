@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createQrDecoder } from '../handshake/qr-frame-decoder';
+import { createQrDecoder } from '../qr/qr-frame-decoder';
 
 /** Ubah galat kamera browser menjadi petunjuk yang bisa langsung dilakukan dokter. */
 export function describeCameraError(error: unknown): string {

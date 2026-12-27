@@ -8,7 +8,6 @@ import '../../data/repositories/community_repository.dart';
 import '../../core/network/api_client.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/account_label_repository_impl.dart';
-import '../../data/repositories/doctor_handshake_repository_impl.dart';
 import '../../data/repositories/demo_scan_repository_impl.dart';
 import '../../domain/repositories/i_demo_scan_repository.dart';
 import '../../data/repositories/heart_rate_repository_impl.dart';
@@ -36,7 +35,6 @@ import '../../data/services/location_service.dart';
 import '../../data/services/notification_center_service.dart';
 import '../../data/services/ppg_camera_session.dart';
 import '../../data/services/reminder_notification_service.dart';
-import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_account_label_repository.dart';
@@ -196,12 +194,6 @@ abstract final class ServiceLocator {
         ? remoteDataSource
         : null,
     currentPatientIdProvider: currentPatientIdProvider,
-  );
-
-  static IDoctorHandshakeRepository handshakeRepository([
-    Object? remoteDataSource,
-  ]) => DoctorHandshakeRepositoryImpl(
-    apiClient: _resolveRemote(remoteDataSource).apiClient,
   );
 
   static IScreeningRepository screeningRepository([Object? remoteDataSource]) =>

@@ -1,1 +1,0 @@
-{"description":"ID sesi dan PIN dipangkas lalu diteruskan","input":{"handshake_id":" abc-123 ","pin":" 4821 "},"expected":{"ok":{"handshake_id":"abc-123","pin":"4821"}}}
