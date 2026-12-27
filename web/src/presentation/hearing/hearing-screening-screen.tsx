@@ -12,13 +12,11 @@ import { PureToneResultView } from './screening/pure-tone-result-view';
 import { useHearingAudio } from './screening/use-hearing-audio';
 import { useHearingHistory } from './screening/use-hearing-history';
 import { usePureToneSession } from './screening/use-pure-tone-session';
-import type { PlayToneFn } from './screening/hearing-types';
 
 export function HearingScreeningScreen() {
   const audio = useHearingAudio();
   const historyState = useHearingHistory();
   const pure = usePureToneSession(audio, historyState.loadHistory);
-  const playTone: PlayToneFn = (hz, ear, amplitude, durationSec) => audio.engine.playTone(hz, ear, amplitude, durationSec);
   const stage = resolveHearingStage({ hwStarted: pure.hwStarted, hasHwSummary: Boolean(pure.hwSummary) });
 
   return (
@@ -31,10 +29,6 @@ export function HearingScreeningScreen() {
       <TestGuideCard id="pure_tone" compact={pure.hwStarted} defaultOpen={!pure.hwStarted} />
       {!pure.hwStarted ? (
         <PureTonePrepareView
-          playingTone={audio.playingTone}
-          playTone={playTone}
-          stereoCheck={pure.stereoCheck}
-          setStereoCheck={pure.setStereoCheck}
           headphoneConfirmed={pure.headphoneConfirmed}
           setHeadphoneConfirmed={pure.setHeadphoneConfirmed}
           quietRoomConfirmed={pure.quietRoomConfirmed}
@@ -45,6 +39,7 @@ export function HearingScreeningScreen() {
         <PureToneActiveView
           hwView={pure.hwView}
           playingTone={audio.playingTone}
+          promptPlayed={pure.promptPlayed}
           playCurrentHwPrompt={pure.playCurrentHwPrompt}
           recordHwResponse={pure.recordHwResponse}
         />
@@ -52,7 +47,6 @@ export function HearingScreeningScreen() {
         <PureToneResultView
           hwSummary={pure.hwSummary}
           consistency={pure.consistency}
-          stereoCheck={pure.stereoCheck}
           effectiveHwReliability={pure.effectiveHwReliability}
           hwSaving={pure.hwSaving}
           hwSaveError={pure.hwSaveError}

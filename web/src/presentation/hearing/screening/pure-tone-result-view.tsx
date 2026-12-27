@@ -4,12 +4,10 @@ import { HEARING_FREQUENCIES_HZ, type HughsonWestlakeSummary } from '@/domain/se
 import { interpretHearing, type HearingConsistency } from '@/domain/services/hearing-interpretation';
 import { AudiogramCurveChart } from '@/presentation/components/screening-charts';
 import { ScreeningResultCard, type ReliabilityGrade } from '@/presentation/components/screening-flow-shell';
-import type { StereoCheckState } from '../hearing-screening-helpers';
 
 interface Props {
   hwSummary: HughsonWestlakeSummary;
   consistency: HearingConsistency | null;
-  stereoCheck: StereoCheckState;
   effectiveHwReliability: (rawGrade: string) => ReliabilityGrade;
   hwSaving: boolean;
   hwSaveError: string | null;
@@ -23,7 +21,6 @@ const LEVEL_LABEL = { normal: 'Baik', monitor: 'Perlu dipantau', consult: 'Perlu
 export function PureToneResultView({
   hwSummary,
   consistency,
-  stereoCheck,
   effectiveHwReliability,
   hwSaving,
   hwSaveError,
@@ -39,7 +36,6 @@ export function PureToneResultView({
       ? `${hwSummary.catchTrialsTotal - hwSummary.catchFalsePositives} dari ${hwSummary.catchTrialsTotal} percobaan hening dijawab benar`
       : 'Tidak ada percobaan hening yang muncul',
     consistency ? (consistency.consistent ? 'Pengulangan 1000 Hz konsisten' : 'Pengulangan 1000 Hz berbeda') : null,
-    stereoCheck !== 'right_ok' ? 'Earphone kanan belum dicek' : null,
   ].filter(Boolean);
   const text = [result.headline, ...result.ears.map((e) => e.text), ...result.notes].join('\n\n');
   return (

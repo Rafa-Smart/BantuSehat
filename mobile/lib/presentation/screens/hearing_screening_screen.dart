@@ -38,8 +38,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   Timer? _toneTimer;
   bool _headphoneConfirmed = false;
   bool _quietRoomConfirmed = false;
-  String _stereoCheck =
-      'unchecked'; // unchecked | right_ok | reversed | both_ears
+  // Pemeriksaan kiri-kanan dihapus dari alur; nilai tetap dikirim agar format rekaman sama.
+  final String _stereoCheck = 'unchecked';
   bool _started = false;
   late HughsonWestlakeEngine _engine;
   HughsonWestlakeEngine? _retest; // pengulangan 1000 Hz di akhir tes
@@ -48,6 +48,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   HughsonWestlakeSummary? _summary;
   String? _measurementId;
   bool _playingTone = false;
+  // Jawaban baru boleh dipilih setelah nada percobaan ini diputar.
+  bool _promptPlayed = false;
   bool _saving = false;
   String? _saveError;
   List<HealthMeasurementEntity> _history = const [];
@@ -116,12 +118,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     }
   }
 
-  Future<void> _playStereoCheck() =>
-      _play(hz: 1000, ear: 'right', amplitude: 0.12, durationMs: 700);
-
   HughsonWestlakeEngine get _activeEngine => _retest ?? _engine;
 
   Future<void> _playCurrent() async {
+    setState(() => _promptPlayed = true);
     final prompt = _activeEngine.currentPrompt;
     if (prompt.isCatchTrial) {
       // Percobaan hening: tampilan sama persis, tanpa bunyi.
@@ -153,6 +153,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         seed: DateTime.now().millisecondsSinceEpoch % 10000,
       );
       _retest = null;
+      _promptPlayed = false;
       _mainSummary = null;
       _consistency = null;
       _summary = null;
@@ -163,6 +164,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
 
   Future<void> _answer(bool heard) async {
     await _stopAudio();
+    if (mounted) setState(() => _promptPlayed = false);
     final retest = _retest;
     if (retest != null) {
       retest.recordResponse(heard: heard);
@@ -209,9 +211,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       'low' => ReliabilityGrade.low,
       _ => ReliabilityGrade.medium,
     };
-    return (_stereoCheck != 'right_ok' && base == ReliabilityGrade.high)
-        ? ReliabilityGrade.medium
-        : base;
+    return base;
   }
 
   Future<void> _save(
@@ -289,12 +289,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   Widget _body() {
     if (!_started) {
       return PureTonePrepareView(
-        playingTone: _playingTone,
-        stereoCheck: _stereoCheck,
         headphoneConfirmed: _headphoneConfirmed,
         quietRoomConfirmed: _quietRoomConfirmed,
-        onPlayStereoCheck: _playStereoCheck,
-        onStereoChanged: (v) => setState(() => _stereoCheck = v),
         onHeadphoneChanged: (v) => setState(() => _headphoneConfirmed = v),
         onQuietChanged: (v) => setState(() => _quietRoomConfirmed = v),
         onStart: _start,
@@ -310,6 +306,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         totalFrequencies: _engine.totalFrequencies,
         progress: engine.progressFraction,
         playingTone: _playingTone,
+        promptPlayed: _promptPlayed,
         onPlay: _playCurrent,
         onAnswer: _answer,
       );
@@ -318,7 +315,6 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       summary: summary,
       consistency: _consistency,
       effectiveRel: _effectiveReliability(summary.reliabilityGrade),
-      stereoOk: _stereoCheck == 'right_ok',
       saving: _saving,
       saveError: _saveError,
       measurementId: _measurementId,

@@ -2,14 +2,8 @@
 
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
-import type { StereoCheckState } from '../hearing-screening-helpers';
-import type { PlayToneFn } from './hearing-types';
 
 interface Props {
-  playingTone: boolean;
-  playTone: PlayToneFn;
-  stereoCheck: StereoCheckState;
-  setStereoCheck: (value: StereoCheckState) => void;
   headphoneConfirmed: boolean;
   setHeadphoneConfirmed: (value: boolean) => void;
   quietRoomConfirmed: boolean;
@@ -18,10 +12,6 @@ interface Props {
 }
 
 export function PureTonePrepareView({
-  playingTone,
-  playTone,
-  stereoCheck,
-  setStereoCheck,
   headphoneConfirmed,
   setHeadphoneConfirmed,
   quietRoomConfirmed,
@@ -51,47 +41,8 @@ export function PureTonePrepareView({
         <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-medium text-amber-900">
           Atur volume ponsel ke sekitar 50–60% lalu jangan diubah sampai tes selesai. Lepas earphone bila tidak nyaman.
         </div>
-        <div className="space-y-2 rounded-xl border border-sky-200/80 bg-slate-50/70 p-4">
-          <p className="text-xs font-bold text-navy-800">Langkah 1. Cek earphone kiri dan kanan</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={playingTone}
-              onClick={() => playTone(1000, 'right', 0.12, 0.7)}
-              className="rounded-xl border border-sky-600 bg-white px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-60"
-            >
-              {playingTone ? 'Memutar nada…' : 'Putar nada cek (harus terdengar di kanan)'}
-            </button>
-            {(
-              [
-                ['right_ok', 'Terdengar di Kanan'],
-                ['reversed', 'Di Kiri (Tertukar)'],
-                ['both_ears', 'Kedua Telinga (Mono)'],
-              ] as const
-            ).map(([val, lbl]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setStereoCheck(val)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                  stereoCheck === val
-                    ? 'border-sky-600 bg-sky-600 text-white'
-                    : 'border-slate-200 bg-white text-navy-800'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-          {stereoCheck === 'reversed' ? (
-            <p className="text-xs font-medium text-amber-700">
-              Earphone tampaknya tertukar kiri/kanan. Tukar posisinya sebelum lanjut.
-            </p>
-          ) : null}
-        </div>
-
         <div className="space-y-2 pt-1">
-          <p className="text-xs font-bold text-navy-800">Langkah 2. Pastikan dua hal ini</p>
+          <p className="text-xs font-bold text-navy-800">Pastikan dua hal ini</p>
           <label className="flex items-center gap-2.5 text-sm text-navy-800">
             <input
               type="checkbox"

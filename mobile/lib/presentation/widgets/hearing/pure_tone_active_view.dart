@@ -12,6 +12,7 @@ class PureToneActiveView extends StatelessWidget {
   final int totalFrequencies;
   final double progress;
   final bool playingTone;
+  final bool promptPlayed;
   final VoidCallback onPlay;
   final ValueChanged<bool> onAnswer;
 
@@ -23,6 +24,7 @@ class PureToneActiveView extends StatelessWidget {
     required this.totalFrequencies,
     required this.progress,
     required this.playingTone,
+    required this.promptPlayed,
     required this.onPlay,
     required this.onAnswer,
   });
@@ -33,6 +35,14 @@ class PureToneActiveView extends StatelessWidget {
         ? 'Pengulangan 1000 Hz · $name'
         : '${name[0].toUpperCase()}${name.substring(1)}';
   }
+
+  bool get _canAnswer => promptPlayed && !playingTone;
+
+  String get _answerHint => !promptPlayed
+      ? 'Putar nada dulu (langkah 1). Setelah itu tombol jawaban aktif.'
+      : playingTone
+      ? 'Dengarkan sampai nada selesai…'
+      : 'Nada sudah diputar. Pilih jawaban Anda. Boleh putar ulang bila perlu.';
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +109,11 @@ class PureToneActiveView extends StatelessWidget {
                         ? Icons.volume_up_rounded
                         : Icons.play_arrow_rounded,
                   ),
-                  label: Text(playingTone ? 'Sedang memutar…' : 'Putar Nada'),
+                  label: Text(
+                    playingTone
+                        ? 'Sedang memutar…'
+                        : (promptPlayed ? 'Putar Ulang Nada' : 'Putar Nada'),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -115,6 +129,7 @@ class PureToneActiveView extends StatelessWidget {
             '2. Apakah Anda mendengar bunyi?',
             style: AppTypography.bodyMedium.copyWith(
               fontWeight: FontWeight.w700,
+              color: _canAnswer ? null : Colors.black38,
             ),
             textAlign: TextAlign.center,
           ),
@@ -130,7 +145,7 @@ class PureToneActiveView extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  onPressed: () => onAnswer(false),
+                  onPressed: _canAnswer ? () => onAnswer(false) : null,
                   icon: const Icon(Icons.volume_off_rounded, size: 18),
                   label: const Text('Tidak Terdengar'),
                 ),
@@ -145,7 +160,7 @@ class PureToneActiveView extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  onPressed: () => onAnswer(true),
+                  onPressed: _canAnswer ? () => onAnswer(true) : null,
                   icon: const Icon(Icons.hearing_rounded, size: 18),
                   label: const Text('Terdengar'),
                 ),
@@ -154,7 +169,7 @@ class PureToneActiveView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Jawab jujur sesuai yang terdengar, jangan menebak.',
+            _answerHint,
             style: AppTypography.caption,
             textAlign: TextAlign.center,
           ),

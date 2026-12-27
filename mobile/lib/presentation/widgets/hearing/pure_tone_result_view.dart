@@ -11,7 +11,6 @@ import '../screening_flow_shell.dart';
 class PureToneResultView extends StatelessWidget {
   final HughsonWestlakeSummary summary;
   final ReliabilityGrade effectiveRel;
-  final bool stereoOk;
   final bool saving;
   final String? saveError;
   final String? measurementId;
@@ -24,7 +23,6 @@ class PureToneResultView extends StatelessWidget {
     super.key,
     required this.summary,
     required this.effectiveRel,
-    required this.stereoOk,
     required this.saving,
     required this.saveError,
     required this.measurementId,
@@ -57,7 +55,6 @@ class PureToneResultView extends StatelessWidget {
         consistency!.consistent
             ? 'Pengulangan 1000 Hz konsisten'
             : 'Pengulangan 1000 Hz berbeda',
-      if (!stereoOk) 'Earphone kanan belum dicek',
     ];
     final text = [
       result.headline,

@@ -4,26 +4,18 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
 
-/// Persiapan tes nada: cek kiri-kanan, dua pernyataan, tombol mulai (setara pure-tone-prepare-view.tsx).
+/// Persiapan tes nada: dua pernyataan, tombol mulai (setara pure-tone-prepare-view.tsx).
 class PureTonePrepareView extends StatelessWidget {
-  final bool playingTone;
-  final String stereoCheck;
   final bool headphoneConfirmed;
   final bool quietRoomConfirmed;
-  final VoidCallback onPlayStereoCheck;
-  final ValueChanged<String> onStereoChanged;
   final ValueChanged<bool> onHeadphoneChanged;
   final ValueChanged<bool> onQuietChanged;
   final VoidCallback onStart;
 
   const PureTonePrepareView({
     super.key,
-    required this.playingTone,
-    required this.stereoCheck,
     required this.headphoneConfirmed,
     required this.quietRoomConfirmed,
-    required this.onPlayStereoCheck,
-    required this.onStereoChanged,
     required this.onHeadphoneChanged,
     required this.onQuietChanged,
     required this.onStart,
@@ -64,55 +56,7 @@ class PureTonePrepareView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Text(
-                'Langkah 1. Cek earphone kiri dan kanan',
-                style: AppTypography.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              OutlinedButton.icon(
-                onPressed: playingTone ? null : onPlayStereoCheck,
-                icon: Icon(
-                  playingTone
-                      ? Icons.volume_up_rounded
-                      : Icons.headphones_rounded,
-                ),
-                label: Text(
-                  playingTone
-                      ? 'Memutar nada…'
-                      : 'Putar nada cek (harus terdengar di kanan)',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final (value, label) in const [
-                    ('right_ok', 'Terdengar di kanan'),
-                    ('reversed', 'Terdengar di kiri (tertukar)'),
-                    ('both_ears', 'Di kedua telinga (mono)'),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: stereoCheck == value,
-                      onSelected: (_) => onStereoChanged(value),
-                    ),
-                ],
-              ),
-              if (stereoCheck == 'reversed') ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Earphone Anda mungkin tertukar kiri/kanan. Tukar posisinya sebelum memulai.',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.triageYellow,
-                  ),
-                ),
-              ],
-              const Divider(height: 24),
-              Text(
-                'Langkah 2. Pastikan dua hal ini',
-                style: AppTypography.titleMedium,
-              ),
+              Text('Pastikan dua hal ini', style: AppTypography.titleMedium),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: headphoneConfirmed,

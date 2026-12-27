@@ -23,6 +23,8 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
   const [quietRoomConfirmed, setQuietRoomConfirmed] = useState(false);
   const [stereoCheck, setStereoCheck] = useState<StereoCheckState>('unchecked');
   const [hwStarted, setHwStarted] = useState(false);
+  // Jawaban baru boleh dipilih setelah nada percobaan ini diputar.
+  const [promptPlayed, setPromptPlayed] = useState(false);
   const hwEngineRef = useRef<HughsonWestlakeEngine>(new HughsonWestlakeEngine(HEARING_FREQUENCIES_HZ, 42));
   // Pengulangan 1000 Hz di akhir tes: dipakai untuk memeriksa apakah jawaban Anda konsisten.
   const retestEngineRef = useRef<HughsonWestlakeEngine | null>(null);
@@ -44,13 +46,11 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
   const effectiveHwReliability = (rawGrade: string): ReliabilityGrade => {
     const base: ReliabilityGrade =
       rawGrade === 'high' ? 'high' : rawGrade === 'low' ? 'low' : 'medium';
-    if (stereoCheck !== 'right_ok' && base === 'high') {
-      return 'medium';
-    }
     return base;
   };
 
   const syncHwView = (hw: HughsonWestlakeEngine, retest = false) => {
+    setPromptPlayed(false);
     const p = hw.currentPrompt;
     setHwView({
       ear: p.ear,
@@ -79,6 +79,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
   };
 
   const playCurrentHwPrompt = () => {
+    setPromptPlayed(true);
     const prompt = (retestEngineRef.current ?? hwEngineRef.current).currentPrompt;
     if (prompt.isCatchTrial) {
       engine.restartToneReset(750);
@@ -146,6 +147,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     stereoCheck,
     setStereoCheck,
     hwStarted,
+    promptPlayed,
     hwView,
     hwSummary,
     hwSaving,
