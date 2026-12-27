@@ -60,6 +60,11 @@ class _AdminDoctorsTabState extends State<AdminDoctorsTab> {
                         '${professionTypeLabel(doc.professionType)} · ${doc.specialty ?? '-'} · Status: ${doc.doctorStatus ?? doc.role}',
                         style: AppTypography.caption,
                       ),
+                      if (doc.updatedAt != null)
+                        Text(
+                          '${doc.doctorStatus == 'suspended' ? 'Ditangguhkan' : 'Diaktifkan'} pada ${formatDateTimeId(doc.updatedAt)}',
+                          style: AppTypography.caption,
+                        ),
                     ],
                   ),
                 ),

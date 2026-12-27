@@ -1,6 +1,7 @@
 'use client';
 
 import { professionTypeLabel } from '@/domain/community/doctor-credentials';
+import { formatCommunityDateTime } from '@/domain/community/community-format';
 import type { AdminApplication } from '@/composition/community';
 
 interface AdminDoctorsTabProps {
@@ -48,6 +49,11 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
                     <p className="text-sm text-text-muted">
                       {professionTypeLabel(doc.profession_type)} · {doc.specialty} · {doc.license_reference}
                     </p>
+                    {doc.updated_at && (
+                      <p className="text-xs text-text-muted">
+                        {isSuspended ? 'Ditangguhkan' : 'Diaktifkan'} pada {formatCommunityDateTime(doc.updated_at)}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold ${

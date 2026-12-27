@@ -54,7 +54,10 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
 
   String? _extract(String raw) {
     final uri = Uri.tryParse(raw.trim());
-    if (uri == null || uri.scheme != 'https' || uri.path != '/soap/share') {
+    // Token hanya dikirim ke API BantuSehat sendiri, jadi http (mis. localhost saat uji) aman diterima.
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.path != '/soap/share') {
       return null;
     }
     final token = Uri.splitQueryString(uri.fragment)['token'];

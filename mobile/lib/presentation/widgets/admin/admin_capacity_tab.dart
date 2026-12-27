@@ -64,7 +64,7 @@ class AdminCapacityTab extends StatelessWidget {
                   if (log.detail.isNotEmpty)
                     Text(log.detail, style: AppTypography.bodySmall),
                   Text(
-                    formatRelativeTimeId(log.createdAt),
+                    formatDateTimeId(log.createdAt),
                     style: AppTypography.caption,
                   ),
                 ],

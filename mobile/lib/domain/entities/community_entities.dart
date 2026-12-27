@@ -37,6 +37,7 @@ class CommunityMemberEntity {
 
   /// Direktori dokter: mulai slot terbuka terdekat, null bila belum ada jadwal.
   final String? nextSlotAt;
+  final String? updatedAt;
 
   const CommunityMemberEntity({
     required this.userId,
@@ -54,6 +55,7 @@ class CommunityMemberEntity {
     this.viewerIsSelf = false,
     this.chatAllowed = false,
     this.nextSlotAt,
+    this.updatedAt,
   });
 
   bool get isDoctor => role == 'doctor';
@@ -77,6 +79,7 @@ class CommunityMemberEntity {
         viewerIsSelf: _bool(json['viewer_is_self']),
         chatAllowed: _bool(json['chat_allowed']),
         nextSlotAt: json['next_slot_at']?.toString(),
+        updatedAt: json['updated_at']?.toString(),
       );
 }
 
@@ -658,6 +661,29 @@ String formatAppointmentStatusId(String status) => switch (status) {
   'no_show' => 'Pasien tidak hadir',
   _ => status,
 };
+
+/// Tanggal dan jam lengkap, mis. "27 Des 2026, 14.05" (zona waktu perangkat).
+String formatDateTimeId(String? isoString) {
+  final dt = isoString == null ? null : DateTime.tryParse(isoString)?.toLocal();
+  if (dt == null) return '-';
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  final h = dt.hour.toString().padLeft(2, '0');
+  final m = dt.minute.toString().padLeft(2, '0');
+  return '${dt.day} ${months[dt.month - 1]} ${dt.year}, $h.$m';
+}
 
 /// Pure Dart helper: format ISO timestamp relative to now without external libraries.
 String formatRelativeTimeId(String isoString, {DateTime? now}) {

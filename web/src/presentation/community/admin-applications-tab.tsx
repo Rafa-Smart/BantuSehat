@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { countApplicationsByStatus } from '@/domain/community/doctor-application-view';
 import { KKI_CHECK_URL, parseLicenseReference, professionTypeLabel } from '@/domain/community/doctor-credentials';
+import { formatCommunityDateTime } from '@/domain/community/community-format';
 import type { AdminApplication } from '@/composition/community';
 
 interface AdminApplicationsTabProps {
@@ -70,6 +71,11 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
           {license.str && <CopyButton value={license.str} />}
         </Detail>
         <Detail label="Nomor SIP">{license.sip || '-'}</Detail>
+        {app.updated_at && (
+          <Detail label={app.doctor_status === 'rejected' ? 'Ditolak pada' : 'Diajukan pada'}>
+            {formatCommunityDateTime(app.updated_at)}
+          </Detail>
+        )}
       </dl>
       {!license.str && (
         <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">

@@ -175,6 +175,11 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                 : null,
           ),
           _detail('Nomor SIP', license.sip.isNotEmpty ? license.sip : '-'),
+          if (app.updatedAt != null)
+            _detail(
+              m.doctorStatus == 'rejected' ? 'Ditolak pada' : 'Diajukan pada',
+              formatDateTimeId(app.updatedAt),
+            ),
           if (license.str.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),

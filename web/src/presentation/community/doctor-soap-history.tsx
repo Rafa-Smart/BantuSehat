@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   clearPendingSoapToken,
   getDoctorSoapHistory,
@@ -11,7 +11,7 @@ import {
 } from '@/composition/soap';
 import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import { formatSoapFullText } from '@/domain/entities/soap';
-import { createQrDecoder } from '../handshake/qr-frame-decoder';
+import { DoctorQrScanner } from './doctor-qr-scanner';
 import { SoapNarrativeTimeline } from '../soap/soap-narrative-timeline';
 
 type Copy = { id: string; saved_at: string; snapshot: Record<string, unknown> };
@@ -19,7 +19,8 @@ type Copy = { id: string; saved_at: string; snapshot: Record<string, unknown> };
 function extractToken(value: string): string {
   try {
     const url = new URL(value.trim());
-    if (url.protocol !== 'https:' || url.pathname !== '/soap/share') return '';
+    // Token hanya dikirim ke API BantuSehat sendiri, bukan ke alamat pada tautan, jadi http (mis. localhost saat uji) aman diterima.
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.pathname !== '/soap/share') return '';
     return new URLSearchParams(url.hash.slice(1)).get('token') || '';
   } catch { return ''; }
 }
@@ -31,7 +32,6 @@ export function DoctorSoapHistory({ role }: { role: string }) {
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState<Copy | null>(null);
   const [scanning, setScanning] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   async function load() {
     try {
@@ -56,32 +56,6 @@ export function DoctorSoapHistory({ role }: { role: string }) {
     return () => window.clearTimeout(start);
   }, [role]);
 
-  useEffect(() => {
-    if (!scanning) return;
-    let stopped = false;
-    let stream: MediaStream | null = null;
-    let timer: number | undefined;
-    async function start() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        if (stopped || !videoRef.current) { stream.getTracks().forEach((track) => track.stop()); return; }
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        const decoder = createQrDecoder();
-        timer = window.setInterval(async () => {
-          if (!videoRef.current || stopped) return;
-          try {
-            const value = await decoder.decode(videoRef.current);
-            if (value && extractToken(value)) { setInput(value); setScanning(false); void open(value); }
-          } catch { /* kamera belum siap */ }
-        }, 500);
-      } catch { setMessage('Kamera tidak tersedia. Izinkan kamera atau tempel tautan QR.'); setScanning(false); }
-    }
-    void start();
-    return () => { stopped = true; if (timer) window.clearInterval(timer); stream?.getTracks().forEach((track) => track.stop()); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scanning]);
-
   async function open(raw = input) {
     const token = extractToken(raw);
     if (!token) { setMessage('Tempel tautan SOAP yang valid dari QR pasien.'); return; }
@@ -97,7 +71,10 @@ export function DoctorSoapHistory({ role }: { role: string }) {
       <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Atau tempel tautan QR" aria-label="Tautan SOAP" className="min-w-0 flex-1 rounded-xl border px-3 py-2" />
       <button type="button" onClick={() => void open()} className="rounded-xl border px-4 py-2">Buka SOAP</button>
     </div>
-    {scanning && <video ref={videoRef} playsInline muted className="max-h-72 w-full rounded-xl bg-black object-cover" />}
+    {scanning && <DoctorQrScanner onValue={(value) => {
+      if (!extractToken(value)) return false;
+      setInput(value); setScanning(false); void open(value); return true;
+    }} />}
     {message && <p role="status" className="text-sm text-slate-700">{message}</p>}
     <h3 className="font-bold">Riwayat tersimpan</h3>
     {copies.length === 0 ? <p className="text-sm text-slate-600">Belum ada SOAP yang disimpan.</p> : <div className="space-y-2">{copies.map((copy) => <button key={copy.id} type="button" onClick={() => setSelected(copy)} className="block w-full rounded-xl border p-3 text-left hover:bg-sky-50"><strong>{String(copy.snapshot.patient_name || 'Pasien')}</strong> · {new Date(copy.saved_at).toLocaleString('id-ID')}<br /><span className="text-sm">{String(copy.snapshot.record_number || '')}</span></button>)}</div>}
