@@ -25,14 +25,14 @@ interface ContactFormCardProps {
 export function ContactFormCard(props: ContactFormCardProps) {
   const { validating, saving, editingId, phoneCheck } = props;
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-      <div className="grid gap-2.5 sm:grid-cols-3">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+      <div className="grid gap-3 sm:grid-cols-3">
         <input
           type="text"
           value={props.nameInput}
           onChange={(e) => props.onNameChange(e.target.value)}
           placeholder="Nama (mis. Ibu, Budi)"
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
+          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
         />
         <div className="relative">
           <input
@@ -40,10 +40,10 @@ export function ContactFormCard(props: ContactFormCardProps) {
             value={props.phoneInput}
             onChange={(e) => props.onPhoneChange(e.target.value)}
             placeholder={props.deferInvite ? "No HP (0812xxx)" : "No HP (0812xxx) — dicek otomatis"}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
           />
           {validating ? (
-            <span className="mt-1 block text-[10px] font-medium text-teal-700">
+            <span className="mt-1 block text-xs font-medium text-teal-700">
               Memeriksa status Telegram otomatis...
             </span>
           ) : null}
@@ -53,7 +53,7 @@ export function ContactFormCard(props: ContactFormCardProps) {
           value={props.relationInput}
           onChange={(e) => props.onRelationChange(e.target.value)}
           placeholder="Hubungan (Orang Tua, Teman)"
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
+          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
         />
       </div>
 
@@ -65,12 +65,12 @@ export function ContactFormCard(props: ContactFormCardProps) {
         />
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           disabled={saving || validating}
           onClick={() => props.onSubmit()}
-          className="rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-60"
+          className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700 disabled:opacity-60"
         >
           {saving ? <><BusySkeleton /> Menyimpan...</> : editingId ? 'Simpan Perubahan Kontak' : '+ Tambah Kontak Darurat'}
         </button>
@@ -78,7 +78,7 @@ export function ContactFormCard(props: ContactFormCardProps) {
           <button
             type="button"
             onClick={props.onCancelEdit}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600"
           >
             Batal Edit
           </button>

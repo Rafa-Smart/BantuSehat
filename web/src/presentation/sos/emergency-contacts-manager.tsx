@@ -14,6 +14,7 @@ import { ContactList } from './contact-list';
 import { SosTemplateSettingsCard } from './sos-template-settings-card';
 import { useContactForm } from './use-contact-form';
 import { useInviteSharing } from './use-invite-sharing';
+import { usePendingLinkRefresh } from './use-pending-link-refresh';
 import { useSosConfig } from './use-sos-config';
 
 interface EmergencyContactsManagerProps {
@@ -38,6 +39,7 @@ export function EmergencyContactsManager({
     deferInvite,
   });
   const invites = useInviteSharing(config.setError);
+  usePendingLinkRefresh(deferInvite && contacts.some((c) => !c.telegram_linked), config.refresh);
 
   const handleToggleActive = async (id: string) => {
     const nextContacts = contacts.map((c) =>
@@ -62,12 +64,12 @@ export function EmergencyContactsManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-base font-bold text-slate-900">
             Kontak Darurat Telegram (Gratis & Otomatis)
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm text-slate-500 mt-0.5">
             {deferInvite
               ? 'Simpan kontak dulu, lalu bagikan link undangan agar kontak menekan Start 1x di Telegram.'
               : 'Nomor dicek ke database Telegram. Jika belum terdaftar, salin link undangan lalu minta kontak menekan Start 1x.'}
@@ -76,21 +78,21 @@ export function EmergencyContactsManager({
         <button
           type="button"
           onClick={() => void config.loadConfig()}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
         >
           Refresh Status
         </button>
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-800">
           <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : null}
 
       {notice ? (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
           <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -122,6 +124,7 @@ export function EmergencyContactsManager({
         onDelete={(id) => void handleDelete(id)}
         onCopyInvite={(key, link) => void invites.handleCopyInvite(key, link)}
         onShareInvite={(name, link) => void invites.handleShareInvite(name, link)}
+        hidePending={deferInvite}
       />
 
       {!compact ? (

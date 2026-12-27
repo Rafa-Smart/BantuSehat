@@ -60,6 +60,15 @@ export function useSosConfig(onSaved?: SosSaveHandler) {
       .finally(() => setLoading(false));
   }, [applyConfig]);
 
+  /** Muat ulang diam-diam (tanpa spinner) agar status Terhubung muncul begitu kontak menekan Start. */
+  const refresh = useCallback(async () => {
+    try {
+      applyConfig(await getSosConfig());
+    } catch {
+      // Gagal sesaat tidak perlu mengganggu pengguna; percobaan berikutnya menyusul.
+    }
+  }, [applyConfig]);
+
   const persistAll = async (
     nextContacts: EmergencyContactItem[],
     nextSettings: EmergencySosSettings,
@@ -101,6 +110,7 @@ export function useSosConfig(onSaved?: SosSaveHandler) {
     settings,
     setSettings,
     loadConfig,
+    refresh,
     persistAll,
   };
 }

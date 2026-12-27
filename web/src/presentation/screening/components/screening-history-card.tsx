@@ -2,7 +2,6 @@
 
 import React from 'react';
 import type { ScreeningRecord, ScreeningRiskLevel } from '@/domain/entities/screening';
-import { FrostedGlassCard } from '../../components/frosted-glass-card';
 
 export interface ScreeningHistoryCardProps {
   record: ScreeningRecord;
@@ -20,31 +19,31 @@ function getRiskBadgeStyle(level: ScreeningRiskLevel): {
   switch (level) {
     case 'emergency':
       return {
-        bg: 'bg-rose-500/15',
-        text: 'text-rose-400',
-        border: 'border-rose-500/30',
+        bg: 'bg-rose-100',
+        text: 'text-rose-700',
+        border: 'border-rose-300',
         label: 'Gawat Darurat',
       };
     case 'high':
       return {
-        bg: 'bg-rose-500/10',
-        text: 'text-rose-400',
-        border: 'border-rose-500/20',
+        bg: 'bg-rose-50',
+        text: 'text-rose-700',
+        border: 'border-rose-200',
         label: 'Risiko Tinggi',
       };
     case 'medium':
       return {
-        bg: 'bg-amber-500/10',
-        text: 'text-amber-400',
-        border: 'border-amber-500/20',
+        bg: 'bg-amber-50',
+        text: 'text-amber-800',
+        border: 'border-amber-200',
         label: 'Risiko Sedang',
       };
     case 'low':
     default:
       return {
-        bg: 'bg-emerald-500/10',
-        text: 'text-emerald-400',
-        border: 'border-emerald-500/20',
+        bg: 'bg-emerald-50',
+        text: 'text-emerald-800',
+        border: 'border-emerald-200',
         label: 'Risiko Rendah',
       };
   }
@@ -76,52 +75,52 @@ export function ScreeningHistoryCard({
   const isChronic = record.category === 'chronic';
 
   return (
-    <FrostedGlassCard className="p-5 flex flex-col justify-between transition-all duration-200 hover:border-slate-700/80">
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 flex flex-col justify-between transition-colors hover:border-sky-300">
       <div>
         {/* Header: Title & Badges */}
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div className="flex-1 min-w-[200px]">
             <div className="flex items-center gap-2 mb-1">
               <span
-                className={`text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full border ${
+                className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
                   isChronic
-                    ? 'bg-purple-500/10 border-purple-500/20 text-purple-300'
-                    : 'bg-sky-500/10 border-sky-500/20 text-sky-300'
+                    ? 'bg-purple-50 border-purple-200 text-purple-700'
+                    : 'bg-sky-50 border-sky-200 text-sky-700'
                 }`}
               >
                 {isChronic ? 'Penyakit Kronis' : 'Keluhan Ringan'}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-sm text-text-muted">
                 {formatDate(record.createdAt)}
               </span>
             </div>
-            <h4 className="text-base font-medium text-slate-100">
+            <h4 className="text-lg font-bold text-navy-800">
               {record.moduleTitle || record.moduleId.replace('_', ' ').toUpperCase()}
             </h4>
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${risk.bg} ${risk.text} ${risk.border}`}
+              className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-bold border ${risk.bg} ${risk.text} ${risk.border}`}
             >
               {risk.label}
             </span>
-            <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-sm font-bold bg-slate-100 text-navy-800 border border-slate-200">
               Skor: {record.score}
             </span>
           </div>
         </div>
 
         {/* Summary text */}
-        <p className="text-sm text-slate-300 line-clamp-2 mb-3 leading-relaxed">
+        <p className="text-base text-text-body line-clamp-3 mb-3 leading-relaxed">
           {record.summary || 'Pemeriksaan skrining mandiri telah selesai dievaluasi.'}
         </p>
 
         {/* Red flags indicator if present */}
         {record.redFlags && record.redFlags.length > 0 && (
-          <div className="mb-3 px-3 py-2 rounded-lg bg-rose-950/30 border border-rose-900/40 flex items-start gap-2">
+          <div className="mb-3 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 flex items-start gap-2">
             <span className="text-rose-400 text-sm font-bold">⚠️</span>
-            <div className="text-xs text-rose-300 leading-tight">
+            <div className="text-sm text-rose-800 leading-snug">
               <span className="font-semibold">Tanda Bahaya: </span>
               {record.redFlags.join(', ')}
             </div>
@@ -130,11 +129,11 @@ export function ScreeningHistoryCard({
       </div>
 
       {/* Footer: Actions */}
-      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 mt-2">
+      <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 mt-2">
         <button
           type="button"
           onClick={() => onViewDetail(record)}
-          className="text-xs font-medium text-sky-400 hover:text-sky-300 flex items-center gap-1.5 transition-colors"
+          className="min-h-11 text-sm font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1.5 transition-colors"
         >
           <span>Lihat Rincian Jawaban</span>
           <svg
@@ -156,12 +155,12 @@ export function ScreeningHistoryCard({
           type="button"
           onClick={() => onDelete(record.id)}
           disabled={isDeleting}
-          className="text-xs text-slate-500 hover:text-rose-400 disabled:opacity-50 transition-colors p-1"
+          className="min-h-11 px-2 text-sm font-semibold text-slate-500 hover:text-rose-600 disabled:opacity-50 transition-colors"
           title="Hapus Rekam Riwayat Ini (UU PDP)"
         >
           {isDeleting ? 'Menghapus...' : 'Hapus'}
         </button>
       </div>
-    </FrostedGlassCard>
+    </div>
   );
 }

@@ -42,6 +42,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
   String? _notice;
   String? _copiedKey;
   Timer? _copiedTimer;
+  Timer? _pendingPoll;
   List<SosEmergencyContactItem> _contacts = const [];
   bool _includeLocation = true;
   int _countdownSeconds = 7;
@@ -59,8 +60,31 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
   @override
   void dispose() {
     _copiedTimer?.cancel();
+    _pendingPoll?.cancel();
     _templateCtrl.dispose();
     super.dispose();
+  }
+
+  /// Selama ada kontak yang belum menekan Start, cek status tiap beberapa detik
+  /// agar penanda Terhubung muncul sendiri (hanya kontak yang diperbarui, template tidak).
+  void _syncPendingPoll() {
+    final pending = _contacts.any((c) => !c.telegramLinked);
+    if (!pending) {
+      _pendingPoll?.cancel();
+      _pendingPoll = null;
+      return;
+    }
+    _pendingPoll ??= Timer.periodic(const Duration(seconds: 4), (_) async {
+      if (!mounted || _saving) return;
+      try {
+        final data = await _repo.getConfig();
+        if (!mounted) return;
+        setState(() => _contacts = data.contacts);
+        _syncPendingPoll();
+      } catch (_) {
+        // Percobaan berikutnya menyusul.
+      }
+    });
   }
 
   String _errorText(Object error) =>
@@ -68,6 +92,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
 
   void _applyConfig(SosConfigData data) {
     _contacts = data.contacts;
+    _syncPendingPoll();
     _templateCtrl.text = data.messageTemplate;
     _includeLocation = data.includeLocation;
     // Pilihan countdown di UI hanya 5..10 detik, sama dengan web.
@@ -340,27 +365,29 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                   label: Text(contact.relation!),
                   visualDensity: VisualDensity.compact,
                 ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: linked
-                      ? const Color(0xFFECFDF5)
-                      : const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  linked
-                      ? 'Terhubung${contact.telegramUsername != null ? ' (@${contact.telegramUsername})' : ''}'
-                      : 'Menunggu Start Telegram',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+              if (linked)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
                     color: linked
-                        ? const Color(0xFF047857)
-                        : const Color(0xFF92400E),
+                        ? const Color(0xFFECFDF5)
+                        : const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Terhubung${contact.telegramUsername != null ? ' (@${contact.telegramUsername})' : ''}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: linked
+                          ? const Color(0xFF047857)
+                          : const Color(0xFF92400E),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           Text(contact.phone, style: AppTypography.caption),

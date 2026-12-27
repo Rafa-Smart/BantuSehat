@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
+import { WorkspacePageHeader } from '../workspace/workspace-page-header';
+import { SosBackLink } from './sos-back-link';
 
 export function SosNavHero() {
   return (
@@ -7,7 +7,7 @@ export function SosNavHero() {
       title="Layanan Darurat 119 &amp; ICE"
       eyebrow={<><span aria-hidden="true" className="size-2 rounded-full bg-rose-300" /> Darurat SOS</>}
       description="Hubungi ambulans Kemenkes 119, bagikan lokasi, dan akses profil medis darurat."
-      actions={<Link href="/app" className={workspaceHeaderAction}>← Kembali ke Beranda</Link>}
+      actions={<SosBackLink />}
     />
   );
 }

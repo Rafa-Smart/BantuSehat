@@ -263,6 +263,14 @@ class ManageEmergencySosUseCase:
             else "Tombol Darurat SOS"
         )
         now_wib = datetime.now(timezone.utc).astimezone().strftime("%d %b %Y, %H:%M")
+        # Placeholder template diisi nilai sebenarnya agar penerima tidak melihat "{nama}" mentah.
+        # Bila nama pengirim tidak diketahui (fallback), template dikirim apa adanya.
+        if sender_name != "Pengguna BantuSehat":
+            body_text = (
+                body_text.replace("{nama}", sender_name)
+                .replace("{pemicu}", source_label)
+                .replace("{waktu}", now_wib)
+            )
         lines = [
             "🚨 <b>PERINGATAN DARURAT BANTUSEHAT</b>",
             LINE_DIVIDER,

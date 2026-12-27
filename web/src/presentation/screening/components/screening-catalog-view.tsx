@@ -41,13 +41,13 @@ function ScreeningConflictBanner({ conflictJourney, onStartModule }: { conflictJ
 }
 
 function ScreeningTabNav({ activeTab, onActiveTabChange }: { activeTab: 'catalog' | 'history'; onActiveTabChange: (n: 'catalog' | 'history') => void }) {
-  const base = 'min-h-12 px-5 py-2.5 rounded-full text-sm sm:text-base font-bold transition-colors cursor-pointer';
+  const base = 'min-h-12 px-5 py-2.5 rounded-full text-sm sm:text-base font-bold text-center justify-center transition-colors cursor-pointer';
   const active = 'bg-navy-800 text-white shadow-sm';
   const inactive = 'text-text-muted hover:bg-white hover:text-navy-800';
   return (
-    <div className="flex w-fit max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-100/80 p-1">
+    <div className="grid w-full grid-cols-2 items-center gap-1 rounded-full border border-slate-200 bg-slate-100/80 p-1">
       <button type="button" onClick={() => onActiveTabChange('catalog')} className={`${base} ${activeTab === 'catalog' ? active : inactive}`}>Katalog Modul</button>
-      <button type="button" onClick={() => onActiveTabChange('history')} className={`${base} ${activeTab === 'history' ? active : inactive} flex items-center gap-1.5`}>
+      <button type="button" onClick={() => onActiveTabChange('history')} className={`${base} ${activeTab === 'history' ? active : inactive} flex items-center justify-center gap-1.5`}>
         <UiGlyph name="document" size={18} /><span>Riwayat & Tren Risiko</span>
       </button>
     </div>

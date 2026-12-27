@@ -582,6 +582,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
         title: 'Bantuan darurat',
         showSos: false,
         tone: HeaderTone.danger,
+        onBack: () => Navigator.maybePop(context),
       ),
       body: SafeArea(
         child: ListView(
@@ -592,6 +593,17 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             40,
           ),
           children: [
+            if (Navigator.canPop(context)) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('Kembali ke halaman sebelumnya'),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             _TelegramSosTriggerCard(
               onPressed: () => unawaited(
                 showSosCountdownSheet(context, triggerSource: 'manual_sos'),

@@ -594,20 +594,20 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
         Expanded(
           child: FrostedGlassCard(
             useRepaintBoundary: false,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             radius: 16,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Total Selesai',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 14, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$total',
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textMain,
                   ),
@@ -620,14 +620,14 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
         Expanded(
           child: FrostedGlassCard(
             useRepaintBoundary: false,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             radius: 16,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Risiko Terakhir',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 14, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -637,7 +637,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: latest != null
                         ? _getRiskColor(latest)
@@ -652,20 +652,20 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
         Expanded(
           child: FrostedGlassCard(
             useRepaintBoundary: false,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             radius: 16,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Perlu Atensi',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 14, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$attentionCount',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: attentionCount > 0
                         ? AppColors.rose600
@@ -702,7 +702,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
       selected: isSelected,
       label: Text(label),
       labelStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         color: isSelected ? Colors.white : AppColors.textMain,
       ),
@@ -786,7 +786,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                       _errorMessage!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         color: AppColors.textMain,
                       ),
                     ),
@@ -831,7 +831,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                     const Text(
                       'Belum Ada Riwayat Skrining',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMain,
                       ),
@@ -841,7 +841,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                       'Lakukan skrining mandiri berkala untuk memantau tren risiko kesehatan Anda secara teratur.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 15,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -874,7 +874,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
 
     return FrostedGlassCard(
       useRepaintBoundary: false,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       radius: 18,
       onTap: () => _openDetailSheet(record),
       child: Column(
@@ -897,7 +897,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                       ? 'Penyakit Kronis'
                       : 'Keluhan Ringan',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: record.category == 'chronic'
                         ? AppColors.sky600
@@ -908,7 +908,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               Text(
                 _formatDate(record.createdAt),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   color: AppColors.textMuted,
                 ),
               ),
@@ -924,7 +924,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 child: Text(
                   record.moduleTitle,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textMain,
                   ),
@@ -946,7 +946,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                     Text(
                       riskLabel,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: riskColor,
                       ),
@@ -964,7 +964,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               record.summary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: AppColors.textBody),
+              style: const TextStyle(fontSize: 15, color: AppColors.textBody),
             ),
           const SizedBox(height: 10),
 
@@ -993,7 +993,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                       Text(
                         '${record.redFlags.length} Tanda Bahaya',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: AppColors.rose600,
                         ),
@@ -1005,7 +1005,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 Text(
                   'Skor: ${record.score} poin',
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     color: AppColors.textMuted,
                   ),
                 ),
@@ -1020,7 +1020,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 icon: const Text(
                   'Detail',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppColors.sky600,
                   ),
