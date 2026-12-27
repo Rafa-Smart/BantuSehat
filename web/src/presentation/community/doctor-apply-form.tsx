@@ -4,6 +4,8 @@ import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import {
   PROFESSION_SUGGESTIONS,
   PROFESSION_TYPE_LABEL,
+  SIP_EXAMPLE,
+  STR_EXAMPLE,
   type ProfessionType,
 } from '@/domain/community/doctor-credentials';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
@@ -15,7 +17,7 @@ const HINT = 'mt-1 block text-xs font-normal text-text-muted';
 export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
   const {
     busy, reapplying, setReapplying, specialty, setSpecialty, license, setLicense,
-    professionType, setProfessionType, legalName, setLegalName, setProof, apply,
+    sip, setSip, professionType, setProfessionType, legalName, setLegalName, setProof, apply,
   } = dash;
 
   return (
@@ -91,17 +93,32 @@ export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
         </label>
 
         <label className={LABEL}>
-          Nomor STR/SIP
+          Nomor STR
           <input
             required
             minLength={5}
-            maxLength={160}
+            maxLength={60}
+            inputMode="numeric"
             value={license}
             onChange={(e) => setLicense(e.target.value)}
-            placeholder="Nomor lengkap, termasuk tanda hubung"
+            placeholder={`Contoh: ${STR_EXAMPLE}`}
             className={FIELD}
           />
-          <span className={HINT}>Dipakai admin untuk pencarian di situs KKI.</span>
+          <span className={HINT}>
+            Isi <strong>nomor STR saja</strong>, tanpa tulisan &ldquo;STR&rdquo;. Situs KKI hanya bisa mencari lewat nomor STR.
+          </span>
+        </label>
+
+        <label className={LABEL}>
+          Nomor SIP <span className="font-normal text-text-muted">(opsional)</span>
+          <input
+            maxLength={60}
+            value={sip}
+            onChange={(e) => setSip(e.target.value)}
+            placeholder={`Contoh: ${SIP_EXAMPLE}`}
+            className={FIELD}
+          />
+          <span className={HINT}>Isi nomor SIP bila ada, tanpa tulisan &ldquo;SIP&rdquo;. Tidak menggantikan STR.</span>
         </label>
 
         <label className={`${LABEL} sm:col-span-2`}>
@@ -113,7 +130,7 @@ export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
             onChange={(e) => setProof(e.target.files?.[0] ?? null)}
             className={FIELD}
           />
-          <span className={HINT}>Foto STR atau SIP yang terbaca jelas (JPEG/PNG/WebP, maksimal 5 MB).</span>
+          <span className={HINT}>Foto STR (disarankan, plus SIP bila ada) yang terbaca jelas (JPEG/PNG/WebP, maksimal 5 MB).</span>
         </label>
 
         <div className="flex flex-wrap items-center gap-4 sm:col-span-2">

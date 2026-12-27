@@ -53,7 +53,7 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
   Future<void> _submitApplication() async {
     await widget.controller.apply(
       specialty: _draft.specialty.text,
-      license: _draft.license.text,
+      license: _draft.licenseReference,
       professionType: _draft.professionType,
       legalName: _draft.legalName.text,
       proof: _proof,

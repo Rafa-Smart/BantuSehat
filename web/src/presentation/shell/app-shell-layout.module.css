@@ -7,7 +7,7 @@
 }
 
 .frame[data-nav-collapsed='true'] {
-  --workspace-rail: 5rem;
+  --workspace-rail: 5.5rem;
 }
 
 .content {

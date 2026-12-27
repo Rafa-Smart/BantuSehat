@@ -104,10 +104,14 @@ class _ApplicationCardState extends State<_ApplicationCard> {
   }
 
   Future<void> _copyLicense() async {
-    await Clipboard.setData(ClipboardData(text: widget.app.licenseReference));
+    await Clipboard.setData(
+      ClipboardData(
+        text: parseLicenseReference(widget.app.licenseReference).str,
+      ),
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Nomor STR/SIP disalin.')));
+        .showSnackBar(const SnackBar(content: Text('Nomor STR disalin.')));
   }
 
   void _review({required bool approve}) {
@@ -141,6 +145,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
     final app = widget.app;
     final m = app.member;
     final legalName = m.legalName.isNotEmpty ? m.legalName : m.displayName;
+    final license = parseLicenseReference(app.licenseReference);
     return AdminItemCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,13 +165,25 @@ class _ApplicationCardState extends State<_ApplicationCard> {
             m.specialty?.isNotEmpty == true ? m.specialty! : '-',
           ),
           _detail(
-            'Nomor STR/SIP',
-            app.licenseReference,
-            trailing: TextButton(
-              onPressed: _copyLicense,
-              child: const Text('Salin'),
-            ),
+            'Nomor STR',
+            license.str.isNotEmpty ? license.str : 'Tidak dicantumkan',
+            trailing: license.str.isNotEmpty
+                ? TextButton(
+                    onPressed: _copyLicense,
+                    child: const Text('Salin'),
+                  )
+                : null,
           ),
+          _detail('Nomor SIP', license.sip.isNotEmpty ? license.sip : '-'),
+          if (license.str.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                'Dokter hanya mencantumkan SIP. KKI hanya bisa mencari lewat nomor STR, '
+                'jadi minta dokter melengkapi STR (tolak dengan catatan, lalu dokter bisa mengajukan ulang).',
+                style: AppTypography.caption,
+              ),
+            ),
           const SizedBox(height: 4),
           Wrap(
             spacing: 8,
@@ -187,7 +204,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
           const SizedBox(height: 6),
           Text(
             'Di situs KKI pilih jenis profesi di atas, tipe pencarian "No STR", '
-            'lalu cocokkan nama dan profesi dengan foto bukti.',
+            'tempel nomor STR yang disalin, lalu cocokkan nama dan profesi dengan foto bukti.',
             style: AppTypography.caption,
           ),
           const SizedBox(height: 10),

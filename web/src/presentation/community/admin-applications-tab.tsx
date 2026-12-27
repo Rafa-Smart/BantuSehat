@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { countApplicationsByStatus } from '@/domain/community/doctor-application-view';
-import { KKI_CHECK_URL, professionTypeLabel } from '@/domain/community/doctor-credentials';
+import { KKI_CHECK_URL, parseLicenseReference, professionTypeLabel } from '@/domain/community/doctor-credentials';
 import type { AdminApplication } from '@/composition/community';
 
 interface AdminApplicationsTabProps {
@@ -47,6 +47,7 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
   app: AdminApplication; note: string; onNote: (value: string) => void;
   reviewDoctor: (id: string, approved: boolean) => Promise<void>;
 }) {
+  const license = parseLicenseReference(app.license_reference);
   return (
     <article className="rounded-2xl border border-sky-100 bg-white p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -61,14 +62,21 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
         </span>
       </header>
 
-      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <Detail label="Jenis profesi">{professionTypeLabel(app.profession_type)}</Detail>
         <Detail label="Profesi">{app.specialty || '-'}</Detail>
-        <Detail label="Nomor STR/SIP">
-          {app.license_reference}
-          <CopyButton value={app.license_reference} />
+        <Detail label="Nomor STR (dipakai untuk cek KKI)">
+          {license.str || <span className="text-amber-800">Tidak dicantumkan</span>}
+          {license.str && <CopyButton value={license.str} />}
         </Detail>
+        <Detail label="Nomor SIP">{license.sip || '-'}</Detail>
       </dl>
+      {!license.str && (
+        <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+          Dokter hanya mencantumkan SIP. KKI hanya bisa mencari lewat nomor STR, jadi minta dokter melengkapi STR
+          (tolak dengan catatan, lalu dokter bisa mengajukan ulang).
+        </p>
+      )}
 
       <div className="mt-4 flex flex-wrap gap-2">
         <a
@@ -91,7 +99,7 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
         )}
       </div>
       <p className="mt-2 text-xs text-text-muted">
-        Di situs KKI pilih jenis profesi di atas, tipe pencarian &ldquo;No STR&rdquo;, lalu cocokkan nama dan profesi dengan foto bukti.
+        Di situs KKI pilih jenis profesi di atas, tipe pencarian &ldquo;No STR&rdquo;, tempel nomor STR yang disalin, lalu cocokkan nama dan profesi dengan foto bukti.
       </p>
 
       <input

@@ -79,7 +79,7 @@ Future<DoctorApplyInput?> showDoctorApplyDialog(BuildContext context) async {
                   proof != null;
               if (!complete) {
                 setModalState(
-                  () => error = 'Lengkapi nama lengkap, profesi, nomor STR/SIP, dan foto bukti.',
+                  () => error = 'Lengkapi nama lengkap, profesi, nomor STR, dan foto bukti.',
                 );
                 return;
               }
@@ -95,7 +95,7 @@ Future<DoctorApplyInput?> showDoctorApplyDialog(BuildContext context) async {
       ? DoctorApplyInput(
           legalName: draft.legalName.text.trim(),
           specialty: draft.specialty.text.trim(),
-          license: draft.license.text.trim(),
+          license: draft.licenseReference,
           professionType: draft.professionType,
           proof: proof!,
         )

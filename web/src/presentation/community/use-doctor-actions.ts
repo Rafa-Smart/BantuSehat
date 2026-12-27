@@ -7,7 +7,7 @@ import {
 } from '@/domain/community/doctor-appointments';
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { communityJson, communityRequest } from '@/composition/community';
-import type { ProfessionType } from '@/domain/community/doctor-credentials';
+import { composeLicenseReference, type ProfessionType } from '@/domain/community/doctor-credentials';
 import type { SlotUpdatePayload } from '@/domain/community/slot-update';
 import { useSlotForm } from './use-slot-form';
 
@@ -30,6 +30,7 @@ export function useDoctorApplication(
 ) {
   const [reapplying, setReapplying] = useState(false);
   const [license, setLicense] = useState('');
+  const [sip, setSip] = useState('');
   const [professionType, setProfessionType] = useState<ProfessionType>('tenaga_medis');
   const [legalName, setLegalName] = useState('');
   const [proof, setProof] = useState<File | null>(null);
@@ -44,7 +45,7 @@ export function useDoctorApplication(
         '/doctor/apply',
         communityJson('POST', {
           specialty: specialty.trim(),
-          license_reference: license.trim(),
+          license_reference: composeLicenseReference(license, sip),
           profession_type: professionType,
           legal_name: legalName.trim(),
         }),
@@ -100,7 +101,7 @@ export function useDoctorApplication(
     }
   }
 
-  return { reapplying, setReapplying, license, setLicense, professionType, setProfessionType, legalName, setLegalName, setProof, followUpProof, setFollowUpProof, apply, uploadFollowUpProof };
+  return { reapplying, setReapplying, license, setLicense, sip, setSip, professionType, setProfessionType, legalName, setLegalName, setProof, followUpProof, setFollowUpProof, apply, uploadFollowUpProof };
 }
 
 export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorActionContext) {

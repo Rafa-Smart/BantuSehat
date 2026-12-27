@@ -36,3 +36,37 @@ export const PROFESSION_SUGGESTIONS: Record<ProfessionType, readonly string[]> =
     'Perekam Medis dan Informasi Kesehatan', 'Tenaga Sanitasi Lingkungan', 'Epidemiolog Kesehatan',
   ],
 };
+
+/** Contoh yang ditampilkan di form: hanya angka/kode, tanpa tulisan "STR"/"SIP" di depannya. */
+export const STR_EXAMPLE = '3121406324190077';
+export const SIP_EXAMPLE = 'BDG-2026-19';
+
+const LABEL_PREFIX = /^(STR|SIP)\b[\s:.-]*/i;
+const stripLabel = (value: string) => value.trim().replace(LABEL_PREFIX, '').trim();
+
+/**
+ * Gabungkan nomor STR (wajib) dan SIP (opsional) menjadi satu referensi tersimpan, mis.
+ * "STR-3121406324190077 / SIP-BDG-2026-19". Awalan "STR"/"SIP" yang terlanjur diketik tidak digandakan.
+ */
+export function composeLicenseReference(str: string, sip: string): string {
+  const parts: string[] = [];
+  const strNumber = stripLabel(str);
+  const sipNumber = stripLabel(sip);
+  if (strNumber) parts.push(`STR-${strNumber}`);
+  if (sipNumber) parts.push(`SIP-${sipNumber}`);
+  return parts.join(' / ');
+}
+
+/**
+ * Urai referensi tersimpan. Data lama tanpa label dianggap nomor STR seluruhnya.
+ * `str` kosong berarti dokter hanya mencantumkan SIP (KKI hanya bisa mencari lewat STR).
+ */
+export function parseLicenseReference(reference: string | null | undefined): { str: string; sip: string } {
+  const text = (reference ?? '').trim();
+  if (!text) return { str: '', sip: '' };
+  const segments = text.split('/').map((part) => part.trim()).filter(Boolean);
+  const strSegment = segments.find((part) => /^STR\b/i.test(part));
+  const sipSegment = segments.find((part) => /^SIP\b/i.test(part));
+  if (!strSegment && !sipSegment) return { str: text, sip: '' };
+  return { str: strSegment ? stripLabel(strSegment) : '', sip: sipSegment ? stripLabel(sipSegment) : '' };
+}

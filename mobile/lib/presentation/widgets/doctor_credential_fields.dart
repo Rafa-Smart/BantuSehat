@@ -9,13 +9,19 @@ class DoctorCredentialDraft {
   final legalName = TextEditingController();
   final specialty = TextEditingController();
   final license = TextEditingController();
+  final sip = TextEditingController();
   String professionType = professionTenagaMedis;
 
   void dispose() {
     legalName.dispose();
     specialty.dispose();
     license.dispose();
+    sip.dispose();
   }
+
+  /// Referensi izin gabungan yang dikirim ke server (STR wajib, SIP opsional).
+  String get licenseReference =>
+      composeLicenseReference(license.text, sip.text);
 }
 
 class DoctorCredentialFields extends StatefulWidget {
@@ -85,10 +91,23 @@ class _DoctorCredentialFieldsState extends State<DoctorCredentialFields> {
         const SizedBox(height: 12),
         TextField(
           controller: draft.license,
-          maxLength: 160,
+          maxLength: 60,
+          keyboardType: TextInputType.number,
           decoration: const InputDecoration(
-            labelText: 'Nomor STR/SIP',
-            hintText: 'Nomor lengkap, termasuk tanda hubung',
+            labelText: 'Nomor STR',
+            hintText: 'Contoh: $strExample',
+            helperText: 'Isi nomor STR saja, tanpa tulisan "STR". Situs KKI hanya bisa mencari lewat nomor STR.',
+            helperMaxLines: 2,
+          ),
+        ),
+        TextField(
+          controller: draft.sip,
+          maxLength: 60,
+          decoration: const InputDecoration(
+            labelText: 'Nomor SIP (opsional)',
+            hintText: 'Contoh: $sipExample',
+            helperText: 'Isi nomor SIP bila ada, tanpa tulisan "SIP". Tidak menggantikan STR.',
+            helperMaxLines: 2,
           ),
         ),
       ],
