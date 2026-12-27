@@ -9,7 +9,7 @@ import type {
 } from '@/domain/entities/soap';
 import { parseDiagnosisCodes, parseDiagnosisNames, parseFacilityName, stringifyFindings } from './soap-field-parsers';
 import { summarizeSkinFindings, summarizeWoundFindings } from './soap-findings';
-import { parseExams, parseQa } from './soap-section-parsers';
+import { parseExams, parseOverview, parseQa } from './soap-section-parsers';
 
 function parsePatientProfile(
   data: Record<string, unknown>,
@@ -185,6 +185,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
           ? formatVitalSigns(rawObj.vital_signs)
           : '',
     structured: parseExams(rawObj.structured),
+    overview: parseOverview(rawObj.overview),
     omittedReason: typeof rawObj.omitted_reason === 'string' ? rawObj.omitted_reason : '',
     notes: typeof rawObj.notes === 'string' ? rawObj.notes : '',
   };

@@ -124,12 +124,26 @@ class SoapExamEntity {
   });
 }
 
+/// Satu butir ringkasan pemeriksaan (disusun server saat catatan dibuka).
+class SoapOverviewItemEntity {
+  final String title;
+  final String level;
+  final String text;
+
+  const SoapOverviewItemEntity({
+    required this.title,
+    required this.level,
+    required this.text,
+  });
+}
+
 class SoapObjectiveEntity {
   final List<String> labFindings;
   final List<String> skinFindings;
   final List<String> woundFindings;
   final String summary;
   final List<SoapExamEntity> structured;
+  final List<SoapOverviewItemEntity> overview;
 
   /// Alasan bagian ini kosong (wawancara AI: isinya sudah ada di keluhan).
   final String omittedReason;
@@ -141,6 +155,7 @@ class SoapObjectiveEntity {
     required this.woundFindings,
     required this.summary,
     this.structured = const [],
+    this.overview = const [],
     this.omittedReason = '',
     this.notes = '',
   });

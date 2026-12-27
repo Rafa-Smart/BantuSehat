@@ -1,5 +1,5 @@
 import { parsePatientSummary } from '@/domain/scanner/patient-summary';
-import type { SoapAnswerSection, SoapExamEntry, SoapLabRow, SoapQaItem } from '@/domain/entities/soap';
+import type { SoapAnswerSection, SoapExamEntry, SoapLabRow, SoapOverviewItem, SoapQaItem } from '@/domain/entities/soap';
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -43,6 +43,14 @@ function parseLabRows(raw: unknown): SoapLabRow[] | undefined {
     const r = (item ?? {}) as Record<string, unknown>;
     return { name: str(r.name), value: str(r.value) || (typeof r.value === 'number' ? String(r.value) : ''), unit: str(r.unit), ref: str(r.ref), statusLabel: str(r.status_label), level: str(r.level) || 'info' };
   }).filter((r) => r.name.length > 0);
+}
+
+export function parseOverview(raw: unknown): SoapOverviewItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item): SoapOverviewItem[] => {
+    const r = (item ?? {}) as Record<string, unknown>;
+    return str(r.text) ? [{ title: str(r.title), level: str(r.level) || 'info', text: str(r.text) }] : [];
+  });
 }
 
 export function parseExams(raw: unknown): SoapExamEntry[] {

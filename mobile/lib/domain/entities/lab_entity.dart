@@ -86,6 +86,9 @@ class LabScanResultEntity {
   final ScanExplanationEntity? explanation;
   final PatientScanSummaryEntity? patientSummary;
 
+  /// Baris dokumen yang terbaca tetapi belum dinilai otomatis.
+  final List<String> unreadRows;
+
   const LabScanResultEntity({
     required this.recordId,
     required this.biomarkers,
@@ -97,5 +100,6 @@ class LabScanResultEntity {
     this.reportedPercentages = const [],
     this.explanation,
     this.patientSummary,
+    this.unreadRows = const [],
   });
 }

@@ -70,6 +70,11 @@ LabScanResultEntity mapLabScanResponse(Map<String, dynamic> res) {
     reportedPercentages: mapLabReportedPercentages(res['reported_percentages']),
     explanation: mapScanExplanation(res['explanation']),
     patientSummary: mapPatientScanSummary(res['patient_summary']),
+    unreadRows: [
+      if (res['unread_rows'] is List)
+        for (final r in res['unread_rows'] as List)
+          if (r is String && r.trim().isNotEmpty) r,
+    ],
   );
 }
 

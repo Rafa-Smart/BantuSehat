@@ -103,6 +103,7 @@ SoapObjectiveEntity withObjectiveExtras(
   woundFindings: base.woundFindings,
   summary: base.summary,
   structured: mapSoapExams(raw['structured']),
+  overview: _mapOverview(raw['overview']),
   omittedReason: _text(raw['omitted_reason']),
   notes: _text(raw['notes']),
 );
@@ -119,6 +120,19 @@ List<SoapLabRowEntity> _mapLabRows(Object? raw) {
           ref: _text(row['ref']),
           statusLabel: _text(row['status_label']),
           level: _text(row['level']).isEmpty ? 'info' : _text(row['level']),
+        ),
+  ]);
+}
+
+List<SoapOverviewItemEntity> _mapOverview(Object? raw) {
+  if (raw is! List) return const [];
+  return List.unmodifiable([
+    for (final row in raw.whereType<Map>())
+      if (_text(row['text']).isNotEmpty)
+        SoapOverviewItemEntity(
+          title: _text(row['title']),
+          level: _text(row['level']).isEmpty ? 'info' : _text(row['level']),
+          text: _text(row['text']),
         ),
   ]);
 }

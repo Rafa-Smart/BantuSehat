@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
 import 'soap_document_extras.dart';
+import 'soap_overview_cards.dart';
 import 'soap_source_blocks.dart';
 
 /// Isi catatan SOAP persis seperti tampilan pasien, tanpa tombol ubah (dibaca dokter lewat QR).
@@ -56,6 +57,7 @@ class SoapReadOnlySections extends StatelessWidget {
           children: [
             if (o.omittedReason.isNotEmpty)
               SoapNoticeBox(text: o.omittedReason),
+            SoapOverviewCards(items: o.overview),
             SoapExamCards(exams: o.structured, expandSheets: true),
             if (o.notes.isNotEmpty)
               Text('Catatan: ${o.notes}', style: AppTypography.bodySmall),

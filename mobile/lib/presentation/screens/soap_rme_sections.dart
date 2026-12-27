@@ -163,6 +163,7 @@ extension _SoapRmeSections on _SoapRmeScreenState {
             onPressed: () => editSoapObjective(context, _edit, record),
           ),
           if (o.omittedReason.isNotEmpty) SoapNoticeBox(text: o.omittedReason),
+          SoapOverviewCards(items: o.overview),
           SoapExamCards(exams: o.structured),
           if (o.notes.isNotEmpty)
             Text('Catatan: ${o.notes}', style: AppTypography.bodySmall),

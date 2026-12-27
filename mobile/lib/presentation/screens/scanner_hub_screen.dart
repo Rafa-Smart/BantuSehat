@@ -30,6 +30,7 @@ import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/scan_profile_flags_note.dart';
 import '../widgets/scan_profile_toggle.dart';
+import '../widgets/lab_unread_rows_card.dart';
 import '../widgets/patient_scan_summary_card.dart';
 import '../widgets/scan_explanation_panel.dart';
 import '../widgets/scan_technical_details.dart';
@@ -428,6 +429,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       ...ScanTechnicalDetails.wrap(res.patientSummary != null, [
         ScanExplanationPanel(explanation: res.explanation),
       ]),
+      LabUnreadRowsCard(rows: res.unreadRows),
       if (res.citations.isNotEmpty) ...[
         const SizedBox(height: 12),
         _buildClinicalCitations(res.citations),

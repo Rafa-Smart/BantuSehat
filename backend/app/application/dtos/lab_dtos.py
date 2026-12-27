@@ -29,4 +29,5 @@ class LabScanOutput:
     reported_percentages: List[LabReportedPercentage] = field(default_factory=list)
     explanation: dict = field(default_factory=dict)
     patient_summary: dict = field(default_factory=dict, repr=False)
+    unread_rows: List[str] = field(default_factory=list, repr=False)
 

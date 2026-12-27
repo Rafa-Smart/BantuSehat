@@ -29,7 +29,10 @@ _KIND_GUIDE = {
         "Ini hasil laboratorium. Untuk SETIAP parameter di luar normal, tulis satu butir di points dengan "
         "title nama tes dan text yang menyebut angka pasien, batas normalnya, lalu arti sederhananya "
         "(apa yang biasanya dikaitkan dengan nilai rendah/tinggi itu, tanpa memastikan penyakit). "
-        "Parameter normal cukup dirangkum di summary. Jelaskan apa fungsi tes itu bagi tubuh dengan ringkas."
+        "Parameter normal cukup dirangkum di summary. Jelaskan apa fungsi tes itu bagi tubuh dengan ringkas. "
+        "Bila ada baris_lain_belum_dinilai_otomatis, itu baris dokumen yang terbaca tetapi belum dinilai sistem: "
+        "jelaskan juga dengan hati-hati (arti tes dan angka yang tertulis), tulis sebagai butir terpisah berjudul "
+        "nama tes, dan jangan menyimpulkan normal/tidak normal bila batas rujukannya tidak tertulis jelas."
     ),
 }
 

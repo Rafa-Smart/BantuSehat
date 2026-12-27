@@ -139,5 +139,6 @@ export function parseLabScanResponse(res: unknown): LabScanResult {
     reportedPercentages: parseReportedPercentages(res.reported_percentages),
     explanation: parseScanExplanation(res.explanation),
     patientSummary: parsePatientSummary(res.patient_summary),
+    unreadRows: Array.isArray(res.unread_rows) ? res.unread_rows.filter((r): r is string => typeof r === 'string' && r.trim() !== '').slice(0, 40) : [],
   };
 }

@@ -58,6 +58,8 @@ class NormalizeLabReportUseCase:
         panic_count = len([it for it in items if it.is_panic])
         has_panic_alert = (panic_count > 0)
 
+        finder = getattr(self._extractor, "find_unread_rows", None)
+        unread_rows = list(finder(raw_text, items)) if callable(finder) else []
         clinical_summary, citations = await self._summarize_findings(abnormal_items, has_panic_alert)
 
         # 4. Simpan rekam medis ke Supabase lab_records
@@ -87,10 +89,11 @@ class NormalizeLabReportUseCase:
             explanation=build_lab_explanation(
                 items=items, panic_count=panic_count, citation_count=len(citations)
             ),
-            patient_summary=await self._patient_summary(items, panic_count, input_data),
+            patient_summary=await self._patient_summary(items, panic_count, input_data, unread_rows),
+            unread_rows=unread_rows,
         )
 
-    async def _patient_summary(self, items, panic_count: int, input_data: LabScanInput) -> dict:
+    async def _patient_summary(self, items, panic_count: int, input_data: LabScanInput, unread_rows=()) -> dict:
         """Penjelasan awam tiap parameter: jawaban AI dari angka nyata, atau aturan sistem bila AI tak tersedia."""
         fallback = lab_plain_summary(items=items, panic_count=panic_count)
         facts = {
@@ -106,6 +109,8 @@ class NormalizeLabReportUseCase:
                 for it in items[:40]
             ],
         }
+        if unread_rows:
+            facts["baris_lain_belum_dinilai_otomatis"] = list(unread_rows)
         return await compose_patient_summary("lab", facts, fallback, self._gemini)
 
     async def _load_raw_text(self, input_data: LabScanInput) -> str:

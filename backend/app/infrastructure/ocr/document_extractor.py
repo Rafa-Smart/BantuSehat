@@ -13,6 +13,7 @@ from app.infrastructure.ocr.image_ocr import (  # noqa: F401
     preprocess_lab_image_for_ocr,
 )
 from app.infrastructure.ocr.lab_text_parser import parse_lab_text
+from app.infrastructure.ocr.lab_unread_rows import find_unread_lab_rows
 from app.infrastructure.ocr.lab_reported_percentages import parse_reported_percentages
 from app.infrastructure.ocr.pdf_ocr import MAX_OCR_PDF_PAGES, MAX_RENDERED_PDF_PAGE_BYTES  # noqa: F401
 
@@ -53,6 +54,10 @@ class DocumentExtractor(BaseDocumentExtractor):
         patient_age_years: Optional[int] = None,
     ) -> List[LabTestItem]:
         return parse_lab_text(raw_text, gender, patient_age_years)
+
+    @staticmethod
+    def find_unread_rows(raw_text: str, items: List[LabTestItem]) -> List[str]:
+        return find_unread_lab_rows(raw_text, items)
 
     def parse_reported_percentages(self, raw_text: str) -> list[LabReportedPercentage]:
         return parse_reported_percentages(raw_text)

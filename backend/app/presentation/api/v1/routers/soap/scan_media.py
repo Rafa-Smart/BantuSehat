@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.composition.core import get_medical_scan_storage
+from app.composition.scan_image_lookup import fill_missing_scan_paths
 from app.domain.services.soap_lab_group import group_lab_entries
+from app.domain.services.soap_overview import build_overview
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse
 
 logger = logging.getLogger(__name__)
@@ -39,6 +41,7 @@ async def _sign_structured(
     ttl = _URL_SECONDS if remaining is None else max(60, min(remaining, _URL_SECONDS))
     storage = get_medical_scan_storage()
     rebuilt: list[dict[str, Any]] = []
+    structured = await fill_missing_scan_paths(structured, owner_id) if allowed else structured
     for entry in group_lab_entries(structured):
         item = dict(entry)
         path = item.pop("image_path", None)
@@ -60,7 +63,9 @@ async def attach_scan_images(
     """Ganti ``image_path`` internal dengan ``image_url``; path mentah tidak pernah keluar ke klien."""
     structured = response.objective.get("structured") or []
     if structured:
-        response.objective["structured"] = await _sign_structured(structured, owner_id, share_options, shared_at)
+        signed = await _sign_structured(structured, owner_id, share_options, shared_at)
+        response.objective["structured"] = signed
+        response.objective["overview"] = build_overview(signed)
     return response
 
 

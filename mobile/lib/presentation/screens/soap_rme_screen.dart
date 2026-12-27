@@ -20,6 +20,7 @@ import '../widgets/soap/soap_groups_panel.dart';
 import '../widgets/soap/soap_document_extras.dart';
 import '../widgets/soap/soap_edit_actions.dart';
 import '../widgets/soap/soap_section_editors.dart';
+import '../widgets/soap/soap_overview_cards.dart';
 import '../widgets/soap/soap_source_blocks.dart';
 import '../controllers/soap_edit_controller.dart';
 import '../controllers/soap_groups_controller.dart';

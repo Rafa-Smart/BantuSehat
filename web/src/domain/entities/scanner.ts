@@ -65,6 +65,8 @@ export interface LabScanResult {
   reportedPercentages?: LabReportedPercentage[];
   explanation?: ScanExplanation;
   patientSummary?: PatientScanSummary;
+  /** Baris dokumen yang terbaca tetapi belum dinilai otomatis (ditampilkan apa adanya). */
+  unreadRows?: string[];
 }
 
 // --- DermaScan Entities ---

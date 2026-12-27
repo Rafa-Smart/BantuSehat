@@ -132,6 +132,36 @@ def _reference_range_candidates(result_text: str) -> List["re.Match[str]"]:
     return candidates
 
 
+_ONE_SIDED_PATTERN = re.compile(r"(?<![\w.])([<>≤≥]=?)\s*(\d+(?:[.,]\d+)?)(?![\w.])")
+
+
+def _one_sided_interval(result_text: str, entry: dict, unit: str) -> Optional[Tuple[float, float]]:
+    """Batas satu sisi yang tercetak ('< 200', '> 50'): sisi lain memakai batas wajar kamus.
+
+    '<' : semua nilai di bawah batas dianggap baik (bawah = 0). '>' : sisi atas = batas atas kamus.
+    """
+    matches = [m for m in _ONE_SIDED_PATTERN.finditer(result_text) if re.search(r"\d", result_text[:m.start()])]
+    if len(matches) != 1:
+        return None
+    bound = parse_numeric_value(matches[0].group(2))
+    bound = None if bound is None else normalize_lab_unit(unit, entry, bound)
+    if bound is None or bound <= 0:
+        return None
+    if matches[0].group(1).startswith("<") or matches[0].group(1) == "≤":
+        return 0.0, bound
+    upper = max(entry["male_range"][1], entry["female_range"][1])
+    return (bound, upper) if upper > bound else None
+
+
+def _printed_one_sided_interval(line_str: str, entry: dict, table_unit: Optional[str]) -> Optional[Tuple[float, float]]:
+    """Penyelamat baris yang rujukannya tercetak satu sisi ('< 200') pada laporan ber-kolom rujukan."""
+    result_text = _text_after_alias(_strip_loinc_codes(line_str), entry)
+    unit = (extract_unit(result_text) if result_text else None) or table_unit
+    if not result_text or not unit or _reference_range_candidates(result_text):
+        return None
+    return _one_sided_interval(result_text, entry, unit)
+
+
 def extract_reference_interval(
     text: str,
     entry: dict,
@@ -246,7 +276,9 @@ def _build_lab_item(
     # Evaluasi status klinis secara deterministik berbasis standar Kemenkes
     reference_interval = extract_reference_interval(line_str, entry, table_unit)
     if reference_interval is None and (report_has_reference_column or entry.get("requires_printed_interval")):
-        return None
+        reference_interval = _printed_one_sided_interval(line_str, entry, table_unit)
+        if reference_interval is None:
+            return None
     if patient_age_years is not None and patient_age_years < 18 and reference_interval is None:
         raise ValueError(
             "Rentang rujukan khusus usia anak tidak terbaca pada laporan. "

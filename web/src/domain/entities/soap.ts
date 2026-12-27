@@ -69,12 +69,20 @@ export interface SoapAnswerSection {
   rows: string[][];
 }
 
+export interface SoapOverviewItem {
+  title: string;
+  level: string;
+  text: string;
+}
+
 export interface SoapObjective {
   labFindings: string[];
   skinFindings: string[];
   woundFindings: string[];
   summary: string;
   structured?: SoapExamEntry[];
+  /** Ringkasan jelas per pemeriksaan (disusun server saat catatan dibuka). */
+  overview?: SoapOverviewItem[];
   /** Alasan bagian ini kosong (wawancara AI). */
   omittedReason?: string;
   notes?: string;

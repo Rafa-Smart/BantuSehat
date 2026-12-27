@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { SoapObjective } from '@/domain/entities/soap';
 import { SoapExamCard } from './soap-exam-card';
+import { SoapOverviewCard } from './soap-overview-card';
 import { SoapObjectiveCard } from './soap-objective-card';
 import { SoapEditForm, SoapSectionFrame, fieldClass } from './soap-section-frame';
 import type { SoapSectionEditor } from './use-soap-section-edit';
@@ -54,6 +55,7 @@ export function SoapObjectiveSection({ objective, edited, editor }: { objective:
         {objective.omittedReason && structured.length === 0 && (
           <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 sm:text-sm">{objective.omittedReason}</p>
         )}
+        <SoapOverviewCard items={objective.overview ?? []} />
         <div className="space-y-3">{structured.map((entry, i) => <SoapExamCard key={i} entry={entry} />)}</div>
         {objective.notes && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs sm:text-sm"><strong>Catatan: </strong>{objective.notes}</p>}
         {showLegacy && <div className="mt-2"><SoapObjectiveCard objective={objective} /></div>}

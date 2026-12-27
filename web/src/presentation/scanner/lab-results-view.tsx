@@ -93,6 +93,16 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
         <ScanExplanationPanel explanation={result.explanation} />
       )}
 
+      {result.unreadRows && result.unreadRows.length > 0 && (
+        <section aria-label="Baris dokumen yang belum dinilai otomatis" className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <h4 className="text-sm font-bold text-navy-900">Baris lain di dokumen Anda ({result.unreadRows.length})</h4>
+          <p className="mt-1 text-xs sm:text-sm text-text-muted">Teks ini terbaca dari dokumen tetapi belum bisa dinilai otomatis. Tanyakan artinya kepada dokter.</p>
+          <ul className="mt-2 space-y-1 text-xs sm:text-sm text-text-body">
+            {result.unreadRows.map((row, i) => <li key={i} className="rounded-lg bg-slate-50 px-3 py-1.5">{row}</li>)}
+          </ul>
+        </section>
+      )}
+
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (
         <div>

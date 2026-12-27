@@ -49,6 +49,7 @@ class LabScanResponse(BaseModel):
     reported_percentages: List[LabReportedPercentageSchema] = Field(default_factory=list)
     explanation: Optional[ScanExplanationSchema] = None
     patient_summary: Optional[PatientScanSummarySchema] = None
+    unread_rows: List[str] = Field(default_factory=list, repr=False)
 
     @classmethod
     def from_result(cls, res: Any) -> "LabScanResponse":
@@ -84,6 +85,7 @@ class LabScanResponse(BaseModel):
             ],
             explanation=ScanExplanationSchema(**res.explanation) if res.explanation else None,
             patient_summary=PatientScanSummarySchema(**res.patient_summary) if res.patient_summary else None,
+            unread_rows=list(getattr(res, "unread_rows", None) or []),
         )
 
 
