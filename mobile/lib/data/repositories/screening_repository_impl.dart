@@ -1,9 +1,13 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../domain/entities/screening_entities.dart';
+import '../../domain/entities/screening_explanation_entity.dart';
+import '../../domain/repositories/i_screening_explainer.dart';
 import '../../domain/repositories/i_screening_repository.dart';
+import '../../domain/services/screening_explanation_mapper.dart';
 
-class ScreeningRepositoryImpl implements IScreeningRepository {
+class ScreeningRepositoryImpl
+    implements IScreeningRepository, IScreeningExplainer {
   final ApiClient apiClient;
 
   ScreeningRepositoryImpl({required this.apiClient});
@@ -56,6 +60,19 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
       return ScreeningEvaluationEntity.fromJson(response);
     }
     throw const FormatException('Respons evaluasi skrining tidak valid.');
+  }
+
+  @override
+  Future<ScreeningExplanationEntity> explainScreening(
+    String moduleId,
+    Map<String, dynamic> answers,
+  ) async {
+    final response = await apiClient.post(
+      ApiEndpoints.screeningExplain(moduleId),
+      body: {'answers': answers},
+      authenticated: true,
+    );
+    return mapScreeningExplanation(response);
   }
 
   @override

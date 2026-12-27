@@ -116,15 +116,27 @@
       ]
     },
     {
-      "id": "has_typhoid_lab",
-      "text_doctor_style": "Apakah Anda sudah memiliki hasil lab darah lengkap atau uji serologi cepat (IgM anti-Salmonella typhi / Tubex / Widal)?",
-      "text_plain": "Punya hasil tes lab darah atau Tubex/IgM tifoid?",
-      "why_asked": "Pemeriksaan darah lengkap & IgM anti-S. typhi membantu dokter FKTP membedakan tifoid dari DBD atau malaria (KMK 1186/2022).",
+      "id": "street_food_habit",
+      "text_doctor_style": "Apakah dalam 2 minggu terakhir Anda sering makan atau minum dari warung, pedagang kaki lima, atau es yang kebersihannya tidak pasti?",
+      "text_plain": "Sering jajan makanan atau minuman di luar akhir-akhir ini?",
+      "why_asked": "Tifoid menular lewat makanan dan minuman yang tercemar kuman Salmonella typhi.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, sudah punya hasil lab", "points": 0}
+        {
+          "value": "no",
+          "label": "Jarang",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Sering",
+          "points": 0
+        }
       ]
     }
   ],

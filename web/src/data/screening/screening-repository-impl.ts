@@ -9,6 +9,8 @@ import type {
   NextQuestionResult,
   ScreeningHandshakeSession,
 } from '@/domain/repositories/screening-repository';
+import { fetchScreeningExplanation } from './screening-explanation-client';
+import type { ScreeningExplanation } from '@/domain/screening/screening-explanation';
 import {
   DefaultScreeningClient,
   type ScreeningClient,
@@ -55,6 +57,11 @@ export class ScreeningRepositoryImpl implements IScreeningRepository {
   ): Promise<ScreeningEvaluation> {
     const raw = await this.client.evaluate(moduleId, answers);
     return mapScreeningEvaluation(raw);
+  }
+
+  /** Penjelasan awam hasil wawancara (di luar antarmuka agar kontrak repositori tetap). */
+  explain(moduleId: string, answers: Record<string, unknown>): Promise<ScreeningExplanation> {
+    return fetchScreeningExplanation(moduleId, answers);
   }
 
   async createHandshakeSession(

@@ -136,15 +136,27 @@
       ]
     },
     {
-      "id": "has_lab_hematology",
-      "text_doctor_style": "Apakah Anda memiliki kertas hasil tes darah lengkap laboratorium (Trombosit, Hematokrit, atau NS1) terbaru?",
-      "text_plain": "Punya hasil lab darah trombosit/hematokrit?",
-      "why_asked": "Tren hematokrit dan trombosit membantu tenaga kesehatan menilai perjalanan penyakit; satu angka tunggal tidak dapat memastikan atau menyingkirkan dengue.",
+      "id": "household_fever_contact",
+      "text_doctor_style": "Apakah ada anggota keluarga atau tetangga sekitar yang demam atau didiagnosis dengue dalam 2 minggu terakhir?",
+      "text_plain": "Ada orang di sekitar rumah yang baru demam atau kena DBD?",
+      "why_asked": "Kasus dengue sering mengelompok di satu lingkungan karena nyamuk Aedes terbang dekat permukiman.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum ada hasil lab", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak ada",
+          "points": 0
+        },
+        {
+          "value": "not_sure",
+          "label": "Tidak tahu",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, ada",
+          "points": 0
+        }
       ]
     }
   ],

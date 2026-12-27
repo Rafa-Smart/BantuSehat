@@ -135,15 +135,27 @@
       ]
     },
     {
-      "id": "has_prior_endoscopy_or_lab",
-      "text_doctor_style": "Apakah Anda memiliki hasil lab darah (Hb) atau riwayat pemeriksaan lambung sebelumnya?",
-      "text_plain": "Punya hasil lab atau riwayat pemeriksaan lambung?",
-      "why_asked": "Membantu dokter mengevaluasi anemia tersamar atau kekambuhan tukak lambung.",
+      "id": "painkiller_use",
+      "text_doctor_style": "Apakah Anda sering mengonsumsi obat pereda nyeri golongan antiradang (ibuprofen, asam mefenamat, aspirin) atau jamu pegal linu?",
+      "text_plain": "Sering minum obat nyeri atau jamu pegal linu?",
+      "why_asked": "Obat antiradang dan sebagian jamu dapat mengiritasi lambung dan menjadi penyebab keluhan.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil lab/pemeriksaan", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, sering",
+          "points": 0
+        }
       ]
     }
   ],

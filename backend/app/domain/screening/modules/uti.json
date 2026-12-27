@@ -121,15 +121,27 @@
       ]
     },
     {
-      "id": "has_urinalysis_lab",
-      "text_doctor_style": "Apakah Anda sudah memiliki hasil pemeriksaan urinalisis (tes urin rutin: leukosit esterase/nitrit)?",
-      "text_plain": "Punya hasil tes laboratorium urin?",
-      "why_asked": "Urinalisis mengonfirmasi piuria/bakteriuria dan dapat dibaca dengan bantuan LabScan BantuSehat.",
+      "id": "daily_water_intake",
+      "text_doctor_style": "Apakah Anda biasanya minum air putih sekitar 8 gelas atau lebih dalam sehari?",
+      "text_plain": "Cukup minum air putih setiap hari (±8 gelas)?",
+      "why_asked": "Minum cukup membantu membilas kuman dari saluran kemih.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil tes urin", "points": 0}
+        {
+          "value": "yes",
+          "label": "Ya, cukup",
+          "points": 0
+        },
+        {
+          "value": "less",
+          "label": "Kurang dari itu",
+          "points": 0
+        },
+        {
+          "value": "rarely",
+          "label": "Jarang minum",
+          "points": 0
+        }
       ]
     }
   ],

@@ -127,15 +127,27 @@
       ]
     },
     {
-      "id": "has_lab_metabolic",
-      "text_doctor_style": "Apakah Anda memiliki hasil pemeriksaan laboratorium profil lipid (kolesterol), gula darah, atau fungsi ginjal (ureum/kreatinin) terbaru?",
-      "text_plain": "Punya hasil tes lab kolesterol, gula darah, atau ginjal?",
-      "why_asked": "Penilaian risiko kardiovaskular menyeluruh pada hipertensi memerlukan evaluasi lipid, glukosa, dan fungsi ginjal.",
+      "id": "home_bp_monitoring",
+      "text_doctor_style": "Apakah Anda rutin mengukur tekanan darah sendiri di rumah atau di fasilitas kesehatan?",
+      "text_plain": "Rutin mengukur tekanan darah?",
+      "why_asked": "Catatan tekanan darah berkala lebih dapat diandalkan daripada satu kali pengukuran.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, rutin",
+          "points": 0
+        }
       ]
     }
   ],

@@ -34,7 +34,7 @@
      "chronic_blood_loss_risk",
      "prior_hb_history",
      "severe_anemia_decompensation_alarm",
-     "has_cbc_hb_lab"
+     "iron_supplement_use"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -295,7 +295,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -330,7 +329,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -1867,7 +1865,7 @@
     "result": null
    }
   },
-  "has_cbc_hb_lab=no": {
+  "iron_supplement_use=no": {
    "subset": {
     "result": {
      "module_id": "anemia",
@@ -1912,7 +1910,7 @@
     "result": null
    }
   },
-  "has_cbc_hb_lab=yes": {
+  "iron_supplement_use=sometimes": {
    "subset": {
     "result": {
      "module_id": "anemia",
@@ -1922,9 +1920,7 @@
      "score": 0,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Risiko Anemia Rendah",
      "summary": "sha256:9f602694c8b0b7a942a8",
      "next_steps": [
@@ -1944,9 +1940,52 @@
      "score": 0,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko Anemia Rendah",
+     "summary": "sha256:9f602694c8b0b7a942a8",
+     "next_steps": [
+      "sha256:02942a72159368fc3fff",
+      "sha256:1c346ac181688f84aff9",
+      "sha256:df113fac143583f130be"
      ],
+     "disclaimer": "sha256:43d0fcec0aa339166bc9"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "iron_supplement_use=yes": {
+   "subset": {
+    "result": {
+     "module_id": "anemia",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 0,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko Anemia Rendah",
+     "summary": "sha256:9f602694c8b0b7a942a8",
+     "next_steps": [
+      "sha256:02942a72159368fc3fff",
+      "sha256:1c346ac181688f84aff9",
+      "sha256:df113fac143583f130be"
+     ],
+     "disclaimer": "sha256:43d0fcec0aa339166bc9"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "anemia",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 0,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko Anemia Rendah",
      "summary": "sha256:9f602694c8b0b7a942a8",
      "next_steps": [
@@ -2071,27 +2110,17 @@
     }
    },
    "final": {
-    "result": {
-     "module_id": "anemia",
-     "module_version": "2.1.0",
-     "catalog_source": "local_fallback",
-     "risk_level": "low",
-     "score": 0,
-     "triggered_rules": [],
-     "red_flags": [],
-     "handoff_triggers": [],
-     "title": "Risiko Anemia Rendah",
-     "summary": "sha256:9f602694c8b0b7a942a8",
-     "next_steps": [
-      "sha256:02942a72159368fc3fff",
-      "sha256:1c346ac181688f84aff9",
-      "sha256:df113fac143583f130be"
-     ],
-     "disclaimer": "sha256:43d0fcec0aa339166bc9"
-    }
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [
+     "iron_supplement_use"
+    ],
+    "invalid_question_ids_sorted": [
+     "has_cbc_hb_lab"
+    ]
    },
    "next": {
-    "result": null
+    "result": "iron_supplement_use"
    }
   },
   "sample5:hypertension": {
@@ -2318,7 +2347,7 @@
      "dietary_iron_habits",
      "chronic_blood_loss_risk",
      "prior_hb_history",
-     "has_cbc_hb_lab"
+     "iron_supplement_use"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -2373,7 +2402,7 @@
      "dietary_iron_habits",
      "chronic_blood_loss_risk",
      "prior_hb_history",
-     "has_cbc_hb_lab"
+     "iron_supplement_use"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -17883,7 +17912,7 @@
      "critical_phase_warning",
      "shock_signs",
      "vulnerable_host",
-     "has_lab_hematology"
+     "household_fever_contact"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -18195,7 +18224,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -18251,7 +18279,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -18364,7 +18391,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -20471,7 +20497,7 @@
     "result": null
    }
   },
-  "has_lab_hematology=no": {
+  "household_fever_contact=no": {
    "subset": {
     "result": {
      "module_id": "dengue",
@@ -20504,7 +20530,7 @@
     "result": null
    }
   },
-  "has_lab_hematology=yes": {
+  "household_fever_contact=not_sure": {
    "subset": {
     "result": {
      "module_id": "dengue",
@@ -20514,9 +20540,40 @@
      "score": 0,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Tanda Bahaya Belum Terlapor",
+     "summary": "sha256:3c4171c36da7d7fb497b",
+     "next_steps": [
+      "sha256:eb6ac6d734c509411f61",
+      "sha256:e78ef9783c3a98390669",
+      "sha256:f9d9084ec498738b19dd"
      ],
+     "disclaimer": "sha256:40f21704f4e8c52d67e7"
+    }
+   },
+   "final": {
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [],
+    "invalid_question_ids_sorted": [
+     "fever_day"
+    ]
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "household_fever_contact=yes": {
+   "subset": {
+    "result": {
+     "module_id": "dengue",
+     "module_version": "2.3.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 0,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Tanda Bahaya Belum Terlapor",
      "summary": "sha256:3c4171c36da7d7fb497b",
      "next_steps": [
@@ -20626,7 +20683,7 @@
      "endemic_cluster_exposure",
      "who_warning_signs",
      "vulnerable_host",
-     "has_lab_hematology"
+     "household_fever_contact"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -23987,7 +24044,7 @@
      "antihypertensive_meds",
      "history_high_glucose",
      "neuropathy_vision_signs",
-     "has_lab_paper"
+     "home_glucose_monitoring"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -24332,7 +24389,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos",
       "wound"
@@ -24375,7 +24431,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos",
       "wound"
@@ -25748,7 +25803,7 @@
     "result": null
    }
   },
-  "has_lab_paper=no": {
+  "home_glucose_monitoring=no": {
    "subset": {
     "result": {
      "module_id": "diabetes",
@@ -25781,7 +25836,7 @@
     "result": null
    }
   },
-  "has_lab_paper=yes": {
+  "home_glucose_monitoring=sometimes": {
    "subset": {
     "result": {
      "module_id": "diabetes",
@@ -25791,9 +25846,40 @@
      "score": 0,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Faktor Risiko yang Tercatat Sedikit",
+     "summary": "sha256:e6d20696fed82d22f5ab",
+     "next_steps": [
+      "sha256:8b4446265c18d5b5a32e",
+      "Pertahankan aktivitas fisik minimal 150 menit per minggu",
+      "sha256:2c0f4ddaf1faf5b9f7b9"
      ],
+     "disclaimer": "sha256:eb599d60ba0f85ce8c3c"
+    }
+   },
+   "final": {
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [],
+    "invalid_question_ids_sorted": [
+     "leg_wound_severity"
+    ]
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "home_glucose_monitoring=yes": {
+   "subset": {
+    "result": {
+     "module_id": "diabetes",
+     "module_version": "2.3.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 0,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Faktor Risiko yang Tercatat Sedikit",
      "summary": "sha256:e6d20696fed82d22f5ab",
      "next_steps": [
@@ -25864,9 +25950,12 @@
      "daily_produce",
      "antihypertensive_meds",
      "history_high_glucose",
-     "neuropathy_vision_signs"
+     "neuropathy_vision_signs",
+     "home_glucose_monitoring"
     ],
-    "invalid_question_ids_sorted": []
+    "invalid_question_ids_sorted": [
+     "has_lab_paper"
+    ]
    },
    "next": {
     "result": "bmi_category"
@@ -26206,31 +26295,17 @@
     }
    },
    "final": {
-    "result": {
-     "module_id": "diabetes",
-     "module_version": "2.3.0",
-     "catalog_source": "local_fallback",
-     "risk_level": "high",
-     "score": 19,
-     "triggered_rules": [],
-     "red_flags": [],
-     "handoff_triggers": [
-      "handshake",
-      "lab",
-      "wound"
-     ],
-     "title": "Perlu Evaluasi Diabetes oleh Tenaga Kesehatan",
-     "summary": "sha256:36cd3c764f3b6d9aa255",
-     "next_steps": [
-      "sha256:8be655116a38fdfc3fb1",
-      "sha256:985c1d7549d3ad365418",
-      "sha256:411cc278867087589314"
-     ],
-     "disclaimer": "sha256:eb599d60ba0f85ce8c3c"
-    }
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [
+     "home_glucose_monitoring"
+    ],
+    "invalid_question_ids_sorted": [
+     "has_lab_paper"
+    ]
    },
    "next": {
-    "result": null
+    "result": "home_glucose_monitoring"
    }
   },
   "sample16:diabetes": {
@@ -26268,7 +26343,7 @@
      "antihypertensive_meds",
      "history_high_glucose",
      "neuropathy_vision_signs",
-     "has_lab_paper"
+     "home_glucose_monitoring"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -26311,7 +26386,7 @@
      "antihypertensive_meds",
      "history_high_glucose",
      "neuropathy_vision_signs",
-     "has_lab_paper"
+     "home_glucose_monitoring"
     ],
     "invalid_question_ids_sorted": [
      "leg_wound_severity"
@@ -33075,7 +33150,7 @@
      "pgi_alarm_signs_other",
      "chest_pain_differentiation",
      "sleep_quality_impact",
-     "has_prior_endoscopy_or_lab"
+     "painkiller_use"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -33541,7 +33616,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -33591,7 +33665,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -35485,7 +35558,7 @@
     "result": null
    }
   },
-  "has_prior_endoscopy_or_lab=no": {
+  "painkiller_use=no": {
    "subset": {
     "result": {
      "module_id": "dyspepsia",
@@ -35530,7 +35603,7 @@
     "result": null
    }
   },
-  "has_prior_endoscopy_or_lab=yes": {
+  "painkiller_use=sometimes": {
    "subset": {
     "result": {
      "module_id": "dyspepsia",
@@ -35540,9 +35613,7 @@
      "score": 3,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Dispepsia / Maag Fungsional Ringan (Risiko Rendah)",
      "summary": "sha256:292e8583820f42a77cad",
      "next_steps": [
@@ -35562,9 +35633,52 @@
      "score": 3,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Dispepsia / Maag Fungsional Ringan (Risiko Rendah)",
+     "summary": "sha256:292e8583820f42a77cad",
+     "next_steps": [
+      "sha256:f981c7a5d7fdc960b2b0",
+      "sha256:ed0280cb0cdb6c8ee115",
+      "sha256:33153475d189db4c76ad"
      ],
+     "disclaimer": "sha256:ea299c2dd2d6e04584fb"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "painkiller_use=yes": {
+   "subset": {
+    "result": {
+     "module_id": "dyspepsia",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 3,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Dispepsia / Maag Fungsional Ringan (Risiko Rendah)",
+     "summary": "sha256:292e8583820f42a77cad",
+     "next_steps": [
+      "sha256:f981c7a5d7fdc960b2b0",
+      "sha256:ed0280cb0cdb6c8ee115",
+      "sha256:33153475d189db4c76ad"
+     ],
+     "disclaimer": "sha256:ea299c2dd2d6e04584fb"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "dyspepsia",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 3,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Dispepsia / Maag Fungsional Ringan (Risiko Rendah)",
      "summary": "sha256:292e8583820f42a77cad",
      "next_steps": [
@@ -54720,7 +54834,7 @@
      "target_organ_warning_symptoms",
      "hypertensive_emergency_signs",
      "home_bp_monitor_access",
-     "has_lab_metabolic"
+     "home_bp_monitoring"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -54795,7 +54909,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -54830,7 +54943,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -56819,7 +56931,7 @@
     "result": null
    }
   },
-  "has_lab_metabolic=no": {
+  "home_bp_monitoring=no": {
    "subset": {
     "result": {
      "module_id": "hypertension",
@@ -56864,7 +56976,7 @@
     "result": null
    }
   },
-  "has_lab_metabolic=yes": {
+  "home_bp_monitoring=sometimes": {
    "subset": {
     "result": {
      "module_id": "hypertension",
@@ -56874,9 +56986,7 @@
      "score": 1,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Risiko Hipertensi Rendah",
      "summary": "sha256:b2ecf18f902e6dc57d54",
      "next_steps": [
@@ -56896,9 +57006,52 @@
      "score": 1,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko Hipertensi Rendah",
+     "summary": "sha256:b2ecf18f902e6dc57d54",
+     "next_steps": [
+      "sha256:7bd8f83b26371ff83ddf",
+      "Rutin berolahraga minimal 150 menit/minggu dan hindari rokok",
+      "sha256:5dd53d87cdddc9ee18c7"
      ],
+     "disclaimer": "sha256:70d915c589bcd3042c17"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "home_bp_monitoring=yes": {
+   "subset": {
+    "result": {
+     "module_id": "hypertension",
+     "module_version": "2.3.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko Hipertensi Rendah",
+     "summary": "sha256:b2ecf18f902e6dc57d54",
+     "next_steps": [
+      "sha256:7bd8f83b26371ff83ddf",
+      "Rutin berolahraga minimal 150 menit/minggu dan hindari rokok",
+      "sha256:5dd53d87cdddc9ee18c7"
+     ],
+     "disclaimer": "sha256:70d915c589bcd3042c17"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "hypertension",
+     "module_version": "2.3.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko Hipertensi Rendah",
      "summary": "sha256:b2ecf18f902e6dc57d54",
      "next_steps": [
@@ -57077,7 +57230,7 @@
      "metabolic_comorbidities",
      "target_organ_warning_symptoms",
      "home_bp_monitor_access",
-     "has_lab_metabolic"
+     "home_bp_monitoring"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -57111,7 +57264,7 @@
     "message": "Jawaban skrining belum lengkap atau tidak valid.",
     "missing_question_ids": [
      "home_bp_monitor_access",
-     "has_lab_metabolic"
+     "home_bp_monitoring"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -69277,7 +69430,7 @@
      "prior_malaria_history",
      "vulnerable_malaria_host",
      "severe_signs",
-     "has_rdt_or_blood_smear"
+     "mosquito_protection"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -70751,7 +70904,7 @@
     "result": null
    }
   },
-  "has_rdt_or_blood_smear=no": {
+  "mosquito_protection=no": {
    "subset": {
     "result": {
      "module_id": "malaria",
@@ -70785,7 +70938,7 @@
     "result": null
    }
   },
-  "has_rdt_or_blood_smear=yes": {
+  "mosquito_protection=sometimes": {
    "subset": {
     "result": {
      "module_id": "malaria",
@@ -70795,9 +70948,41 @@
      "score": 0,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko Malaria Rendah",
+     "summary": "sha256:8c749b557673dcb4ea8f",
+     "next_steps": [
+      "Istirahat cukup dan penuhi kebutuhan cairan harian",
+      "sha256:eac678e85833f3f1d74d",
+      "sha256:81d52bacca3ca287a2e4"
      ],
+     "disclaimer": "sha256:176d6f1dc33a08d81e66"
+    }
+   },
+   "final": {
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [],
+    "invalid_question_ids_sorted": [
+     "endemic_recency",
+     "severe_signs_detail"
+    ]
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "mosquito_protection=yes": {
+   "subset": {
+    "result": {
+     "module_id": "malaria",
+     "module_version": "2.3.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 0,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko Malaria Rendah",
      "summary": "sha256:8c749b557673dcb4ea8f",
      "next_steps": [
@@ -70927,9 +71112,12 @@
      "endemic_recency",
      "fever_periodicity",
      "prior_malaria_history",
-     "vulnerable_malaria_host"
+     "vulnerable_malaria_host",
+     "mosquito_protection"
     ],
-    "invalid_question_ids_sorted": []
+    "invalid_question_ids_sorted": [
+     "has_rdt_or_blood_smear"
+    ]
    },
    "next": {
     "result": "endemic_recency"
@@ -80932,7 +81120,7 @@
      "anaphylaxis_alarm",
      "sjs_ten_mucocutaneous_alarm",
      "secondary_infection_signs",
-     "has_skin_photo_ready"
+     "known_skin_trigger"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -82413,7 +82601,7 @@
     "result": null
    }
   },
-  "has_skin_photo_ready=no": {
+  "known_skin_trigger=no": {
    "subset": {
     "result": {
      "module_id": "skin_allergy",
@@ -82448,7 +82636,42 @@
     "result": null
    }
   },
-  "has_skin_photo_ready=yes": {
+  "known_skin_trigger=suspect": {
+   "subset": {
+    "result": {
+     "module_id": "skin_allergy",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 4,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [
+      "derma"
+     ],
+     "title": "Alergi Kulit / Biduran Ringan (Risiko Rendah)",
+     "summary": "sha256:421044f7f681eedb283f",
+     "next_steps": [
+      "sha256:9e066e9f65d133d51090",
+      "sha256:c9d4ac8cbcc66744d210",
+      "sha256:f6aecb0c0db89db7b797"
+     ],
+     "disclaimer": "sha256:e2ec430246ffe35caabf"
+    }
+   },
+   "final": {
+    "raises": "app.domain.screening.answer_validation.ScreeningAnswersError",
+    "message": "Jawaban skrining belum lengkap atau tidak valid.",
+    "missing_question_ids": [],
+    "invalid_question_ids_sorted": [
+     "medication_reaction_timing"
+    ]
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "known_skin_trigger=yes": {
    "subset": {
     "result": {
      "module_id": "skin_allergy",
@@ -90005,7 +90228,7 @@
      "chest_pain_dyspnea",
      "prior_tb_treatment",
      "high_risk_comorbidity",
-     "has_chest_xray_or_sputum"
+     "home_ventilation"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -91983,7 +92206,7 @@
     "result": null
    }
   },
-  "has_chest_xray_or_sputum=no": {
+  "home_ventilation=yes": {
    "subset": {
     "result": {
      "module_id": "tbc",
@@ -92028,7 +92251,7 @@
     "result": null
    }
   },
-  "has_chest_xray_or_sputum=yes": {
+  "home_ventilation=poor": {
    "subset": {
     "result": {
      "module_id": "tbc",
@@ -92038,9 +92261,7 @@
      "score": 1,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Risiko TBC Rendah",
      "summary": "sha256:5c8541b56cdd27dab18c",
      "next_steps": [
@@ -92060,9 +92281,52 @@
      "score": 1,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko TBC Rendah",
+     "summary": "sha256:5c8541b56cdd27dab18c",
+     "next_steps": [
+      "sha256:0804f195a628aaf24260",
+      "sha256:7e976f4387f4bf5c3987",
+      "sha256:ff189e9e54580eeee03a"
      ],
+     "disclaimer": "sha256:e7933f0ae47fdc7640f1"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "home_ventilation=no": {
+   "subset": {
+    "result": {
+     "module_id": "tbc",
+     "module_version": "2.0.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko TBC Rendah",
+     "summary": "sha256:5c8541b56cdd27dab18c",
+     "next_steps": [
+      "sha256:0804f195a628aaf24260",
+      "sha256:7e976f4387f4bf5c3987",
+      "sha256:ff189e9e54580eeee03a"
+     ],
+     "disclaimer": "sha256:e7933f0ae47fdc7640f1"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "tbc",
+     "module_version": "2.0.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko TBC Rendah",
      "summary": "sha256:5c8541b56cdd27dab18c",
      "next_steps": [
@@ -92167,9 +92431,12 @@
     "missing_question_ids": [
      "chest_pain_dyspnea",
      "prior_tb_treatment",
-     "high_risk_comorbidity"
+     "high_risk_comorbidity",
+     "home_ventilation"
     ],
-    "invalid_question_ids_sorted": []
+    "invalid_question_ids_sorted": [
+     "has_chest_xray_or_sputum"
+    ]
    },
    "next": {
     "result": "chest_pain_dyspnea"
@@ -97223,7 +97490,7 @@
      "prior_self_antibiotic",
      "vulnerable_typhoid_host",
      "typhoid_complication_alarm",
-     "has_typhoid_lab"
+     "street_food_habit"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -97484,7 +97751,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -97519,7 +97785,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -98931,7 +99196,7 @@
     "result": null
    }
   },
-  "has_typhoid_lab=no": {
+  "street_food_habit=no": {
    "subset": {
     "result": {
      "module_id": "typhoid",
@@ -98976,7 +99241,7 @@
     "result": null
    }
   },
-  "has_typhoid_lab=yes": {
+  "street_food_habit=sometimes": {
    "subset": {
     "result": {
      "module_id": "typhoid",
@@ -98986,9 +99251,7 @@
      "score": 2,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Risiko Demam Tifoid Rendah",
      "summary": "sha256:13a2676a35df89a7319a",
      "next_steps": [
@@ -99008,9 +99271,52 @@
      "score": 2,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko Demam Tifoid Rendah",
+     "summary": "sha256:13a2676a35df89a7319a",
+     "next_steps": [
+      "sha256:c865f96a4b1735e50c1c",
+      "sha256:a8f477f04fe172ced2be",
+      "sha256:67add5ab76da94dd55bc"
      ],
+     "disclaimer": "sha256:0f24ee92c939b844570b"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "street_food_habit=yes": {
+   "subset": {
+    "result": {
+     "module_id": "typhoid",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 2,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko Demam Tifoid Rendah",
+     "summary": "sha256:13a2676a35df89a7319a",
+     "next_steps": [
+      "sha256:c865f96a4b1735e50c1c",
+      "sha256:a8f477f04fe172ced2be",
+      "sha256:67add5ab76da94dd55bc"
+     ],
+     "disclaimer": "sha256:0f24ee92c939b844570b"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "typhoid",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 2,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko Demam Tifoid Rendah",
      "summary": "sha256:13a2676a35df89a7319a",
      "next_steps": [
@@ -99322,7 +99628,7 @@
      "sanitation_food_exposure",
      "prior_self_antibiotic",
      "vulnerable_typhoid_host",
-     "has_typhoid_lab"
+     "street_food_habit"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -99377,7 +99683,7 @@
      "sanitation_food_exposure",
      "prior_self_antibiotic",
      "vulnerable_typhoid_host",
-     "has_typhoid_lab"
+     "street_food_habit"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -100433,7 +100739,7 @@
      "complicated_host_factors",
      "pyelonephritis_upper_signs",
      "urosepsis_or_retention_alarm",
-     "has_urinalysis_lab"
+     "daily_water_intake"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -100680,7 +100986,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -100715,7 +101020,6 @@
      ],
      "handoff_triggers": [
       "handshake",
-      "lab",
       "radar",
       "sos"
      ],
@@ -102358,7 +102662,7 @@
     "result": null
    }
   },
-  "has_urinalysis_lab=no": {
+  "daily_water_intake=yes": {
    "subset": {
     "result": {
      "module_id": "uti",
@@ -102403,7 +102707,7 @@
     "result": null
    }
   },
-  "has_urinalysis_lab=yes": {
+  "daily_water_intake=less": {
    "subset": {
     "result": {
      "module_id": "uti",
@@ -102413,9 +102717,7 @@
      "score": 2,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
-     ],
+     "handoff_triggers": [],
      "title": "Risiko ISK Rendah",
      "summary": "sha256:e8c95c821fd547eed660",
      "next_steps": [
@@ -102435,9 +102737,52 @@
      "score": 2,
      "triggered_rules": [],
      "red_flags": [],
-     "handoff_triggers": [
-      "lab"
+     "handoff_triggers": [],
+     "title": "Risiko ISK Rendah",
+     "summary": "sha256:e8c95c821fd547eed660",
+     "next_steps": [
+      "sha256:0f9d43d15e67dd9f1756",
+      "sha256:bf156d7a19e19952af30",
+      "sha256:ae64c9a6dc0ac96619ec"
      ],
+     "disclaimer": "sha256:f6b0cfbdf62042e0ab61"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "daily_water_intake=rarely": {
+   "subset": {
+    "result": {
+     "module_id": "uti",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 2,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko ISK Rendah",
+     "summary": "sha256:e8c95c821fd547eed660",
+     "next_steps": [
+      "sha256:0f9d43d15e67dd9f1756",
+      "sha256:bf156d7a19e19952af30",
+      "sha256:ae64c9a6dc0ac96619ec"
+     ],
+     "disclaimer": "sha256:f6b0cfbdf62042e0ab61"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "uti",
+     "module_version": "2.1.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 2,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
      "title": "Risiko ISK Rendah",
      "summary": "sha256:e8c95c821fd547eed660",
      "next_steps": [
@@ -102648,7 +102993,7 @@
      "differential_discharge",
      "uti_duration",
      "complicated_host_factors",
-     "has_urinalysis_lab"
+     "daily_water_intake"
     ],
     "invalid_question_ids_sorted": []
    },
@@ -102703,7 +103048,7 @@
      "uti_duration",
      "complicated_host_factors",
      "pyelonephritis_upper_signs",
-     "has_urinalysis_lab"
+     "daily_water_intake"
     ],
     "invalid_question_ids_sorted": []
    },

@@ -163,15 +163,27 @@
       ]
     },
     {
-      "id": "has_lab_paper",
-      "text_doctor_style": "Apakah Anda memiliki dokumen hasil tes laboratorium gula darah (GDS / GDP / HbA1c) terbaru?",
-      "text_plain": "Punya hasil tes lab gula darah?",
-      "why_asked": "LabScan BantuSehat dapat membaca hasil tes glukosa/HbA1c untuk membantu diskusi Anda bersama dokter.",
+      "id": "home_glucose_monitoring",
+      "text_doctor_style": "Apakah Anda rutin memantau gula darah sendiri di rumah dengan glukometer?",
+      "text_plain": "Rutin cek gula darah sendiri di rumah?",
+      "why_asked": "Pemantauan mandiri membantu dokter menilai pola gula darah di antara jadwal kontrol.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya / belum tes", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, rutin",
+          "points": 0
+        }
       ]
     }
   ],

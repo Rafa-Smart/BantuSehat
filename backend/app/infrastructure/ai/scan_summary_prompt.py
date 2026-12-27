@@ -18,6 +18,13 @@ _KIND_GUIDE = {
         "Ini hasil foto luka. Jelaskan jenis luka, apakah ada tanda infeksi, perlu tidaknya suntik tetanus, "
         "perkiraan sembuh bila ada, dan langkah perawatan yang aman di rumah. Sebut kapan harus ke dokter/IGD."
     ),
+    "screening": (
+        "Ini hasil wawancara kesehatan (skrining). Di data ada daftar jawaban pasien (pertanyaan, jawaban, "
+        "pengaruh pada risiko). Jelaskan hasilnya seperti dokter: mengapa tingkat risikonya begitu, "
+        "jawaban mana yang paling berpengaruh dan artinya bagi kondisi pasien, serta apa yang sebaiknya "
+        "dilakukan. Tulis satu butir points untuk tiap jawaban penting (title = inti pertanyaan, text = "
+        "jawaban pasien + analisisnya). Jangan mendiagnosis; ini skrining, bukan diagnosis."
+    ),
     "lab": (
         "Ini hasil laboratorium. Untuk SETIAP parameter di luar normal, tulis satu butir di points dengan "
         "title nama tes dan text yang menyebut angka pasien, batas normalnya, lalu arti sederhananya "

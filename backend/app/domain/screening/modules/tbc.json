@@ -120,15 +120,27 @@
       ]
     },
     {
-      "id": "has_chest_xray_or_sputum",
-      "text_doctor_style": "Apakah Anda sudah memiliki hasil pemeriksaan dahak (TCM/BTA) atau foto rontgen dada terbaru?",
-      "text_plain": "Punya hasil cek dahak atau rontgen paru?",
-      "why_asked": "Pemeriksaan TCM dahak tersedia gratis di Puskesmas program TBC Nasional dan dapat dibaca dengan bantuan LabScan.",
+      "id": "home_ventilation",
+      "text_doctor_style": "Apakah tempat tinggal Anda berventilasi baik dan mendapat sinar matahari masuk setiap hari?",
+      "text_plain": "Rumah berventilasi baik dan kena sinar matahari?",
+      "why_asked": "Ventilasi dan sinar matahari menurunkan penularan kuman TBC di dalam ruangan.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, sudah punya hasil lab/rontgen", "points": 0}
+        {
+          "value": "yes",
+          "label": "Ya, baik",
+          "points": 0
+        },
+        {
+          "value": "poor",
+          "label": "Kurang baik",
+          "points": 0
+        },
+        {
+          "value": "no",
+          "label": "Pengap atau gelap",
+          "points": 0
+        }
       ]
     }
   ],

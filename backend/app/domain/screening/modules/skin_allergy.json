@@ -123,15 +123,27 @@
       ]
     },
     {
-      "id": "has_skin_photo_ready",
-      "text_doctor_style": "Apakah Anda ingin mengambil foto area ruam kulit menggunakan DermaScan untuk mendokumentasikan pola lesi bagi dokter?",
-      "text_plain": "Ingin memotret ruam kulit dengan DermaScan?",
-      "why_asked": "Urtikaria sering menghilang sebelum pasien tiba di ruang dokter; foto klinis sangat membantu dokter menegakkan evaluasi.",
+      "id": "known_skin_trigger",
+      "text_doctor_style": "Apakah Anda sudah mengetahui pemicu yang membuat kulit memburuk (makanan, sabun, debu, obat, keringat, cuaca)?",
+      "text_plain": "Sudah tahu pemicu yang membuat kulit memburuk?",
+      "why_asked": "Mengenali pemicu membantu dokter menyarankan penghindaran yang tepat.",
       "type": "single",
-      "handoff": "derma",
       "options": [
-        {"value": "no", "label": "Belum perlu saat ini", "points": 0},
-        {"value": "yes", "label": "Ya, saya siap memotret ruam kulit", "points": 0}
+        {
+          "value": "no",
+          "label": "Belum tahu",
+          "points": 0
+        },
+        {
+          "value": "suspect",
+          "label": "Curiga, belum pasti",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, sudah tahu",
+          "points": 0
+        }
       ]
     }
   ],

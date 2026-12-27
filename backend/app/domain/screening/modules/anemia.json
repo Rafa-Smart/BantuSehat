@@ -119,15 +119,27 @@
       ]
     },
     {
-      "id": "has_cbc_hb_lab",
-      "text_doctor_style": "Apakah Anda sudah memiliki hasil laboratorium Darah Lengkap (Hemoglobin / MCV / Ferritin) terbaru?",
-      "text_plain": "Punya hasil tes lab Hemoglobin (Hb)?",
-      "why_asked": "Pemeriksaan Hb adalah standar wajib WHO untuk memastikan anemia dan menentukan dosis terapi Tablet Tambah Darah (TTD).",
+      "id": "iron_supplement_use",
+      "text_doctor_style": "Apakah Anda sedang rutin mengonsumsi tablet tambah darah atau suplemen zat besi?",
+      "text_plain": "Sedang rutin minum tablet tambah darah atau suplemen zat besi?",
+      "why_asked": "Pemakaian suplemen zat besi memengaruhi gejala dan interpretasi kadar Hb, sehingga dokter perlu mengetahuinya.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum punya", "points": 0},
-        {"value": "yes", "label": "Ya, ada hasil lab darah", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak minum",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, rutin",
+          "points": 0
+        }
       ]
     }
   ],

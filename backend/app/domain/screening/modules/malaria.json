@@ -128,15 +128,27 @@
       ]
     },
     {
-      "id": "has_rdt_or_blood_smear",
-      "text_doctor_style": "Apakah Anda sudah memiliki hasil pemeriksaan Rapid Diagnostic Test (RDT) Malaria atau sediaan darah mikroskopis?",
-      "text_plain": "Sudah punya hasil tes RDT atau cek darah malaria?",
-      "why_asked": "WHO dan Kemenkes menganjurkan konfirmasi parasitologis dengan RDT atau mikroskopis untuk semua suspek malaria; kasus berat tidak boleh terlambat ditangani bila tes tertunda.",
+      "id": "mosquito_protection",
+      "text_doctor_style": "Apakah Anda biasanya tidur memakai kelambu, obat nyamuk, atau losion antinyamuk?",
+      "text_plain": "Biasa tidur pakai kelambu atau obat nyamuk?",
+      "why_asked": "Perlindungan dari gigitan nyamuk Anopheles adalah pencegahan utama malaria.",
       "type": "single",
-      "handoff": "lab",
       "options": [
-        {"value": "no", "label": "Belum ada hasil tes malaria", "points": 0},
-        {"value": "yes", "label": "Ya, sudah ada hasil lab", "points": 0}
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "sometimes",
+          "label": "Kadang-kadang",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya, selalu",
+          "points": 0
+        }
       ]
     }
   ],

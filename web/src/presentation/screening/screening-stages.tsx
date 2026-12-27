@@ -53,6 +53,7 @@ export function ScreeningResultStage({
       className={className}
       selectedModule={selectedModule}
       evaluation={evaluation}
+      answers={answers}
       buildScanHref={(tab) =>
         buildScanHandoffHref(tab, evaluation.recordId, activeJourneyId ?? undefined)
       }

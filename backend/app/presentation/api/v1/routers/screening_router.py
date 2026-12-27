@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.presentation.rate_limiting import patient_rate_limit
 from app.presentation.ip_rate_limiting import ip_rate_limit
 from app.application.use_cases.screening.screening_engine import ScreeningEngine, ScreeningModuleUnavailable
+from app.application.use_cases.screening.explain_screening_result import explain_screening_result
 from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.use_cases.screening.get_screening_history import GetScreeningHistoryUseCase
 from app.application.use_cases.screening.delete_screening_record import DeleteScreeningRecordUseCase
@@ -269,3 +270,25 @@ async def delete_screening_record(
         )
     except ValueError as val_err:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(val_err)) from val_err
+
+
+@router.post(
+    "/{module_id}/explain",
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("screening_write", per_minute=30, per_hour=300)),
+    ],
+)
+async def explain_screening_session(module_id: str, payload: EvaluateScreeningRequest):
+    """Penjelasan awam hasil wawancara (ringkasan AI + tinjauan tiap jawaban); tidak menyimpan apa pun."""
+    await engine.ensure_loaded_from_supabase(catalog_repo)
+    try:
+        result = engine.evaluate_screening(module_id, payload.answers)
+        module = engine.get_module(module_id)
+    except KeyError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
+    except ScreeningModuleUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ScreeningAnswersError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return await explain_screening_result(module, result, payload.answers)

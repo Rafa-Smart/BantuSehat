@@ -19,6 +19,9 @@ import 'screening_history_screen.dart';
 import 'screening_interview_screen.dart';
 import '../widgets/healty_app_bar.dart';
 import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/screening_explanation_entity.dart';
+import '../../domain/repositories/i_screening_explainer.dart';
+import '../widgets/screening/screening_explanation_section.dart';
 
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -44,11 +47,37 @@ class ScreeningResultScreen extends StatefulWidget {
 
 class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
   bool _isCreatingHandshake = false;
+  ScreeningExplanationEntity? _explanation;
+  bool _explanationLoading = true;
 
   @override
   void initState() {
     super.initState();
     widget.appState.recordPatientVisit('/app/skrining');
+    _loadExplanation();
+  }
+
+  /// Penjelasan awam bersifat tambahan: bila gagal, hasil sistem tetap tampil utuh.
+  Future<void> _loadExplanation() async {
+    final repo = widget.appState.screeningRepository;
+    final moduleId = widget.evaluation.moduleId.isNotEmpty
+        ? widget.evaluation.moduleId
+        : widget.moduleId ?? '';
+    if (repo is! IScreeningExplainer || moduleId.isEmpty) {
+      setState(() => _explanationLoading = false);
+      return;
+    }
+    try {
+      final data = await (repo as IScreeningExplainer).explainScreening(
+        moduleId,
+        widget.answers,
+      );
+      if (mounted) setState(() => _explanation = data);
+    } catch (_) {
+      // Dibiarkan kosong; bagian penjelasan disembunyikan.
+    } finally {
+      if (mounted) setState(() => _explanationLoading = false);
+    }
   }
 
   Color _getRiskColor(String riskLevel) {
@@ -295,56 +324,78 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Risk Badge Header Card
-              _buildRiskBadgeCard(riskColor, riskIcon, riskLabel, eval),
-              const SizedBox(height: 16),
-              if (eval.historySaved == false) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    border: Border.all(color: const Color(0xFFFDBA74)),
-                    borderRadius: BorderRadius.circular(14),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final left = <Widget>[
+                _buildRiskBadgeCard(riskColor, riskIcon, riskLabel, eval),
+                const SizedBox(height: 16),
+                if (eval.historySaved == false) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      border: Border.all(color: const Color(0xFFFDBA74)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Text(
+                      'Hasil berhasil dihitung, tetapi riwayat belum tersimpan. Pastikan koneksi tersedia sebelum meninggalkan halaman ini.',
+                      style: TextStyle(color: Color(0xFF7C2D12)),
+                    ),
                   ),
-                  child: const Text(
-                    'Hasil berhasil dihitung, tetapi riwayat belum tersimpan. Pastikan koneksi tersedia sebelum meninggalkan halaman ini.',
-                    style: TextStyle(color: Color(0xFF7C2D12)),
-                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (isEmergency) ...[
+                  _buildEmergencyBanner(),
+                  const SizedBox(height: 16),
+                ],
+                ScreeningExplanationSection(
+                  explanation: _explanation,
+                  loading: _explanationLoading,
                 ),
+              ];
+              final right = <Widget>[
+                if (eval.triggeredRules.isNotEmpty ||
+                    eval.redFlags.isNotEmpty) ...[
+                  _buildTriggeredRulesCard(eval),
+                  const SizedBox(height: 16),
+                ],
+                if (eval.nextSteps.isNotEmpty) ...[
+                  _buildNextStepsCard(eval),
+                  const SizedBox(height: 20),
+                ],
+                _buildActionButtons(eval),
                 const SizedBox(height: 16),
-              ],
-
-              // Emergency Alert Banner if Emergency
-              if (isEmergency) ...[
-                _buildEmergencyBanner(),
-                const SizedBox(height: 16),
-              ],
-
-              // Clinical Explanation (Why this was detected)
-              if (eval.triggeredRules.isNotEmpty ||
-                  eval.redFlags.isNotEmpty) ...[
-                _buildTriggeredRulesCard(eval),
-                const SizedBox(height: 16),
-              ],
-
-              // Next Steps Checklist
-              if (eval.nextSteps.isNotEmpty) ...[
-                _buildNextStepsCard(eval),
-                const SizedBox(height: 20),
-              ],
-
-              // Action Buttons: Handshake, Reminder, Handoffs
-              _buildActionButtons(eval),
-              const SizedBox(height: 16),
-
-              // Medical Disclaimer Card
-              _buildDisclaimerCard(eval.disclaimer),
-              const SizedBox(height: 24),
-            ],
+                _buildDisclaimerCard(eval.disclaimer),
+                const SizedBox(height: 24),
+              ];
+              if (box.maxWidth < 900) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [...left, ...right],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 17,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: left,
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    flex: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: right,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

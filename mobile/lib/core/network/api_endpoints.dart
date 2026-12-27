@@ -162,6 +162,8 @@ class ApiEndpoints {
       '$baseUrl/screening/$moduleId/next';
   static String screeningEvaluate(String moduleId) =>
       '$baseUrl/screening/$moduleId/evaluate';
+  static String screeningExplain(String moduleId) =>
+      '$baseUrl/screening/$moduleId/explain';
   static String get screeningHistory => '$baseUrl/screening/history';
   static String screeningHistoryDetail(String id) =>
       '$baseUrl/screening/history/$id';

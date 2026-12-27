@@ -20,11 +20,14 @@ import {
   ScreeningRiskCard,
 } from './screening-result-sections';
 import { writeChatResultContext } from '@/composition/chat';
+import { ScreeningExplanationBlock } from './screening-explanation-sections';
+import { useScreeningExplanation } from '../use-screening-explanation';
 
 export interface ScreeningResultViewProps {
   className?: string;
   selectedModule: ScreeningModule;
   evaluation: ScreeningEvaluation;
+  answers: Record<string, unknown>;
   buildScanHref: (tab: JourneyScanTab) => string;
   showHandshakeSuccess: boolean;
   handshakeSession: {
@@ -47,6 +50,7 @@ export function ScreeningResultView({
   className = '',
   selectedModule,
   evaluation,
+  answers,
   buildScanHref,
   showHandshakeSuccess,
   handshakeSession,
@@ -62,11 +66,12 @@ export function ScreeningResultView({
   const router = useRouter();
   const activeJourney = useActiveJourney();
 
+  const explanation = useScreeningExplanation(evaluation.moduleId, answers);
   const isEmergency = evaluation.riskLevel === 'emergency';
   const prefillPrompt = buildScreeningPrefillQuery(selectedModule.title, evaluation);
 
   return (
-    <div className={`w-full max-w-xl mx-auto space-y-5 pb-20 sm:pb-8 text-left ${className}`}>
+    <div className={`w-full space-y-5 pb-20 sm:pb-8 text-left ${className}`}>
       {/* Top Header */}
       <ScreeningResultHeader
         selectedModule={selectedModule}
@@ -80,11 +85,13 @@ export function ScreeningResultView({
         </div>
       ) : null}
 
-      {/* Risk Badge Card */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-5">
       <ScreeningRiskCard evaluation={evaluation} />
-
-      {/* Emergency Alert Banner */}
       {isEmergency && <ScreeningEmergencyBanner />}
+      <ScreeningExplanationBlock state={explanation} />
+      </div>
+      <div className="min-w-0 space-y-5 lg:sticky lg:top-4">
 
       {/* Triggered Rules & Red Flags Explanation */}
       {(evaluation.triggeredRules.length > 0 || evaluation.redFlags.length > 0) && (
@@ -144,6 +151,8 @@ export function ScreeningResultView({
           onRestartScreening={onRestartScreening}
           onOpenHistory={onOpenHistory}
         />
+      </div>
+      </div>
       </div>
     </div>
   );
