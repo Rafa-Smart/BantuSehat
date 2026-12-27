@@ -111,9 +111,16 @@ Color soapExamStatusColor(String status) => switch (status) {
 
 /// Hasil pemeriksaan terstruktur: satu kartu per tes, lengkap dengan nilai.
 class SoapExamCards extends StatelessWidget {
-  const SoapExamCards({super.key, required this.exams});
+  const SoapExamCards({
+    super.key,
+    required this.exams,
+    this.expandSheets = false,
+  });
 
   final List<SoapExamEntity> exams;
+
+  /// Rincian jawaban langsung terbuka (tampilan dokter).
+  final bool expandSheets;
 
   @override
   Widget build(BuildContext context) {
@@ -121,15 +128,19 @@ class SoapExamCards extends StatelessWidget {
     return Column(
       key: const Key('soap-exam-cards'),
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final exam in exams) _ExamCard(exam: exam)],
+      children: [
+        for (final exam in exams)
+          _ExamCard(exam: exam, expandSheet: expandSheets),
+      ],
     );
   }
 }
 
 class _ExamCard extends StatelessWidget {
-  const _ExamCard({required this.exam});
+  const _ExamCard({required this.exam, required this.expandSheet});
 
   final SoapExamEntity exam;
+  final bool expandSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +187,10 @@ class _ExamCard extends StatelessWidget {
                 ),
               ],
             ),
-          SoapAnswerSheetView(sections: exam.answerSheet),
+          SoapAnswerSheetView(
+            sections: exam.answerSheet,
+            initiallyExpanded: expandSheet,
+          ),
         ],
       ),
     );

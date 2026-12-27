@@ -1,5 +1,6 @@
 import '../hearing_screening_service.dart';
 import 'answer_sheet.dart';
+import 'answer_tone.dart';
 
 const _earLabel = {'right': 'Telinga kanan', 'left': 'Telinga kiri'};
 
@@ -11,7 +12,7 @@ List<List<String>> _thresholdRows(String ear, Map<int, double?> thresholds) => [
   for (final e in thresholds.entries)
     [
       '${_earLabel[ear]} · ${e.key} Hz',
-      'Ambang pendengaran',
+      e.value == null ? 'Ambang pendengaran' : toneCell(e.key, ear, e.value!),
       e.value == null
           ? 'Tidak terdengar sampai level tertinggi'
           : '${_db(e.value!)} dB relatif',
@@ -31,7 +32,7 @@ List<String> _responseRow(HughsonWestlakeResponse r, int index) {
   }
   return [
     'Nada ${index + 1} · $where',
-    'Level ${_db(r.relativeDb)} dB relatif',
+    toneCell(r.frequencyHz, r.ear, r.relativeDb),
     r.heard ? 'Mendengar' : 'Tidak mendengar',
     r.heard ? 'Terdengar' : 'Tidak terdengar',
   ];

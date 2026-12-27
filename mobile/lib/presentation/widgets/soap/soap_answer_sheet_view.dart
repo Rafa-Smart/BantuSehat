@@ -6,12 +6,21 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
 import '../../../domain/services/early_detection/answer_image.dart';
+import '../../../domain/services/early_detection/answer_tone.dart';
+import '../../early_detection/answer_tone_player.dart';
 
 /// Rincian butir tes. Tertutup untuk pasien; dokter selalu menerima versi penuh lewat ekspor dan salin.
 class SoapAnswerSheetView extends StatelessWidget {
-  const SoapAnswerSheetView({super.key, required this.sections});
+  const SoapAnswerSheetView({
+    super.key,
+    required this.sections,
+    this.initiallyExpanded = false,
+  });
 
   final List<SoapAnswerSectionEntity> sections;
+
+  /// Terbuka sejak awal (tampilan dokter).
+  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +30,7 @@ class SoapAnswerSheetView extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         key: const Key('soap-answer-sheet'),
+        initiallyExpanded: initiallyExpanded,
         tilePadding: EdgeInsets.zero,
         childrenPadding: EdgeInsets.zero,
         title: Text(
@@ -79,6 +89,8 @@ class _SheetTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             child: isAnswerImage(cells[i])
                 ? _thumbnail(cells[i])
+                : parseToneCell(cells[i]) != null
+                ? _toneButton(parseToneCell(cells[i])!)
                 : Text(
                     cells[i],
                     style: AppTypography.caption.copyWith(
@@ -92,6 +104,16 @@ class _SheetTable extends StatelessWidget {
       ],
     );
   }
+
+  Widget _toneButton(AnswerTone tone) => TextButton.icon(
+    onPressed: () => playAnswerTone(tone),
+    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+    label: Text(tone.label, style: AppTypography.caption),
+    style: TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+    ),
+  );
 
   Widget _thumbnail(String cell) => Image.memory(
     base64Decode(cell.substring(cell.indexOf(',') + 1)),

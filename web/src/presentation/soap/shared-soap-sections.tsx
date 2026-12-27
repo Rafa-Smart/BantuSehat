@@ -1,5 +1,6 @@
 import { formatSoapDateIndonesian, type SoapRecord } from '@/domain/entities/soap';
 import { SoapNarrativeTimeline } from './soap-narrative-timeline';
+import { SoapExamCard } from './soap-exam-card';
 
 export const soapLine = (label: string, value: string | number | null | undefined, emptyLabel = 'Belum diisi') => (
   <p><strong>{label}:</strong> {value == null || value === '' ? emptyLabel : value}</p>
@@ -30,6 +31,8 @@ export function SoapSectionsView({ record }: { record: SoapRecord }) {
       </section>
       <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
         <h2 className="text-xl font-bold">O · Objektif</h2>
+        {(record.objective.structured ?? []).map((entry, i) => <SoapExamCard key={i} entry={entry} expandSheet />)}
+        {record.objective.notes && soapLine('Catatan pemeriksaan', record.objective.notes)}
         {soapLine('Pemeriksaan fisik', record.objective.summary, 'Belum tercatat')}
         {soapLine('LabScan', soapList(record.objective.labFindings, 'Belum tercatat'))}
         {soapLine('DermaScan', soapList(record.objective.skinFindings, 'Belum tercatat'))}

@@ -6,6 +6,8 @@ import '../../core/di/service_locator.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_shared_soap_repository.dart';
+import '../../domain/services/soap_section_extras_mapper.dart';
+import '../widgets/soap/soap_source_blocks.dart';
 import 'login_screen.dart';
 import '../widgets/healty_app_bar.dart';
 
@@ -220,6 +222,19 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
         if (opts['include_emergency_contact'] == true)
           _line('Kontak darurat', _text(p['emergency_contact'])),
         if (opts['include_nik'] == true) _line('NIK penuh', _text(p['nik'])),
+      ]);
+    }
+
+    final objective = raw['objective'] is Map
+        ? Map<String, dynamic>.from(raw['objective'] as Map)
+        : const <String, dynamic>{};
+    final exams = mapSoapExams(objective['structured']);
+    if (exams.isNotEmpty) {
+      rows.addAll([
+        const SizedBox(height: 16),
+        Text('Hasil pemeriksaan (O)', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        SoapExamCards(exams: exams, expandSheets: true),
       ]);
     }
 

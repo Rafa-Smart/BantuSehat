@@ -6,7 +6,9 @@ import '../../core/widgets/loading/app_skeleton.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../domain/repositories/i_auth_repository.dart';
+import '../../domain/services/soap_section_extras_mapper.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/soap/soap_source_blocks.dart';
 import '../widgets/soap/qr_scanner_panel.dart';
 
 class DoctorSoapScreen extends StatefulWidget {
@@ -113,24 +115,43 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
       'Nomor SOAP': soap['record_number'],
       'Dibuat': soap['created_at'],
       'S · Subjektif': soap['subjective'],
-      'O · Objektif': soap['objective'],
       'A · Asesmen': soap['assessment'],
       'P · Rencana': soap['plan'],
       'Catatan': soap['legal_disclaimer'],
     };
+    final objective = soap['objective'] is Map
+        ? Map<String, dynamic>.from(soap['objective'] as Map)
+        : const <String, dynamic>{};
+    final exams = mapSoapExams(objective['structured']);
+    final objectiveRest = <String, dynamic>{
+      for (final e in objective.entries)
+        if (e.key != 'structured') e.key: e.value,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: fields.entries
-          .map(
-            (entry) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Text(
-                '${entry.key}: ${entry.value is Map || entry.value is List ? const JsonEncoder.withIndent('  ').convert(entry.value) : entry.value ?? 'Belum tercatat'}',
-              ),
-            ),
-          )
-          .toList(),
+      children: [
+        ..._documentFields(fields),
+        const SizedBox(height: 8),
+        Text('O · Objektif', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        SoapExamCards(exams: exams, expandSheets: true),
+        if (objectiveRest.isNotEmpty)
+          Text(const JsonEncoder.withIndent('  ').convert(objectiveRest)),
+      ],
     );
+  }
+
+  List<Widget> _documentFields(Map<String, dynamic> fields) {
+    return fields.entries
+        .map(
+          (entry) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Text(
+              '${entry.key}: ${entry.value is Map || entry.value is List ? const JsonEncoder.withIndent('  ').convert(entry.value) : entry.value ?? 'Belum tercatat'}',
+            ),
+          ),
+        )
+        .toList();
   }
 
   @override

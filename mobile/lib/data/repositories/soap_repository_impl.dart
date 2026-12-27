@@ -1,6 +1,6 @@
 import '../mappers/soap_evidence_mapper.dart' show stringifyFindings;
 import '../mappers/soap_record_extras_mapper.dart';
-import '../mappers/soap_section_extras_mapper.dart';
+import '../../domain/services/soap_section_extras_mapper.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_soap_repository.dart';
 import '../mappers/soap_findings_mapper.dart' as findings;

@@ -11,7 +11,7 @@ butir yang rusak tidak membuat seluruh hasil tes gagal disimpan.
 """
 
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 MAX_SECTIONS = 12
 MAX_COLUMNS = 8
@@ -79,11 +79,34 @@ def _within_image_budget(sections: List[Dict[str, Any]]) -> List[Dict[str, Any]]
     return sections
 
 
+_TONE = re.compile(r"^tone:(\d{2,5}):(right|left):(-?\d{1,3}(?:\.\d+)?)$")
+
+
+def parse_tone_cell(value: Any) -> Optional[Tuple[int, str, float]]:
+    """Sel nada ``tone:<Hz>:<right|left>:<dB relatif>`` menjadi (Hz, telinga, dB); None bila bukan sel nada."""
+    match = _TONE.match(value) if isinstance(value, str) else None
+    return (int(match.group(1)), match.group(2), float(match.group(3))) if match else None
+
+
+def tone_label(tone: Tuple[int, str, float]) -> str:
+    hz, ear, db = tone
+    level = int(db) if db == int(db) else db
+    return f"{hz} Hz · telinga {'kanan' if ear == 'right' else 'kiri'} · {level} dB relatif"
+
+
+def cell_text(cell: str) -> str:
+    """Teks polos satu sel: gambar jadi penanda, nada jadi keterangan terbaca."""
+    if is_image_cell(cell):
+        return IMAGE_PLACEHOLDER
+    tone = parse_tone_cell(cell)
+    return f"Nada {tone_label(tone)}" if tone else cell
+
+
 def answer_sheet_lines(sections: List[Dict[str, Any]]) -> List[str]:
     """Teks polos per baris (untuk ekspor dan salin), mis. 'Gambar 3 | 74 | 71 | Salah'."""
     lines: List[str] = []
     for section in sections:
         lines.append(f"{section['title']}")
         lines.append(" | ".join(section["columns"]))
-        lines.extend(" | ".join(IMAGE_PLACEHOLDER if is_image_cell(c) else c for c in row) for row in section["rows"])
+        lines.extend(" | ".join(cell_text(c) for c in row) for row in section["rows"])
     return lines
