@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
+import asyncio
 import uuid
 
 from app.application.use_cases.collect_soap_evidence import (
@@ -290,7 +291,7 @@ class SaveToSoapUseCase:
         now_dt: datetime,
         now_iso: str,
     ) -> SaveToSoapResult:
-        narrative = self.narrator.execute(bundle)
+        narrative = await asyncio.to_thread(self.narrator.execute, bundle)
         entry = _build_entry(bundle, narrative, now_iso)
 
         subjective, objective, assessment, plan = _new_record_sections(bundle, narrative)
@@ -352,7 +353,7 @@ class SaveToSoapUseCase:
                 }
             ]
 
-        narrative = self.narrator.execute(bundle, previous_entries=previous_entries)
+        narrative = await asyncio.to_thread(self.narrator.execute, bundle, previous_entries=previous_entries)
         entry = _build_entry(bundle, narrative, now_iso)
 
         updated_entries = [*existing.entries, entry]

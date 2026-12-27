@@ -4,7 +4,6 @@ import {
   type SkinScanResult,
   type HamClassProbability,
   formatHamPercentage,
-  isAbcdeHighSuspicion,
 } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { ScanProfileFlagsNote } from '@/presentation/scanner/scan-profile-flags-note';
@@ -19,9 +18,6 @@ import {
   LocalHospitalIcon,
   BrokenImageIcon,
   AlertTriangleIcon,
-  CheckCircleIcon,
-  RemoveCircleOutlineIcon,
-  HelpOutlineIcon,
 } from '@/presentation/components/icons';
 
 export interface DermaResultsViewProps {
@@ -47,20 +43,6 @@ function getRiskBadge(category: string): { label: string; classes: string } {
     default:
       return { label: 'HASIL BELUM DIKETAHUI', classes: 'bg-slate-50 text-slate-700 border-slate-200' };
   }
-}
-
-function AbcdeRow({ label, isDetected }: { label: string; isDetected: boolean | null }) {
-  let statusText = 'Belum diketahui';
-  let badgeClasses = 'bg-white text-slate-600 border-slate-200';
-  let icon = <HelpOutlineIcon size={14} className="text-slate-500" />;
-  if (isDetected === true) { statusText = 'Terdeteksi'; badgeClasses = 'bg-rose-50 text-rose-700 border-rose-200 font-semibold'; icon = <CheckCircleIcon size={14} className="text-rose-600" />; }
-  else if (isDetected === false) { statusText = 'Tidak terdeteksi'; badgeClasses = 'bg-slate-50 text-slate-600 border-slate-200'; icon = <RemoveCircleOutlineIcon size={14} className="text-slate-400" />; }
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-2 border-b border-sky-100/60 last:border-b-0 gap-1.5 sm:gap-2">
-      <span className="text-xs text-text-muted sm:text-text-body">{label}</span>
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border self-start sm:self-auto ${badgeClasses}`}>{icon}<span>{statusText}</span></span>
-    </div>
-  );
 }
 
 function ProbabilityBarItem({ item }: { item: HamClassProbability }) {
@@ -136,35 +118,10 @@ function DermaSummaryCard({ result, riskBadge, originalImageUrl }: { result: Ski
   );
 }
 
-function DermaAbcdeCard({ result }: { result: SkinScanResult }) {
-  return (
-    <div>
-      <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)</h3>
-      <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
-        <div className="divide-y divide-sky-100">
-          <AbcdeRow label="A - Asymmetry (Asimetris)" isDetected={result.abcde.asymmetry} />
-          <AbcdeRow label="B - Border Irregularity (Tepi Tidak Beraturan)" isDetected={result.abcde.borderIrregularity} />
-          <AbcdeRow label="C - Color Variegation (Warna Bervariasi)" isDetected={result.abcde.colorVariegation} />
-          <AbcdeRow label="D - Diameter > 6mm (perlu skala)" isDetected={result.abcde.diameterGreaterThan6mm} />
-          <AbcdeRow label="E - Berubah dari waktu ke waktu (riwayat)" isDetected={result.abcde.evolving} />
-        </div>
-        <div className="mt-4 pt-3 border-t border-sky-100">
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-bold text-navy-900">Temuan visual terdeteksi</span>
-            <span className={`inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full text-xs font-bold ${isAbcdeHighSuspicion(result.abcde) ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'bg-emerald-100 text-emerald-700 border border-emerald-300'}`}>{result.abcde.positiveVisualFindings}</span>
-          </div>
-          <p className="text-[11px] text-text-muted mt-1">Kriteria yang belum diketahui tidak dihitung sebagai negatif.</p>
-        </div>
-      </FrostedGlassCard>
-    </div>
-  );
-}
-
 function DermaTechnicalBody({ result, riskBadge, originalImageUrl }: { result: SkinScanResult; riskBadge: { label: string; classes: string }; originalImageUrl?: string | null }) {
   return (
     <>
       <DermaSummaryCard result={result} riskBadge={riskBadge} originalImageUrl={originalImageUrl} />
-      <DermaAbcdeCard result={result} />
       {result.classProbabilities && result.classProbabilities.length > 0 && (
         <div>
           <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Distribusi kelas yang dikembalikan layanan</h3>

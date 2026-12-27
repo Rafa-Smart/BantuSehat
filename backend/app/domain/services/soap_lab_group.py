@@ -67,7 +67,8 @@ def _group(entries: List[Dict[str, Any]]) -> Dict[str, Any]:
         "lines": [f"{len(rows)} parameter diperiksa: {len(rows) - len(abnormal)} normal, {len(abnormal)} di luar batas normal."],
         "metrics": [],
         "lab_rows": rows,
-        "plain": lab_plain_summary(items=[_shim(r) for r in rows], panic_count=sum(r["status"] == "panic" for r in rows)),
+        "plain": next((e["plain"] for e in entries if isinstance(e.get("plain"), dict) and e["plain"]), None)
+        or lab_plain_summary(items=[_shim(r) for r in rows], panic_count=sum(r["status"] == "panic" for r in rows)),
     }
     image = next((e.get("image_path") for e in entries if e.get("image_path")), None)
     if image:

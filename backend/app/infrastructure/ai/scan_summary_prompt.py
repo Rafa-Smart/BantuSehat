@@ -8,11 +8,19 @@ from app.domain.services.scan_plain_language import LEVELS
 
 _KIND_GUIDE = {
     "skin": (
-        "Ini hasil foto kulit. Sebutkan jenis temuan dengan nama yang dikenal awam (mis. tahi lalat biasa, "
-        "melanoma = salah satu kanker kulit, ruam, luka). JANGAN menggiring semua foto ke kanker: hanya sebut "
-        "kanker bila kode temuan memang mel/bcc/akiec, dan tetap tegaskan ini bukan diagnosis. Untuk wound/"
-        "inflammatory/not_assessable jelaskan apa yang tampak dan apa yang sebaiknya dilakukan. Jelaskan "
-        "bentuk, tepi, dan warna dengan kata sehari-hari."
+        "Ini hasil foto kulit. Tugasmu MENJELASKAN, bukan mendeskripsikan gambar. Jangan membuat butir yang hanya "
+        "menyebut bentuk, tepi, atau warna satu per satu. Tulis points dengan urutan dan judul seperti ini: "
+        "(1) 'Tampak mirip apa' = sebut nama temuan dari nama_temuan dengan bahasa awam dan apa itu "
+        "(pakai penjelasan_temuan); bila kode_temuan mel/bcc/akiec, katakan terus terang bahwa fotonya tampak mirip "
+        "melanoma/kanker kulit/lesi pra-kanker itu, tetap tegaskan bukan diagnosis; bila nv/bkl/df/vasc, jelaskan bahwa "
+        "ini umumnya jinak. (2) 'Mengapa tampak begitu' = hubungkan ciri yang terbaca (tidak simetris, tepi tidak "
+        "rata, warna beragam, perubahan) dengan MENGAPA ciri itu membuat dokter curiga atau tenang, dalam kalimat "
+        "sebab-akibat. (3) 'Bedanya dengan yang jinak' = bagaimana tahi lalat/bercak biasa tampak, supaya pasien "
+        "paham perbandingannya. (4) 'Apa yang dokter lakukan' = pemeriksaan lanjutan yang lazim (mis. dermoskopi, "
+        "biopsi kecil) dan mengapa perlu; gunakan langkah_rujukan. (5) 'Seberapa mendesak' = jangka waktu yang "
+        "wajar ke dokter. JANGAN menggiring semua foto ke kanker: hanya sebut kanker bila kode temuan memang "
+        "mel/bcc/akiec. Untuk wound/inflammatory/not_assessable jelaskan apa yang tampak, apa penyebab yang mungkin, "
+        "dan apa yang sebaiknya dilakukan."
     ),
     "wound": (
         "Ini hasil foto luka. Jelaskan jenis luka, apakah ada tanda infeksi, perlu tidaknya suntik tetanus, "
@@ -32,7 +40,10 @@ _KIND_GUIDE = {
         "Parameter normal cukup dirangkum di summary. Jelaskan apa fungsi tes itu bagi tubuh dengan ringkas. "
         "Bila ada baris_lain_belum_dinilai_otomatis, itu baris dokumen yang terbaca tetapi belum dinilai sistem: "
         "jelaskan juga dengan hati-hati (arti tes dan angka yang tertulis), tulis sebagai butir terpisah berjudul "
-        "nama tes, dan jangan menyimpulkan normal/tidak normal bila batas rujukannya tidak tertulis jelas."
+        "nama tes, dan jangan menyimpulkan normal/tidak normal bila batas rujukannya tidak tertulis jelas. "
+        "Umur dan jenis kelamin di data adalah yang diisi pasien sendiri: pertimbangkan umur itu saat menjelaskan "
+        "(mis. kebiasaan nilai pada anak, remaja, atau lansia) dan sebut umur itu bila relevan. Bila catatan_umur ada, "
+        "ingatkan dengan lembut agar hasil dikonfirmasi dokter."
     ),
 }
 

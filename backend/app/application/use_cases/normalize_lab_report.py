@@ -41,11 +41,7 @@ class NormalizeLabReportUseCase:
         raw_text = await self._load_raw_text(input_data)
 
         # 2. Parsing dan pencocokan ke kamus LOINC Kemenkes
-        items: List[LabTestItem] = self._extractor.parse_lab_text(
-            raw_text=raw_text,
-            gender=input_data.gender,
-            patient_age_years=input_data.patient_age_years,
-        )
+        items, age_note = self._parse_items(raw_text, input_data)
 
         total_tests = len(items)
         if total_tests == 0:
@@ -60,7 +56,11 @@ class NormalizeLabReportUseCase:
 
         finder = getattr(self._extractor, "find_unread_rows", None)
         unread_rows = list(finder(raw_text, items)) if callable(finder) else []
-        clinical_summary, citations = await self._summarize_findings(abnormal_items, has_panic_alert)
+        (clinical_summary, citations), patient_summary = await asyncio.gather(
+            self._summarize_findings(abnormal_items, has_panic_alert),
+            self._patient_summary(items, panic_count, input_data, unread_rows),
+        )
+        clinical_summary = age_note + clinical_summary
 
         # 4. Simpan rekam medis ke Supabase lab_records
         record_ids: List[str] = []
@@ -73,6 +73,9 @@ class NormalizeLabReportUseCase:
                 records=items,
                 **extra,
             )
+            attach = getattr(self._lab_repo, "attach_patient_summary", None)
+            if callable(attach) and record_ids and patient_summary:
+                await attach(record_ids, patient_summary)
 
         return LabScanOutput(
             user_id=input_data.user_id,
@@ -89,8 +92,24 @@ class NormalizeLabReportUseCase:
             explanation=build_lab_explanation(
                 items=items, panic_count=panic_count, citation_count=len(citations)
             ),
-            patient_summary=await self._patient_summary(items, panic_count, input_data, unread_rows),
+            patient_summary=patient_summary,
             unread_rows=unread_rows,
+        )
+
+    def _parse_items(self, raw_text: str, input_data: LabScanInput) -> Tuple[List[LabTestItem], str]:
+        """Parse baris lab dengan umur dari input pengguna; bila rujukan anak tak tercetak, pakai rujukan umum + catatan."""
+        age = input_data.patient_age_years
+        try:
+            return self._extractor.parse_lab_text(
+                raw_text=raw_text, gender=input_data.gender, patient_age_years=age
+            ), ""
+        except ValueError:
+            if age >= 18:
+                raise
+        items = self._extractor.parse_lab_text(raw_text=raw_text, gender=input_data.gender, patient_age_years=None)
+        return items, (
+            f"Umur Anda {age} tahun. Laporan tidak mencantumkan batas rujukan khusus anak, jadi batas rujukan "
+            "umum dipakai; mohon konfirmasi arti hasil ini kepada dokter anak. "
         )
 
     async def _patient_summary(self, items, panic_count: int, input_data: LabScanInput, unread_rows=()) -> dict:
@@ -99,6 +118,7 @@ class NormalizeLabReportUseCase:
         facts = {
             "jenis_kelamin": input_data.gender,
             "umur_tahun": input_data.patient_age_years,
+            "catatan_umur": "Umur dari input pengguna (bukan dari dokumen); nilai rujukan anak mungkin tidak tercantum." if input_data.patient_age_years < 18 else "",
             "level_sistem": fallback["level"],
             "parameter": [
                 {

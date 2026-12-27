@@ -1,5 +1,6 @@
 """Application use case for collecting and validating real, user-owned SOAP clinical evidence."""
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -23,6 +24,14 @@ def _lab_ref_range(row: Dict[str, Any]) -> str:
     return ""
 
 
+def _stored_plain(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Penjelasan awam yang disimpan saat pindai (sama persis dengan halaman pindai); kosong untuk data lama."""
+    summary = row.get("patient_summary")
+    if isinstance(summary, dict) and summary.get("summary"):
+        return {"plain": summary}
+    return {}
+
+
 @dataclass(frozen=True)
 class SoapSourcesInput:
     """Explicitly selected clinical source IDs for building or appending a SOAP entry."""
@@ -40,37 +49,36 @@ class SoapSourcesInput:
 class CollectSoapEvidenceUseCase:
     """Gather and validate multimodal clinical evidence strictly from explicit user-owned records."""
 
+    @staticmethod
+    async def _one(selected: Any, load: Any) -> List[EvidenceItem]:
+        if not selected:
+            return []
+        item = await load()
+        return [item] if item is not None else []
+
+    @staticmethod
+    async def _many(selected: Any, load: Any) -> List[EvidenceItem]:
+        return list(await load()) if selected else []
+
     def __init__(self, soap_repo: BaseSoapRepository) -> None:
         self.soap_repo = soap_repo
 
     async def execute(self, inp: SoapSourcesInput) -> Tuple[EvidenceBundle, Dict[str, Any]]:
         """Collect evidence items and return (deidentified_bundle, raw_profile)."""
-        raw_profile = await self.soap_repo.get_patient_profile(inp.user_id)
+        # Semua sumber dibaca bersamaan (urutan hasil tetap), tanpa mengurangi isi data.
+        uid = inp.user_id
+        raw_profile, *parts = await asyncio.gather(
+            self.soap_repo.get_patient_profile(uid),
+            self._one(inp.consultation_id, lambda: self._collect_consultation(uid, inp.consultation_id)),
+            self._one(inp.screening_record_id, lambda: self._collect_screening(uid, inp.screening_record_id)),
+            self._many(inp.measurement_record_ids, lambda: self._collect_measurements(uid, inp.measurement_record_ids)),
+            self._many(inp.lab_record_ids, lambda: self._collect_labs(uid, inp.lab_record_ids)),
+            self._many(inp.skin_record_ids, lambda: self._collect_skins(uid, inp.skin_record_ids)),
+            self._many(inp.wound_record_ids, lambda: self._collect_wounds(uid, inp.wound_record_ids)),
+        )
         deidentified_profile, completeness = build_deidentified_profile(raw_profile)
 
-        items: List[EvidenceItem] = []
-
-        if inp.consultation_id:
-            item = await self._collect_consultation(inp.user_id, inp.consultation_id)
-            if item is not None:
-                items.append(item)
-
-        if inp.screening_record_id:
-            item = await self._collect_screening(inp.user_id, inp.screening_record_id)
-            if item is not None:
-                items.append(item)
-
-        if inp.measurement_record_ids:
-            items.extend(await self._collect_measurements(inp.user_id, inp.measurement_record_ids))
-
-        if inp.lab_record_ids:
-            items.extend(await self._collect_labs(inp.user_id, inp.lab_record_ids))
-
-        if inp.skin_record_ids:
-            items.extend(await self._collect_skins(inp.user_id, inp.skin_record_ids))
-
-        if inp.wound_record_ids:
-            items.extend(await self._collect_wounds(inp.user_id, inp.wound_record_ids))
+        items: List[EvidenceItem] = [item for part in parts for item in part]
 
         if inp.manual_note and inp.manual_note.strip():
             items.append(self._collect_manual_note(inp.user_id, inp.manual_note.strip()))
@@ -172,6 +180,7 @@ class CollectSoapEvidenceUseCase:
                 "ref_min": row.get("ref_min"),
                 "ref_max": row.get("ref_max"),
                 "image_path": row.get("source_image_path"),
+                **_stored_plain(row),
             }
             items.append(
                 validate_evidence_item(
@@ -196,7 +205,7 @@ class CollectSoapEvidenceUseCase:
                 "confidence": row.get("confidence"),
                 "abcde_score": row.get("abcde_score", ""),
                 "image_path": row.get("image_path"),
-                "plain": skin_plain_for_row(row),
+                "plain": _stored_plain(row).get("plain") or skin_plain_for_row(row),
             }
             items.append(
                 validate_evidence_item(
@@ -224,7 +233,7 @@ class CollectSoapEvidenceUseCase:
                 "emergency_level": row.get("emergency_level"),
                 "clinical_summary": row.get("clinical_summary", ""),
                 "image_path": row.get("image_path"),
-                "plain": wound_plain_for_row(row),
+                "plain": _stored_plain(row).get("plain") or wound_plain_for_row(row),
             }
             items.append(
                 validate_evidence_item(

@@ -84,6 +84,7 @@ scripts/migration_community_media_v3.sql
 scripts/migration_community_dm.sql
 scripts/migration_community_username_schedule.sql
 scripts/migration_doctor_credential_fields.sql
+scripts/migration_community_avatar.sql
 scripts/migration_screening_number_range.sql
 scripts/migration_consultation_notification_dispatch.sql
 scripts/migration_soap_sharing.sql
@@ -95,6 +96,7 @@ scripts/migration_soap_share_expiry.sql
 scripts/migration_rls_initplan_and_fk_indexes.sql
 scripts/migration_consultation_no_show.sql
 scripts/migration_consultation_note_sharing.sql
+scripts/migration_scan_patient_summary.sql
 scripts/migration_revoke_direct_client_writes.sql
 scripts/migration_lock_down_client_privileges.sql
 ```

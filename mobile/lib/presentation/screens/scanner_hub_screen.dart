@@ -1762,12 +1762,6 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             _buildClinicalCitations(res.citations),
           ],
           const SizedBox(height: 16),
-          _buildSectionHeader(
-            'Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)',
-          ),
-          const SizedBox(height: 10),
-          ScannerAbcdeCard(abcde: res.abcde),
-          const SizedBox(height: 16),
           if (res.classProbabilities.isNotEmpty) ...[
             _buildSectionHeader('Distribusi kelas yang dikembalikan layanan'),
             const SizedBox(height: 10),

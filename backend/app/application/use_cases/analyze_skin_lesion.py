@@ -273,10 +273,18 @@ class AnalyzeSkinLesionUseCase:
             analysis_trace=analysis_trace,
             explanation=_explain(pred_class, conf, final_risk, initial_risk, abcde_eval, visual_description,
                                  predicted_code, profile_risk_flags, citations),
-            patient_summary=await self._patient_summary(
-                predicted_code, final_risk, abcde_eval, raw_meta, input_dto, profile_risk_flags
+            patient_summary=await self._saved_patient_summary(
+                saved_id, predicted_code, final_risk, abcde_eval, raw_meta, input_dto, profile_risk_flags
             ),
         )
+
+    async def _saved_patient_summary(self, saved_id, *summary_args) -> dict:
+        """Susun penjelasan awam lalu simpan pada rekaman agar catatan SOAP memuat teks yang sama."""
+        summary = await self._patient_summary(*summary_args)
+        attach = getattr(self._skin_repo, "attach_patient_summary", None)
+        if callable(attach) and saved_id:
+            await attach(saved_id, summary)
+        return summary
 
     async def _patient_summary(self, predicted_code, final_risk, abcde_eval, raw_meta, input_dto, profile_risk_flags) -> dict:
         """Penjelasan awam: jawaban AI dari temuan nyata, atau aturan sistem bila AI tak tersedia."""
@@ -289,6 +297,8 @@ class AnalyzeSkinLesionUseCase:
         facts = {
             "kode_temuan": predicted_code,
             "nama_temuan": DERMASCAN_TAXONOMY.get(predicted_code, {}).get("indonesian_name"),
+            "penjelasan_temuan": DERMASCAN_TAXONOMY.get(predicted_code, {}).get("pathology"),
+            "langkah_rujukan": DERMASCAN_TAXONOMY.get(predicted_code, {}).get("kemenkes_triage"),
             "deskripsi_foto": raw_meta.get("clinical_notes"),
             "bentuk_tidak_simetris": abcde_eval.asymmetry_detected,
             "tepi_tidak_rata": abcde_eval.border_irregular,

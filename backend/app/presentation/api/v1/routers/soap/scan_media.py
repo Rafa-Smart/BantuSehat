@@ -4,6 +4,7 @@ Masa tayang foto mengikuti pilihan pasien saat membuat QR (``photo_hours``): -1 
 aktif, 0 tanpa foto, N jam sejak QR dibuat. Tautan foto diperbarui setiap halaman dibuka.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -40,9 +41,9 @@ async def _sign_structured(
     allowed = remaining is None or remaining > 0
     ttl = _URL_SECONDS if remaining is None else max(60, min(remaining, _URL_SECONDS))
     storage = get_medical_scan_storage()
-    rebuilt: list[dict[str, Any]] = []
     structured = await fill_missing_scan_paths(structured, owner_id) if allowed else structured
-    for entry in group_lab_entries(structured):
+
+    async def sign(entry: dict[str, Any]) -> dict[str, Any]:
         item = dict(entry)
         path = item.pop("image_path", None)
         if allowed and isinstance(path, str) and path:
@@ -52,8 +53,9 @@ async def _sign_structured(
                 )
             except Exception as exc:  # foto hilang tidak boleh menggagalkan catatan
                 logger.warning("Foto scan SOAP tidak dapat ditautkan (%s).", type(exc).__name__)
-        rebuilt.append(item)
-    return rebuilt
+        return item
+
+    return list(await asyncio.gather(*(sign(e) for e in group_lab_entries(structured))))
 
 
 async def attach_scan_images(

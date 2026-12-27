@@ -217,11 +217,19 @@ class AnalyzeWoundUseCase:
             profile_risk_flags=profile_risk_flags,
             analysis_trace=self._finish_trace(input_dto, profile_loaded, profile_risk_flags, first_aid_objs, citations, emergency_level, saved_id),
             explanation=_explain(raw_meta, tax_info, (wound_type, emergency_level, infection_signs, tetanus_assessment_recommended, min_days, max_days, healing_phase), profile_risk_flags, citations, first_aid_objs),
-            patient_summary=await self._patient_summary(
-                wound_type, emergency_level, infection_signs, tetanus_assessment_recommended,
+            patient_summary=await self._saved_patient_summary(
+                saved_id, wound_type, emergency_level, infection_signs, tetanus_assessment_recommended,
                 (min_days, max_days), raw_meta, input_dto, profile_risk_flags,
             ),
         )
+
+    async def _saved_patient_summary(self, saved_id, *summary_args) -> dict:
+        """Susun penjelasan awam lalu simpan pada rekaman agar catatan SOAP memuat teks yang sama."""
+        summary = await self._patient_summary(*summary_args)
+        attach = getattr(self._wound_repo, "attach_patient_summary", None)
+        if callable(attach) and saved_id:
+            await attach(saved_id, summary)
+        return summary
 
     async def _patient_summary(self, wound_type, level, infection_signs, tetanus, days, raw_meta, input_dto, profile_risk_flags) -> dict:
         """Penjelasan awam: jawaban AI dari temuan nyata, atau aturan sistem bila AI tak tersedia."""

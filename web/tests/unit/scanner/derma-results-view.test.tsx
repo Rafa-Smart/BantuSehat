@@ -102,16 +102,10 @@ describe('DermaResultsView Component', () => {
     expect(html).toContain('Segera konsultasikan lesi ke dokter spesialis dermatologi untuk biopsi.');
   });
 
-  it('renders ABCDE checklist with detected findings count and citations', () => {
+  it('does not show the ABCDE checklist but keeps citations', () => {
     const html = renderToString(<DermaResultsView result={dummyResult} />);
 
-    expect(html).toContain('Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)');
-    expect(html).toContain('A - Asymmetry (Asimetris)');
-    expect(html).toContain('Terdeteksi');
-    expect(html).toContain('D - Diameter &gt; 6mm (perlu skala)');
-    expect(html).toContain('Tidak terdeteksi');
-    expect(html).toContain('Temuan visual terdeteksi');
-    expect(html).toContain('3');
+    expect(html).not.toContain('Checklist ABCDE');
     expect(html).toContain('Panduan Praktik Klinis Dermatologi (Melanoma Maligna, Hal. 15)');
   });
 

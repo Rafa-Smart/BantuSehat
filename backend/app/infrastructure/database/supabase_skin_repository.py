@@ -42,6 +42,13 @@ class SupabaseSkinRepository(BaseSkinRepository):
             raise ThirdPartyServiceError("Hasil DermaScan belum berhasil disimpan. Coba lagi.") from e
         raise ThirdPartyServiceError("Hasil DermaScan belum berhasil disimpan. Coba lagi.")
 
+    async def attach_patient_summary(self, record_id: str, patient_summary: dict) -> None:
+        """Simpan penjelasan awam scan pada rekamannya (dipakai ulang di catatan SOAP). Gagal = diabaikan."""
+        try:
+            await self._client.patch("skin_records", {"id": f"eq.{record_id}"}, {"patient_summary": patient_summary})
+        except Exception as exc:  # penjelasan tambahan tidak boleh menggagalkan hasil scan
+            logger.warning("Penjelasan DermaScan tidak tersimpan (%s).", type(exc).__name__)
+
     async def get_skin_record_by_id(self, record_id: str) -> Optional[SkinScanRecord]:
         """Mengambil data rekam medis kulit berdasarkan ID unik."""
         if not getattr(self._client, "is_configured", True):

@@ -127,6 +127,17 @@ class SupabaseLabRepository(BaseLabRepository):
         except Exception as e:
             raise ThirdPartyServiceError("Hasil lab belum berhasil disimpan. Periksa koneksi dan coba lagi.") from e
 
+    async def attach_patient_summary(self, record_ids: List[str], patient_summary: dict) -> None:
+        """Simpan penjelasan awam scan pada baris-barisnya agar catatan SOAP memuat teks yang sama. Gagal = diabaikan."""
+        if not record_ids or not patient_summary:
+            return
+        try:
+            await self._client.patch(
+                "lab_records", {"id": f"in.({','.join(record_ids)})"}, {"patient_summary": patient_summary}
+            )
+        except Exception as exc:  # penjelasan tambahan tidak boleh menggagalkan hasil lab
+            logger.warning("Penjelasan lab tidak tersimpan (%s).", type(exc).__name__)
+
     async def get_user_lab_history(
         self,
         user_id: str,
