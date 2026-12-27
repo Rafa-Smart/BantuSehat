@@ -12,7 +12,7 @@ export default function MedicalProfileOnboardingPage() {
   return (
     <div className="min-h-dvh bg-canvas-bg">
       <WorkspacePublicFrame>
-        <div className="mx-auto grid max-w-6xl items-start gap-4 lg:grid-cols-[minmax(15rem,.6fr)_minmax(0,1.4fr)] lg:gap-6">
+        <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-[minmax(15rem,.6fr)_minmax(0,1.4fr)] lg:gap-6">
           <MedicalProfileOnboardingAside />
           <MedicalProfileOnboardingWizard />
         </div>

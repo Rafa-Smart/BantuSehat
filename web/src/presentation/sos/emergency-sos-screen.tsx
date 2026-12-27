@@ -6,9 +6,7 @@ import { WorkspacePublicFrame } from '../workspace/workspace-public-frame';
 import { EmergencyContactsManager } from './emergency-contacts-manager';
 import { FirstAidGuides } from './first-aid-guides';
 import { IceEditModal } from './ice-edit-modal';
-import { IceProfileCard } from './ice-profile-card';
 import { SosActions } from './sos-actions';
-import { SosAndroidLocks } from './sos-android-locks';
 import { SosCountdownModal } from './sos-countdown-modal';
 import { SosLocationCard } from './sos-location-card';
 import { SosNavHero } from './sos-nav-hero';
@@ -30,29 +28,32 @@ export function EmergencySosScreen() {
         <SosNavHero />
         <SosActions profile={ice.profile} onStartSos={() => setIsCountdownOpen(true)} />
 
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <SosLocationCard
-            coords={location.coords}
-            isLocating={location.isLocating}
-            locationError={location.locationError}
-            copiedCoords={location.copiedCoords}
-            whatsappUrl={whatsappUrl}
-            smsUrl={smsUrl}
-            onCopyCoords={() => void location.handleCopyCoords()}
-          />
-          <IceProfileCard profile={ice.profile} onEdit={ice.handleOpenEdit} />
-        </div>
+        <SosLocationCard
+          coords={location.coords}
+          isLocating={location.isLocating}
+          locationError={location.locationError}
+          copiedCoords={location.copiedCoords}
+          whatsappUrl={whatsappUrl}
+          smsUrl={smsUrl}
+          onCopyCoords={() => void location.handleCopyCoords()}
+        />
 
         <div className="rounded-2xl border border-sky-200 bg-surface-pure p-4 sm:p-5">
           <EmergencyContactsManager />
         </div>
 
         <FirstAidGuides />
-        <SosAndroidLocks />
 
-        <p className="text-xs leading-relaxed text-text-muted">
-          Data profil ICE disimpan secara privat pada penyimpanan lokal perangkat Anda (UU PDP No. 27/2022).
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-surface-pure p-4 text-sm leading-relaxed text-text-muted">
+          <p>Data profil ICE disimpan secara privat pada penyimpanan lokal perangkat Anda (UU PDP No. 27/2022).</p>
+          <button
+            type="button"
+            onClick={ice.handleOpenEdit}
+            className="shrink-0 rounded-xl border border-sky-200 bg-sky-100 px-3.5 py-2 text-sm font-bold text-sky-700 transition hover:bg-sky-200 hover:text-navy-900"
+          >
+            Ubah Data ICE
+          </button>
+        </div>
       </WorkspacePublicFrame>
 
       {ice.isEditingProfile && (

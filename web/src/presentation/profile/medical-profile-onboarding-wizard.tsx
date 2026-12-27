@@ -75,7 +75,16 @@ export function MedicalProfileOnboardingWizard() {
     try { await skipMedicalProfileOnboarding(); } finally { window.location.assign(getRedirectTarget()); }
   };
 
-  const goNext = () => { if (step >= TOTAL_STEPS - 1) { void finishAndSave(); return; } setStep((s) => s + 1); };
+  const goNext = () => {
+    if (step >= TOTAL_STEPS - 1) { void finishAndSave(); return; }
+    // Simpan nama lebih awal (bukan menunggu langkah terakhir): kontak darurat di langkah 4
+    // langsung tersimpan ke server, jadi tautan undangan Telegram sudah bisa diklik sebelum
+    // wizard selesai — nama pengirim harus sudah ada di server saat itu terjadi.
+    if (step === 0 && fullName.trim()) {
+      void updateMedicalProfile(buildMedicalProfileUpdatePayload(draft, initial?.nik ?? null)).catch(() => {});
+    }
+    setStep((s) => s + 1);
+  };
   const goBack = () => { if (step <= 0) return; setStep((s) => s - 1); };
 
   if (loading) {

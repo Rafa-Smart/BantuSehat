@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_client.dart';
@@ -115,8 +117,22 @@ class MedicalProfileWizardController extends ChangeNotifier {
 
   void next() {
     if (_step >= totalSteps - 1) return;
+    // Simpan nama lebih awal (bukan menunggu langkah terakhir): kontak darurat di langkah 4
+    // langsung tersimpan ke server, jadi tautan undangan Telegram sudah bisa diklik sebelum
+    // wizard selesai — nama pengirim harus sudah ada di server saat itu terjadi.
+    if (_step == 0 && _draft.fullName.trim().isNotEmpty) {
+      unawaited(_saveNameEarly());
+    }
     _step += 1;
     notifyListeners();
+  }
+
+  Future<void> _saveNameEarly() async {
+    try {
+      await repository.update(buildMedicalProfileUpdatePayload(_draft, nik: _nik));
+    } catch (_) {
+      // Percobaan ini hanya mempercepat; penyimpanan penuh di `finish()` tetap jadi sumber kebenaran.
+    }
   }
 
   void back() {

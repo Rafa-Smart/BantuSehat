@@ -565,15 +565,6 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     final highContrast = MediaQuery.highContrastOf(context);
     final compactWidth = MediaQuery.sizeOf(context).width < 380;
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final bloodType = _profileValueForDisplay(
-      _profile.bloodType,
-      fallback: 'Belum dicatat',
-    );
-    final bloodTypeUnknown = bloodType == 'Belum dicatat';
-    final allergies = _profileValueForDisplay(_profile.allergies);
-    final chronicConditions = _profileValueForDisplay(
-      _profile.chronicConditions,
-    );
     final contactName = _profileValueForDisplay(_profile.emergencyContactName);
 
     return Scaffold(
@@ -927,128 +918,6 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ] else ...[
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final textScale =
-                            MediaQuery.textScalerOf(context).scale(14) / 14;
-                        final stackSummary =
-                            constraints.maxWidth < 350 || textScale > 1.2;
-                        final bloodTypeSummary = Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: highContrast
-                                ? Colors.white
-                                : const Color(0xFFFEE2E2),
-                            borderRadius: BorderRadius.circular(12),
-                            border: highContrast
-                                ? Border.all(
-                                    color: AppColors.textMain,
-                                    width: 1.5,
-                                  )
-                                : null,
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                'Gol. Darah',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : const Color(0xFF991B1B),
-                                ),
-                              ),
-                              Text(
-                                bloodTypeUnknown ? 'Belum\ndicatat' : bloodType,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: bloodTypeUnknown ? 13 : 22,
-                                  fontWeight: FontWeight.w900,
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : const Color(0xFF991B1B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                        final medicalSummary = Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Nama Lengkap Pasien: ${_profileValueForDisplay(_profile.fullName, fallback: EmergencyIceProfile.defaultFullName)}',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.navy800,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Alergi: $allergies',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.navy800,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Penyakit kronis: $chronicConditions',
-                              style: AppTypography.caption.copyWith(
-                                color: highContrast
-                                    ? AppColors.textMain
-                                    : AppColors.textBody,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        );
-
-                        if (stackSummary) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: bloodTypeSummary,
-                              ),
-                              const SizedBox(height: 12),
-                              medicalSummary,
-                            ],
-                          );
-                        }
-                        return Row(
-                          children: [
-                            bloodTypeSummary,
-                            const SizedBox(width: 14),
-                            Expanded(child: medicalSummary),
-                          ],
-                        );
-                      },
-                    ),
-                    if (_profile.notes.trim().isNotEmpty) ...[
-                      const Divider(height: 24),
-                      Text(
-                        'Catatan Penanganan Medis Tambahan',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _profile.notes,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textBody,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                    const Divider(height: 24),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
                         final contactPhone = _profile.emergencyContactPhone
                             .trim();
                         final hasSavedContactPhone = contactPhone.isNotEmpty;
@@ -1266,7 +1135,7 @@ class _FirstAidGuideTile extends StatelessWidget {
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w700,
                   color: highContrast ? AppColors.textMain : AppColors.navy800,
-                  fontSize: 14,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -1282,7 +1151,7 @@ class _FirstAidGuideTile extends StatelessWidget {
                   'KRITIS',
                   style: TextStyle(
                     color: Color(0xFF991B1B),
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
                   ),
@@ -1295,13 +1164,13 @@ class _FirstAidGuideTile extends StatelessWidget {
           guide.subtitle,
           style: AppTypography.caption.copyWith(
             color: highContrast ? AppColors.textMain : AppColors.textBody,
-            fontSize: 12,
+            fontSize: 14,
           ),
         ),
         children: [
           for (var i = 0; i < guide.steps.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1312,7 +1181,7 @@ class _FirstAidGuideTile extends StatelessWidget {
                           ? AppColors.textMain
                           : const Color(0xFF991B1B),
                       fontWeight: FontWeight.w800,
-                      fontSize: 13,
+                      fontSize: 15,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1323,7 +1192,7 @@ class _FirstAidGuideTile extends StatelessWidget {
                         color: highContrast
                             ? AppColors.textMain
                             : AppColors.textBody,
-                        fontSize: 13,
+                        fontSize: 15,
                         height: 1.45,
                       ),
                     ),
@@ -1333,7 +1202,7 @@ class _FirstAidGuideTile extends StatelessWidget {
             ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFFFFBEB),
               borderRadius: BorderRadius.circular(12),
@@ -1343,7 +1212,7 @@ class _FirstAidGuideTile extends StatelessWidget {
               'Peringatan Khusus: ${guide.warningNote}',
               style: AppTypography.caption.copyWith(
                 color: const Color(0xFF78350F),
-                fontSize: 12,
+                fontSize: 14,
                 height: 1.45,
               ),
             ),

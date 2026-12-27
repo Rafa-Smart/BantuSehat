@@ -307,7 +307,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                     const SizedBox(height: 10),
                     Text(
                       formError!,
-                      style: const TextStyle(fontSize: 12, color: Colors.red),
+                      style: const TextStyle(fontSize: 14, color: Colors.red),
                     ),
                   ],
                 ],
@@ -342,8 +342,8 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
     final key = 'invite-$index';
     return Container(
       key: ValueKey('sos-contact-$index'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.sky200),
@@ -352,13 +352,13 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: 8,
+            runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 contact.name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
               if (contact.relation != null && contact.relation!.isNotEmpty)
                 Chip(
@@ -368,8 +368,8 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
               if (linked)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+                    horizontal: 10,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
                     color: linked
@@ -380,7 +380,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                   child: Text(
                     'Terhubung${contact.telegramUsername != null ? ' (@${contact.telegramUsername})' : ''}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: linked
                           ? const Color(0xFF047857)
@@ -390,36 +390,39 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                 ),
             ],
           ),
-          Text(contact.phone, style: AppTypography.caption),
-          const SizedBox(height: 4),
+          Text(
+            contact.phone,
+            style: AppTypography.caption.copyWith(fontSize: 14),
+          ),
+          const SizedBox(height: 6),
           Wrap(
-            spacing: 4,
+            spacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Switch(
                 value: contact.isActive,
                 onChanged: _saving ? null : (_) => _toggleActive(index),
               ),
-              const Text('Kirim SOS', style: TextStyle(fontSize: 12)),
+              const Text('Kirim SOS', style: TextStyle(fontSize: 14)),
               TextButton(
                 onPressed: _saving
                     ? null
                     : () => _openContactForm(index: index),
-                child: const Text('Edit'),
+                child: const Text('Edit', style: TextStyle(fontSize: 14)),
               ),
               TextButton(
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.red.shade700,
                 ),
                 onPressed: _saving ? null : () => _delete(index),
-                child: const Text('Hapus'),
+                child: const Text('Hapus', style: TextStyle(fontSize: 14)),
               ),
             ],
           ),
           if (!linked && contact.inviteLink != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(10),
@@ -430,11 +433,11 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                   Text(
                     'Kirim link undangan ini ke ${contact.name} agar terhubung:',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Color(0xFF78350F),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -575,7 +578,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                       contentPadding: EdgeInsets.zero,
                       title: const Text(
                         'Sertakan Pin Lokasi GPS & Google Maps otomatis',
-                        style: TextStyle(fontSize: 13),
+                        style: TextStyle(fontSize: 14),
                       ),
                       value: _includeLocation,
                       onChanged: _saving
