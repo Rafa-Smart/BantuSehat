@@ -73,7 +73,7 @@ def extract_unit(text: str) -> Optional[str]:
         r"(?i)(?:g\s*/\s*d[lL]|g\s*/\s*[lL]|mg\s*/\s*d[lL]|"
         r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e[36])|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
         r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]+|"
-        r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|10\s*7\s*[36]\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
+        r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|10\s*(?:7|\*)\s*[36]\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
         r"cells?\s*/\s*[uµμ]?[lL]+|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
         r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
         text,

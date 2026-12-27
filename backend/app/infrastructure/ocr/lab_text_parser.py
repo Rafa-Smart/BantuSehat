@@ -6,6 +6,10 @@ Pure text processing: result values, units and printed reference intervals. No I
 import re
 from typing import List, Optional, Tuple
 
+from app.infrastructure.ocr.lab_plausibility import (
+    has_trailing_unit,
+    interval_is_implausible,
+)
 from app.infrastructure.ocr.lab_value_units import (
     extract_unit,
     normalize_lab_unit,
@@ -275,7 +279,18 @@ def _build_lab_item(
 
     # Evaluasi status klinis secara deterministik berbasis standar Kemenkes
     reference_interval = extract_reference_interval(line_str, entry, table_unit)
-    if reference_interval is None and (report_has_reference_column or entry.get("requires_printed_interval")):
+    misread_interval = (
+        reference_interval is not None
+        and not has_trailing_unit(line_str)
+        and interval_is_implausible(entry, reference_interval)
+    )
+    if misread_interval:
+        reference_interval = None  # salah baca OCR: pakai rujukan standar, jangan buang barisnya
+    if (
+        reference_interval is None
+        and not misread_interval
+        and (report_has_reference_column or entry.get("requires_printed_interval"))
+    ):
         reference_interval = _printed_one_sided_interval(line_str, entry, table_unit)
         if reference_interval is None:
             return None
