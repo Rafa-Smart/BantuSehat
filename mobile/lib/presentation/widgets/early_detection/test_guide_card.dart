@@ -62,11 +62,12 @@ class TestGuideCard extends StatelessWidget {
     );
 
     if (compact) {
-      return Container(
-        decoration: BoxDecoration(
-          color: AppColors.surfacePure,
+      return Material(
+        color: AppColors.surfacePure,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.sky200),
+          side: const BorderSide(color: AppColors.sky200),
         ),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),

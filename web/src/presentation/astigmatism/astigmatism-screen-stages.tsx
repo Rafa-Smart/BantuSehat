@@ -15,9 +15,10 @@ export function AstigmatismActiveStage({ eye, currentUniform, currentAxes, curre
   return (
     <div className="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs space-y-4 text-center">
       <h2 className="text-base font-bold text-navy-800">
-        {eye === 0 ? 'Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)' : 'Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)'}
+        {eye === 0 ? 'Mata kanan · tutup mata kiri' : 'Mata kiri · tutup mata kanan'}
       </h2>
-      <p className="text-xs text-text-muted">Lihat titik tengah. Klik garis yang tampak lebih gelap, atau pilih angka jam.</p>
+      <p className="text-sm font-semibold text-navy-900">Adakah garis yang tampak lebih gelap atau tegas daripada yang lain?</p>
+      <p className="text-xs text-text-muted">Tatap titik di tengah. Bila ada, ketuk garis itu (atau angka jamnya). Bila semuanya sama, pilih &quot;Semua garis sama tegas&quot;, lalu tekan lanjut.</p>
       <svg viewBox="0 0 240 240" className="mx-auto h-80 w-80 sm:h-[26rem] sm:w-[26rem] rounded-full border border-sky-200 bg-white" role="img" aria-label="Astigmatic Clock Dial">
         {Array.from({ length: 12 }, (_, idx) => {
           const h = idx + 1;

@@ -30,7 +30,9 @@ import '../widgets/vision_suite/visual_field_result_view.dart';
 import '../widgets/vision_suite/jaeger_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/early_detection/guided_eye_flow.dart';
 import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/guided_steps.dart';
 import '../../domain/services/early_detection/amsler_answer_sheet.dart';
 import '../../domain/services/early_detection/contrast_answer_sheet.dart';
 import '../../domain/services/early_detection/duochrome_answer_sheet.dart';
@@ -78,7 +80,8 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
   bool _csDone = false;
 
   // ── Amsler Grid 20x20 ────────────────────────────────────────────────────
-  int _amslerEye = 0;
+  GuidedPhase _amslerPhase = GuidedPhase.intro;
+  int get _amslerEye => _amslerPhase == GuidedPhase.left ? 1 : 0;
   bool _amslerUsesLens = false;
   bool _amslerInverted = false;
   bool _amslerShowGhost = true;
@@ -91,18 +94,19 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
   // ── Jaeger Near Vision (Verified 4-AFC) ──────────────────────────────────
   double _calibrationFraction = 0.46;
   double? _savedPixelsPerMm;
-  int _jaegerEye = 0; // 0 right, 1 left
+  GuidedPhase _jaegerPhase = GuidedPhase.intro;
+  int get _jaegerEye => _jaegerPhase == GuidedPhase.left ? 1 : 0;
   int _jaegerStepIdx = 0; // index into jaegerLevels (14..1)
   int? _jaegerRightBest;
   int? _jaegerLeftBest;
-  bool _jaegerDone = false;
+  bool get _jaegerDone => _jaegerPhase == GuidedPhase.done;
 
   // ── Duochrome Balance (3-Trial Randomized Side Swap) ─────────────────────
   final List<String> _duoRightTrials = [];
   final List<String> _duoLeftTrials = [];
   bool _duoSwapped = false;
-  bool _amslerDone = false;
-  bool _duoDone = false;
+  static const _duoTrialsPerEye = 3;
+  GuidedPhase _duoPhase = GuidedPhase.intro;
   String? _csMeasurementId;
   String? _amslerMeasurementId;
   String? _jaegerMeasurementId;
@@ -404,24 +408,19 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           return;
         }
       }
-      if (_jaegerEye == 0) {
-        _jaegerEye = 1;
-        _jaegerStepIdx = 0;
-      } else {
-        _jaegerDone = true;
-      }
+      if (_jaegerEye == 0) _jaegerStepIdx = 0;
+      _jaegerPhase = nextPhase(_jaegerPhase);
     });
   }
 
   void _resetJaeger() {
     setState(() {
-      _jaegerEye = 0;
+      _jaegerPhase = GuidedPhase.intro;
       _jaegerStepIdx = 0;
       _jaegerRightBest = null;
       _jaegerLeftBest = null;
       _jaegerTrials.clear();
       _jaegerMeasurementId = null;
-      _jaegerDone = false;
     });
   }
 
@@ -677,19 +676,21 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
             ],
             const SizedBox(height: 14),
-            TestGuideCard(
-              key: ValueKey(_activeTest),
-              id: switch (_activeTest) {
-                VisionSubTest.contrast => TestGuideId.contrast,
-                VisionSubTest.amsler => TestGuideId.amsler,
-                VisionSubTest.jaeger => TestGuideId.jaeger,
-                VisionSubTest.duochrome => TestGuideId.duochrome,
-                VisionSubTest.visualField => TestGuideId.visualField,
-              },
-              compact: true,
-              initiallyExpanded: true,
-            ),
-            const SizedBox(height: 14),
+            if (!_isGuided) ...[
+              TestGuideCard(
+                key: ValueKey(_activeTest),
+                id: switch (_activeTest) {
+                  VisionSubTest.contrast => TestGuideId.contrast,
+                  VisionSubTest.amsler => TestGuideId.amsler,
+                  VisionSubTest.jaeger => TestGuideId.jaeger,
+                  VisionSubTest.duochrome => TestGuideId.duochrome,
+                  VisionSubTest.visualField => TestGuideId.visualField,
+                },
+                compact: true,
+                initiallyExpanded: true,
+              ),
+              const SizedBox(height: 14),
+            ],
             switch (_activeTest) {
               VisionSubTest.contrast => _buildContrastCard(),
               VisionSubTest.amsler => _buildAmslerCard(),
@@ -715,6 +716,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       ),
     );
   }
+
+  bool get _isGuided =>
+      _activeTest == VisionSubTest.amsler ||
+      _activeTest == VisionSubTest.jaeger ||
+      _activeTest == VisionSubTest.duochrome;
 
   Widget _buildContrastCard() {
     final logCs = contrastLogCsLevels[_csTripletIdx];
@@ -819,30 +825,35 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     );
   }
 
-  Widget _buildAmslerCard() {
+  Widget _buildAmslerCard() => GuidedEyeFlow(
+    test: GuidedTestId.amsler,
+    guideId: TestGuideId.amsler,
+    phase: _amslerPhase,
+    onAdvance: () => setState(() => _amslerPhase = nextPhase(_amslerPhase)),
+    active: _buildAmslerActive(),
+    result: AmslerResultView(
+      amslerLeftMarks: _amslerLeftMarks,
+      amslerMeasurementId: _amslerMeasurementId,
+      amslerRightMarks: _amslerRightMarks,
+      amslerUsesLens: _amslerUsesLens,
+      saveError: _saveError,
+      saving: _saving,
+      onRetrySave: _retryLastSave,
+      onRetake: () => setState(() {
+        _amslerRightMarks.clear();
+        _amslerLeftMarks.clear();
+        _amslerMeasurementId = null;
+        _amslerPhase = GuidedPhase.intro;
+      }),
+      appState: widget.appState,
+    ),
+  );
+
+  Widget _buildAmslerActive() {
     final activeMap = _amslerEye == 0 ? _amslerRightMarks : _amslerLeftMarks;
     final ghostSet = _amslerEye == 0 ? _amslerGhostRight : _amslerGhostLeft;
     final rightSum = summarizeAmslerGrid(_amslerRightMarks);
     final leftSum = summarizeAmslerGrid(_amslerLeftMarks);
-
-    if (_amslerDone) {
-      return AmslerResultView(
-        amslerLeftMarks: _amslerLeftMarks,
-        amslerMeasurementId: _amslerMeasurementId,
-        amslerRightMarks: _amslerRightMarks,
-        amslerUsesLens: _amslerUsesLens,
-        saveError: _saveError,
-        saving: _saving,
-        onRetrySave: _retryLastSave,
-        onRetake: () => setState(() {
-          _amslerRightMarks.clear();
-          _amslerLeftMarks.clear();
-          _amslerMeasurementId = null;
-          _amslerDone = false;
-        }),
-        appState: widget.appState,
-      );
-    }
 
     Color brushColor(AmslerMarkType t) => switch (t) {
       AmslerMarkType.wavy => Colors.orange.withValues(alpha: 0.65),
@@ -856,28 +867,25 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Garis Kisi Pusat Penglihatan (Amsler) · 20×20',
+            'Mata ${_amslerEye == 0 ? "kanan" : "kiri"} · tutup mata ${_amslerEye == 0 ? "kiri" : "kanan"}',
+            style: AppTypography.caption.copyWith(
+              color: AppColors.sky600,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Adakah garis yang bengkok, putus, atau kabur?',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            'Fokus pada titik merah di pusat grid pada jarak ~30 cm dengan satu mata. Tandai area yang tampak bergelombang, hilang (skotoma), atau buram.',
+            'Tatap titik merah di tengah kisi dari jarak sekitar 30 cm dan jangan melirik. Bila ada area yang tampak salah, pilih jenisnya di bawah lalu ketuk kotak di area itu. Bila semuanya lurus, langsung tekan tombol selesai.',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              ChoiceChip(
-                label: const Text('Mata Kanan'),
-                selected: _amslerEye == 0,
-                onSelected: (_) => setState(() => _amslerEye = 0),
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Mata Kiri'),
-                selected: _amslerEye == 1,
-                onSelected: (_) => setState(() => _amslerEye = 1),
-              ),
               const Spacer(),
               IconButton(
                 tooltip: 'Mode Latar Gelap',
@@ -895,19 +903,19 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
             spacing: 6,
             children: [
               ChoiceChip(
-                label: const Text('Bergelombang'),
+                label: const Text('Bergelombang (garis melengkung)'),
                 selected: _amslerBrush == AmslerMarkType.wavy,
                 onSelected: (_) =>
                     setState(() => _amslerBrush = AmslerMarkType.wavy),
               ),
               ChoiceChip(
-                label: const Text('Ada Bagian Hilang'),
+                label: const Text('Ada bagian hilang (kotak kosong)'),
                 selected: _amslerBrush == AmslerMarkType.scotoma,
                 onSelected: (_) =>
                     setState(() => _amslerBrush = AmslerMarkType.scotoma),
               ),
               ChoiceChip(
-                label: const Text('Buram/Mengecil'),
+                label: const Text('Buram (garis kabur)'),
                 selected: _amslerBrush == AmslerMarkType.blur,
                 onSelected: (_) =>
                     setState(() => _amslerBrush = AmslerMarkType.blur),
@@ -1024,8 +1032,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                   onPressed: _saving
                       ? null
                       : () async {
+                          if (_amslerEye == 0) {
+                            setState(
+                              () => _amslerPhase = nextPhase(_amslerPhase),
+                            );
+                            return;
+                          }
                           final id = _amslerMeasurementId ??= generateUuidV4();
-                          setState(() => _amslerDone = true);
+                          setState(() => _amslerPhase = GuidedPhase.done);
                           final rightMarks = {
                             for (final e in _amslerRightMarks.entries)
                               e.key: e.value.name,
@@ -1075,7 +1089,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                             ),
                           );
                         },
-                  child: const Text('Simpan & Lihat Hasil'),
+                  child: Text(
+                    _amslerEye == 0
+                        ? 'Selesai, lanjut ke mata kiri'
+                        : 'Selesai dan lihat hasil',
+                  ),
                 ),
               ),
             ],
@@ -1097,73 +1115,75 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         final passage = jaegerPassages[jLevel]!;
         final fontDp = jaegerFontSizeDp(jLevel, pixelsPerMm);
 
-        if (_jaegerDone) {
-          return JaegerResultView(
-            jaegerLeftBest: _jaegerLeftBest,
-            jaegerMeasurementId: _jaegerMeasurementId,
-            jaegerRightBest: _jaegerRightBest,
-            saveError: _saveError,
-            savedPixelsPerMm: _savedPixelsPerMm,
-            saving: _saving,
-            onRetrySave: _retryLastSave,
-            onRetake: _resetJaeger,
-            appState: widget.appState,
-          );
-        }
-
         void saveJaegerIfDone() {
           if (!_jaegerDone) return;
           final id = _jaegerMeasurementId ??= generateUuidV4();
           unawaited(_saveJaeger(id, pixelsPerMm));
         }
 
-        return FrostedGlassCard(
+        final calibration = <Widget>[
+          if (_savedPixelsPerMm == null) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Atur ukuran layar (sekali saja)',
+              style: AppTypography.titleMedium,
+            ),
+
+            Text(
+              'Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai lebar kotak sama dengan kartu:',
+              style: AppTypography.caption,
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: Container(
+                width: cardBoxWidth,
+                height: cardBoxWidth * (53.98 / 85.6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.sky100,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.sky600, width: 1.5),
+                ),
+                child: Text(
+                  'Kartu 85,6 × 54,0 mm',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.navy800,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            Slider(
+              value: _calibrationFraction,
+              min: 0.25,
+              max: 0.9,
+              onChanged: (v) => setState(() => _calibrationFraction = v),
+            ),
+          ],
+        ];
+
+        final question = FrostedGlassCard(
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Tes Baca Dekat (Jaeger)', style: AppTypography.titleLarge),
-              const SizedBox(height: 4),
               Text(
-                'Mata ${_jaegerEye == 0 ? "Kanan" : "Kiri"} · Tingkat J$jLevel (${passage.mEquivalent}) pada jarak ~35 cm.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.navy800,
-                  fontWeight: FontWeight.w700,
+                'Mata ${_jaegerEye == 0 ? "kanan" : "kiri"} · soal ${_jaegerStepIdx + 1} dari ${jaegerLevels.length}',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.sky600,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              if (_savedPixelsPerMm == null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai lebar kotak sama dengan kartu:',
-                  style: AppTypography.caption,
-                ),
-                const SizedBox(height: 6),
-                Center(
-                  child: Container(
-                    width: cardBoxWidth,
-                    height: cardBoxWidth * (53.98 / 85.6),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.sky100,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.sky600, width: 1.5),
-                    ),
-                    child: Text(
-                      'Kartu 85,6 × 54,0 mm',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.navy800,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                Slider(
-                  value: _calibrationFraction,
-                  min: 0.25,
-                  max: 0.9,
-                  onChanged: (v) => setState(() => _calibrationFraction = v),
-                ),
-              ],
+              const SizedBox(height: 2),
+              Text(
+                'Baca kalimat ini, lalu pilih kata yang ada di dalamnya',
+                style: AppTypography.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Tutup mata ${_jaegerEye == 0 ? "kiri" : "kanan"}. Huruf J$jLevel (${passage.mEquivalent}); tiap soal hurufnya lebih kecil. Bila sudah tidak terbaca, tekan "Tidak terbaca".',
+                style: AppTypography.bodySmall,
+              ),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -1183,7 +1203,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Cek: kata mana yang ada di kalimat di atas?',
+                'Kata mana yang ada di kalimat di atas?',
                 style: AppTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1212,204 +1232,185 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                   _answerJaegerOption(null);
                   saveJaegerIfDone();
                 },
-                child: const Text('Teks terlalu kecil / tidak terbaca'),
+                child: const Text('Tidak terbaca'),
               ),
             ],
+          ),
+        );
+
+        return GuidedEyeFlow(
+          test: GuidedTestId.jaeger,
+          guideId: TestGuideId.jaeger,
+          phase: _jaegerPhase,
+          onAdvance: () =>
+              setState(() => _jaegerPhase = nextPhase(_jaegerPhase)),
+          introExtra: calibration,
+          active: question,
+          result: JaegerResultView(
+            jaegerLeftBest: _jaegerLeftBest,
+            jaegerMeasurementId: _jaegerMeasurementId,
+            jaegerRightBest: _jaegerRightBest,
+            saveError: _saveError,
+            savedPixelsPerMm: _savedPixelsPerMm,
+            saving: _saving,
+            onRetrySave: _retryLastSave,
+            onRetake: _resetJaeger,
+            appState: widget.appState,
           ),
         );
       },
     );
   }
 
-  Widget _buildDuochromeCard() {
+  Widget _buildDuochromeCard() => GuidedEyeFlow(
+    test: GuidedTestId.duochrome,
+    guideId: TestGuideId.duochrome,
+    phase: _duoPhase,
+    onAdvance: () => setState(() => _duoPhase = nextPhase(_duoPhase)),
+    active: _buildDuochromeActive(),
+    result: DuochromeResultView(
+      duoLeftTrials: _duoLeftTrials,
+      duoMeasurementId: _duoMeasurementId,
+      duoRightTrials: _duoRightTrials,
+      saveError: _saveError,
+      saving: _saving,
+      onRetrySave: _retryLastSave,
+      onRetake: () => setState(() {
+        _duoRightTrials.clear();
+        _duoLeftTrials.clear();
+        _duoMeasurementId = null;
+        _duoSwapped = false;
+        _duoPhase = GuidedPhase.intro;
+      }),
+      appState: widget.appState,
+    ),
+  );
+
+  /// Jawaban satu soal untuk mata yang sedang dites; setelah soal ke-3 sistem
+  /// lanjut ke mata kiri, atau menyimpan dan menampilkan hasil.
+  void _answerDuochrome(String value) {
+    final rightEye = _duoPhase == GuidedPhase.right;
+    final trials = rightEye ? _duoRightTrials : _duoLeftTrials;
+    setState(() {
+      trials.add(value);
+      _duoSwapped = !_duoSwapped;
+      if (trials.length < _duoTrialsPerEye) return;
+      _duoPhase = nextPhase(_duoPhase);
+    });
+    if (!rightEye && trials.length >= _duoTrialsPerEye) {
+      unawaited(_saveDuochrome());
+    }
+  }
+
+  Future<void> _saveDuochrome() async {
     final rightSum = summarizeDuochromeTrials(
       _duoRightTrials.isEmpty ? const ['equal'] : _duoRightTrials,
     );
     final leftSum = summarizeDuochromeTrials(
       _duoLeftTrials.isEmpty ? const ['equal'] : _duoLeftTrials,
     );
+    final rPref = _duoRightTrials.length == 1
+        ? _duoRightTrials.first
+        : rightSum.preference;
+    final lPref = _duoLeftTrials.length == 1
+        ? _duoLeftTrials.first
+        : leftSum.preference;
+    final id = _duoMeasurementId ??= generateUuidV4();
+    final duoImage = await paintToPngDataUri(
+      (c, s) => paintDuochromeDisplay(c, s),
+      size: 160,
+    );
+    await _saveMeasurement(
+      idOverride: id,
+      instrumentId: 'duochrome_balance',
+      sourceType: 'duochrome_response',
+      result: {
+        'right_preference': rPref,
+        'left_preference': lPref,
+        'right_consistent': rightSum.consistent,
+        'left_consistent': leftSum.consistent,
+        'trials_per_eye': max(_duoRightTrials.length, _duoLeftTrials.length),
+        'answer_sheet': buildDuochromeAnswerSheet(
+          _duoRightTrials,
+          _duoLeftTrials,
+          image: duoImage,
+        ),
+      },
+      journeyLabel: 'Merah–Hijau (Duokrom)',
+      extraMeta: {
+        'reliability_grade': (rightSum.consistent && leftSum.consistent)
+            ? 'high'
+            : 'medium',
+      },
+    );
+  }
 
-    if (_duoDone) {
-      return DuochromeResultView(
-        duoLeftTrials: _duoLeftTrials,
-        duoMeasurementId: _duoMeasurementId,
-        duoRightTrials: _duoRightTrials,
-        saveError: _saveError,
-        saving: _saving,
-        onRetrySave: _retryLastSave,
-        onRetake: () => setState(() {
-          _duoRightTrials.clear();
-          _duoLeftTrials.clear();
-          _duoMeasurementId = null;
-          _duoDone = false;
-        }),
-        appState: widget.appState,
-      );
-    }
-
-    final redPanel = Expanded(
-      child: Container(
-        height: 180,
-        color: const Color(0xFFD32F2F),
-        alignment: Alignment.center,
-        child: const Text(
-          '◎  E',
-          style: TextStyle(
-            fontSize: 34,
-            fontWeight: FontWeight.w800,
-            color: Colors.black,
-          ),
+  Widget _duochromePanel(Color color) => Expanded(
+    child: Container(
+      height: 180,
+      color: color,
+      alignment: Alignment.center,
+      child: const Text(
+        '◎  E',
+        style: TextStyle(
+          fontSize: 34,
+          fontWeight: FontWeight.w800,
+          color: Colors.black,
         ),
       ),
-    );
-    final greenPanel = Expanded(
-      child: Container(
-        height: 180,
-        color: const Color(0xFF2E7D32),
-        alignment: Alignment.center,
-        child: const Text(
-          '◎  E',
-          style: TextStyle(
-            fontSize: 34,
-            fontWeight: FontWeight.w800,
-            color: Colors.black,
-          ),
-        ),
-      ),
-    );
+    ),
+  );
 
+  Widget _buildDuochromeActive() {
+    final rightEye = _duoPhase == GuidedPhase.right;
+    final answered = (rightEye ? _duoRightTrials : _duoLeftTrials).length;
+    final red = _duochromePanel(const Color(0xFFD32F2F));
+    final green = _duochromePanel(const Color(0xFF2E7D32));
     return FrostedGlassCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tes Merah–Hijau (Duokrom) · 3 Kali Acak',
+            'Mata ${rightEye ? "kanan" : "kiri"} · soal ${answered + 1} dari $_duoTrialsPerEye',
+            style: AppTypography.caption.copyWith(
+              color: AppColors.sky600,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Huruf di sisi mana yang tampak lebih hitam dan tajam?',
             style: AppTypography.titleLarge,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
-            'Amati cincin ganda hitam di kedua sisi. Catat hingga 3 kali per mata (sisi merah & hijau ditukar acak untuk cek konsistensi).',
+            'Tutup mata ${rightEye ? "kiri" : "kanan"}. Posisi merah dan hijau ditukar otomatis setiap soal.',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Row(
-              children: _duoSwapped
-                  ? [greenPanel, redPanel]
-                  : [redPanel, greenPanel],
-            ),
+            child: Row(children: _duoSwapped ? [green, red] : [red, green]),
           ),
           const SizedBox(height: 12),
-          _buildDuochromeEyeRow(
-            'Mata Kanan (${_duoRightTrials.length}/3 · ${rightSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
-            _duoRightTrials.isEmpty ? 'equal' : _duoRightTrials.last,
-            (v) => setState(() {
-              if (_duoRightTrials.length >= 3) _duoRightTrials.clear();
-              _duoRightTrials.add(v);
-              _duoSwapped = !_duoSwapped;
-            }),
-          ),
-          const SizedBox(height: 8),
-          _buildDuochromeEyeRow(
-            'Mata Kiri (${_duoLeftTrials.length}/3 · ${leftSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
-            _duoLeftTrials.isEmpty ? 'equal' : _duoLeftTrials.last,
-            (v) => setState(() {
-              if (_duoLeftTrials.length >= 3) _duoLeftTrials.clear();
-              _duoLeftTrials.add(v);
-              _duoSwapped = !_duoSwapped;
-            }),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving
-                ? null
-                : () async {
-                    final rPref = _duoRightTrials.isEmpty
-                        ? 'equal'
-                        : (_duoRightTrials.length == 1
-                              ? _duoRightTrials.first
-                              : rightSum.preference);
-                    final lPref = _duoLeftTrials.isEmpty
-                        ? 'equal'
-                        : (_duoLeftTrials.length == 1
-                              ? _duoLeftTrials.first
-                              : leftSum.preference);
-                    final id = _duoMeasurementId ??= generateUuidV4();
-                    setState(() => _duoDone = true);
-                    final duoImage = await paintToPngDataUri(
-                      (c, s) => paintDuochromeDisplay(c, s),
-                      size: 160,
-                    );
-                    unawaited(
-                      _saveMeasurement(
-                        idOverride: id,
-                        instrumentId: 'duochrome_balance',
-                        sourceType: 'duochrome_response',
-                        result: {
-                          'right_preference': rPref,
-                          'left_preference': lPref,
-                          'right_consistent': rightSum.consistent,
-                          'left_consistent': leftSum.consistent,
-                          'trials_per_eye': max(
-                            _duoRightTrials.length,
-                            _duoLeftTrials.length,
-                          ),
-                          'answer_sheet': buildDuochromeAnswerSheet(
-                            _duoRightTrials,
-                            _duoLeftTrials,
-                            image: duoImage,
-                          ),
-                        },
-                        journeyLabel: 'Merah–Hijau (Duokrom)',
-                        extraMeta: {
-                          'reliability_grade':
-                              (rightSum.consistent && leftSum.consistent)
-                              ? 'high'
-                              : 'medium',
-                        },
-                      ),
-                    );
-                  },
-            child: const Text('Simpan & Lihat Hasil'),
-          ),
+          for (final (value, label) in const [
+            ('red', 'Merah lebih jelas'),
+            ('equal', 'Sama jelas'),
+            ('green', 'Hijau lebih jelas'),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                onPressed: () => _answerDuochrome(value),
+                child: Text(label),
+              ),
+            ),
         ],
       ),
-    );
-  }
-
-  Widget _buildDuochromeEyeRow(
-    String label,
-    String current,
-    ValueChanged<String> onTap,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTypography.titleMedium),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Merah Lebih Jelas'),
-              selected: current == 'red',
-              onSelected: (_) => onTap('red'),
-            ),
-            ChoiceChip(
-              label: const Text('Sama Jelas'),
-              selected: current == 'equal',
-              onSelected: (_) => onTap('equal'),
-            ),
-            ChoiceChip(
-              label: const Text('Hijau Lebih Jelas'),
-              selected: current == 'green',
-              onSelected: (_) => onTap('green'),
-            ),
-          ],
-        ),
-      ],
     );
   }
 

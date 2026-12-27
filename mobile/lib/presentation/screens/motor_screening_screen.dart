@@ -14,7 +14,12 @@ import '../early_detection/answer_thumbnail.dart';
 import '../../domain/services/early_detection/motor_answer_sheets.dart';
 import '../../domain/services/motor_assessment_service.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/guided_gate.dart';
+import '../widgets/early_detection/guided_progress.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
+import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/guided_steps.dart';
+import '../../domain/services/early_detection/test_guides.dart';
 import '../widgets/early_detection/spiral_trace_painter.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_charts.dart';
@@ -56,9 +61,15 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
 
   // --- 1. Spiral Archimedes v2 ---
   static const double _spiralCanvasSize = 264.0;
-  String _spiralHand = 'right';
+  // Dimulai langsung di tangan kanan; sistem yang memindahkan ke tangan kiri lalu ke hasil.
+  GuidedPhase _spiralPhase = GuidedPhase.right;
+  String get _spiralHand =>
+      phaseSide(_spiralPhase) == GuidedSide.left ? 'left' : 'right';
   final _traceRevision = ValueNotifier<int>(0);
-  final List<SpiralPoint> _spiralPoints = [];
+  final List<SpiralPoint> _spiralRightTrace = [];
+  final List<SpiralPoint> _spiralLeftTrace = [];
+  List<SpiralPoint> get _spiralPoints =>
+      _spiralHand == 'right' ? _spiralRightTrace : _spiralLeftTrace;
   SpiralSummary? _spiralRight;
   SpiralSummary? _spiralLeft;
   int _spiralRightPointCount = 0;
@@ -298,8 +309,11 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       return;
     }
     final capturedCount = _spiralPoints.length;
+    final drawn = List<SpiralPoint>.of(_spiralPoints);
+    final hand = _spiralHand;
     setState(() {
-      if (_spiralHand == 'right') {
+      _spiralPhase = nextPhase(_spiralPhase);
+      if (hand == 'right') {
         _spiralRight = summary;
         _spiralRightPointCount = capturedCount;
       } else {
@@ -314,16 +328,16 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           )
         : null;
     final spiralImage = await paintToPngDataUri(
-      (c, s) => paintSpiralTrace(c, s, _spiralPoints, _spiralCanvasSize),
+      (c, s) => paintSpiralTrace(c, s, drawn, _spiralCanvasSize),
       size: 160,
     );
     await _saveMotorMeasurement(
       instrumentId: 'spiral_drawing',
       sourceType: 'touch_spiral',
       journeyLabel:
-          'Gambar Spiral ($_spiralHand): simpangan ${summary.meanRadialErrorPx} px, getaran ${summary.dominantTremorHz} Hz',
+          'Gambar Spiral ($hand): simpangan ${summary.meanRadialErrorPx} px, getaran ${summary.dominantTremorHz} Hz',
       result: {
-        'hand_side': _spiralHand,
+        'hand_side': hand,
         'mean_radial_error_px': summary.meanRadialErrorPx,
         'rms_radial_error_px': summary.rmsRadialErrorPx,
         'max_radial_error_px': summary.maxRadialErrorPx,
@@ -333,7 +347,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'dominant_tremor_hz': summary.dominantTremorHz,
         'tremor_band_ratio': summary.tremorBandRatio,
         'answer_sheet': buildSpiralAnswerSheet(
-          _spiralHand,
+          hand,
           summary,
           capturedCount,
           image: spiralImage,
@@ -341,7 +355,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'asymmetry_pct': ?asym,
       },
       metadata: {
-        'hand_side': _spiralHand,
+        'hand_side': hand,
         'point_count': capturedCount,
         'reliability_grade': capturedCount >= 40 ? 'high' : 'medium',
       },
@@ -589,8 +603,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   ScreeningStage get _stage {
     switch (_tab) {
       case _MotorTab.spiral:
-        final current = _spiralHand == 'right' ? _spiralRight : _spiralLeft;
-        if (current != null) return ScreeningStage.result;
+        if (_spiralPhase == GuidedPhase.done) return ScreeningStage.result;
         return _spiralPoints.isNotEmpty
             ? ScreeningStage.active
             : ScreeningStage.prepare;
@@ -650,134 +663,197 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     );
   }
 
+  void _advanceSpiral() =>
+      setState(() => _spiralPhase = nextPhase(_spiralPhase));
+
+  void _restartSpiral() => setState(() {
+    _spiralRight = null;
+    _spiralLeft = null;
+    _spiralRightTrace.clear();
+    _spiralLeftTrace.clear();
+    _spiralPhase = GuidedPhase.right;
+  });
+
   Widget _buildSpiralSection() {
-    final activeSummary = _spiralHand == 'right' ? _spiralRight : _spiralLeft;
     final asym = (_spiralRight != null && _spiralLeft != null)
         ? computeAsymmetryPct(
             _spiralRight!.meanRadialErrorPx,
             _spiralLeft!.meanRadialErrorPx,
           )
         : null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FrostedGlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Tes Gambar Spiral (Mengukur Getaran Tangan)',
-                style: AppTypography.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Ikuti garis spiral dari tengah ke luar dalam satu tarikan halus. '
-                'Warna garis menunjukkan seberapa jauh goresan melenceng (hijau <6px, kuning 6–14px, merah >14px).',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  ChoiceChip(
-                    label: Text(
-                      _spiralRight == null ? 'Tangan Kanan' : 'Kanan ✓',
-                    ),
-                    selected: _spiralHand == 'right',
-                    onSelected: (_) => setState(() {
-                      _spiralHand = 'right';
-                      _spiralPoints.clear();
-                    }),
+    final Widget body;
+    if (isReadyPhase(_spiralPhase)) {
+      body = GuidedGate(
+        test: GuidedTestId.spiral,
+        side: phaseSide(_spiralPhase) ?? GuidedSide.left,
+        onReady: _advanceSpiral,
+      );
+    } else if (_spiralPhase == GuidedPhase.done) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final hand in const ['right', 'left']) ...[
+            _buildSpiralHandResult(hand, asym),
+            const SizedBox(height: 14),
+          ],
+        ],
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const TestGuideCard(id: TestGuideId.spiral, compact: true),
+          const SizedBox(height: 14),
+          FrostedGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Tangan ${_spiralHand == 'right' ? 'kanan' : 'kiri'} · langkah ${_spiralHand == 'right' ? 1 : 2} dari 2',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.sky600,
+                    fontWeight: FontWeight.w800,
                   ),
-                  ChoiceChip(
-                    label: Text(_spiralLeft == null ? 'Tangan Kiri' : 'Kiri ✓'),
-                    selected: _spiralHand == 'left',
-                    onSelected: (_) => setState(() {
-                      _spiralHand = 'left';
-                      _spiralPoints.clear();
-                    }),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: TraceGestureSurface(
-                    key: const Key('motor-spiral-canvas'),
-                    onStart: (position) {
-                      setState(() => _spiralPoints.clear());
-                      _recordSpiralPoint(position);
-                    },
-                    onMove: _recordSpiralPoint,
-                    onFinish: () => setState(() {}),
-                    child: Container(
-                      width: _spiralCanvasSize,
-                      height: _spiralCanvasSize,
-                      clipBehavior: Clip.hardEdge,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.sky300, width: 1.5),
-                      ),
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          painter: SpiralTracePainter(
-                            points: _spiralPoints,
-                            pointErrorsPx:
-                                activeSummary?.pointErrorsPx ?? const [],
-                            repaint: _traceRevision,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Tes Gambar Spiral (Mengukur Getaran Tangan)',
+                  style: AppTypography.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Gambar dengan tangan ${_spiralHand == 'right' ? 'kanan' : 'kiri'}: ikuti garis spiral dari tengah ke luar dalam satu tarikan halus. '
+                  'Warna garis menunjukkan seberapa jauh goresan melenceng (hijau <6px, kuning 6–14px, merah >14px).',
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+                Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TraceGestureSurface(
+                      key: const Key('motor-spiral-canvas'),
+                      onStart: (position) {
+                        setState(() => _spiralPoints.clear());
+                        _recordSpiralPoint(position);
+                      },
+                      onMove: _recordSpiralPoint,
+                      onFinish: () => setState(() {}),
+                      child: Container(
+                        width: _spiralCanvasSize,
+                        height: _spiralCanvasSize,
+                        clipBehavior: Clip.hardEdge,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: AppColors.sky300,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: SpiralTracePainter(
+                              points: _spiralPoints,
+                              pointErrorsPx: const [],
+                              repaint: _traceRevision,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _spiralPoints.isEmpty
-                          ? null
-                          : () => setState(() => _spiralPoints.clear()),
-                      child: const Text('Ulangi Gambar'),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _spiralPoints.isEmpty
+                            ? null
+                            : () => setState(() => _spiralPoints.clear()),
+                        child: const Text('Ulangi Gambar'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _spiralPoints.length >= 10
-                          ? _analyzeAndSaveSpiral
-                          : null,
-                      child: const Text('Analisis & Simpan'),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _spiralPoints.length >= 10
+                            ? _analyzeAndSaveSpiral
+                            : null,
+                        child: const Text('Analisis & Simpan'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (activeSummary != null) ...[
-          const SizedBox(height: 14),
-          SpiralResultView(
-            activeSummary: activeSummary,
-            asym: asym,
-            lastInstrumentId: _lastInstrumentId,
-            lastMeasurementId: _lastMeasurementId,
-            saveError: _saveError,
-            saving: _saving,
-            spiralHand: _spiralHand,
-            spiralLeftPointCount: _spiralLeftPointCount,
-            spiralRightPointCount: _spiralRightPointCount,
-            onRetrySave: _retrySaveLastResult,
-            onRetake: () => setState(() => _spiralPoints.clear()),
-            appState: widget.appState,
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _spiralHand == 'right'
+                      ? 'Setelah disimpan, sistem lanjut ke tangan kiri.'
+                      : 'Setelah disimpan, hasil kedua tangan ditampilkan.',
+                  style: AppTypography.caption,
+                ),
+              ],
+            ),
           ),
         ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GuidedProgress(kind: GuidedKind.hand, phase: _spiralPhase),
+        const SizedBox(height: 14),
+        body,
+      ],
+    );
+  }
+
+  /// Goresan dan hasil satu tangan di layar akhir; kedua tangan tampil bersamaan.
+  Widget _buildSpiralHandResult(String hand, double? asym) {
+    final summary = hand == 'right' ? _spiralRight : _spiralLeft;
+    if (summary == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              width: _spiralCanvasSize,
+              height: _spiralCanvasSize,
+              clipBehavior: Clip.hardEdge,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.sky300, width: 1.5),
+              ),
+              child: CustomPaint(
+                painter: SpiralTracePainter(
+                  points: hand == 'right'
+                      ? _spiralRightTrace
+                      : _spiralLeftTrace,
+                  pointErrorsPx: summary.pointErrorsPx,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SpiralResultView(
+          activeSummary: summary,
+          asym: asym,
+          lastInstrumentId: _lastInstrumentId,
+          lastMeasurementId: _lastMeasurementId,
+          saveError: _saveError,
+          saving: _saving,
+          spiralHand: hand,
+          spiralLeftPointCount: _spiralLeftPointCount,
+          spiralRightPointCount: _spiralRightPointCount,
+          onRetrySave: _retrySaveLastResult,
+          onRetake: _restartSpiral,
+          appState: widget.appState,
+        ),
       ],
     );
   }

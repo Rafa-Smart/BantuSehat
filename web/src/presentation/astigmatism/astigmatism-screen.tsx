@@ -3,7 +3,7 @@
 import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
 
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
-import { TestGuideCard } from '@/presentation/components/test-guide-card';
+import { GuidedEyeTest } from '@/presentation/early-detection/guided/guided-eye-test';
 import { ScreeningStageStepper, type MethodologyReference } from '@/presentation/components/screening-flow-shell';
 import { useAstigmatismScreen } from './use-astigmatism-screen';
 import { AstigmatismActiveStage, AstigmatismResultStage } from './astigmatism-screen-stages';
@@ -19,7 +19,7 @@ const METHODOLOGY: MethodologyReference = {
 
 export function AstigmatismScreen() {
   const {
-    usesLens, setUsesLens, started, eye, stage,
+    guided, usesLens, setUsesLens, eye, stage,
     rightUniform, leftUniform, rightAxes, leftAxes, rightOrtho, leftOrtho, setRightOrtho, setLeftOrtho,
     currentUniform, currentAxes, currentOrtho, primaryHour, orthoHour, hasDiff,
     saving, saveError, measurementId, history,
@@ -35,36 +35,37 @@ export function AstigmatismScreen() {
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
-      {stage !== 'result' && <TestGuideCard id="astigmatism" compact={stage !== 'prepare'} defaultOpen={stage === 'prepare'} />}
-
-      {!started && (
-        <FrostedGlassCard padding="p-6" className="space-y-4">
-          <p className="text-sm text-text-body">Tes awal untuk melihat apakah ada garis yang tampak lebih gelap atau tegas. Bukan alat diagnosis, tidak menghitung ukuran minus/silinder, dan tidak menggantikan pemeriksaan ukuran kacamata (refraksi).</p>
-          <label className="flex items-center gap-2 text-sm font-medium text-navy-800">
-            <input type="checkbox" checked={usesLens} onChange={(e) => setUsesLens(e.target.checked)} />
-            Menggunakan kacamata / lensa kontak (jarak nyaman ±40–50 cm)
-          </label>
-          <button type="button" onClick={startTest} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Mulai Tes Mata Kanan</button>
-        </FrostedGlassCard>
-      )}
-
-      {started && eye < 2 && (
-        <AstigmatismActiveStage
-          eye={eye} currentUniform={currentUniform} currentAxes={currentAxes} currentOrtho={currentOrtho}
-          primaryHour={primaryHour} orthoHour={orthoHour} saveError={saveError}
-          setRightOrtho={setRightOrtho} setLeftOrtho={setLeftOrtho}
-          toggleHour={toggleHour} setUniform={setUniform} confirmEyeStep={confirmEyeStep}
-        />
-      )}
-
-      {stage === 'result' && (
-        <AstigmatismResultStage
-          rightUniform={rightUniform} leftUniform={leftUniform} rightAxes={rightAxes} leftAxes={leftAxes}
-          rightOrtho={rightOrtho} leftOrtho={leftOrtho} usesLens={usesLens} hasDiff={hasDiff}
-          saving={saving} saveError={saveError} measurementId={measurementId}
-          persistResult={persistResult} startTest={startTest}
-        />
-      )}
+      <GuidedEyeTest
+        test="astigmatism"
+        guideId="astigmatism"
+        guided={guided}
+        startLabel="Mulai Tes Mata Kanan"
+        introExtra={
+          <div className="space-y-3">
+            <p className="text-sm text-text-body">Tes awal untuk melihat apakah ada garis yang tampak lebih gelap atau tegas. Bukan alat diagnosis, tidak menghitung ukuran minus/silinder, dan tidak menggantikan pemeriksaan ukuran kacamata (refraksi).</p>
+            <label className="flex items-center gap-2 text-sm font-medium text-navy-800">
+              <input type="checkbox" checked={usesLens} onChange={(e) => setUsesLens(e.target.checked)} />
+              Menggunakan kacamata / lensa kontak (jarak nyaman ±40–50 cm)
+            </label>
+          </div>
+        }
+        active={
+          <AstigmatismActiveStage
+            eye={eye} currentUniform={currentUniform} currentAxes={currentAxes} currentOrtho={currentOrtho}
+            primaryHour={primaryHour} orthoHour={orthoHour} saveError={saveError}
+            setRightOrtho={setRightOrtho} setLeftOrtho={setLeftOrtho}
+            toggleHour={toggleHour} setUniform={setUniform} confirmEyeStep={confirmEyeStep}
+          />
+        }
+        result={
+          <AstigmatismResultStage
+            rightUniform={rightUniform} leftUniform={leftUniform} rightAxes={rightAxes} leftAxes={leftAxes}
+            rightOrtho={rightOrtho} leftOrtho={leftOrtho} usesLens={usesLens} hasDiff={hasDiff}
+            saving={saving} saveError={saveError} measurementId={measurementId}
+            persistResult={persistResult} startTest={startTest}
+          />
+        }
+      />
 
       {history.length > 0 && (
         <FrostedGlassCard padding="p-5" className="space-y-2">

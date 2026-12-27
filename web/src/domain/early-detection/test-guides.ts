@@ -1,6 +1,6 @@
 /** Panduan awam tiap tes Deteksi Dini: untuk apa, persiapan, langkah, dan arti tombol. Isi murni data (tanpa logika). */
 export type TestGuideId =
-  | 'acuity' | 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field' | 'astigmatism' | 'color_vision'
+  | 'acuity' | 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field' | 'astigmatism' | 'color_vision' | 'spiral'
   | 'pure_tone'
   | 'reaction' | 'recall' | 'trail' | 'tmt_b' | 'stroop' | 'digit_span' | 'sdmt';
 
@@ -68,8 +68,15 @@ export const TEST_GUIDES: Readonly<Record<TestGuideId, TestGuide>> = {
     id: 'astigmatism', title: 'Pola Garis Memancar', duration: '±2 menit',
     summary: 'Lihat pola garis memancar dan pilih garis yang tampak lebih tegas.',
     purpose: 'Memberi petunjuk apakah penglihatan Anda kabur ke arah tertentu, tanda umum mata silinder (astigmatisme). Bukan pengukur ukuran kacamata.',
-    prepare: ['Pakai kacamata yang biasa Anda pakai.', 'Duduk sekitar 1 meter dari layar.', 'Tes satu mata bergantian, tutup mata lainnya.'],
-    steps: ['Pakai kacamata yang biasa Anda pakai dan tes satu mata bergantian.', 'Lihat pola garis memancar seperti jari-jari roda.', 'Pilih garis yang tampak paling tegas atau paling hitam, atau jawaban yang sesuai bila semuanya sama.', 'Ulangi untuk mata satunya, lalu baca hasil.'],
+    prepare: ['Pakai kacamata yang biasa Anda pakai.', 'Duduk sekitar 40–50 cm dari layar.', 'Sistem memandu satu mata bergantian; Anda hanya perlu menutup mata lainnya.'],
+    steps: ['Mulai dengan mata kanan (tutup mata kiri), lalu mata kiri (tutup mata kanan).', 'Tatap titik di tengah pola garis memancar seperti jari-jari roda.', 'Ketuk garis yang tampak lebih gelap atau tegas, atau pilih "Semua garis sama tegas" bila semuanya sama.', 'Tekan tombol lanjut, lalu baca hasil setelah kedua mata selesai.'],
+  },
+  spiral: {
+    id: 'spiral', title: 'Gambar Spiral (Getaran Tangan)', duration: '±3 menit',
+    summary: 'Gambar spiral dari tengah ke luar, tangan kanan dulu lalu tangan kiri.',
+    purpose: 'Getaran tangan tampak pada garis spiral yang bergelombang. Membandingkan kedua tangan membantu melihat apakah getaran lebih kuat di satu sisi, yang bisa menjadi alasan memeriksakan diri ke dokter saraf.',
+    prepare: ['Duduk tegak, siku bertumpu di meja.', 'Siapkan jari atau pena layar.', 'Sistem memandu tangan kanan dulu, lalu tangan kiri.'],
+    steps: ['Letakkan ujung jari di tengah pola.', 'Gambar spiral ke luar dalam satu tarikan, perlahan dan halus.', 'Tekan "Analisis & simpan"; sistem lanjut ke tangan berikutnya.', 'Setelah kedua tangan selesai, baca hasil dan perbandingannya.'],
   },
   color_vision: {
     id: 'color_vision', title: 'Buta Warna (12 Gambar)', duration: '±4 menit',

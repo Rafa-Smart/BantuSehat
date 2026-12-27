@@ -6,10 +6,12 @@ import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { buildAmslerAnswerSheet } from '@/domain/early-detection/amsler-answer-sheet';
 import { createUuidV4, listMeasurementRecords } from '@/composition/measurements';
 import { summarizeAmslerGrid, type AmslerMarkType } from '@/domain/services/vision-suite';
+import { useGuidedPhase } from '@/presentation/early-detection/guided/use-guided-phase';
 import type { PersistMeasurement } from './use-vision-save';
 
 export function useAmslerSession(persistMeasurement: PersistMeasurement) {
-  const [amslerEye, setAmslerEye] = useState<0 | 1>(0);
+  const guided = useGuidedPhase();
+  const amslerEye = guided.eyeIndex;
   const [amslerUsesLens, setAmslerUsesLens] = useState(false);
   const [amslerInverted, setAmslerInverted] = useState(false);
   const [amslerShowGhost, setAmslerShowGhost] = useState(true);
@@ -18,7 +20,6 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
   const [amslerLeftMarks, setAmslerLeftMarks] = useState<Record<string, AmslerMarkType>>({});
   const [amslerGhostRight, setAmslerGhostRight] = useState<string[]>([]);
   const [amslerGhostLeft, setAmslerGhostLeft] = useState<string[]>([]);
-  const [amslerDone, setAmslerDone] = useState(false);
   const amslerIdRef = useRef<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string>();
 
@@ -85,8 +86,14 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
   const saveAmsler = () => {
     const id = (amslerIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    setAmslerDone(true);
+    guided.advance();
     void persistAmsler(id);
+  };
+
+  /** Mata kanan selesai → lanjut ke langkah mata kiri; mata kiri selesai → simpan dan tampilkan hasil. */
+  const finishAmslerEye = () => {
+    if (amslerEye === 0) guided.advance();
+    else saveAmsler();
   };
 
   const retrySaveAmsler = () => {
@@ -100,7 +107,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     setMeasurementId(undefined);
     setAmslerRightMarks({});
     setAmslerLeftMarks({});
-    setAmslerDone(false);
+    guided.reset();
   };
 
   const clearActiveEyeMarks = () => {
@@ -109,8 +116,9 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
   };
 
   return {
+    guided,
     amslerEye,
-    setAmslerEye,
+    finishAmslerEye,
     amslerUsesLens,
     setAmslerUsesLens,
     amslerInverted,
@@ -119,14 +127,13 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     setAmslerShowGhost,
     amslerBrush,
     setAmslerBrush,
-    amslerDone,
+    amslerDone: guided.phase === 'done',
     activeAmsler,
     activeGhost,
     rightAmslerSum,
     leftAmslerSum,
     measurementId,
     toggleAmslerCell,
-    saveAmsler,
     retrySaveAmsler,
     retakeAmsler,
     clearActiveEyeMarks,

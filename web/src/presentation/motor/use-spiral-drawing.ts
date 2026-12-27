@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { SpiralPoint } from '@/domain/services/motor-assessment';
 import { CANVAS_SIZE, type MotorTab } from './motor-constants';
+import { useGuidedPhase } from '@/presentation/early-detection/guided/use-guided-phase';
 import { drawSpiralOnCanvas } from './spiral-canvas';
 
 /**
@@ -13,7 +14,9 @@ import { drawSpiralOnCanvas } from './spiral-canvas';
  */
 export function useSpiralDrawing({ tab }: { tab: MotorTab }) {
   const tapTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [spiralHand, setSpiralHand] = useState<'right' | 'left'>('right');
+  // Tes spiral langsung dimulai di tangan kanan; sistem yang memindahkan ke tangan kiri lalu ke hasil.
+  const guided = useGuidedPhase('right');
+  const spiralHand = guided.side;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointsRef = useRef<SpiralPoint[]>([]);
   const drawingRef = useRef(false);
@@ -28,7 +31,7 @@ export function useSpiralDrawing({ tab }: { tab: MotorTab }) {
     return () => {
       if (tapTimerRef.current) clearInterval(tapTimerRef.current);
     };
-  }, [tab, spiralHand]);
+  }, [tab, spiralHand, guided.phase]);
 
   /** Hentikan dan lupakan timer tapping yang sedang berjalan. */
   const cancelTapTimer = () => {
@@ -69,13 +72,6 @@ export function useSpiralDrawing({ tab }: { tab: MotorTab }) {
     drawingRef.current = false;
   };
 
-  /** Pilih tangan: titik dibersihkan tanpa menggambar ulang (efek yang menggambar saat tangan berganti). */
-  const selectHand = (h: 'right' | 'left') => {
-    setSpiralHand(h);
-    pointsRef.current = [];
-    setPointCount(0);
-  };
-
   /** Kosongkan goresan lalu gambar ulang kanvas. */
   const clearStroke = () => {
     pointsRef.current = [];
@@ -84,6 +80,7 @@ export function useSpiralDrawing({ tab }: { tab: MotorTab }) {
   };
 
   return {
+    guided,
     tapTimerRef,
     cancelTapTimer,
     spiralHand,
@@ -93,7 +90,6 @@ export function useSpiralDrawing({ tab }: { tab: MotorTab }) {
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
-    selectHand,
     clearStroke,
   };
 }

@@ -26,6 +26,8 @@ export function MotorScreeningScreen() {
   const spiral = useSpiralAnalysis({
     spiralHand: drawing.spiralHand,
     pointsRef: drawing.pointsRef,
+    advance: drawing.guided.advance,
+    clearStroke: drawing.clearStroke,
     persistMotorMeasurement,
     setSaveError,
   });
@@ -38,7 +40,7 @@ export function MotorScreeningScreen() {
 
   const currentStage = resolveMotorStage({
     tab,
-    activeSpiral: spiral.activeSpiral,
+    activeSpiral: drawing.guided.phase === 'done' ? spiral.spiralRight : null,
     pointCount: drawing.pointCount,
     tapRunning: tapping.tapRunning,
     activeTap: tapping.activeTap,

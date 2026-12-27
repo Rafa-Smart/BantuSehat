@@ -6,12 +6,14 @@ import { buildAstigmatismAnswerSheet } from '@/domain/early-detection/astigmatis
 import { useEffect, useState, useCallback } from 'react';
 import { createUuidV4, deleteMeasurementRecord, listMeasurementRecords, saveMeasurementRecord, type MeasurementRecordDto } from '@/composition/measurements';
 import type { ScreeningStage } from '@/presentation/components/screening-flow-shell';
+import { useGuidedPhase } from '@/presentation/early-detection/guided/use-guided-phase';
 
 /** State dan handler layar tes garis radial astigmatisme. */
 export function useAstigmatismScreen() {
   const [usesLens, setUsesLens] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [eye, setEye] = useState<0 | 1 | 2>(0);
+  const guided = useGuidedPhase();
+  const started = guided.phase !== 'intro';
+  const eye: 0 | 1 | 2 = guided.phase === 'done' ? 2 : guided.eyeIndex;
   const [rightUniform, setRightUniform] = useState(true);
   const [leftUniform, setLeftUniform] = useState(true);
   const [rightAxes, setRightAxes] = useState<number[]>([]);
@@ -42,7 +44,7 @@ export function useAstigmatismScreen() {
   const hasDiff = !rightUniform || !leftUniform;
 
   const startTest = () => {
-    setStarted(true); setEye(0); setRightUniform(true); setLeftUniform(true);
+    guided.reset(); guided.advance(); setRightUniform(true); setLeftUniform(true);
     setRightAxes([]); setLeftAxes([]); setRightOrtho(true); setLeftOrtho(true);
     setMeasurementId(null); setSaveError(null);
   };
@@ -77,14 +79,15 @@ export function useAstigmatismScreen() {
   const confirmEyeStep = async () => {
     if (!currentUniform && currentAxes.length === 0) { setSaveError('Pilih minimal satu arah jam yang lebih gelap, atau pilih semua garis seragam.'); return; }
     setSaveError(null);
-    if (eye === 0) { setEye(1); return; }
-    setEye(2); await persistResult();
+    guided.advance();
+    if (eye === 0) return;
+    await persistResult();
   };
 
   const deleteHistoryItem = async (id: string) => { await deleteMeasurementRecord(id); await loadHistory(); };
 
   return {
-    usesLens, setUsesLens, started, eye, stage,
+    guided, usesLens, setUsesLens, started, eye, stage,
     rightUniform, leftUniform, rightAxes, leftAxes, rightOrtho, leftOrtho, setRightOrtho, setLeftOrtho,
     currentUniform, currentAxes, currentOrtho, primaryHour, orthoHour, hasDiff,
     saving, saveError, measurementId, history,

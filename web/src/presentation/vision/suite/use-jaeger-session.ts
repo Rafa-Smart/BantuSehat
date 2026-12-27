@@ -6,14 +6,15 @@ import { jaegerSvg } from '@/domain/early-detection/stimulus-svg';
 import { svgsToJpegDataUrls } from '@/presentation/early-detection/svg-thumbnail';
 import { buildJaegerAnswerSheet, type JaegerTrial } from '@/domain/early-detection/jaeger-answer-sheet';
 import { JAEGER_LEVELS, JAEGER_PASSAGES } from '@/domain/services/vision-suite';
+import { useGuidedPhase } from '@/presentation/early-detection/guided/use-guided-phase';
 import type { PersistMeasurement } from './use-vision-save';
 
 export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsPerMm: number) {
-  const [jaegerEye, setJaegerEye] = useState<0 | 1>(0);
+  const guided = useGuidedPhase();
+  const jaegerEye = guided.eyeIndex;
   const [jaegerStepIdx, setJaegerStepIdx] = useState(0);
   const [jaegerRight, setJaegerRight] = useState<number | null>(null);
   const [jaegerLeft, setJaegerLeft] = useState<number | null>(null);
-  const [jaegerDone, setJaegerDone] = useState(false);
   const jaegerIdRef = useRef<string | null>(null);
   const trialsRef = useRef<JaegerTrial[]>([]);
   const [measurementId, setMeasurementId] = useState<string>();
@@ -57,10 +58,10 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
       }
     }
     if (jaegerEye === 0) {
-      setJaegerEye(1);
       setJaegerStepIdx(0);
+      guided.advance();
     } else {
-      setJaegerDone(true);
+      guided.advance();
       const id = (jaegerIdRef.current ??= createUuidV4());
       setMeasurementId(id);
       void persistJaeger(id, nextRight, nextLeft);
@@ -77,19 +78,19 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
     jaegerIdRef.current = null;
     trialsRef.current = [];
     setMeasurementId(undefined);
-    setJaegerEye(0);
     setJaegerStepIdx(0);
     setJaegerRight(null);
     setJaegerLeft(null);
-    setJaegerDone(false);
+    guided.reset();
   };
 
   return {
+    guided,
     jaegerEye,
     jaegerStepIdx,
     jaegerRight,
     jaegerLeft,
-    jaegerDone,
+    jaegerDone: guided.phase === 'done',
     measurementId,
     handleJaegerOption,
     retrySaveJaeger,

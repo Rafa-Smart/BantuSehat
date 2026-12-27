@@ -17,11 +17,16 @@ import { CANVAS_SIZE } from './motor-constants';
 export function useSpiralAnalysis({
   spiralHand,
   pointsRef,
+  advance,
+  clearStroke,
   persistMotorMeasurement,
   setSaveError,
 }: {
   spiralHand: 'right' | 'left';
   pointsRef: MutableRefObject<SpiralPoint[]>;
+  /** Pindah ke langkah berikutnya (tangan kiri, lalu hasil). */
+  advance: () => void;
+  clearStroke: () => void;
   persistMotorMeasurement: (payload: MotorSavePayload) => Promise<void>;
   setSaveError: (message: string | null) => void;
 }) {
@@ -29,6 +34,7 @@ export function useSpiralAnalysis({
   const [spiralLeft, setSpiralLeft] = useState<SpiralSummary | null>(null);
   const [spiralRightPoints, setSpiralRightPoints] = useState(0);
   const [spiralLeftPoints, setSpiralLeftPoints] = useState(0);
+  const [traces, setTraces] = useState<{ right?: SpiralPoint[]; left?: SpiralPoint[] }>({});
 
   const analyzeAndSaveSpiral = async () => {
     if (pointsRef.current.length < 10) return;
@@ -59,10 +65,23 @@ export function useSpiralAnalysis({
         ? computeAsymmetryPct(nextRight.meanRadialErrorPx, nextLeft.meanRadialErrorPx)
         : null;
 
-    const image = await svgToJpegDataUrl(spiralSvgMarkup(pointsRef.current, CANVAS_SIZE), 160);
+    const drawn = [...pointsRef.current];
+    setTraces((prev) => ({ ...prev, [spiralHand]: drawn }));
+    advance();
+    clearStroke();
+    const image = await svgToJpegDataUrl(spiralSvgMarkup(drawn, CANVAS_SIZE), 160);
     await persistMotorMeasurement(
       buildSpiralSavePayload(createUuidV4(), spiralHand, summary, capturedCount, asym, image),
     );
+  };
+
+  /** Hapus hasil kedua tangan untuk mengulang tes dari tangan kanan. */
+  const resetAnalysis = () => {
+    setSpiralRight(null);
+    setSpiralLeft(null);
+    setSpiralRightPoints(0);
+    setSpiralLeftPoints(0);
+    setTraces({});
   };
 
   const activeSpiral = spiralHand === 'right' ? spiralRight : spiralLeft;
@@ -72,6 +91,8 @@ export function useSpiralAnalysis({
       : null;
 
   return {
+    resetAnalysis,
+    traces,
     spiralRight,
     spiralLeft,
     spiralRightPoints,

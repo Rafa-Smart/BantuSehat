@@ -11,6 +11,8 @@ import { ContrastResultView } from './suite/contrast-result-view';
 import { DuochromeActiveView } from './suite/duochrome-active-view';
 import { DuochromeResultView } from './suite/duochrome-result-view';
 import { JaegerActiveView } from './suite/jaeger-active-view';
+import { JaegerCalibration } from './suite/jaeger-calibration';
+import { GuidedEyeTest } from '@/presentation/early-detection/guided/guided-eye-test';
 import { JaegerResultView } from './suite/jaeger-result-view';
 import { useAmslerSession } from './suite/use-amsler-session';
 import { useContrastSession } from './suite/use-contrast-session';
@@ -35,6 +37,8 @@ const INSTRUMENT: Record<VisionTab, string> = {
   duochrome: 'duochrome_balance',
   visual_field: 'visual_field_screening',
 };
+
+const GUIDED_TABS: readonly VisionTab[] = ['amsler', 'jaeger', 'duochrome'];
 
 const TABS = [
   ['contrast', 'Kontras Huruf'],
@@ -77,7 +81,7 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
         includePractice={false}
       />
 
-      <TestGuideCard id={activeTab} compact />
+      {GUIDED_TABS.includes(activeTab) ? null : <TestGuideCard id={activeTab} compact />}
 
       {saveMessage ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
@@ -99,33 +103,34 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
       ) : null}
 
       {activeTab === 'amsler' ? (
-        amsler.amslerDone ? (
-          <AmslerResultView session={amsler} saving={saving} saveError={saveError} />
-        ) : (
-          <AmslerActiveView session={amsler} saving={saving} />
-        )
+        <GuidedEyeTest
+          test="amsler"
+          guideId="amsler"
+          guided={amsler.guided}
+          active={<AmslerActiveView session={amsler} saving={saving} />}
+          result={<AmslerResultView session={amsler} saving={saving} saveError={saveError} />}
+        />
       ) : null}
 
       {activeTab === 'jaeger' ? (
-        jaeger.jaegerDone ? (
-          <JaegerResultView session={jaeger} saving={saving} saveError={saveError} savedPpm={savedPpm} />
-        ) : (
-          <JaegerActiveView
-            session={jaeger}
-            savedPpm={savedPpm}
-            pixelsPerMm={pixelsPerMm}
-            calibrationWidthPx={calibrationWidthPx}
-            setCalibrationWidthPx={setCalibrationWidthPx}
-          />
-        )
+        <GuidedEyeTest
+          test="jaeger"
+          guideId="jaeger"
+          guided={jaeger.guided}
+          introExtra={savedPpm === null ? <JaegerCalibration calibrationWidthPx={calibrationWidthPx} setCalibrationWidthPx={setCalibrationWidthPx} /> : null}
+          active={<JaegerActiveView session={jaeger} pixelsPerMm={pixelsPerMm} />}
+          result={<JaegerResultView session={jaeger} saving={saving} saveError={saveError} savedPpm={savedPpm} />}
+        />
       ) : null}
 
       {activeTab === 'duochrome' ? (
-        duochrome.duoDone ? (
-          <DuochromeResultView session={duochrome} saving={saving} saveError={saveError} />
-        ) : (
-          <DuochromeActiveView session={duochrome} saving={saving} />
-        )
+        <GuidedEyeTest
+          test="duochrome"
+          guideId="duochrome"
+          guided={duochrome.guided}
+          active={<DuochromeActiveView session={duochrome} />}
+          result={<DuochromeResultView session={duochrome} saving={saving} saveError={saveError} />}
+        />
       ) : null}
 
       {activeTab === 'visual_field' ? (

@@ -5,6 +5,7 @@ import type { MotorSavePayload } from '@/domain/services/motor-screening-records
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 
 export function MotorSpiralResult({
+  trace,
   activeSpiral,
   spiralHand,
   spiralRightPoints,
@@ -16,6 +17,8 @@ export function MotorSpiralResult({
   onRetrySave,
   onRetake,
 }: {
+  /** Gambar goresan pasien pada tangan ini (data URI SVG). */
+  trace?: string;
   activeSpiral: SpiralSummary;
   spiralHand: 'right' | 'left';
   spiralRightPoints: number;
@@ -28,6 +31,11 @@ export function MotorSpiralResult({
   onRetake: () => void;
 }) {
   return (
+    <div className="space-y-3">
+      {trace ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={trace} alt={`Goresan spiral ${spiralHand === 'right' ? 'tangan kanan' : 'tangan kiri'}`} className="mx-auto h-56 w-56 rounded-2xl border border-sky-200 bg-white" />
+      ) : null}
     <ScreeningResultCard
       title={`Hasil Tes Gambar Spiral (${spiralHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
       status={activeSpiral.meanRadialErrorPx <= 12 ? 'normal' : 'monitor'}
@@ -80,5 +88,6 @@ export function MotorSpiralResult({
       }}
       onRetake={onRetake}
     />
+    </div>
   );
 }

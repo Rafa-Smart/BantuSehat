@@ -15,7 +15,9 @@ import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../widgets/early_detection/test_guide_card.dart';
+import '../widgets/early_detection/guided_gate.dart';
+import '../widgets/early_detection/guided_progress.dart';
+import '../../domain/services/early_detection/guided_steps.dart';
 import '../early_detection/answer_thumbnail.dart';
 import '../early_detection/stimulus_painters.dart';
 import '../../domain/services/early_detection/astigmatism_answer_sheet.dart';
@@ -32,8 +34,13 @@ class AstigmatismScreen extends StatefulWidget {
 
 class _AstigmatismScreenState extends State<AstigmatismScreen> {
   bool _usesCorrectiveLens = false;
-  bool _started = false;
-  int _eye = 0; // 0 right, 1 left, 2 done
+  GuidedPhase _phase = GuidedPhase.intro;
+  // 0 mata kanan, 1 mata kiri, 2 selesai.
+  int get _eye => switch (_phase) {
+    GuidedPhase.done => 2,
+    GuidedPhase.readyLeft || GuidedPhase.left => 1,
+    _ => 0,
+  };
   bool _rightUniform = true;
   bool _leftUniform = true;
   final Set<int> _rightAxes = <int>{};
@@ -65,17 +72,10 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
   bool get _currentOrtho =>
       _eye == 0 ? _rightOrthoConfirmed : _leftOrthoConfirmed;
 
-  ScreeningStage get _stage {
-    if (!_started) return ScreeningStage.prepare;
-    if (_eye < 2) return ScreeningStage.active;
-    return ScreeningStage.result;
-  }
-
   void _startTest() {
     HapticFeedback.selectionClick();
     setState(() {
-      _started = true;
-      _eye = 0;
+      _phase = GuidedPhase.readyRight;
       _rightUniform = true;
       _leftUniform = true;
       _rightAxes.clear();
@@ -141,10 +141,10 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
     }
     setState(() => _saveError = null);
     if (_eye == 0) {
-      setState(() => _eye = 1);
+      setState(() => _phase = GuidedPhase.readyLeft);
       return;
     }
-    setState(() => _eye = 2);
+    setState(() => _phase = GuidedPhase.done);
     await _saveResult();
   }
 
@@ -245,59 +245,37 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            ScreeningStageStepper(current: _stage, includePractice: false),
-            if (_stage != ScreeningStage.result) ...[
-              const SizedBox(height: 14),
-              TestGuideCard(
-                key: ValueKey(_stage),
-                id: TestGuideId.astigmatism,
-                compact: _stage != ScreeningStage.prepare,
-                initiallyExpanded: _stage == ScreeningStage.prepare,
-              ),
-            ],
+            GuidedProgress(kind: GuidedKind.eye, phase: _phase),
             const SizedBox(height: 14),
-            if (!_started) ...[
-              FrostedGlassCard(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'POLA GARIS · DICEK DENGAN GARIS TEGAK LURUS',
-                      style: AppTypography.eyebrow,
+            if (_phase == GuidedPhase.intro) ...[
+              GuidedIntro(
+                test: GuidedTestId.astigmatism,
+                guideId: TestGuideId.astigmatism,
+                startLabel: 'Mulai Tes Mata Kanan',
+                onStart: _startTest,
+                extra: [
+                  const SizedBox(height: 12),
+                  Text(
+                    'Tes awal untuk melihat apakah ada garis yang tampak lebih gelap atau tegas. '
+                    'Bukan alat diagnosis, tidak menghitung ukuran minus atau silinder, dan tidak menggantikan pemeriksaan ukuran kacamata (refraksi).',
+                    style: AppTypography.bodyMedium,
+                  ),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: _usesCorrectiveLens,
+                    onChanged: (v) => setState(() => _usesCorrectiveLens = v),
+                    title: const Text('Menggunakan kacamata / lensa kontak'),
+                    subtitle: const Text(
+                      'Jaga jarak pandang nyaman ±40–50 cm dengan pencahayaan layar cukup.',
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pola Garis Memancar',
-                      style: AppTypography.titleLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Tes awal untuk melihat apakah ada garis yang tampak lebih gelap atau tegas. '
-                      'Bukan alat diagnosis, tidak menghitung ukuran minus atau silinder, dan tidak menggantikan pemeriksaan ukuran kacamata (refraksi).',
-                      style: AppTypography.bodyMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      value: _usesCorrectiveLens,
-                      onChanged: (v) => setState(() => _usesCorrectiveLens = v),
-                      title: const Text('Menggunakan kacamata / lensa kontak'),
-                      subtitle: const Text(
-                        'Jaga jarak pandang nyaman ±40–50 cm dengan pencahayaan layar cukup.',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _startTest,
-                        icon: const Icon(Icons.visibility_rounded),
-                        label: const Text('Mulai Tes Mata Kanan'),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ] else if (isReadyPhase(_phase)) ...[
+              GuidedGate(
+                test: GuidedTestId.astigmatism,
+                side: phaseSide(_phase) ?? GuidedSide.right,
+                onReady: () => setState(() => _phase = nextPhase(_phase)),
               ),
             ] else if (_eye < 2) ...[
               FrostedGlassCard(
@@ -307,14 +285,14 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                   children: [
                     Text(
                       _eye == 0
-                          ? 'Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)'
-                          : 'Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)',
+                          ? 'Mata kanan · tutup mata kiri'
+                          : 'Mata kiri · tutup mata kanan',
                       style: AppTypography.titleMedium,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Lihat titik tengah. Ketuk garis yang tampak lebih gelap atau tegas, atau pilih tombol jam di bawah.',
+                      'Adakah garis yang tampak lebih gelap atau tegas? Tatap titik tengah, lalu ketuk garis itu atau pilih tombol jam di bawah. Bila semuanya sama, pilih "Semua garis sama tegas".',
                       style: AppTypography.caption,
                       textAlign: TextAlign.center,
                     ),
