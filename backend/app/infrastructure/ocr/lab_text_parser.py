@@ -7,6 +7,7 @@ import re
 from typing import List, Optional, Tuple
 
 from app.infrastructure.ocr.lab_plausibility import (
+    has_reversed_range,
     has_trailing_unit,
     interval_is_implausible,
 )
@@ -279,7 +280,7 @@ def _build_lab_item(
 
     # Evaluasi status klinis secara deterministik berbasis standar Kemenkes
     reference_interval = extract_reference_interval(line_str, entry, table_unit)
-    misread_interval = (
+    misread_interval = has_reversed_range(line_str) or (
         reference_interval is not None
         and not has_trailing_unit(line_str)
         and interval_is_implausible(entry, reference_interval)

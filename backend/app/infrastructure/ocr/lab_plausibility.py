@@ -11,6 +11,18 @@ def has_trailing_unit(line: str) -> bool:
     return bool(_TRAILING_UNIT_PATTERN.search(line))
 
 
+_REVERSED_RANGE = re.compile(r"(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*$")
+
+
+def has_reversed_range(line: str) -> bool:
+    """Rujukan tercetak terbalik (mis. '45 -11.0' dari '4.5-11.0') pasti salah baca."""
+    m = _REVERSED_RANGE.search(line)
+    if not m:
+        return False
+    low, high = (float(g.replace(",", ".")) for g in m.groups())
+    return low > high
+
+
 def _bounds(entry: dict) -> Optional[Tuple[float, float]]:
     male, female = entry.get("male_range"), entry.get("female_range")
     if not male or not female:

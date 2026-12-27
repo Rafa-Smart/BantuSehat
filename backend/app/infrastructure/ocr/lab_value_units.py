@@ -43,7 +43,7 @@ def normalize_lab_unit(source_unit: str, entry: dict, value: float) -> Optional[
     """Convert only recognized equivalent units; reject unsupported/missing units."""
     source = normalize_unit(source_unit).replace("×", "x")
     source = re.sub(r"/ull$", "/ul", source)
-    source = re.sub(r"^x?10[7^*]?([36])/", r"10^\1/", source)  # OCR: "107 3/uL" = 10^3/uL
+    source = re.sub(r"^x?10[7^*“”\"'`´’]?([36])/", r"10^\1/", source)  # OCR: "107 3/uL" = 10^3/uL
     source = {"x10e3/ul": "10e3/ul", "x10e6/ul": "10^6/ul"}.get(source, source)
     target = normalize_unit(entry["unit"]).replace("×", "x")
     if source == target:
@@ -73,7 +73,7 @@ def extract_unit(text: str) -> Optional[str]:
         r"(?i)(?:g\s*/\s*d[lL]|g\s*/\s*[lL]|mg\s*/\s*d[lL]|"
         r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e[36])|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
         r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]+|"
-        r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|10\s*(?:7|\*)\s*[36]\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
+        r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|10\s*[7*“”\"'`´’]\s*[36]\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
         r"cells?\s*/\s*[uµμ]?[lL]+|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
         r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
         text,
