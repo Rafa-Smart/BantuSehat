@@ -9,6 +9,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../early_detection/answer_thumbnail.dart';
 import '../../domain/services/color_plate_generator.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -86,6 +87,10 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
     });
     final id = _measurementId ??= generateUuidV4();
     try {
+      final images = [
+        for (final plate in _plates)
+          await paintToPngDataUri((c, s) => paintColorPlate(c, s, plate)),
+      ];
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: id,
@@ -108,7 +113,11 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
             'tritan_correct': score.tritanCorrect,
             'tritan_total': score.tritanTotal,
             'screen_outcome': score.outcome,
-            'answer_sheet': buildColorVisionAnswerSheet(_plates, _answers),
+            'answer_sheet': buildColorVisionAnswerSheet(
+              _plates,
+              _answers,
+              images,
+            ),
           },
           metadata: {
             'platform': 'android',
@@ -491,19 +500,7 @@ class _PlatePainter extends CustomPainter {
   const _PlatePainter(this.plate);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final radius = size.shortestSide / 2;
-    final paint = Paint()..style = PaintingStyle.fill;
-    for (final d in plate.dots) {
-      paint.color = Color(0xFF000000 | d.rgb);
-      canvas.drawCircle(
-        Offset(c.dx + d.x * radius, c.dy + d.y * radius),
-        d.r * radius,
-        paint,
-      );
-    }
-  }
+  void paint(Canvas canvas, Size size) => paintColorPlate(canvas, size, plate);
 
   @override
   bool shouldRepaint(covariant _PlatePainter old) => old.plate != plate;

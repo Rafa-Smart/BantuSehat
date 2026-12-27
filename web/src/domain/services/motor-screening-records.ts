@@ -32,6 +32,7 @@ export function buildSpiralSavePayload(
   summary: SpiralSummary,
   capturedCount: number,
   asym: number | null,
+  image = '',
 ): MotorSavePayload {
   return {
     id,
@@ -47,7 +48,7 @@ export function buildSpiralSavePayload(
       speed_cv_pct: summary.speedCvPct,
       dominant_tremor_hz: summary.dominantTremorHz,
       tremor_band_ratio: summary.tremorBandRatio,
-      answer_sheet: buildSpiralAnswerSheet(hand, summary, capturedCount),
+      answer_sheet: buildSpiralAnswerSheet(hand, summary, capturedCount, image),
       ...(asym != null ? { asymmetry_pct: asym } : {}),
     },
     metadata: {

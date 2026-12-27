@@ -18,6 +18,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../early_detection/answer_thumbnail.dart';
 import '../../domain/services/vision_suite_service.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -967,9 +968,25 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 child: FilledButton(
                   onPressed: _saving
                       ? null
-                      : () {
+                      : () async {
                           final id = _amslerMeasurementId ??= generateUuidV4();
                           setState(() => _amslerDone = true);
+                          final rightMarks = {
+                            for (final e in _amslerRightMarks.entries)
+                              e.key: e.value.name,
+                          };
+                          final leftMarks = {
+                            for (final e in _amslerLeftMarks.entries)
+                              e.key: e.value.name,
+                          };
+                          final rightImage = await paintToPngDataUri(
+                            (c, s) => paintAmslerGrid(c, s, rightMarks),
+                            size: 160,
+                          );
+                          final leftImage = await paintToPngDataUri(
+                            (c, s) => paintAmslerGrid(c, s, leftMarks),
+                            size: 160,
+                          );
                           unawaited(
                             _saveMeasurement(
                               idOverride: id,
@@ -988,15 +1005,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                                 'left_affected_pct': leftSum.affectedPct,
                                 'uses_corrective_lens': _amslerUsesLens,
                                 'answer_sheet': buildAmslerAnswerSheet(
-                                  {
-                                    for (final e in _amslerRightMarks.entries)
-                                      e.key: e.value.name,
-                                  },
-                                  {
-                                    for (final e in _amslerLeftMarks.entries)
-                                      e.key: e.value.name,
-                                  },
+                                  rightMarks,
+                                  leftMarks,
                                   _amslerUsesLens,
+                                  rightImage: rightImage,
+                                  leftImage: leftImage,
                                 ),
                               },
                               journeyLabel: 'Tes Garis Kisi (Amsler)',

@@ -6,22 +6,24 @@ const _markLabel = {
   'blur': 'Buram / mengecil',
 };
 
-List<List<String>> _eyeRows(Map<String, String> marks) => marks.isEmpty
-    ? [
-        ['Area yang ditandai', 'Tidak ada: semua garis tampak lurus'],
-      ]
-    : [
-        for (final e in marks.entries)
-          ['Kotak ${e.key}', _markLabel[e.value] ?? e.value],
-      ];
+List<List<String>> _eyeRows(Map<String, String> marks, String image) => [
+  if (image.isNotEmpty) ['Kisi yang ditandai pasien', image],
+  if (marks.isEmpty)
+    ['Area yang ditandai', 'Tidak ada: semua garis tampak lurus']
+  else
+    for (final e in marks.entries)
+      ['Kotak ${e.key}', _markLabel[e.value] ?? e.value],
+];
 
 /// Tiap kotak yang ditandai pasien beserta jenis gangguannya, per mata.
 /// [rightMarks]/[leftMarks]: kunci kotak -> nama jenis tanda (`wavy`, `scotoma`, `blur`).
 Map<String, Object> buildAmslerAnswerSheet(
   Map<String, String> rightMarks,
   Map<String, String> leftMarks,
-  bool usesLens,
-) => buildAnswerSheet([
+  bool usesLens, {
+  String rightImage = '',
+  String leftImage = '',
+}) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Kondisi tes',
     columns: observationColumns,
@@ -32,11 +34,11 @@ Map<String, Object> buildAmslerAnswerSheet(
   AnswerSheetSection(
     title: 'Mata kanan',
     columns: observationColumns,
-    rows: _eyeRows(rightMarks),
+    rows: _eyeRows(rightMarks, rightImage),
   ),
   AnswerSheetSection(
     title: 'Mata kiri',
     columns: observationColumns,
-    rows: _eyeRows(leftMarks),
+    rows: _eyeRows(leftMarks, leftImage),
   ),
 ]);

@@ -10,6 +10,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../early_detection/answer_thumbnail.dart';
 import '../../domain/services/early_detection/motor_answer_sheets.dart';
 import '../../domain/services/motor_assessment_service.dart';
 import '../state/healty_app_state.dart';
@@ -312,6 +313,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             _spiralLeft!.meanRadialErrorPx,
           )
         : null;
+    final spiralImage = await paintToPngDataUri(
+      (c, s) => paintSpiralTrace(c, s, _spiralPoints, _spiralCanvasSize),
+      size: 160,
+    );
     await _saveMotorMeasurement(
       instrumentId: 'spiral_drawing',
       sourceType: 'touch_spiral',
@@ -331,6 +336,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           _spiralHand,
           summary,
           capturedCount,
+          image: spiralImage,
         ),
         'asymmetry_pct': ?asym,
       },

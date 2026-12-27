@@ -4,10 +4,13 @@ Kontrak (sama untuk web dan Flutter), disimpan di ``result["answer_sheet"]``::
 
     {"v": 1, "sections": [{"title": str, "columns": [str], "rows": [[str, ...]]}]}
 
-Semua sel berupa teks pendek. Isi yang tidak sesuai bentuk dibuang, bukan ditolak, agar satu
+Sel berupa teks pendek, atau gambar kecil berbentuk data URI (``data:image/png;base64,...`` atau
+``image/jpeg``) agar dokter melihat apa yang ditampilkan ke pasien. Gambar punya anggaran sendiri dan
+tidak pernah masuk ke teks (diganti ``[gambar]``). Isi yang tidak sesuai bentuk dibuang, bukan ditolak, agar satu
 butir yang rusak tidak membuat seluruh hasil tes gagal disimpan.
 """
 
+import re
 from typing import Any, Dict, List
 
 MAX_SECTIONS = 12
@@ -16,9 +19,22 @@ MAX_ROWS = 160
 MAX_CELL = 80
 MAX_TITLE = 100
 MAX_TOTAL_CHARS = 20000
+MAX_IMAGE_CHARS = 48000
+MAX_IMAGE_TOTAL = 600000
+IMAGE_PLACEHOLDER = "[gambar]"
+_IMAGE = re.compile(r"^data:image/(png|jpeg);base64,[A-Za-z0-9+/]+=*$")
+
+
+def is_image_cell(value: Any) -> bool:
+    """True bila sel berisi gambar data URI yang sah dan tidak terlalu besar."""
+    return isinstance(value, str) and len(value) <= MAX_IMAGE_CHARS and bool(_IMAGE.match(value))
 
 
 def _cell(value: Any) -> str:
+    if is_image_cell(value):
+        return value
+    if isinstance(value, str) and value.startswith("data:"):
+        return ""
     return " ".join(str(value).split())[:MAX_CELL]
 
 
@@ -42,7 +58,25 @@ def sanitize_answer_sheet(raw: Any) -> List[Dict[str, Any]]:
     if not isinstance(raw, dict) or not isinstance(raw.get("sections"), list):
         return []
     sections = [s for s in (_section(x) for x in raw["sections"][:MAX_SECTIONS]) if s]
-    return sections if len(str(sections)) <= MAX_TOTAL_CHARS else []
+    sections = _within_image_budget(sections)
+    return sections if _text_size(sections) <= MAX_TOTAL_CHARS else []
+
+
+def _text_size(sections: List[Dict[str, Any]]) -> int:
+    return sum(len(c) for s in sections for r in s["rows"] for c in r if not is_image_cell(c))
+
+
+def _within_image_budget(sections: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Gambar melewati anggaran total dikosongkan; teks di sekitarnya tetap utuh."""
+    used = 0
+    for section in sections:
+        for row in section["rows"]:
+            for i, cell in enumerate(row):
+                if is_image_cell(cell):
+                    used += len(cell)
+                    if used > MAX_IMAGE_TOTAL:
+                        row[i] = ""
+    return sections
 
 
 def answer_sheet_lines(sections: List[Dict[str, Any]]) -> List[str]:
@@ -51,5 +85,5 @@ def answer_sheet_lines(sections: List[Dict[str, Any]]) -> List[str]:
     for section in sections:
         lines.append(f"{section['title']}")
         lines.append(" | ".join(section["columns"]))
-        lines.extend(" | ".join(row) for row in section["rows"])
+        lines.extend(" | ".join(IMAGE_PLACEHOLDER if is_image_cell(c) else c for c in row) for row in section["rows"])
     return lines

@@ -1,4 +1,5 @@
 import type { SoapExamEntry } from '@/domain/entities/soap';
+import { cellText } from '@/domain/early-detection/answer-image';
 
 /** Teks polos hasil pemeriksaan terstruktur, termasuk lembar jawaban penuh, untuk salin dan dokter. */
 export function formatSoapExamLines(entries: readonly SoapExamEntry[] | undefined): string[] {
@@ -10,7 +11,7 @@ export function formatSoapExamLines(entries: readonly SoapExamEntry[] | undefine
     ...(entry.answerSheet ?? []).flatMap((section) => [
       `    ${section.title}:`,
       `      ${section.columns.join(' | ')}`,
-      ...section.rows.map((row) => `      ${row.join(' | ')}`),
+      ...section.rows.map((row) => `      ${row.map(cellText).join(' | ')}`),
     ]),
   ]);
 }

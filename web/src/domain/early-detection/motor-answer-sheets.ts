@@ -5,13 +5,14 @@ const COLUMNS = ['Yang diminta', 'Hasil pengukuran'];
 const HAND = { right: 'tangan kanan', left: 'tangan kiri' } as const;
 
 /** Gambar spiral: tugas yang diminta dan hasil ukur pada gambar pasien. */
-export function buildSpiralAnswerSheet(hand: 'right' | 'left', s: SpiralSummary, pointCount: number): AnswerSheet {
+export function buildSpiralAnswerSheet(hand: 'right' | 'left', s: SpiralSummary, pointCount: number, image = ''): AnswerSheet {
   return buildAnswerSheet([
     {
       title: 'Gambar spiral',
       columns: COLUMNS,
       rows: [
         ['Tugas', `Menggambar spiral mengikuti garis panduan dengan ${HAND[hand]}`],
+        ...(image ? [['Gambar pasien (biru) pada pola panduan (abu-abu)', image]] : []),
         ['Titik gambar terekam', `${pointCount} titik dalam ${Math.round(s.durationMs / 100) / 10} detik`],
         ['Simpangan dari garis panduan', `rata-rata ${s.meanRadialErrorPx} px, terbesar ${s.maxRadialErrorPx} px`],
         ['Kecepatan goresan', `rata-rata ${s.meanSpeedPxPerSec} px/detik, variasi ${s.speedCvPct}%`],

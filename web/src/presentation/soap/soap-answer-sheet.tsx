@@ -1,4 +1,5 @@
 import type { SoapAnswerSection } from '@/domain/entities/soap';
+import { isAnswerImage } from '@/domain/early-detection/answer-image';
 
 function Verdict({ value }: { value: string }) {
   const tone = value === 'Benar' ? 'text-emerald-700' : value === 'Salah' ? 'text-rose-700' : '';
@@ -20,7 +21,10 @@ function SheetTable({ section }: { section: SoapAnswerSection }) {
           {section.rows.map((row, r) => (
             <tr key={r}>
               {row.map((cell, c) => (
-                <td key={c} className="border border-slate-200 px-2 py-1">{c === lastColumn ? <Verdict value={cell} /> : cell}</td>
+                <td key={c} className="border border-slate-200 px-2 py-1">{isAnswerImage(cell) ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- gambar data URI kecil, bukan aset
+                  <img src={cell} alt={`Gambar tes, butir ${r + 1}`} width={96} height={96} className="h-24 w-24 rounded" />
+                ) : c === lastColumn ? <Verdict value={cell} /> : cell}</td>
               ))}
             </tr>
           ))}

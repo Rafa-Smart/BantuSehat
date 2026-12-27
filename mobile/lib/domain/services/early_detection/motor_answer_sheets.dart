@@ -11,8 +11,9 @@ String _n(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 Map<String, Object> buildSpiralAnswerSheet(
   String hand,
   SpiralSummary s,
-  int pointCount,
-) => buildAnswerSheet([
+  int pointCount, {
+  String image = '',
+}) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Gambar spiral',
     columns: _columns,
@@ -21,6 +22,8 @@ Map<String, Object> buildSpiralAnswerSheet(
         'Tugas',
         'Menggambar spiral mengikuti garis panduan dengan ${_hand[hand]}',
       ],
+      if (image.isNotEmpty)
+        ['Gambar pasien (biru) pada pola panduan (abu-abu)', image],
       [
         'Titik gambar terekam',
         '$pointCount titik dalam ${_n((s.durationMs / 100).round() / 10)} detik',

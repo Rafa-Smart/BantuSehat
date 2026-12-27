@@ -1,5 +1,7 @@
 'use client';
 
+import { plateSvgMarkup } from '@/domain/early-detection/plate-svg';
+import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { useEffect, useRef, useState } from 'react';
 import { buildColorVisionAnswerSheet } from '@/domain/early-detection/color-vision-answer-sheet';
 import {
@@ -60,11 +62,12 @@ export function useColorVisionScreen() {
     const id = (measurementIdRef.current ??= createUuidV4());
     setMeasurementId(id);
     try {
+      const images = await Promise.all(plates.map((p) => svgToJpegDataUrl(plateSvgMarkup(p))));
       await saveMeasurementRecord({
         id, instrument_id: 'color_vision', source_type: 'color_plate_response',
         measured_at: new Date().toISOString(), protocol_version: 'color-plates-12-2.0',
         algorithm_version: 'color-multiaxis-2.0', quality_status: 'indicative',
-        result: { plates_total: s.platesTotal, plates_correct: s.platesCorrect, control_passed: s.controlPassed, test_total: s.testTotal, test_correct: s.testCorrect, protan_correct: s.protanCorrect, protan_total: s.protanTotal, deutan_correct: s.deutanCorrect, deutan_total: s.deutanTotal, tritan_correct: s.tritanCorrect, tritan_total: s.tritanTotal, screen_outcome: s.outcome, answer_sheet: buildColorVisionAnswerSheet(plates, finalAnswers) },
+        result: { plates_total: s.platesTotal, plates_correct: s.platesCorrect, control_passed: s.controlPassed, test_total: s.testTotal, test_correct: s.testCorrect, protan_correct: s.protanCorrect, protan_total: s.protanTotal, deutan_correct: s.deutanCorrect, deutan_total: s.deutanTotal, tritan_correct: s.tritanCorrect, tritan_total: s.tritanTotal, screen_outcome: s.outcome, answer_sheet: buildColorVisionAnswerSheet(plates, finalAnswers, images) },
         metadata: { platform: 'web', seed: usedSeed, plate_type: 'procedural_multiaxis_12', reliability_grade: s.controlPassed ? 'medium' : 'low' },
       });
       await loadHistory();

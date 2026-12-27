@@ -3,7 +3,7 @@
 import html
 from typing import Any, Dict, List
 
-from app.domain.services.soap_answer_sheet import sanitize_answer_sheet
+from app.domain.services.soap_answer_sheet import is_image_cell, sanitize_answer_sheet
 
 _CELL = "padding: 4px 8px; border: 1px solid #e2e8f0;"
 _HEAD = "padding: 4px 8px; border: 1px solid #cbd5e1;"
@@ -13,10 +13,16 @@ def _esc(value: Any) -> str:
     return html.escape(str(value))
 
 
+def _cell_html(cell: str) -> str:
+    if is_image_cell(cell):
+        return f'<img src="{cell}" alt="Gambar tes" width="96" height="96" style="display: block;">'
+    return _esc(cell)
+
+
 def _answer_table(section: Dict[str, Any]) -> str:
     head = "".join(f'<th style="{_HEAD}">{_esc(c)}</th>' for c in section["columns"])
     body = "".join(
-        "<tr>" + "".join(f'<td style="{_CELL}">{_esc(cell)}</td>' for cell in row) + "</tr>"
+        "<tr>" + "".join(f'<td style="{_CELL}">{_cell_html(cell)}</td>' for cell in row) + "</tr>"
         for row in section["rows"]
     )
     return (

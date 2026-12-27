@@ -9,6 +9,8 @@ import {
   type SpiralSummary,
 } from '@/domain/services/motor-assessment';
 import { buildSpiralSavePayload, type MotorSavePayload } from '@/domain/services/motor-screening-records';
+import { spiralSvgMarkup } from '@/domain/early-detection/trace-svg';
+import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { CANVAS_SIZE } from './motor-constants';
 
 /** Hasil spiral per tangan, asimetri kanan/kiri, serta analisis + simpan goresan yang sedang digambar. */
@@ -57,8 +59,9 @@ export function useSpiralAnalysis({
         ? computeAsymmetryPct(nextRight.meanRadialErrorPx, nextLeft.meanRadialErrorPx)
         : null;
 
+    const image = await svgToJpegDataUrl(spiralSvgMarkup(pointsRef.current, CANVAS_SIZE), 160);
     await persistMotorMeasurement(
-      buildSpiralSavePayload(createUuidV4(), spiralHand, summary, capturedCount, asym),
+      buildSpiralSavePayload(createUuidV4(), spiralHand, summary, capturedCount, asym, image),
     );
   };
 

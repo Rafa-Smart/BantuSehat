@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
+import '../../../domain/services/early_detection/answer_image.dart';
 
 /// Rincian butir tes. Tertutup untuk pasien; dokter selalu menerima versi penuh lewat ekspor dan salin.
 class SoapAnswerSheetView extends StatelessWidget {
@@ -74,17 +77,29 @@ class _SheetTable extends StatelessWidget {
         for (var i = 0; i < cells.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            child: Text(
-              cells[i],
-              style: AppTypography.caption.copyWith(
-                fontWeight: header || i == last ? FontWeight.w800 : null,
-                color: !header && i == last ? _verdictColor(cells[i]) : null,
-              ),
-            ),
+            child: isAnswerImage(cells[i])
+                ? _thumbnail(cells[i])
+                : Text(
+                    cells[i],
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: header || i == last ? FontWeight.w800 : null,
+                      color: !header && i == last
+                          ? _verdictColor(cells[i])
+                          : null,
+                    ),
+                  ),
           ),
       ],
     );
   }
+
+  Widget _thumbnail(String cell) => Image.memory(
+    base64Decode(cell.substring(cell.indexOf(',') + 1)),
+    width: 96,
+    height: 96,
+    gaplessPlayback: true,
+    errorBuilder: (_, _, _) => const SizedBox(width: 96, height: 96),
+  );
 
   Color? _verdictColor(String value) => switch (value) {
     'Benar' => AppColors.triageGreen,

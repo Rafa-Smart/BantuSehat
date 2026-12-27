@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { amslerSvgMarkup } from '@/domain/early-detection/trace-svg';
+import { svgToJpegDataUrl } from '@/presentation/early-detection/svg-thumbnail';
 import { buildAmslerAnswerSheet } from '@/domain/early-detection/amsler-answer-sheet';
 import { createUuidV4, listMeasurementRecords } from '@/composition/measurements';
 import { summarizeAmslerGrid, type AmslerMarkType } from '@/domain/services/vision-suite';
@@ -53,7 +55,11 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
   const rightAmslerSum = summarizeAmslerGrid(amslerRightMarks);
   const leftAmslerSum = summarizeAmslerGrid(amslerLeftMarks);
 
-  const persistAmsler = (id: string) => {
+  const persistAmsler = async (id: string) => {
+    const [right, left] = await Promise.all([
+      svgToJpegDataUrl(amslerSvgMarkup(amslerRightMarks), 160),
+      svgToJpegDataUrl(amslerSvgMarkup(amslerLeftMarks), 160),
+    ]);
     void persistMeasurement(
       'amsler_grid',
       'amsler_grid_response',
@@ -67,7 +73,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
         right_affected_pct: rightAmslerSum.affectedPct,
         left_affected_pct: leftAmslerSum.affectedPct,
         uses_corrective_lens: amslerUsesLens,
-        answer_sheet: buildAmslerAnswerSheet(amslerRightMarks, amslerLeftMarks, amslerUsesLens),
+        answer_sheet: buildAmslerAnswerSheet(amslerRightMarks, amslerLeftMarks, amslerUsesLens, { right, left }),
       },
       'Tes Garis Kisi (Amsler)',
       { viewing_distance_cm: 30, protocol_mode: 'amsler_20x20' },
@@ -80,13 +86,13 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     const id = (amslerIdRef.current ??= createUuidV4());
     setMeasurementId(id);
     setAmslerDone(true);
-    persistAmsler(id);
+    void persistAmsler(id);
   };
 
   const retrySaveAmsler = () => {
     const id = (amslerIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    persistAmsler(id);
+    void persistAmsler(id);
   };
 
   const retakeAmsler = () => {
