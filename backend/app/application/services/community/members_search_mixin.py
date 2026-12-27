@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from app.application.ports.community_store import StoreRequestError
 from .constants import CommunityError
 
 USERNAME_PATTERN = re.compile(r"^[a-z0-9_]{3,20}$")
-USERNAME_CHANGE_INTERVAL = timedelta(days=30)
 MIN_QUERY_LENGTH = 2
 MAX_QUERY_LENGTH = 30
 SEARCH_RESULT_LIMIT = 10
@@ -24,32 +23,23 @@ def normalize_query(raw: str) -> str:
 
 class CommunityMembersSearchMixin:
     async def search_members(self, viewer_id: str, raw_query: str) -> list[dict]:
-        """Pasien hanya menemukan dokter terverifikasi; dokter juga dapat membuka
-        pasien, tetapi hanya lewat username yang diketik lengkap (anti-enumerasi)."""
-        viewer = await self.member(viewer_id)
+        """Semua anggota (dokter maupun pasien) bisa ditemukan lewat nama atau username;
+        pelamar dokter yang belum disetujui disembunyikan dari pencarian."""
         query = normalize_query(raw_query)
         if len(query) < MIN_QUERY_LENGTH:
             raise CommunityError(f"Ketik minimal {MIN_QUERY_LENGTH} karakter untuk mencari.")
-        found = await self._search_doctors(query)
-        if viewer["role"] == "doctor" and USERNAME_PATTERN.match(query):
-            found += await self._exact_username(query)
+        found = await self._search_members(query)
         results = await self._without_blocked(viewer_id, found)
         unique = {row["user_id"]: row for row in results if row["user_id"] != viewer_id}
         return [self.public_member(row) for row in list(unique.values())[:SEARCH_RESULT_LIMIT]]
 
-    async def _search_doctors(self, query: str) -> list[dict]:
+    async def _search_members(self, query: str) -> list[dict]:
         pattern = f"{query.replace(' ', '*')}*"
         return await self.db.get("community_members", {
-            "role": "eq.doctor", "doctor_status": "eq.approved",
+            "role": "neq.doctor_applicant",
             "or": f"(username.like.{pattern},display_name.ilike.*{query.replace(' ', '*')}*)",
             "select": "user_id,username,display_name,bio,role,specialty,doctor_status,avatar_path",
             "order": "display_name.asc", "limit": SEARCH_RESULT_LIMIT,
-        })
-
-    async def _exact_username(self, username: str) -> list[dict]:
-        return await self.db.get("community_members", {
-            "username": f"eq.{username}",
-            "select": "user_id,username,display_name,bio,role,specialty,doctor_status,avatar_path", "limit": 1,
         })
 
     async def _without_blocked(self, viewer_id: str, rows: list[dict]) -> list[dict]:
@@ -71,11 +61,6 @@ class CommunityMembersSearchMixin:
             raise CommunityError("Username 3-20 karakter: huruf kecil, angka, atau garis bawah.")
         if username == member.get("username"):
             return self.public_member(member)
-        changed_at = member.get("username_changed_at")
-        if changed_at:
-            last = datetime.fromisoformat(changed_at.replace("Z", "+00:00"))
-            if datetime.now(timezone.utc) - last < USERNAME_CHANGE_INTERVAL:
-                raise CommunityError("Username hanya dapat diganti sekali dalam 30 hari.", 429)
         try:
             rows = await self.db.patch("community_members", {"user_id": f"eq.{user_id}"}, {
                 "username": username, "username_changed_at": datetime.now(timezone.utc).isoformat(),

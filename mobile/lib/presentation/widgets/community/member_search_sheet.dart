@@ -10,18 +10,16 @@ import '../../../domain/repositories/i_community_repository.dart';
 const _minQueryLength = 2;
 const _debounce = Duration(milliseconds: 300);
 
-/// Pencarian anggota: pasien mencari dokter; dokter juga bisa membuka pasien
-/// lewat username lengkap. Hasil dikembalikan lewat [onChat] / [onSchedule].
+/// Pencarian anggota: dokter maupun pasien bisa ditemukan lewat nama atau
+/// username. Hasil dikembalikan lewat [onChat] / [onSchedule].
 class MemberSearchSheet extends StatefulWidget {
   final ICommunityRepository repository;
-  final bool viewerIsDoctor;
   final ValueChanged<CommunityMemberEntity> onChat;
   final ValueChanged<CommunityMemberEntity> onSchedule;
 
   const MemberSearchSheet({
     super.key,
     required this.repository,
-    required this.viewerIsDoctor,
     required this.onChat,
     required this.onSchedule,
   });
@@ -86,7 +84,7 @@ class _MemberSearchSheetState extends State<MemberSearchSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Cari dokter', style: AppTypography.titleLarge),
+        Text('Cari anggota', style: AppTypography.titleLarge),
         const SizedBox(height: 8),
         TextField(
           autofocus: true,
@@ -98,9 +96,7 @@ class _MemberSearchSheetState extends State<MemberSearchSheet> {
           ),
         ),
         Text(
-          widget.viewerIsDoctor
-              ? 'Untuk mencari pasien, ketik username lengkapnya.'
-              : 'Ketik minimal 2 huruf nama atau username dokter.',
+          'Ketik minimal 2 huruf nama atau username anggota, dokter maupun pasien.',
           style: AppTypography.caption,
         ),
         if (_loading) const ContentSkeleton(count: 1),

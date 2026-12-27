@@ -78,7 +78,6 @@ export function CommunityProfileCard({ screen }: { screen: CommunityScreenState 
                   maxLength={21}
                   className="mt-1 w-full rounded-xl border border-sky-200 p-2.5 text-sm"
                 />
-                <span className="mt-1 block text-[11px] font-normal text-text-muted">Dapat diganti sekali tiap 30 hari.</span>
               </label>
               <label className="block text-xs font-bold text-navy-900">
                 Bio

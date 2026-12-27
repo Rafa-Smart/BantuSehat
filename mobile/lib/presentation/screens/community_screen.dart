@@ -16,7 +16,6 @@ import '../controllers/community_feed_requests.dart';
 import '../controllers/community_feed_search_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/community_composer_sheet.dart';
-import '../widgets/community/community_profile_sheet.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/community_doctor_card.dart';
 import '../widgets/community/community_menu_sheet.dart';
@@ -292,34 +291,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _openProfile() async {
     final me = _me;
     if (me == null) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          16,
-          20,
-          MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
-        ),
-        child: CommunityProfileSheet(
-          repository: _repo,
-          member: me,
-          onSaved: () {
-            _notice('Profil komunitas tersimpan.');
-            unawaited(_refreshCommunity());
-          },
-          onAvatarUpdated: (url) {
-            if (!mounted) return;
-            setState(() => _me = me.copyWith(avatarUrl: url));
-          },
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MemberProfileScreen(
+          appState: widget.appState,
+          memberId: me.userId,
         ),
       ),
     );
+    unawaited(_refreshCommunity());
   }
 
   Future<void> _openMemberSearch() async {
@@ -339,7 +319,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         child: MemberSearchSheet(
           repository: _repo,
-          viewerIsDoctor: _me?.isDoctor ?? false,
           onChat: (member) {
             Navigator.pop(sheetCtx);
             Navigator.of(context).push(
@@ -443,7 +422,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           if (member != null) ...[
             CommunityMenuEntry(
               icon: Icons.person_search_outlined,
-              title: 'Cari dokter',
+              title: 'Cari anggota',
               onSelected: _openMemberSearch,
             ),
             CommunityMenuEntry(

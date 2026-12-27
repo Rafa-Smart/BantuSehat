@@ -7,7 +7,7 @@ import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityTopbar({ screen }: { screen: CommunityScreenState }) {
   const { me, search, setSearch } = screen.feed;
-  const profileLabel = me ? `Dashboard ${me.display_name}` : 'Masuk ke akun';
+  const profileLabel = me ? `Profil ${me.display_name}` : 'Masuk ke akun';
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm sm:flex-nowrap">

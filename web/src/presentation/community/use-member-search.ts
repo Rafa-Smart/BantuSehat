@@ -6,7 +6,7 @@ import { communityRequest, type CommunityMember } from '@/composition/community'
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 300;
 
-/** Pencarian anggota (dokter, atau pasien lewat username lengkap) dengan jeda ketik. */
+/** Pencarian anggota (dokter maupun pasien, lewat nama atau username) dengan jeda ketik. */
 export function useMemberSearch() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<CommunityMember[]>([]);

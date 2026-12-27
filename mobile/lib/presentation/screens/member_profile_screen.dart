@@ -12,6 +12,7 @@ import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/community_post_card.dart';
+import '../widgets/community/community_profile_sheet.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/member_profile_actions.dart';
 import '../widgets/community/member_profile_header_card.dart';
@@ -158,6 +159,36 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     }
   }
 
+  Future<void> _openEditSheet() async {
+    final m = _member;
+    if (m == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+        ),
+        child: CommunityProfileSheet(
+          repository: widget.appState.communityRepository,
+          member: m,
+          onSaved: () => unawaited(_load()),
+          onAvatarUpdated: (url) {
+            if (!mounted) return;
+            setState(() => _member = m.copyWith(avatarUrl: url));
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = _member;
@@ -166,6 +197,15 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
           title: m?.isDoctor == true ? 'Profil Dokter' : 'Profil Anggota',
+          actions: m?.viewerIsSelf == true
+              ? [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'Ubah profil',
+                    onPressed: _openEditSheet,
+                  ),
+                ]
+              : const [],
         ),
         body: SkeletonRefresh(
           onRefresh: _load,

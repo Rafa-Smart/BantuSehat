@@ -18,7 +18,7 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
 
   return (
     <div className="rounded-[28px] border border-sky-100 bg-white p-5">
-      <label htmlFor="member-search" className="mb-2 block text-lg font-bold text-navy-900">Cari dokter</label>
+      <label htmlFor="member-search" className="mb-2 block text-lg font-bold text-navy-900">Cari anggota</label>
       <input
         id="member-search"
         type="search"
@@ -28,11 +28,7 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
         maxLength={40}
         className="w-full rounded-xl border border-sky-200 p-3.5 text-sm"
       />
-      <p className="mt-2 text-sm text-text-muted">
-        {me.role === 'doctor'
-          ? 'Untuk mencari pasien, ketik username lengkapnya.'
-          : 'Ketik minimal 2 huruf nama atau username dokter.'}
-      </p>
+      <p className="mt-2 text-sm text-text-muted">Ketik minimal 2 huruf nama atau username anggota, dokter maupun pasien.</p>
       <div className="mt-3 space-y-1" aria-live="polite">
         {search.status === 'loading' && <LoadingSkeleton variant="list" count={2} label="Mencari anggota" />}
         {search.status === 'error' && <p role="alert" className="text-sm text-rose-700">{search.error}</p>}

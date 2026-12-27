@@ -32,35 +32,25 @@ class NormalizeQueryTests(IsolatedAsyncioTestCase):
 
 
 class SearchMembersTests(IsolatedAsyncioTestCase):
-    async def test_patient_search_only_queries_approved_doctors(self):
+    async def test_search_excludes_pending_doctor_applicants(self):
         pid = str(uuid4())
         db = _db({pid: {"user_id": pid, "role": "patient"}})
         await CommunityService(db).search_members(pid, "budi")
         table, params = db.get.await_args_list[-1].args
-        self.assertEqual(params["role"], "eq.doctor")
-        self.assertEqual(params["doctor_status"], "eq.approved")
+        self.assertEqual(params["role"], "neq.doctor_applicant")
 
-    async def test_patient_never_triggers_exact_patient_lookup(self):
-        pid = str(uuid4())
-        db = _db({pid: {"user_id": pid, "role": "patient"}})
-        await CommunityService(db).search_members(pid, "siti_p")
-        self.assertFalse(any("username" in c.args[1] and str(c.args[1]["username"]).startswith("eq.")
-                             for c in db.get.await_args_list))
+    async def test_patient_can_fuzzy_find_another_patient(self):
+        pid, other = str(uuid4()), str(uuid4())
+        patient = {"user_id": other, "username": "siti_p", "display_name": "Siti", "role": "patient"}
+        db = _db({pid: {"user_id": pid, "role": "patient"}}, community_members=[patient])
+        found = await CommunityService(db).search_members(pid, "siti")
+        self.assertEqual([m["user_id"] for m in found], [other])
 
-    async def test_doctor_finds_patient_only_by_exact_username(self):
+    async def test_doctor_can_fuzzy_find_a_patient(self):
         did, pid = str(uuid4()), str(uuid4())
         patient = {"user_id": pid, "username": "siti_p", "display_name": "Siti", "role": "patient"}
-        db = _db({did: {"user_id": did, "role": "doctor"}})
-
-        async def get(table, params):
-            if table == "community_members" and "user_id" in params:
-                return [{"user_id": did, "role": "doctor"}]
-            if table == "community_members" and params.get("username") == "eq.siti_p":
-                return [patient]
-            return []
-
-        db.get.side_effect = get
-        found = await CommunityService(db).search_members(did, "siti_p")
+        db = _db({did: {"user_id": did, "role": "doctor"}}, community_members=[patient])
+        found = await CommunityService(db).search_members(did, "siti")
         self.assertEqual([m["user_id"] for m in found], [pid])
 
     async def test_short_query_rejected(self):
@@ -92,14 +82,6 @@ class ChangeUsernameTests(IsolatedAsyncioTestCase):
         service = CommunityService(_db({uid: {"user_id": uid, "role": "patient", "username": "abc_123"}}))
         with self.assertRaises(CommunityError):
             await service.change_username(uid, "Bad Name!")
-
-    async def test_cooldown_blocks_second_change(self):
-        uid = str(uuid4())
-        recent = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
-        member = {"user_id": uid, "role": "patient", "username": "abc_123", "username_changed_at": recent}
-        with self.assertRaises(CommunityError) as caught:
-            await CommunityService(_db({uid: member})).change_username(uid, "new_name")
-        self.assertEqual(caught.exception.status_code, 429)
 
     async def test_changes_and_lowercases(self):
         uid = str(uuid4())

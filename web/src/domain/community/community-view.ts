@@ -5,8 +5,12 @@ interface RoleLike {
   role: string;
 }
 
-export const communityProfileHref = (me: RoleLike | null): string =>
-  !me ? '/masuk' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app/pengaturan';
+interface SelfProfileLike {
+  user_id: string;
+}
+
+export const communityProfileHref = (me: SelfProfileLike | null): string =>
+  !me ? '/masuk' : `/komunitas/anggota/${me.user_id}`;
 
 export const communityDashboardHref = (me: RoleLike | null): string =>
   !me ? '/app' : me.role === 'admin' ? '/app/admin' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app';

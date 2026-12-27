@@ -179,7 +179,6 @@ class _CommunityProfileSheetState extends State<CommunityProfileSheet> {
             decoration: const InputDecoration(
               labelText: 'Username (unik, untuk dicari anggota lain)',
               prefixText: '@',
-              helperText: 'Dapat diganti sekali tiap 30 hari.',
             ),
           ),
           TextField(
