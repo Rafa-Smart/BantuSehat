@@ -313,6 +313,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
             _notice('Profil komunitas tersimpan.');
             unawaited(_refreshCommunity());
           },
+          onAvatarUpdated: (url) {
+            if (!mounted) return;
+            setState(() => _me = me.copyWith(avatarUrl: url));
+          },
         ),
       ),
     );

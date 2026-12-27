@@ -68,6 +68,8 @@ class FakeDmStore:
     async def rpc(self, name, payload):
         if name == "consume_community_action_limit":
             return 0
+        if name == "community_follow_counts":
+            return [{"followers_count": 0, "following_count": 0}]
         if name == "community_dm_start":
             actor, other = payload["p_actor"], payload["p_other"]
             pair = sorted([actor, other])

@@ -10444,6 +10444,17 @@
     ],
     [
      "store",
+     "rpc",
+     [
+      "community_follow_counts",
+      {
+       "p_user_id": "00000000-0000-0000-0000-000000000007"
+      }
+     ],
+     {}
+    ],
+    [
+     "store",
      "get",
      [
       "community_follows",

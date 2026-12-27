@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { communityDashboardHref, communityProfileHref } from '@/domain/community/community-view';
 import { BrandMark } from '../components/brand-mark';
+import { CommunityAvatar } from './community-avatar';
 import { CommunityIcon } from './community-icon';
 import type { CommunityScreenState } from './use-community-screen';
 
@@ -22,9 +23,13 @@ export function CommunityTopbar({ screen }: { screen: CommunityScreenState }) {
           href={communityProfileHref(me)}
           aria-label={profileLabel}
           title={profileLabel}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-sky-100 bg-sky-50 font-bold text-navy-900"
+          className="block size-11 shrink-0 overflow-hidden rounded-full border border-sky-100 bg-sky-50"
         >
-          {me?.display_name[0]?.toUpperCase() ?? <CommunityIcon name="users" />}
+          {me ? (
+            <CommunityAvatar name={me.display_name} avatarUrl={me.avatar_url} className="size-11 font-bold text-navy-900" />
+          ) : (
+            <span className="grid size-11 place-items-center text-navy-900"><CommunityIcon name="users" /></span>
+          )}
         </Link>
       </div>
       <label className="order-3 flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-canvas-bg px-4 text-slate-500 transition focus-within:border-sky-500 focus-within:bg-white focus-within:shadow-sm sm:order-2 sm:mx-auto sm:max-w-xl sm:flex-1">

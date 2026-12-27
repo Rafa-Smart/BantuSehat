@@ -82,9 +82,9 @@ export function MemberProfileScreen({ memberId }: { memberId: string }) {
 
   if (loading || !member) {
     return loading ? (
-      <LoadingSkeleton variant="page" label="Memuat profil anggota" className="mx-auto max-w-4xl" />
+      <LoadingSkeleton variant="page" label="Memuat profil anggota" className="mx-auto max-w-2xl" />
     ) : (
-      <div className="space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4">
         <Link href="/komunitas" className="text-xs font-semibold text-sky-700 hover:underline">← Komunitas</Link>
         <p role="alert" className="rounded-2xl border border-slate-200 bg-white p-5">{error || 'Profil tidak ditemukan.'}</p>
       </div>
@@ -95,13 +95,14 @@ export function MemberProfileScreen({ memberId }: { memberId: string }) {
   const isDoctor = member.role === 'doctor' && member.doctor_status === 'approved';
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-2xl space-y-5">
       <MemberProfileHeader
         member={member}
         viewer={me}
         editing={editing}
         onToggleEditing={() => setEditing((value) => !value)}
         onToggleFollow={toggleFollow}
+        onAvatarUpdated={(avatarUrl) => setMember((current) => (current ? { ...current, avatar_url: avatarUrl } : current))}
       />
       {isSelf && editing && (
         <form onSubmit={(event) => void saveProfile(event)} className="max-w-2xl space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">

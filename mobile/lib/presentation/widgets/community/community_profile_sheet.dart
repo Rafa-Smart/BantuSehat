@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/widgets/loading/app_skeleton.dart';
 
@@ -6,10 +9,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/repositories/i_community_repository.dart';
+import 'community_avatar.dart';
 
 final _usernamePattern = RegExp(r'^[a-z0-9_]{3,20}$');
 
-/// Profil komunitas: nama, bio, dan username unik (setara kartu profil web).
+/// Profil komunitas: foto, nama, bio, dan username unik (setara kartu profil web).
 class CommunityProfileSheet extends StatefulWidget {
   final ICommunityRepository repository;
   final CommunityMemberEntity member;
@@ -17,11 +21,15 @@ class CommunityProfileSheet extends StatefulWidget {
   /// Dipanggil setelah tersimpan agar layar pemanggil memuat ulang profil.
   final VoidCallback onSaved;
 
+  /// Dipanggil segera setelah foto profil berhasil diganti, agar layar pemanggil ikut memperbarui.
+  final ValueChanged<String> onAvatarUpdated;
+
   const CommunityProfileSheet({
     super.key,
     required this.repository,
     required this.member,
     required this.onSaved,
+    required this.onAvatarUpdated,
   });
 
   @override
@@ -34,6 +42,31 @@ class _CommunityProfileSheetState extends State<CommunityProfileSheet> {
   late final _username = TextEditingController(text: widget.member.username);
   bool _saving = false;
   String? _error;
+  late String? _avatarUrl = widget.member.avatarUrl;
+  bool _uploadingAvatar = false;
+
+  Future<void> _pickAvatar() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 90,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _uploadingAvatar = true;
+      _error = null;
+    });
+    try {
+      final url = await widget.repository.uploadAvatar(File(picked.path));
+      if (!mounted) return;
+      setState(() => _avatarUrl = url);
+      widget.onAvatarUpdated(url);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -93,6 +126,48 @@ class _CommunityProfileSheetState extends State<CommunityProfileSheet> {
         children: [
           Text('Profil komunitas', style: AppTypography.titleLarge),
           const SizedBox(height: 12),
+          Center(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CommunityAvatar(
+                  name: widget.member.displayName,
+                  avatarUrl: _avatarUrl,
+                  size: 88,
+                  background: AppColors.sky100,
+                  foreground: AppColors.navy700,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(),
+                    elevation: 2,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _uploadingAvatar ? null : _pickAvatar,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: _uploadingAvatar
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(
+                                Icons.camera_alt_rounded,
+                                size: 18,
+                                color: AppColors.navy800,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           TextField(
             controller: _name,
             maxLength: 80,

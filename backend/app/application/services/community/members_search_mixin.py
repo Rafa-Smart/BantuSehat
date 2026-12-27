@@ -42,14 +42,14 @@ class CommunityMembersSearchMixin:
         return await self.db.get("community_members", {
             "role": "eq.doctor", "doctor_status": "eq.approved",
             "or": f"(username.like.{pattern},display_name.ilike.*{query.replace(' ', '*')}*)",
-            "select": "user_id,username,display_name,bio,role,specialty,doctor_status",
+            "select": "user_id,username,display_name,bio,role,specialty,doctor_status,avatar_path",
             "order": "display_name.asc", "limit": SEARCH_RESULT_LIMIT,
         })
 
     async def _exact_username(self, username: str) -> list[dict]:
         return await self.db.get("community_members", {
             "username": f"eq.{username}",
-            "select": "user_id,username,display_name,bio,role,specialty,doctor_status", "limit": 1,
+            "select": "user_id,username,display_name,bio,role,specialty,doctor_status,avatar_path", "limit": 1,
         })
 
     async def _without_blocked(self, viewer_id: str, rows: list[dict]) -> list[dict]:

@@ -18,6 +18,11 @@ export interface CommunityMember {
   chat_allowed?: boolean;
   /** Direktori dokter: mulai slot terbuka terdekat, null bila belum ada jadwal. */
   next_slot_at?: string | null;
+  /** URL foto profil publik; null/tidak ada berarti pakai inisial nama. */
+  avatar_url?: string | null;
+  /** Hanya pada profil lengkap (/me, /members/{id}): jumlah pengikut dan yang diikuti. */
+  followers_count?: number;
+  following_count?: number;
 }
 
 export interface CommunityComment {

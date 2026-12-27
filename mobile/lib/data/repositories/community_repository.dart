@@ -155,7 +155,7 @@ class CommunityRepository implements ICommunityRepository {
     return response.bodyBytes;
   }
 
-  Future<void> _upload(String url, File file) async {
+  Future<Map<String, dynamic>> _upload(String url, File file) async {
     final provider = _accessToken;
     if (provider == null) throw StateError('Masuk untuk mengunggah foto.');
     if (await file.length() > 5 * 1024 * 1024) {
@@ -174,6 +174,14 @@ class CommunityRepository implements ICommunityRepository {
         throw StateError('Foto gagal diunggah.');
       }
     }
+    if (response.body.isEmpty) return const {};
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  @override
+  Future<String> uploadAvatar(File file) async {
+    final data = await _upload('$_base/me/avatar', file);
+    return data['avatar_url']?.toString() ?? '';
   }
 
   @override

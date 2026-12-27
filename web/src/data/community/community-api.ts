@@ -8,6 +8,7 @@ export {
   isPathAllowedForRole,
   readCachedMemberRole,
   resolveRoleLandingPath,
+  uploadAvatar,
   writeCachedMemberRole,
   type CommunityMember,
 } from '@/data/community/api/members';

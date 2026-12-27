@@ -27,6 +27,9 @@ abstract interface class ICommunityRepository {
   Future<void> editPost(String postId, String caption);
   Future<void> deletePost(String postId);
   Future<void> uploadDoctorProof(File file);
+
+  /// Ganti foto profil sendiri; mengembalikan URL foto baru.
+  Future<String> uploadAvatar(File file);
   Future<Uint8List> doctorProof(String doctorId);
   Future<void> book(String slotId, {String note = ''});
   Future<void> saveAppointmentNote(

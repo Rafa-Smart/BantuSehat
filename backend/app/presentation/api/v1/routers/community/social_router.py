@@ -1,13 +1,14 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 
 from app.application.services.community_service import CommunityService
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 from .shared import (
     ProfileInput,
     UsernameInput,
+    clean_image,
     service,
     translate,
 )
@@ -18,7 +19,20 @@ router = APIRouter()
 async def me(user_id: str = Depends(get_current_user_id),
              use_case: CommunityService = Depends(service)):
     try:
-        return use_case.public_member(await use_case.member(user_id), include_private=True)
+        profile = use_case.public_member(await use_case.member(user_id), include_private=True)
+        profile.update(await use_case.follow_counts(user_id))
+        return profile
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/me/avatar")
+async def upload_avatar(photo: UploadFile = File(...),
+                        user_id: str = Depends(get_current_user_id),
+                        use_case: CommunityService = Depends(service)):
+    try:
+        image_bytes = await clean_image(photo)
+        return await use_case.upload_avatar(user_id, image_bytes)
     except Exception as exc:
         raise translate(exc) from exc
 

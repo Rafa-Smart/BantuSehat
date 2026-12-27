@@ -79,3 +79,10 @@ export function clearDoctorIntent(): void {
 export function getCommunityMember(memberId: string): Promise<CommunityMember> {
   return communityRequest<CommunityMember>(`/members/${encodeURIComponent(memberId)}`);
 }
+
+/** Ganti foto profil sendiri; server menyimpan dan menggantikan foto lama. */
+export function uploadAvatar(photo: File): Promise<{ avatar_url: string }> {
+  const form = new FormData();
+  form.append('photo', photo);
+  return communityRequest<{ avatar_url: string }>('/me/avatar', { method: 'POST', body: form });
+}

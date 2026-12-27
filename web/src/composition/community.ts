@@ -40,6 +40,7 @@ export {
   toggleCommunityPostLike,
   toggleCommunityPostSave,
   updateComment,
+  uploadAvatar,
   uploadPostPhotos,
   uploadPostVideo,
   writeCachedMemberRole,

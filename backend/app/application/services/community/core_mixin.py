@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from .constants import (
     COMMUNITY_RATE_LIMIT_ACTIONS,
     CommunityError,
 )
+from .post_hydration import media_url
+from .posts_media_mixin import MEDIA_BUCKET
 
 class CommunityCoreMixin:
     def ready(self) -> None:
@@ -51,12 +53,13 @@ class CommunityCoreMixin:
         })
         return self.public_member(rows[0])
 
-    @staticmethod
-    def public_member(row: dict, *, include_private: bool = False) -> dict:
+    def public_member(self, row: dict, *, include_private: bool = False) -> dict:
         data = {
             key: row.get(key)
             for key in ("user_id", "username", "display_name", "bio", "role", "specialty", "doctor_status")
         }
+        avatar_path = row.get("avatar_path")
+        data["avatar_url"] = media_url(self.db.base_url, avatar_path) if avatar_path else None
         if include_private:
             data["verification_note"] = row.get("verification_note") or ""
             data["has_proof"] = bool(row.get("proof_path"))
@@ -64,11 +67,38 @@ class CommunityCoreMixin:
             data["legal_name"] = row.get("legal_name") or ""
         return data
 
+    async def follow_counts(self, member_id: str) -> dict:
+        rows = await self.db.rpc("community_follow_counts", {"p_user_id": member_id})
+        row = rows[0] if isinstance(rows, list) and rows else {}
+        return {
+            "followers_count": int(row.get("followers_count") or 0),
+            "following_count": int(row.get("following_count") or 0),
+        }
+
+    async def upload_avatar(self, user_id: str, image_bytes: bytes) -> dict:
+        self.ready()
+        member = await self.member(user_id)
+        path = f"avatars/{user_id}/{uuid4().hex}.jpg"
+        await self.db.upload_storage_object(MEDIA_BUCKET, path, image_bytes, "image/jpeg")
+        old_path = member.get("avatar_path")
+        try:
+            updated = await self.db.patch("community_members", {"user_id": f"eq.{user_id}"}, {
+                "avatar_path": path, "updated_at": datetime.now(timezone.utc).isoformat(),
+            })
+            if not updated:
+                raise CommunityError("Foto profil gagal disimpan.", 409)
+        except Exception:
+            await self.db.delete_storage_objects(MEDIA_BUCKET, [path])
+            raise
+        if old_path:
+            await self.db.delete_storage_objects(MEDIA_BUCKET, [old_path])
+        return {"avatar_url": media_url(self.db.base_url, path)}
+
     async def list_doctors(self, viewer_id: str | None = None) -> list[dict]:
         self.ready()
         rows = await self.db.get("community_members", {
             "role": "eq.doctor", "doctor_status": "eq.approved",
-            "select": "user_id,username,display_name,bio,role,specialty,doctor_status", "order": "display_name.asc", "limit": 100,
+            "select": "user_id,username,display_name,bio,role,specialty,doctor_status,avatar_path", "order": "display_name.asc", "limit": 100,
         })
         doctors = [self.public_member(row) for row in rows]
         next_slots = await self.next_slot_by_doctor([doctor["user_id"] for doctor in doctors])
@@ -91,6 +121,7 @@ class CommunityCoreMixin:
         if not rows:
             raise CommunityError("Profil anggota tidak ditemukan.", 404)
         profile = self.public_member(rows[0])
+        profile.update(await self.follow_counts(str(member_id)))
         profile["viewer_is_self"] = viewer_id == str(member_id)
         if viewer_id and viewer_id != str(member_id):
             follows = await self.db.get("community_follows", {

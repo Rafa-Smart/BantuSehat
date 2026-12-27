@@ -39,6 +39,13 @@ class CommunityMemberEntity {
   final String? nextSlotAt;
   final String? updatedAt;
 
+  /// URL foto profil publik; null berarti pakai inisial nama.
+  final String? avatarUrl;
+
+  /// Hanya pada profil lengkap (/me, /members/{id}): jumlah pengikut dan yang diikuti.
+  final int followersCount;
+  final int followingCount;
+
   const CommunityMemberEntity({
     required this.userId,
     this.username = '',
@@ -56,6 +63,9 @@ class CommunityMemberEntity {
     this.chatAllowed = false,
     this.nextSlotAt,
     this.updatedAt,
+    this.avatarUrl,
+    this.followersCount = 0,
+    this.followingCount = 0,
   });
 
   bool get isDoctor => role == 'doctor';
@@ -80,7 +90,32 @@ class CommunityMemberEntity {
         chatAllowed: _bool(json['chat_allowed']),
         nextSlotAt: json['next_slot_at']?.toString(),
         updatedAt: json['updated_at']?.toString(),
+        avatarUrl: json['avatar_url']?.toString(),
+        followersCount: _int(json['followers_count']),
+        followingCount: _int(json['following_count']),
       );
+
+  CommunityMemberEntity copyWith({String? avatarUrl}) => CommunityMemberEntity(
+    userId: userId,
+    username: username,
+    displayName: displayName,
+    bio: bio,
+    role: role,
+    doctorStatus: doctorStatus,
+    specialty: specialty,
+    professionType: professionType,
+    legalName: legalName,
+    verificationNote: verificationNote,
+    hasProof: hasProof,
+    viewerIsFollowing: viewerIsFollowing,
+    viewerIsSelf: viewerIsSelf,
+    chatAllowed: chatAllowed,
+    nextSlotAt: nextSlotAt,
+    updatedAt: updatedAt,
+    avatarUrl: avatarUrl ?? this.avatarUrl,
+    followersCount: followersCount,
+    followingCount: followingCount,
+  );
 }
 
 class CommunityMediaItemEntity {

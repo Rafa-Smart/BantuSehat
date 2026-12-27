@@ -1,10 +1,11 @@
 import type { SVGProps } from 'react';
 
-export type CommunityIconName = 'search' | 'home' | 'users' | 'plus' | 'bookmark' | 'heart' | 'comment' | 'share' | 'grid' | 'list' | 'image' | 'more';
+export type CommunityIconName = 'search' | 'home' | 'users' | 'plus' | 'bookmark' | 'heart' | 'comment' | 'share' | 'grid' | 'list' | 'image' | 'more' | 'camera';
 
 export function CommunityIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: CommunityIconName }) {
   const paths: Record<CommunityIconName, React.ReactNode> = {
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
+    camera: <><path d="M4 8a1 1 0 0 1 1-1h2.2l.9-1.5A1 1 0 0 1 9 5h6a1 1 0 0 1 .9.6L16.8 7H19a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><circle cx="12" cy="13" r="3.2" /></>,
     home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M9 21v-7h6v7" /></>,
     users: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-2a6 6 0 0 1 12 0v2" /><path d="M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5" /></>,
     plus: <path d="M12 4v16M4 12h16" />,
