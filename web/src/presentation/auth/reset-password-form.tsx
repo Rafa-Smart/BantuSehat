@@ -4,7 +4,8 @@ import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { AccountFormHeading } from './account-form-heading';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { completePasswordReset } from '@/composition/password-reset';
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '@/domain/entities/password-policy';
 
 export interface ResetPasswordFormProps {
@@ -12,8 +13,17 @@ export interface ResetPasswordFormProps {
   onSuccess?: () => void;
 }
 
+/** Token pemulihan ada di fragmen (#access_token=...&type=recovery) tautan email; dibaca lalu dihapus dari URL. */
+function readRecoveryToken(): string {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const token = params.get('type') === 'recovery' ? params.get('access_token') ?? '' : '';
+  if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+  return token;
+}
+
 async function submitPasswordReset(
   e: React.FormEvent,
+  token: string,
   newPassword: string,
   confirmPassword: string,
   isLoading: boolean,
@@ -24,16 +34,18 @@ async function submitPasswordReset(
 ) {
   e.preventDefault();
   if (isLoading) return;
+  if (!token) { setError('Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.'); return; }
   if (newPassword.length < PASSWORD_MIN_LENGTH) { setError(PASSWORD_TOO_SHORT_MESSAGE); return; }
   if (newPassword !== confirmPassword) { setError('Konfirmasi kata sandi tidak cocok.'); return; }
   setIsLoading(true);
   setError(null);
   setNotice(null);
   try {
+    await completePasswordReset(token, newPassword);
     setNotice('Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.');
     if (onSuccess) onSuccess();
-  } catch {
-    setError('Gagal memperbarui kata sandi. Coba minta tautan pemulihan baru.');
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Gagal memperbarui kata sandi. Coba minta tautan pemulihan baru.');
   } finally {
     setIsLoading(false);
   }
@@ -43,6 +55,8 @@ export function ResetPasswordForm({
   className = '',
   onSuccess,
 }: ResetPasswordFormProps) {
+  const tokenRef = useRef('');
+  useEffect(() => { tokenRef.current = readRecoveryToken(); }, []);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +65,7 @@ export function ResetPasswordForm({
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) =>
-    void submitPasswordReset(e, newPassword, confirmPassword, isLoading, setIsLoading, setError, setNotice, onSuccess);
+    void submitPasswordReset(e, tokenRef.current, newPassword, confirmPassword, isLoading, setIsLoading, setError, setNotice, onSuccess);
 
   return (
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>

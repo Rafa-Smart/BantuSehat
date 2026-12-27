@@ -73,11 +73,22 @@ export class SupabaseAuthRepository implements IAuthRepository {
     }
   }
 
-  private async post(path: string, body: unknown): Promise<Response> {
+  async updatePassword(accessToken: string, newPassword: string): Promise<void> {
+    const response = await this.post('/auth/v1/user', { password: newPassword }, 'PUT', accessToken);
+    if (response.status !== 200) {
+      throw new AuthError('Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
+    }
+  }
+
+  private async post(path: string, body: unknown, method = 'POST', accessToken?: string): Promise<Response> {
     try {
       return await this.fetchImpl(`${this.config.url}${path}`, {
-        method: 'POST',
-        headers: { apikey: this.config.publishableKey, 'Content-Type': 'application/json' },
+        method,
+        headers: {
+          apikey: this.config.publishableKey,
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(TIMEOUT_MS),
         redirect: 'error',

@@ -136,6 +136,16 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
   return { ok: true };
 }
 
+export async function completePasswordReset(accessToken: string, newPassword: string): Promise<void> {
+  const response = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({ accessToken, newPassword }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || 'Gagal memperbarui kata sandi. Coba minta tautan pemulihan baru.');
+}
+
 export async function signOutPatient(options: { userId?: string; allAccounts?: boolean } = {}): Promise<void> {
   const [{ clearAllClinicalJourneys }, { clearCachedMemberRole }, { clearVaultOwner }] = await Promise.all([
     import('@/data/journey/journey-storage'),

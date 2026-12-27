@@ -5,6 +5,8 @@ export interface IAuthRepository {
   /** null = akun dibuat tetapi perlu konfirmasi email (belum ada sesi). */
   signUp(email: string, password: string): Promise<AuthSession | null>;
   recoverPassword(email: string): Promise<void>;
+  /** Mengganti sandi memakai token pemulihan dari tautan email. */
+  updatePassword(accessToken: string, newPassword: string): Promise<void>;
   refresh(refreshToken: string): Promise<AuthSession>;
   exchangeCode?(code: string, verifier?: string): Promise<AuthSession>;
 }
