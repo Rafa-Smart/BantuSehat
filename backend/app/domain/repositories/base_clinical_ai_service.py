@@ -24,6 +24,10 @@ class BaseClinicalAIService(ABC):
         context_chunks: Optional[List[MedicalKnowledgeChunk]] = None
     ) -> str: ...
 
+    def generate_scan_summary(self, kind: str, facts: dict) -> dict:
+        """Ringkasan hasil scan (skin/wound/lab) dalam bahasa awam sebagai JSON terstruktur."""
+        raise NotImplementedError
+
     def generate_soap_narrative(self, evidence_payload: dict) -> dict:
         """Generate structured doctor-facing SOAP narrative JSON from de-identified evidence."""
         raise NotImplementedError

@@ -1,6 +1,7 @@
 import '../../domain/entities/wound_entity.dart';
 import 'clinical_citation_mapper.dart';
 import 'profile_risk_flags_mapper.dart';
+import 'patient_scan_summary_mapper.dart';
 import 'scan_explanation_mapper.dart';
 import 'scan_trace_mapper.dart';
 
@@ -111,5 +112,6 @@ WoundScanResultEntity mapWoundScanResponse(Map<String, dynamic> res) {
     profileRiskFlags: mapProfileRiskFlags(res['profile_risk_flags']),
     analysisTrace: mapScanTrace(res['analysis_trace']),
     explanation: mapScanExplanation(res['explanation']),
+    patientSummary: mapPatientScanSummary(res['patient_summary']),
   );
 }

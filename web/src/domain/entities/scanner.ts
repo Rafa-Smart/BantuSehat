@@ -1,3 +1,4 @@
+import type { PatientScanSummary } from '@/domain/scanner/patient-summary';
 import type { ScanExplanation } from '@/domain/scanner/scan-explanation';
 import type { ScanTraceStep } from '@/domain/scanner/scan-trace';
 import type { ClinicalCitation } from './chat';
@@ -63,6 +64,7 @@ export interface LabScanResult {
   citedGuidelines?: string[];
   reportedPercentages?: LabReportedPercentage[];
   explanation?: ScanExplanation;
+  patientSummary?: PatientScanSummary;
 }
 
 // --- DermaScan Entities ---
@@ -106,6 +108,7 @@ export interface SkinScanResult {
   profileRiskFlags?: string[];
   analysisTrace?: ScanTraceStep[];
   explanation?: ScanExplanation;
+  patientSummary?: PatientScanSummary;
 }
 
 export function isSkinMalignantRisk(result: SkinScanResult): boolean {
@@ -149,6 +152,7 @@ export interface WoundScanResult {
   profileRiskFlags?: string[];
   analysisTrace?: ScanTraceStep[];
   explanation?: ScanExplanation;
+  patientSummary?: PatientScanSummary;
 }
 
 export function isWoundSevere(result: WoundScanResult): boolean {

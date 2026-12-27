@@ -8,7 +8,9 @@ import {
 } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { ScanProfileFlagsNote } from '@/presentation/scanner/scan-profile-flags-note';
+import { PatientSummaryCard } from './patient-summary-card';
 import { ScanExplanationPanel } from './scan-explanation-panel';
+import { ScanTechnicalDetails } from './scan-technical-details';
 import { ScanTracePanel } from '@/presentation/scanner/scan-trace-panel';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { FocusOverlayComparisonSlider } from '@/presentation/components/focus-overlay-comparison-slider';
@@ -158,6 +160,23 @@ function DermaAbcdeCard({ result }: { result: SkinScanResult }) {
   );
 }
 
+function DermaTechnicalBody({ result, riskBadge, originalImageUrl }: { result: SkinScanResult; riskBadge: { label: string; classes: string }; originalImageUrl?: string | null }) {
+  return (
+    <>
+      <DermaSummaryCard result={result} riskBadge={riskBadge} originalImageUrl={originalImageUrl} />
+      <DermaAbcdeCard result={result} />
+      {result.classProbabilities && result.classProbabilities.length > 0 && (
+        <div>
+          <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Distribusi kelas yang dikembalikan layanan</h3>
+          <div className="space-y-1">
+            {result.classProbabilities.map((item, idx) => <ProbabilityBarItem key={`${item.classCode}-${idx}`} item={item} />)}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function DermaResultsView({ result, originalImageUrl, errorMessage, isScanning = false, onRetry, onNavigateToRadar }: DermaResultsViewProps) {
   if (isScanning) return <LoadingSkeleton variant="cards" count={2} label="Menganalisis foto kulit" />;
 
@@ -189,15 +208,13 @@ export function DermaResultsView({ result, originalImageUrl, errorMessage, isSca
         <AlertTriangleIcon size={18} className="text-amber-600 shrink-0 mt-0.5" />
         <p>Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.</p>
       </div>
-      <DermaSummaryCard result={result} riskBadge={riskBadge} originalImageUrl={originalImageUrl} />
-      <DermaAbcdeCard result={result} />
-      {result.classProbabilities && result.classProbabilities.length > 0 && (
-        <div>
-          <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Distribusi kelas yang dikembalikan layanan</h3>
-          <div className="space-y-1">
-            {result.classProbabilities.map((item, idx) => <ProbabilityBarItem key={`${item.classCode}-${idx}`} item={item} />)}
-          </div>
-        </div>
+      {result.patientSummary && <PatientSummaryCard summary={result.patientSummary} />}
+      {result.patientSummary ? (
+        <ScanTechnicalDetails>
+          <DermaTechnicalBody result={result} riskBadge={riskBadge} originalImageUrl={originalImageUrl} />
+        </ScanTechnicalDetails>
+      ) : (
+        <DermaTechnicalBody result={result} riskBadge={riskBadge} originalImageUrl={originalImageUrl} />
       )}
     </div>
   );

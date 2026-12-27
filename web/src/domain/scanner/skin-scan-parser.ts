@@ -2,6 +2,7 @@ import { type SkinRiskCategory, type SkinScanResult } from '@/domain/entities/sc
 import { mapClinicalCitation } from '@/domain/chat/chat-mappers';
 import { isRecord } from '@/domain/scanner/scanner-parse-guards';
 import { parseProfileRiskFlags } from '@/domain/scanner/scan-profile-flags';
+import { parsePatientSummary } from '@/domain/scanner/patient-summary';
 import { parseScanExplanation } from '@/domain/scanner/scan-explanation';
 import { parseScanTrace } from '@/domain/scanner/scan-trace';
 
@@ -137,5 +138,6 @@ export function parseSkinScanResponse(res: unknown): SkinScanResult {
     profileRiskFlags: parseProfileRiskFlags(res.profile_risk_flags),
     analysisTrace: parseScanTrace(res.analysis_trace),
     explanation: parseScanExplanation(res.explanation),
+    patientSummary: parsePatientSummary(res.patient_summary),
   };
 }

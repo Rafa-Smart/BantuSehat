@@ -30,7 +30,9 @@ import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/scan_profile_flags_note.dart';
 import '../widgets/scan_profile_toggle.dart';
+import '../widgets/patient_scan_summary_card.dart';
 import '../widgets/scan_explanation_panel.dart';
+import '../widgets/scan_technical_details.dart';
 import '../widgets/scan_trace_panel.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
@@ -407,17 +409,25 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         ),
         const SizedBox(height: 16),
       ],
-      _buildSectionHeader('Ringkasan skrining laboratorium (bukan diagnosis)'),
-      const SizedBox(height: 10),
-      FrostedGlassCard(
-        child: Text(
-          res.summary,
-          style: AppTypography.bodyMedium.copyWith(
-            color: highContrast ? AppColors.textMain : AppColors.textBody,
+      if (res.patientSummary != null)
+        PatientScanSummaryCard(summary: res.patientSummary!)
+      else ...[
+        _buildSectionHeader(
+          'Ringkasan skrining laboratorium (bukan diagnosis)',
+        ),
+        const SizedBox(height: 10),
+        FrostedGlassCard(
+          child: Text(
+            res.summary,
+            style: AppTypography.bodyMedium.copyWith(
+              color: highContrast ? AppColors.textMain : AppColors.textBody,
+            ),
           ),
         ),
-      ),
-      ScanExplanationPanel(explanation: res.explanation),
+      ],
+      ...ScanTechnicalDetails.wrap(res.patientSummary != null, [
+        ScanExplanationPanel(explanation: res.explanation),
+      ]),
       if (res.citations.isNotEmpty) ...[
         const SizedBox(height: 12),
         _buildClinicalCitations(res.citations),
@@ -1662,102 +1672,108 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           message: 'Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.',
         ),
         const SizedBox(height: 14),
-        if (originalFile != null && focusOverlayBase64 != null) ...[
-          _buildSectionHeader('Perkiraan area fokus model'),
+        if (res.patientSummary != null)
+          PatientScanSummaryCard(summary: res.patientSummary!),
+        ...ScanTechnicalDetails.wrap(res.patientSummary != null, [
+          if (originalFile != null && focusOverlayBase64 != null) ...[
+            _buildSectionHeader('Perkiraan area fokus model'),
+            const SizedBox(height: 10),
+            FocusOverlayComparisonSlider(
+              originalImage: originalFile,
+              focusOverlayBytes: _decodeFocusOverlay(focusOverlayBase64),
+              height: 210,
+            ),
+            const SizedBox(height: 16),
+          ],
+          _buildSectionHeader('Hasil skrining berbantuan AI'),
           const SizedBox(height: 10),
-          FocusOverlayComparisonSlider(
-            originalImage: originalFile,
-            focusOverlayBytes: _decodeFocusOverlay(focusOverlayBase64),
-            height: 210,
-          ),
-          const SizedBox(height: 16),
-        ],
-        _buildSectionHeader('Hasil skrining berbantuan AI'),
-        const SizedBox(height: 10),
-        FrostedGlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: highContrast
-                          ? Colors.white
-                          : riskColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: riskColor,
-                        width: highContrast ? 1.5 : 1,
+          FrostedGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: highContrast
+                            ? Colors.white
+                            : riskColor.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: riskColor,
+                          width: highContrast ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        riskLabel,
+                        style: AppTypography.caption.copyWith(
+                          color: riskColor,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      riskLabel,
-                      style: AppTypography.caption.copyWith(
-                        color: riskColor,
-                        fontWeight: FontWeight.w800,
+                    Text(
+                      res.label,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 16,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky500,
                       ),
                     ),
-                  ),
-                  Text(
-                    res.label,
-                    style: AppTypography.heading2.copyWith(
-                      fontSize: 16,
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.sky500,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Skor keyakinan yang diberikan model: ${(res.confidence * 100).toStringAsFixed(1)}% (bukan probabilitas klinis)',
-                style: AppTypography.bodySmall.copyWith(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                res.recommendation,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: highContrast ? AppColors.textMain : AppColors.textBody,
+                const SizedBox(height: 8),
+                Text(
+                  'Skor keyakinan yang diberikan model: ${(res.confidence * 100).toStringAsFixed(1)}% (bukan probabilitas klinis)',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                    fontSize: 13,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                Text(
+                  res.recommendation,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textBody,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        ScanProfileFlagsNote(flags: res.profileRiskFlags),
-        ScanExplanationPanel(explanation: res.explanation),
-        ScanTracePanel(steps: res.analysisTrace),
-        if (res.citations.isNotEmpty) ...[
+          ScanProfileFlagsNote(flags: res.profileRiskFlags),
+          ScanExplanationPanel(explanation: res.explanation),
+          ScanTracePanel(steps: res.analysisTrace),
+          if (res.citations.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _buildClinicalCitations(res.citations),
+          ],
           const SizedBox(height: 16),
-          _buildClinicalCitations(res.citations),
-        ],
-        const SizedBox(height: 16),
-        _buildSectionHeader(
-          'Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)',
-        ),
-        const SizedBox(height: 10),
-        ScannerAbcdeCard(abcde: res.abcde),
-        const SizedBox(height: 16),
-        if (res.classProbabilities.isNotEmpty) ...[
-          _buildSectionHeader('Distribusi kelas yang dikembalikan layanan'),
-          const SizedBox(height: 10),
-          ...res.classProbabilities.map(
-            (p) => ScannerProbabilityBar(probability: p),
+          _buildSectionHeader(
+            'Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)',
           ),
-        ],
+          const SizedBox(height: 10),
+          ScannerAbcdeCard(abcde: res.abcde),
+          const SizedBox(height: 16),
+          if (res.classProbabilities.isNotEmpty) ...[
+            _buildSectionHeader('Distribusi kelas yang dikembalikan layanan'),
+            const SizedBox(height: 10),
+            ...res.classProbabilities.map(
+              (p) => ScannerProbabilityBar(probability: p),
+            ),
+          ],
+        ]),
       ],
     );
   }
@@ -1943,84 +1959,90 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
           const SizedBox(height: 14),
         ],
-        _buildSectionHeader('Pola luka yang tampak pada skrining'),
-        const SizedBox(height: 10),
-        FrostedGlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (res.burnDegree != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
+        if (res.patientSummary != null)
+          PatientScanSummaryCard(summary: res.patientSummary!),
+        ...ScanTechnicalDetails.wrap(res.patientSummary != null, [
+          _buildSectionHeader('Pola luka yang tampak pada skrining'),
+          const SizedBox(height: 10),
+          FrostedGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (res.burnDegree != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: highContrast
+                              ? Colors.white
+                              : Colors.orange.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: highContrast
+                                ? Colors.deepOrange.shade900
+                                : Colors.orange,
+                            width: highContrast ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          'Derajat ${res.burnDegree}',
+                          style: AppTypography.caption.copyWith(
+                            color: highContrast
+                                ? AppColors.textMain
+                                : Colors.deepOrange.shade900,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
+                    Text(
+                      res.label,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 16,
                         color: highContrast
-                            ? Colors.white
-                            : Colors.orange.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: highContrast
-                              ? Colors.deepOrange.shade900
-                              : Colors.orange,
-                          width: highContrast ? 1.5 : 1,
-                        ),
-                      ),
-                      child: Text(
-                        'Derajat ${res.burnDegree}',
-                        style: AppTypography.caption.copyWith(
-                          color: highContrast
-                              ? AppColors.textMain
-                              : Colors.deepOrange.shade900,
-                          fontWeight: FontWeight.w800,
-                        ),
+                            ? AppColors.textMain
+                            : AppColors.sky500,
                       ),
                     ),
-                  Text(
-                    res.label,
-                    style: AppTypography.heading2.copyWith(
-                      fontSize: 16,
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.sky500,
-                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Fase dan lama pemulihan belum dapat dinilai dari satu foto. Pantau perubahan dan minta penilaian tenaga kesehatan bila luka memburuk.',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                    fontSize: 13,
+                    height: 1.45,
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Fase dan lama pemulihan belum dapat dinilai dari satu foto. Pantau perubahan dan minta penilaian tenaga kesehatan bila luka memburuk.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
-                  height: 1.45,
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                res.recommendation,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: highContrast ? AppColors.textMain : AppColors.textBody,
+                const SizedBox(height: 10),
+                Text(
+                  res.recommendation,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textBody,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        ScanProfileFlagsNote(flags: res.profileRiskFlags),
-        ScanExplanationPanel(explanation: res.explanation),
-        ScanTracePanel(steps: res.analysisTrace),
-        if (res.citations.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildClinicalCitations(res.citations),
-        ],
+          ScanProfileFlagsNote(flags: res.profileRiskFlags),
+          ScanExplanationPanel(explanation: res.explanation),
+          ScanTracePanel(steps: res.analysisTrace),
+          if (res.citations.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _buildClinicalCitations(res.citations),
+          ],
+        ]),
         const SizedBox(height: 16),
         _buildSectionHeader('Panduan pertolongan pertama'),
         const SizedBox(height: 10),

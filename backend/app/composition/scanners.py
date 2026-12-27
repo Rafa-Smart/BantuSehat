@@ -27,7 +27,6 @@ from app.infrastructure.vision.groq_skin_classifier import GroqSkinClassifierGat
 from app.infrastructure.vision.groq_wound_classifier import GroqWoundClassifierGateway
 from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
 
-
 def get_skin_repository() -> SupabaseSkinRepository:
     client = get_supabase_client()
     return SupabaseSkinRepository(client)

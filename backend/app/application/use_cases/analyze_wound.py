@@ -10,7 +10,9 @@ from app.domain.repositories.base_medical_image_processor import BaseMedicalImag
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
 from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.application.use_cases.scan_patient_summary import compose_patient_summary
 from app.domain.services.scan_explanation import build_wound_explanation
+from app.domain.services.scan_plain_language import wound_plain_summary
 from app.domain.services.scan_trace import build_wound_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.wound_taxonomy import (
@@ -165,7 +167,6 @@ class AnalyzeWoundUseCase:
     async def execute(self, input_dto: WoundScanInput) -> WoundScanOutput:
         _validate_wound_input(input_dto)
         sanitized_bytes = self._sanitize_and_check_quality(input_dto.image_bytes)
-
         patient_context, profile_risk_flags, profile_loaded = await self._resolve_patient_context(input_dto)
         wound_type, healing_phase, min_days, max_days, infection_signs, tetanus_risk, raw_meta = (
             await self._classifier.classify_wound(
@@ -183,11 +184,9 @@ class AnalyzeWoundUseCase:
         emergency_level = _resolve_emergency_level(tax_info, infection_signs, tetanus_assessment_recommended)
 
         first_aid_objs = generate_first_aid_steps(wound_key, infection_signs, tetanus_assessment_recommended)
-
         citations = await self._retrieve_citations(
             wound_type, infection_signs, tetanus_assessment_recommended, raw_meta, input_dto.patient_notes
         )
-
         summary = _build_clinical_summary(
             _extract_wound_description(raw_meta), wound_type, patient_context,
             infection_signs, tetanus_assessment_recommended, profile_risk_flags,
@@ -218,7 +217,31 @@ class AnalyzeWoundUseCase:
             profile_risk_flags=profile_risk_flags,
             analysis_trace=self._finish_trace(input_dto, profile_loaded, profile_risk_flags, first_aid_objs, citations, emergency_level, saved_id),
             explanation=_explain(raw_meta, tax_info, (wound_type, emergency_level, infection_signs, tetanus_assessment_recommended, min_days, max_days, healing_phase), profile_risk_flags, citations, first_aid_objs),
+            patient_summary=await self._patient_summary(
+                wound_type, emergency_level, infection_signs, tetanus_assessment_recommended,
+                (min_days, max_days), raw_meta, input_dto, profile_risk_flags,
+            ),
         )
+
+    async def _patient_summary(self, wound_type, level, infection_signs, tetanus, days, raw_meta, input_dto, profile_risk_flags) -> dict:
+        """Penjelasan awam: jawaban AI dari temuan nyata, atau aturan sistem bila AI tak tersedia."""
+        min_days, max_days = days
+        healing = (min_days, max_days) if min_days is not None and max_days is not None else None
+        fallback = wound_plain_summary(
+            wound_name=wound_type, emergency_level=level, infection_signs=infection_signs,
+            tetanus_assessment=tetanus, healing_days=healing, profile_flags=profile_risk_flags,
+        )
+        facts = {
+            "jenis_luka": wound_type,
+            "deskripsi_foto": raw_meta.get("clinical_description"),
+            "ada_tanda_infeksi": infection_signs,
+            "perlu_penilaian_tetanus": tetanus,
+            "perkiraan_sembuh_hari": list(healing) if healing else None,
+            "penyebab_menurut_pasien": input_dto.patient_notes,
+            "riwayat_profil": list(profile_risk_flags),
+            "level_sistem": fallback["level"],
+        }
+        return await compose_patient_summary("wound", facts, fallback)
 
     def _sanitize_and_check_quality(self, image_bytes: bytes) -> bytes:
         """EXIF stripping + normalisasi (UU PDP No. 27/2022), lalu quality gate."""

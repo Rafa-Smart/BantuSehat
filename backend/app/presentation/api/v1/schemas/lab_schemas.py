@@ -2,7 +2,7 @@ from typing import Any, List, Literal, Optional, Sequence, Tuple
 from pydantic import BaseModel, Field
 
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
-from app.presentation.api.v1.schemas.wound_schemas import ScanExplanationSchema
+from app.presentation.api.v1.schemas.wound_schemas import PatientScanSummarySchema, ScanExplanationSchema
 
 class LabScanTextRequest(BaseModel):
     user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
@@ -48,6 +48,7 @@ class LabScanResponse(BaseModel):
     citations: List[CitationSchema] = Field(default_factory=list)
     reported_percentages: List[LabReportedPercentageSchema] = Field(default_factory=list)
     explanation: Optional[ScanExplanationSchema] = None
+    patient_summary: Optional[PatientScanSummarySchema] = None
 
     @classmethod
     def from_result(cls, res: Any) -> "LabScanResponse":
@@ -82,6 +83,7 @@ class LabScanResponse(BaseModel):
                 for item in res.reported_percentages
             ],
             explanation=ScanExplanationSchema(**res.explanation) if res.explanation else None,
+            patient_summary=PatientScanSummarySchema(**res.patient_summary) if res.patient_summary else None,
         )
 
 

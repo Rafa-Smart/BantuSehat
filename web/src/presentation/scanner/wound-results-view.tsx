@@ -6,7 +6,9 @@ import Link from 'next/link';
 import type { WoundScanResult } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { ScanProfileFlagsNote } from '@/presentation/scanner/scan-profile-flags-note';
+import { PatientSummaryCard } from './patient-summary-card';
 import { ScanExplanationPanel } from './scan-explanation-panel';
+import { ScanTechnicalDetails } from './scan-technical-details';
 import { ScanTracePanel } from '@/presentation/scanner/scan-trace-panel';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ReminderSuggestionDialog, type ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
@@ -205,7 +207,8 @@ export function WoundResultsView({ result, errorMessage, isScanning = false, onR
           <p><strong className="font-bold">PERLU EVALUASI TETANUS:</strong> Tenaga kesehatan menilai jenis luka dan riwayat imunisasi untuk menentukan apakah pencegahan diperlukan. Foto tidak dapat menentukan kebutuhan vaksin atau imunoglobulin.</p>
         </div>
       )}
-      <WoundPatternCard result={result} />
+      {result.patientSummary && <PatientSummaryCard summary={result.patientSummary} />}
+      {result.patientSummary ? <ScanTechnicalDetails><WoundPatternCard result={result} /></ScanTechnicalDetails> : <WoundPatternCard result={result} />}
       <WoundFirstAidCard result={result} />
       <WoundReminderArea result={result} showReminderDialog={showReminderDialog} setShowReminderDialog={setShowReminderDialog} reminderSavedNotice={reminderSavedNotice} onSave={handleSaveReminder} />
     </div>

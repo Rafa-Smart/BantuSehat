@@ -6,7 +6,9 @@ import { formatClinicalCitation } from '@/domain/entities/chat';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { EmergencyIcon, LocalHospitalIcon, BrokenImageIcon } from '@/presentation/components/icons';
 import { LabReportedPercentages } from './lab-reported-percentages';
+import { PatientSummaryCard } from './patient-summary-card';
 import { ScanExplanationPanel } from './scan-explanation-panel';
+import { ScanTechnicalDetails } from './scan-technical-details';
 
 export interface LabResultsViewProps {
   result: LabScanResult | null;
@@ -73,8 +75,8 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
     <div className="space-y-4" aria-label="Hasil Analisis Laboratorium">
       {result.hasPanicValues && <LabPanicBanner panicAlerts={result.panicAlerts} onNavigateToRadar={onNavigateToRadar} />}
 
-      {/* Summary Card */}
-      <div>
+      {result.patientSummary && <PatientSummaryCard summary={result.patientSummary} />}
+      {!result.patientSummary && <div>
         <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Ringkasan skrining laboratorium (bukan diagnosis)
         </h3>
@@ -83,9 +85,13 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
             {result.summary}
           </p>
         </FrostedGlassCard>
-      </div>
+      </div>}
 
-      <ScanExplanationPanel explanation={result.explanation} />
+      {result.patientSummary ? (
+        <ScanTechnicalDetails><ScanExplanationPanel explanation={result.explanation} /></ScanTechnicalDetails>
+      ) : (
+        <ScanExplanationPanel explanation={result.explanation} />
+      )}
 
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (
@@ -127,9 +133,9 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
             {result.biomarkers.map((b, idx) => {
               const referenceRange =
                 b.refLow == null && b.refHigh == null
-                  ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
-                  : `Rentang rujukan${b.referenceSource === 'report' ? ' pada laporan' : b.referenceSource === 'standard' ? ' bawaan aplikasi' : ''}: ${b.refLow ?? 'batas bawah tidak terdeteksi'} – ${
-                      b.refHigh ?? 'batas atas tidak terdeteksi'
+                  ? 'Batas normal tidak tercantum pada dokumen; tanyakan ke dokter atau laboratorium.'
+                  : `Rentang rujukan${b.referenceSource === 'report' ? ' pada laporan' : b.referenceSource === 'standard' ? ' bawaan aplikasi' : ''}: ${b.refLow ?? 'batas bawah tidak tercantum'} – ${
+                      b.refHigh ?? 'batas atas tidak tercantum'
                     }${b.unit ? ` ${b.unit}` : ''}`;
 
               return (

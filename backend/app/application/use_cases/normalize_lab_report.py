@@ -7,7 +7,9 @@ from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepos
 from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.application.dtos.lab_dtos import LabScanInput, LabScanOutput
+from app.application.use_cases.scan_patient_summary import compose_patient_summary
 from app.domain.services.scan_explanation import build_lab_explanation
+from app.domain.services.scan_plain_language import lab_plain_summary
 
 class NormalizeLabReportUseCase:
     """
@@ -81,7 +83,26 @@ class NormalizeLabReportUseCase:
             explanation=build_lab_explanation(
                 items=items, panic_count=panic_count, citation_count=len(citations)
             ),
+            patient_summary=await self._patient_summary(items, panic_count, input_data),
         )
+
+    async def _patient_summary(self, items, panic_count: int, input_data: LabScanInput) -> dict:
+        """Penjelasan awam tiap parameter: jawaban AI dari angka nyata, atau aturan sistem bila AI tak tersedia."""
+        fallback = lab_plain_summary(items=items, panic_count=panic_count)
+        facts = {
+            "jenis_kelamin": input_data.gender,
+            "umur_tahun": input_data.patient_age_years,
+            "level_sistem": fallback["level"],
+            "parameter": [
+                {
+                    "nama": it.test_name, "nilai": it.extracted_value, "satuan": it.unit,
+                    "batas_normal": [it.ref_min, it.ref_max], "status": it.status.value,
+                    "kritis": bool(it.is_panic), "keterangan": it.description,
+                }
+                for it in items[:40]
+            ],
+        }
+        return await compose_patient_summary("lab", facts, fallback, self._gemini)
 
     async def _load_raw_text(self, input_data: LabScanInput) -> str:
         # 1. Dapatkan teks sumber (dari file MarkItDown atau teks langsung dari OCR Edge)

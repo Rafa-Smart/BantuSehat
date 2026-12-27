@@ -11,7 +11,9 @@ from app.domain.repositories.base_medical_image_processor import BaseMedicalImag
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
 from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.application.use_cases.scan_patient_summary import compose_patient_summary
 from app.domain.services.scan_explanation import build_skin_explanation
+from app.domain.services.scan_plain_language import skin_plain_summary
 from app.domain.services.scan_trace import build_skin_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.dermascan_taxonomy import (
@@ -235,7 +237,6 @@ class AnalyzeSkinLesionUseCase:
         )
         pred_class, visual_description = _patient_facing_finding(predicted_code, pred_class, raw_meta)
 
-        # Render model focus-box annotation; do not present it as an explanation.
         focus_overlay_png = self._image_processor.generate_focus_overlay(base_img, focal_box)
         focus_overlay_base64 = base64.b64encode(focus_overlay_png).decode("utf-8")
 
@@ -272,7 +273,32 @@ class AnalyzeSkinLesionUseCase:
             analysis_trace=analysis_trace,
             explanation=_explain(pred_class, conf, final_risk, initial_risk, abcde_eval, visual_description,
                                  predicted_code, profile_risk_flags, citations),
+            patient_summary=await self._patient_summary(
+                predicted_code, final_risk, abcde_eval, raw_meta, input_dto, profile_risk_flags
+            ),
         )
+
+    async def _patient_summary(self, predicted_code, final_risk, abcde_eval, raw_meta, input_dto, profile_risk_flags) -> dict:
+        """Penjelasan awam: jawaban AI dari temuan nyata, atau aturan sistem bila AI tak tersedia."""
+        fallback = skin_plain_summary(
+            predicted_code=predicted_code, final_risk=final_risk.value,
+            asymmetry=abcde_eval.asymmetry_detected, border_irregular=abcde_eval.border_irregular,
+            colors=abcde_eval.detected_colors, evolving=input_dto.evolving_signs,
+            profile_flags=profile_risk_flags,
+        )
+        facts = {
+            "kode_temuan": predicted_code,
+            "nama_temuan": DERMASCAN_TAXONOMY.get(predicted_code, {}).get("indonesian_name"),
+            "deskripsi_foto": raw_meta.get("clinical_notes"),
+            "bentuk_tidak_simetris": abcde_eval.asymmetry_detected,
+            "tepi_tidak_rata": abcde_eval.border_irregular,
+            "warna_terbaca": list(abcde_eval.detected_colors),
+            "pasien_menyebut_berubah": input_dto.evolving_signs,
+            "catatan_pasien": input_dto.patient_notes,
+            "riwayat_profil": list(profile_risk_flags),
+            "level_sistem": fallback["level"],
+        }
+        return await compose_patient_summary("skin", facts, fallback)
 
     def _sanitize_and_check_quality(self, image_bytes: bytes):
         """EXIF stripping + normalisasi (UU PDP No. 27/2022), lalu quality gate."""

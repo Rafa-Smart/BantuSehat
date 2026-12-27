@@ -1,4 +1,4 @@
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 
@@ -32,6 +32,22 @@ class ScanExplanationSchema(BaseModel):
     sections: List[ScanExplanationSectionSchema]
 
 
+class PatientScanPointSchema(BaseModel):
+    title: str = ""
+    text: str
+
+
+class PatientScanSummarySchema(BaseModel):
+    """Ringkasan hasil scan dalam bahasa awam (jawaban AI, atau aturan sistem bila AI tak tersedia)."""
+    headline: str
+    level: Literal["tenang", "perhatian", "segera"]
+    summary: str
+    points: List[PatientScanPointSchema] = Field(default_factory=list)
+    actions: List[str] = Field(default_factory=list)
+    warning_signs: List[str] = Field(default_factory=list)
+    source: Literal["ai", "sistem"] = "sistem"
+
+
 class WoundScanResponse(BaseModel):
     record_id: str
     user_id: str
@@ -50,6 +66,7 @@ class WoundScanResponse(BaseModel):
     profile_risk_flags: List[str] = Field(default_factory=list)
     analysis_trace: List[ScanTraceStepSchema] = Field(default_factory=list)
     explanation: Optional[ScanExplanationSchema] = None
+    patient_summary: Optional[PatientScanSummarySchema] = None
 
     @classmethod
     def from_result(cls, res: Any) -> "WoundScanResponse":
@@ -71,6 +88,7 @@ class WoundScanResponse(BaseModel):
             profile_risk_flags=list(res.profile_risk_flags),
             analysis_trace=[ScanTraceStepSchema(**step) for step in res.analysis_trace],
             explanation=ScanExplanationSchema(**res.explanation) if res.explanation else None,
+            patient_summary=PatientScanSummarySchema(**res.patient_summary) if res.patient_summary else None,
         )
 
 

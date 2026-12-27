@@ -1,7 +1,7 @@
 from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
-from app.presentation.api.v1.schemas.wound_schemas import ScanExplanationSchema, ScanTraceStepSchema
+from app.presentation.api.v1.schemas.wound_schemas import PatientScanSummarySchema, ScanExplanationSchema, ScanTraceStepSchema
 
 class ABCDEAssessmentSchema(BaseModel):
     asymmetry_detected: bool
@@ -34,6 +34,7 @@ class SkinScanResponse(BaseModel):
     profile_risk_flags: List[str] = Field(default_factory=list)
     analysis_trace: List[ScanTraceStepSchema] = Field(default_factory=list)
     explanation: Optional[ScanExplanationSchema] = None
+    patient_summary: Optional[PatientScanSummarySchema] = None
 
     @classmethod
     def from_result(cls, res: Any) -> "SkinScanResponse":
@@ -54,6 +55,7 @@ class SkinScanResponse(BaseModel):
             profile_risk_flags=list(res.profile_risk_flags),
             analysis_trace=[ScanTraceStepSchema(**step) for step in res.analysis_trace],
             explanation=ScanExplanationSchema(**res.explanation) if res.explanation else None,
+            patient_summary=PatientScanSummarySchema(**res.patient_summary) if res.patient_summary else None,
         )
 
 

@@ -28,7 +28,7 @@ from app.presentation.api.v1.routers.session_router import router as session_rou
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 from app.composition.telegram_startup import verify_telegram_bot_on_startup
-from app.composition.core import close_shared_http_clients
+from app.composition.core import close_shared_http_clients, install_scan_summary_ai
 from app.presentation.server_timing import ServerTimingMiddleware
 
 settings = get_settings()
@@ -38,6 +38,7 @@ settings = get_settings()
 async def lifespan(_: FastAPI):
     """Audit konfigurasi bot tanpa mencatat atau mengekspos token rahasia."""
     await verify_telegram_bot_on_startup(settings)
+    install_scan_summary_ai()
     yield
     await close_shared_http_clients()
 

@@ -28,4 +28,5 @@ class LabScanOutput:
     citations: List[MedicalKnowledgeChunk] = field(default_factory=list)
     reported_percentages: List[LabReportedPercentage] = field(default_factory=list)
     explanation: dict = field(default_factory=dict)
+    patient_summary: dict = field(default_factory=dict, repr=False)
 

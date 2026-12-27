@@ -30,3 +30,4 @@ class SkinScanOutput:
     profile_risk_flags: List[str] = field(default_factory=list)
     analysis_trace: List[dict] = field(default_factory=list)
     explanation: dict = field(default_factory=dict)
+    patient_summary: dict = field(default_factory=dict, repr=False)

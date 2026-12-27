@@ -46,6 +46,12 @@ def get_gemini_service() -> BaseClinicalAIService:
     return GeminiClinicalService()
 
 
+def install_scan_summary_ai() -> None:
+    """Pasang layanan AI untuk ringkasan awam hasil scan (dipanggil saat server start, bukan saat impor)."""
+    from app.application.use_cases.scan_patient_summary import register_summary_ai
+    register_summary_ai(get_gemini_service)
+
+
 @lru_cache()
 def get_data_encryptor() -> "DataEncryptor":
     from app.core.encryption import DataEncryptor

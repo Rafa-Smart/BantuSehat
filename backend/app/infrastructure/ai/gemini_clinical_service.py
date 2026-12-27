@@ -174,6 +174,29 @@ class GeminiClinicalService(BaseClinicalAIService):
 
         return lab_fallback_text(items_str, has_panic)
 
+    def generate_scan_summary(self, kind: str, facts: dict) -> dict:
+        """Jelaskan hasil scan kepada pasien awam via Gemini (JSON ketat)."""
+        if not self._has_key():
+            raise ThirdPartyServiceError("Kunci API Gemini untuk ringkasan scan tidak tersedia.")
+
+        from app.infrastructure.ai.scan_summary_prompt import build_scan_summary_prompt, parse_scan_summary_json
+
+        system_prompt, user_prompt = build_scan_summary_prompt(kind, facts)
+        data_bytes = gemini_http.encode_payload(gemini_http.build_generate_payload(
+            system_prompt, user_prompt,
+            temperature=0.3, maxOutputTokens=1600, responseMimeType="application/json",
+        ))
+        last_error: Optional[Exception] = None
+        for model_name in self.candidate_chat_models:
+            try:
+                part = first_text_part(self._post_generate(model_name, data_bytes, timeout=18))
+                if part is not None:
+                    return parse_scan_summary_json(part["text"])
+            except Exception as e:
+                last_error = e
+                logger.info("Gemini ringkasan scan pada %s gagal (%s).", model_name, type(e).__name__)
+        raise ThirdPartyServiceError("Layanan AI ringkasan scan sementara tidak tersedia.") from last_error
+
     def generate_soap_narrative(self, evidence_payload: dict) -> dict:
         """Susun narasi SOAP deskriptif terstruktur dari evidence via Gemini."""
         if not self._has_key():

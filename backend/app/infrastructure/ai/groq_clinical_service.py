@@ -241,6 +241,30 @@ class GroqClinicalService(BaseClinicalAIService):
             return text
         return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
 
+    def generate_scan_summary(self, kind: str, facts: dict) -> dict:
+        """Jelaskan hasil scan kepada pasien awam via Groq; gagal/tak valid -> Gemini."""
+        from app.infrastructure.ai.scan_summary_prompt import build_scan_summary_prompt, parse_scan_summary_json
+
+        if has_provider_keys("groq", self.api_keys):
+            system_prompt, user_prompt = build_scan_summary_prompt(kind, facts)
+            try:
+                data = post_groq_sync_with_round_robin(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    payload={
+                        "model": self.model,
+                        "messages": [{"role": "system", "content": system_prompt},
+                                     {"role": "user", "content": user_prompt}],
+                        "temperature": 0.3, "max_tokens": 1600,
+                        "response_format": {"type": "json_object"},
+                    },
+                    api_keys=self.api_keys,
+                    timeout=18.0,
+                )
+                return parse_scan_summary_json(data["choices"][0]["message"]["content"])
+            except Exception as e:
+                logger.info("Groq ringkasan scan gagal (%s); fallback ke Gemini.", type(e).__name__)
+        return self.gemini_fallback.generate_scan_summary(kind, facts)
+
     def generate_soap_narrative(self, evidence_payload: dict) -> dict:
         """Susun narasi SOAP deskriptif terstruktur dari evidence via Groq dengan fallback ke Gemini."""
         if not has_provider_keys("groq", self.api_keys):

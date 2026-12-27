@@ -22,8 +22,8 @@ class ScannerBiomarkerTile extends StatelessWidget {
       _ => 'Nilai rujukan',
     };
     final referenceRange = b.refLow == null && b.refHigh == null
-        ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
-        : '$referenceLabel: ${b.refLow?.toString() ?? 'batas bawah tidak terdeteksi'} – ${b.refHigh?.toString() ?? 'batas atas tidak terdeteksi'}${b.unit.isEmpty ? '' : ' ${b.unit}'}';
+        ? 'Batas normal tidak tercantum pada dokumen; tanyakan ke dokter atau laboratorium.'
+        : '$referenceLabel: ${b.refLow?.toString() ?? 'batas bawah tidak tercantum'} – ${b.refHigh?.toString() ?? 'batas atas tidak tercantum'}${b.unit.isEmpty ? '' : ' ${b.unit}'}';
     final statusColor = highContrast
         ? AppColors.textMain
         : switch (b.status) {

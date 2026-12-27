@@ -1,6 +1,7 @@
 import type { BiomarkerStatus, LabBiomarker, LabReportedPercentage, LabScanResult } from '@/domain/entities/scanner';
 import { mapClinicalCitation } from '@/domain/chat/chat-mappers';
 import { isRecord } from '@/domain/scanner/scanner-parse-guards';
+import { parsePatientSummary } from '@/domain/scanner/patient-summary';
 import { parseScanExplanation } from '@/domain/scanner/scan-explanation';
 
 function parseReportedPercentages(raw: unknown): LabReportedPercentage[] {
@@ -137,5 +138,6 @@ export function parseLabScanResponse(res: unknown): LabScanResult {
     citedGuidelines,
     reportedPercentages: parseReportedPercentages(res.reported_percentages),
     explanation: parseScanExplanation(res.explanation),
+    patientSummary: parsePatientSummary(res.patient_summary),
   };
 }
