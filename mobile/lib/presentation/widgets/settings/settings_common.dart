@@ -10,7 +10,7 @@ class SettingsCard extends StatelessWidget {
     required this.child,
     this.tint,
     this.borderColor,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(20),
   });
 
   final Widget child;
@@ -26,7 +26,7 @@ class SettingsCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: highContrast ? Colors.white : (tint ?? Colors.white),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: highContrast
               ? AppColors.textMain
@@ -49,7 +49,7 @@ class SettingsSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12, top: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -61,7 +61,7 @@ class SettingsSectionHeader extends StatelessWidget {
             ),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(
               subtitle!,
               style: AppTypography.caption.copyWith(color: AppColors.textMuted),

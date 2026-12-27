@@ -82,7 +82,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 Expanded(
                   child: ListView(
                     key: ValueKey(current),
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
                     physics: const BouncingScrollPhysics(),
                     children: [_tabBody(current)],
                   ),
