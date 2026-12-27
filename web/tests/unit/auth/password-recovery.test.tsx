@@ -26,13 +26,17 @@ describe('Password Recovery & Reset Components & Pages', () => {
   });
 
   describe('ResetPasswordForm & /atur-ulang-sandi', () => {
-    it('renders new password and confirmation inputs in ResetPasswordForm', () => {
+    // Token pemulihan (token_hash) hanya dibaca dari URL lewat useEffect di sisi klien, yang tidak
+    // dijalankan oleh renderToString; render statis ini karena itu mewakili kunjungan tanpa token
+    // sama sekali, sebelum efek tersebut berjalan. Alur lengkap (klik "Lanjutkan" lalu isi sandi
+    // baru) diuji secara interaktif di reset-password-form-flow.test.tsx.
+    it('renders heading without password fields before the recovery token is read from the URL', () => {
       const res = render(<ResetPasswordForm />);
 
       expect(res.hasText('Atur Ulang Kata Sandi')).toBe(true);
-      expect(res.hasText('Kata Sandi Baru')).toBe(true);
-      expect(res.hasText('Konfirmasi Kata Sandi Baru')).toBe(true);
-      expect(res.hasText('Simpan Kata Sandi Baru')).toBe(true);
+      expect(res.hasText('Kata Sandi Baru')).toBe(false);
+      expect(res.hasText('Simpan Kata Sandi Baru')).toBe(false);
+      expect(res.hasText('Kembali ke Halaman Masuk')).toBe(true);
     });
 
     it('renders /atur-ulang-sandi page with ResetPasswordForm inside FrostedGlassCard', () => {
@@ -40,7 +44,6 @@ describe('Password Recovery & Reset Components & Pages', () => {
 
       expect(res.hasText('BantuSehat')).toBe(true);
       expect(res.hasText('Atur Ulang Kata Sandi')).toBe(true);
-      expect(res.hasText('Simpan Kata Sandi Baru')).toBe(true);
     });
   });
 });

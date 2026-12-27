@@ -136,6 +136,18 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
   return { ok: true };
 }
 
+export async function verifyRecoveryToken(tokenHash: string): Promise<string> {
+  const response = await fetch('/api/auth/verify-recovery', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({ tokenHash }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || 'Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
+  if (typeof data.accessToken !== 'string' || !data.accessToken) throw new Error('Respons pemulihan tidak valid.');
+  return data.accessToken;
+}
+
 export async function completePasswordReset(accessToken: string, newPassword: string): Promise<void> {
   const response = await fetch('/api/auth/reset-password', {
     method: 'POST',

@@ -360,32 +360,27 @@ class MedicineProviderFailClosedTests(unittest.IsolatedAsyncioTestCase):
             item.registration_expires_at,
         )
 
-    async def test_empty_query_browses_live_bpom_catalog_not_the_database(self):
+    async def test_empty_query_browses_static_catalog_not_the_database_or_live_bpom(self):
         from app.application.dtos.medicine_dtos import MedicineSearchInput
         from app.application.use_cases.browse_common_medicines import BrowseCommonMedicinesUseCase
         from app.application.use_cases.search_medicines import SearchMedicinesUseCase
-        from app.domain.entities.medicine import DrugClass, Medicine
 
-        bpom_item = Medicine(
-            id=None, generic_name="Paracetamol", brand_names=["Sanmol"], drug_class=DrugClass.BEBAS,
-            indication="", standard_dosage="", contraindications=None, warnings="Data registrasi saja.",
-            online_search_query=None, is_prescription_required=False,
-            bpom_registration_number="DBL123", source_url="https://cekbpom.pom.go.id/product/1",
-        )
         repo = SimpleNamespace(
             list_verified=AsyncMock(return_value=[]),
             get_by_category=AsyncMock(return_value=[]),
             search_by_keyword=AsyncMock(return_value=[]),
         )
-        bpom = SimpleNamespace(search_medicines=AsyncMock(return_value=[bpom_item]))
-        browse = BrowseCommonMedicinesUseCase(bpom, names=("paracetamol",))
+        bpom = SimpleNamespace(search_medicines=AsyncMock(return_value=[]))
+        browse = BrowseCommonMedicinesUseCase(bpom)
         uc = SearchMedicinesUseCase(repo, external_client=bpom, browse=browse)
 
-        res = await uc.execute(MedicineSearchInput(query="", limit=50))
+        res = await uc.execute(MedicineSearchInput(query="", limit=100))
 
         repo.list_verified.assert_not_awaited()
-        self.assertEqual([i.generic_name for i in res.items], ["Paracetamol"])
-        self.assertEqual(res.items[0].bpom_registration_number, "DBL123")
+        bpom.search_medicines.assert_not_awaited()
+        self.assertGreater(len(res.items), 50)
+        self.assertTrue(all(i.indication for i in res.items))
+        self.assertTrue(all(not i.bpom_registration_number for i in res.items))
 
     async def test_search_medicines_merges_openfda_results_and_deduplicates(self):
         from app.application.dtos.medicine_dtos import MedicineSearchInput

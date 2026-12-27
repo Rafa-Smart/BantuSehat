@@ -73,6 +73,19 @@ export class SupabaseAuthRepository implements IAuthRepository {
     }
   }
 
+  async verifyRecoveryToken(tokenHash: string): Promise<string> {
+    const response = await this.post('/auth/v1/verify', { type: 'recovery', token_hash: tokenHash });
+    if (response.status !== 200) {
+      throw new AuthError('Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
+    }
+    const data = await readObject(response);
+    const access = data?.access_token;
+    if (typeof access !== 'string' || !access) {
+      throw new AuthError('Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
+    }
+    return access;
+  }
+
   async updatePassword(accessToken: string, newPassword: string): Promise<void> {
     const response = await this.post('/auth/v1/user', { password: newPassword }, 'PUT', accessToken);
     if (response.status !== 200) {

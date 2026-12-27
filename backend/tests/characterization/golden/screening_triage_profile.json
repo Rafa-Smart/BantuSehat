@@ -10865,14 +10865,10 @@
         12
        ],
        "_provider": {
-        "type": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient",
+        "type": "app.infrastructure.external.medicine_provider_chain.FallbackMedicineProvider",
         "attrs": {
-         "_gate": "asyncio.locks.Semaphore",
-         "_shared": "app.infrastructure.external.cekbpom_medicine_client.BpomSharedState",
-         "_today": {
-          "function": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient.<lambda>"
-         },
-         "_transport": "<NoneType>"
+         "_fallback": "app.infrastructure.external.openfda_medicine_client.OpenFdaMedicineClient",
+         "_primary": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient"
         }
        }
       }

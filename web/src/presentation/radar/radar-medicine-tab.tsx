@@ -21,7 +21,7 @@ export function RadarMedicineTab({ activeTab, medicineQuery, handleMedicineQuery
             isSearching={isSearchingMedicines}
           />
 
-          {isSearchingMedicines && <LoadingSkeleton variant="cards" label="Mencari obat BPOM" />}
+          {isSearchingMedicines && <LoadingSkeleton variant="cards" label="Memuat katalog obat" />}
 
           {/* Error Banner */}
           {medicinesError && !isSearchingMedicines && (
@@ -38,12 +38,12 @@ export function RadarMedicineTab({ activeTab, medicineQuery, handleMedicineQuery
                 <span className="font-bold uppercase tracking-wider">
                   {medicinesResult.query
                     ? `Ditemukan ${medicinesResult.totalFound} Obat`
-                    : `Menampilkan ${medicinesResult.totalFound} Obat Katalog BPOM`}
+                    : `Menampilkan ${medicinesResult.totalFound} Obat Umum`}
                 </span>
                 <span>
                   {medicinesResult.query
                     ? `Kata Kunci: "${medicinesResult.query}"`
-                    : 'Katalog Lengkap Terverifikasi'}
+                    : 'Nama & Fungsi Obat'}
                 </span>
               </div>
 

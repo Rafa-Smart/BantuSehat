@@ -135,3 +135,45 @@ describe('SupabaseAuthRepository.recoverPassword', () => {
     await expect(repo.recoverPassword('a@b.co')).rejects.toBeInstanceOf(AuthError);
   });
 });
+
+describe('SupabaseAuthRepository.verifyRecoveryToken', () => {
+  it('menukar token_hash via POST /auth/v1/verify dan mengembalikan access_token', async () => {
+    const { repo, fetchImpl } = repoWith(async () => json(200, tokens));
+    const accessToken = await repo.verifyRecoveryToken('hash-abc');
+    expect(accessToken).toBe('at');
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${URL_BASE}/auth/v1/verify`);
+    expect(JSON.parse(init.body as string)).toEqual({ type: 'recovery', token_hash: 'hash-abc' });
+  });
+
+  it('token kedaluwarsa/sudah dipakai (mis. dipindai email) ditolak dengan pesan jelas', async () => {
+    const { repo } = repoWith(async () => json(403, { error_code: 'otp_expired' }));
+    await expect(repo.verifyRecoveryToken('hash-lama')).rejects.toThrow(
+      'Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.',
+    );
+  });
+
+  it('respons 200 tanpa access_token ditolak', async () => {
+    const { repo } = repoWith(async () => json(200, {}));
+    await expect(repo.verifyRecoveryToken('hash-abc')).rejects.toBeInstanceOf(AuthError);
+  });
+});
+
+describe('SupabaseAuthRepository.updatePassword', () => {
+  it('mengirim PUT /auth/v1/user dengan Authorization Bearer', async () => {
+    const { repo, fetchImpl } = repoWith(async () => json(200, {}));
+    await repo.updatePassword('session-token', 'sandiBaru123');
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${URL_BASE}/auth/v1/user`);
+    expect(init.method).toBe('PUT');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer session-token');
+    expect(JSON.parse(init.body as string)).toEqual({ password: 'sandiBaru123' });
+  });
+
+  it('status selain 200 ditolak', async () => {
+    const { repo } = repoWith(async () => json(401, {}));
+    await expect(repo.updatePassword('session-token', 'sandiBaru123')).rejects.toThrow(
+      'Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.',
+    );
+  });
+});

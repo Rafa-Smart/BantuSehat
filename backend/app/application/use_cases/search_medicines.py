@@ -32,7 +32,7 @@ class SearchMedicinesUseCase:
         requested_limit = min(max(inp.limit, 1), 100)
 
         if not clean_query:
-            # Katalog awal diambil langsung dari Cek BPOM (tanpa seed). Tanpa sumber live, hasilnya kosong.
+            # Katalog awal: daftar statis nama obat umum dan fungsinya (lihat common_medicine_catalog.py).
             if self._browse is not None:
                 medicines = await self._browse.execute(limit=100)
             else:

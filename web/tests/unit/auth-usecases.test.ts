@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthSession, StoredSession } from '@/domain/entities/auth-session';
+import { PASSWORD_TOO_SHORT_MESSAGE } from '@/domain/entities/password-policy';
 import { AuthError, AuthUnavailable, InvalidRefreshSession } from '@/domain/errors/auth-errors';
 import type { IAuthRepository } from '@/domain/repositories/auth-repository';
 import { RequestPasswordRecoveryUseCase } from '@/domain/usecases/request-password-recovery';
+import { ResetPasswordUseCase } from '@/domain/usecases/reset-password';
 import { ResolveSessionUseCase } from '@/domain/usecases/resolve-session';
 import { SignInPatientUseCase } from '@/domain/usecases/sign-in-patient';
 import { SignUpPatientUseCase } from '@/domain/usecases/sign-up-patient';
+import { VerifyRecoveryTokenUseCase } from '@/domain/usecases/verify-recovery-token';
 
 const NOW = 1_000_000;
 const session = (n: number): AuthSession => ({
@@ -19,6 +22,8 @@ function fakeRepo(overrides: Partial<IAuthRepository> = {}): IAuthRepository & R
     signIn: vi.fn(async () => session(1)),
     signUp: vi.fn(async () => null),
     recoverPassword: vi.fn(async () => undefined),
+    verifyRecoveryToken: vi.fn(async () => 'session-access-token'),
+    updatePassword: vi.fn(async () => undefined),
     refresh: vi.fn(async () => session(2)),
     ...overrides,
   } as never;
@@ -68,6 +73,50 @@ describe('RequestPasswordRecoveryUseCase', () => {
     const repo = fakeRepo();
     await new RequestPasswordRecoveryUseCase(repo).execute(' a@b.co ');
     expect(repo.recoverPassword).toHaveBeenCalledWith('a@b.co');
+  });
+});
+
+describe('VerifyRecoveryTokenUseCase', () => {
+  it('menolak token_hash kosong tanpa memanggil repository', async () => {
+    const repo = fakeRepo();
+    await expect(new VerifyRecoveryTokenUseCase(repo).execute('')).rejects.toThrow(
+      'Tautan pemulihan tidak valid. Minta tautan baru.',
+    );
+    expect(repo.verifyRecoveryToken).not.toHaveBeenCalled();
+  });
+
+  it('meneruskan token_hash dan mengembalikan access token sesi pemulihan', async () => {
+    const repo = fakeRepo();
+    const accessToken = await new VerifyRecoveryTokenUseCase(repo).execute('hash-abc');
+    expect(repo.verifyRecoveryToken).toHaveBeenCalledWith('hash-abc');
+    expect(accessToken).toBe('session-access-token');
+  });
+
+  it('meneruskan error repository (mis. token kedaluwarsa/dipakai pemindai email) apa adanya', async () => {
+    const repo = fakeRepo({ verifyRecoveryToken: vi.fn(async () => { throw new AuthError('kedaluwarsa'); }) });
+    await expect(new VerifyRecoveryTokenUseCase(repo).execute('hash-lama')).rejects.toThrow('kedaluwarsa');
+  });
+});
+
+describe('ResetPasswordUseCase', () => {
+  it('menolak tanpa access token', async () => {
+    const repo = fakeRepo();
+    await expect(new ResetPasswordUseCase(repo).execute('', 'sandiBaru123')).rejects.toThrow(
+      'Tautan pemulihan tidak valid. Minta tautan baru.',
+    );
+    expect(repo.updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('menolak kata sandi baru yang terlalu pendek', async () => {
+    const repo = fakeRepo();
+    await expect(new ResetPasswordUseCase(repo).execute('at', 'pendek')).rejects.toThrow(PASSWORD_TOO_SHORT_MESSAGE);
+    expect(repo.updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('meneruskan access token dan kata sandi baru ke repository', async () => {
+    const repo = fakeRepo();
+    await new ResetPasswordUseCase(repo).execute('session-access-token', 'sandiBaru123');
+    expect(repo.updatePassword).toHaveBeenCalledWith('session-access-token', 'sandiBaru123');
   });
 });
 

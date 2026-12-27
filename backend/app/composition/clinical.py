@@ -83,11 +83,11 @@ async def get_search_medicines_use_case() -> SearchMedicinesUseCase:
     from app.infrastructure.external.openfda_medicine_client import OpenFdaMedicineClient
     repo = get_medicine_repository()
     external = OpenFdaMedicineClient()
-    browse = None
     if get_settings().MEDICINE_LIVE_BPOM_ENABLED:
         bpom = CekBpomMedicineClient()
         external = FallbackMedicineProvider(bpom, external)
-        browse = BrowseCommonMedicinesUseCase(bpom)
+    # Katalog awal (tanpa kata kunci) adalah daftar statis; tidak tergantung BPOM live.
+    browse = BrowseCommonMedicinesUseCase(external)
     return SearchMedicinesUseCase(repo, external_client=external, browse=browse)
 
 
