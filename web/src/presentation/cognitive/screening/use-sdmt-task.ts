@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { buildSdmtAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
+import { buildSdmtAnswerSheet, type SdmtAttempt } from '@/domain/early-detection/cognitive-answer-sheets';
 import { SDMT_SYMBOLS_9 } from '@/domain/services/cognitive-screening';
 import { scoreSdmt, sdmtSegmentIndex } from '@/domain/services/cognitive-task-scoring';
-import { randomInt } from '../cognitive-screening-helpers';
+import { nowMs, randomInt } from '../cognitive-screening-helpers';
 import { sdmtResultView } from './cognitive-result-views';
 import type { CognitiveTaskDeps } from './use-cognitive-session';
 
@@ -21,6 +21,8 @@ export function useSdmtTask({ stopAllTasks, setResultView, saveCognitiveResult }
   const sdmtAttemptsRef = useRef(0);
   const sdmtSegmentsRef = useRef<[number, number, number]>([0, 0, 0]);
   const sdmtTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sdmtLogRef = useRef<SdmtAttempt[]>([]);
+  const sdmtShownAtRef = useRef(0);
 
   const finishSdmt = async () => {
     if (sdmtTimerRef.current) clearInterval(sdmtTimerRef.current);
@@ -39,7 +41,7 @@ export function useSdmtTask({ stopAllTasks, setResultView, saveCognitiveResult }
         accuracy_pct: score.acc,
         duration_sec: 90,
         segment_30s_counts: segs,
-        answer_sheet: buildSdmtAnswerSheet(segs, correct, attempts),
+        answer_sheet: buildSdmtAnswerSheet(segs, correct, attempts, sdmtLogRef.current),
       },
       score.rel,
       sdmtResultView(score, correct, attempts, segs, maxSeg),
@@ -58,6 +60,8 @@ export function useSdmtTask({ stopAllTasks, setResultView, saveCognitiveResult }
     sdmtCorrectRef.current = 0;
     sdmtAttemptsRef.current = 0;
     sdmtSegmentsRef.current = [0, 0, 0];
+    sdmtLogRef.current = [];
+    sdmtShownAtRef.current = nowMs();
     setResultView(null);
 
     if (!practice) {
@@ -85,6 +89,9 @@ export function useSdmtTask({ stopAllTasks, setResultView, saveCognitiveResult }
       return;
     }
 
+    const shownAt = sdmtShownAtRef.current;
+    sdmtShownAtRef.current = nowMs();
+    sdmtLogRef.current.push({ symbol: SDMT_SYMBOLS_9[sdmtCurrentIdx] ?? '', expected: sdmtCurrentIdx + 1, pressed: digit1To9, sinceLastMs: sdmtShownAtRef.current - shownAt });
     sdmtAttemptsRef.current += 1;
     setSdmtAttempts(sdmtAttemptsRef.current);
     if (digit1To9 === sdmtCurrentIdx + 1) {

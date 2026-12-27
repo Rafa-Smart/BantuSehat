@@ -1,6 +1,8 @@
 import type { SoapAnswerSection } from '@/domain/entities/soap';
 import { isAnswerImage } from '@/domain/early-detection/answer-image';
 import { parseToneCell, toneLabel } from '@/domain/early-detection/answer-tone';
+import { isReplaySection } from '@/domain/early-detection/replay-sheet';
+import { SoapReplayPlayer } from './soap-replay-player';
 import { playAnswerTone } from '@/presentation/hearing/play-answer-tone';
 
 function Verdict({ value }: { value: string }) {
@@ -50,11 +52,14 @@ function SheetTable({ section }: { section: SoapAnswerSection }) {
 
 /** Rincian butir tes. Tertutup untuk pasien; dokter selalu menerima versi penuh lewat ekspor dan salin. */
 export function SoapAnswerSheet({ sections, defaultOpen = false }: { sections: readonly SoapAnswerSection[]; defaultOpen?: boolean }) {
-  const total = sections.reduce((sum, s) => sum + s.rows.length, 0);
+  const tables = sections.filter((s) => !isReplaySection(s));
+  const replays = sections.filter(isReplaySection);
+  const total = tables.reduce((sum, s) => sum + s.rows.length, 0);
   return (
     <details open={defaultOpen} className="mt-3 rounded-lg border border-sky-100 bg-white p-2">
       <summary className="cursor-pointer text-xs font-bold text-sky-800">Lihat rincian jawaban ({total} butir)</summary>
-      {sections.map((section) => <SheetTable key={section.title} section={section} />)}
+      {tables.map((section) => <SheetTable key={section.title} section={section} />)}
+      {replays.map((section) => <SoapReplayPlayer key={section.title} section={section} />)}
     </details>
   );
 }

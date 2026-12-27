@@ -7,7 +7,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
 import '../../../domain/services/early_detection/answer_image.dart';
 import '../../../domain/services/early_detection/answer_tone.dart';
+import '../../../domain/services/early_detection/replay_sheet.dart';
 import '../../early_detection/answer_tone_player.dart';
+import 'soap_replay_player.dart';
 
 /// Rincian butir tes. Tertutup untuk pasien; dokter selalu menerima versi penuh lewat ekspor dan salin.
 class SoapAnswerSheetView extends StatelessWidget {
@@ -25,7 +27,15 @@ class SoapAnswerSheetView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sections.isEmpty) return const SizedBox.shrink();
-    final total = sections.fold<int>(0, (sum, s) => sum + s.rows.length);
+    final tables = [
+      for (final s in sections)
+        if (!isReplaySection(s.title)) s,
+    ];
+    final replays = [
+      for (final s in sections)
+        if (isReplaySection(s.title)) s,
+    ];
+    final total = tables.fold<int>(0, (sum, s) => sum + s.rows.length);
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
@@ -40,7 +50,10 @@ class SoapAnswerSheetView extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        children: [for (final s in sections) _SheetTable(section: s)],
+        children: [
+          for (final s in tables) _SheetTable(section: s),
+          for (final s in replays) SoapReplayPlayer(section: s),
+        ],
       ),
     );
   }

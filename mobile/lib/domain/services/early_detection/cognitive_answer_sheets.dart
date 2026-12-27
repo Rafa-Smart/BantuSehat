@@ -1,4 +1,13 @@
 import 'answer_sheet.dart';
+import 'replay_sheet.dart';
+
+/// Warna tinta Stroop untuk pemutar ulang (sama dengan web `STROOP_COLORS`).
+const _stroopInkHex = {
+  'MERAH': '#dc2626',
+  'HIJAU': '#16a34a',
+  'BIRU': '#2563eb',
+  'KUNING': '#ca8a04',
+};
 
 const _lapseMs = 500;
 
@@ -27,6 +36,15 @@ Map<String, Object> buildReactionAnswerSheet(
       ['Menekan sebelum lampu hijau', '$falseStarts kali'],
     ],
   ),
+  ...replaySections([
+    for (final ms in samplesMs)
+      ReplayStep(
+        stim: 'Lampu hijau muncul',
+        resp: 'Menekan',
+        rtMs: ms,
+        ok: ms < _lapseMs,
+      ),
+  ]),
 ]);
 
 /// Ingat 5 kata: tiap kata target, apakah disebut bebas, apakah dipilih saat dikenali; plus pilihan keliru.
@@ -78,6 +96,21 @@ Map<String, Object> buildRecallAnswerSheet({
         ['Hitung selingan benar', '$mathCorrect dari $mathTotal'],
       ],
     ),
+    ...replaySections([
+      for (final word in targets) ReplayStep(stim: 'Ingat kata: $word'),
+      ReplayStep(
+        stim: 'Tulis kata yang diingat',
+        resp: answerText(freeText.trim(), empty: 'Tidak mengetik apa pun'),
+      ),
+      ReplayStep(
+        stim: 'Pilih kata yang tadi dilihat',
+        resp: picked.isEmpty ? 'Tidak memilih' : picked.join(', '),
+      ),
+      ReplayStep(
+        stim: 'Hitung selingan',
+        resp: '$mathCorrect dari $mathTotal benar',
+      ),
+    ]),
   ]);
 }
 
@@ -129,6 +162,16 @@ Map<String, Object> buildStroopAnswerSheet(
         ],
     ],
   ),
+  ...replaySections([
+    for (final e in log)
+      ReplayStep(
+        stim: e.word,
+        ink: _stroopInkHex[e.inkLabel],
+        resp: e.chosenLabel,
+        rtMs: e.rtMs,
+        ok: e.chosenLabel == e.inkLabel,
+      ),
+  ]),
 ]);
 
 class DigitAttempt {
@@ -164,6 +207,15 @@ Map<String, Object> buildDigitSpanAnswerSheet(
         ],
     ],
   ),
+  ...replaySections([
+    for (final a in attempts)
+      ReplayStep(
+        stim:
+            '${a.backward ? 'Ucapkan mundur' : 'Ucapkan maju'}: ${a.expected.split('').join(' ')}',
+        resp: answerText(a.input.trim(), empty: 'Kosong'),
+        ok: a.correct,
+      ),
+  ]),
 ]);
 
 class TrailTap {
@@ -199,14 +251,38 @@ Map<String, Object> buildTrailAnswerSheet(List<TrailTap> taps) =>
             ],
         ],
       ),
+      ...replaySections([
+        for (final t in taps)
+          ReplayStep(
+            stim: 'Ketuk titik ${t.expected}',
+            resp: 'Mengetuk ${t.tapped}',
+            rtMs: t.sinceLastMs,
+            ok: t.expected == t.tapped,
+          ),
+      ]),
     ]);
+
+class SdmtAttempt {
+  const SdmtAttempt({
+    required this.symbol,
+    required this.expected,
+    required this.pressed,
+    required this.sinceLastMs,
+  });
+
+  final String symbol;
+  final int expected;
+  final int pressed;
+  final int sinceLastMs;
+}
 
 /// Simbol-angka: jumlah benar per 30 detik dan ketepatan keseluruhan.
 Map<String, Object> buildSdmtAnswerSheet(
   List<int> segments,
   int correct,
-  int attempts,
-) => buildAnswerSheet([
+  int attempts, [
+  List<SdmtAttempt> log = const [],
+]) => buildAnswerSheet([
   AnswerSheetSection(
     title: 'Jawaban benar per 30 detik',
     columns: observationColumns,
@@ -216,4 +292,13 @@ Map<String, Object> buildSdmtAnswerSheet(
       ['Total', '$correct benar dari $attempts percobaan'],
     ],
   ),
+  ...replaySections([
+    for (final a in log)
+      ReplayStep(
+        stim: 'Simbol ${a.symbol} (kunci: ${a.expected})',
+        resp: 'Menekan ${a.pressed}',
+        rtMs: a.sinceLastMs,
+        ok: a.pressed == a.expected,
+      ),
+  ]),
 ]);

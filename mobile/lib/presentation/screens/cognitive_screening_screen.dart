@@ -161,6 +161,9 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   int _sdmtAttempts = 0;
   final List<int> _sdmtSegmentCorrect = [0, 0, 0]; // 0-30s, 30-60s, 60-90s
   Timer? _sdmtTimer;
+  final List<SdmtAttempt> _sdmtLog = [];
+  final Stopwatch _sdmtClock = Stopwatch();
+  int _sdmtShownAtMs = 0;
 
   @override
   void initState() {
@@ -952,6 +955,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _sdmtSegmentCorrect[0] = 0;
       _sdmtSegmentCorrect[1] = 0;
       _sdmtSegmentCorrect[2] = 0;
+      _sdmtLog.clear();
+      _sdmtClock
+        ..reset()
+        ..start();
+      _sdmtShownAtMs = 0;
       _resultView = null;
     });
     if (!practice) {
@@ -982,6 +990,16 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       return;
     }
 
+    final nowMs = _sdmtClock.elapsedMilliseconds;
+    _sdmtLog.add(
+      SdmtAttempt(
+        symbol: sdmtSymbols9[_sdmtCurrentSymIdx],
+        expected: _sdmtCurrentSymIdx + 1,
+        pressed: digit1To9,
+        sinceLastMs: nowMs - _sdmtShownAtMs,
+      ),
+    );
+    _sdmtShownAtMs = nowMs;
     _sdmtAttempts++;
     if (digit1To9 == _sdmtCurrentSymIdx + 1) {
       _sdmtCorrect++;
@@ -1011,6 +1029,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           _sdmtSegmentCorrect,
           _sdmtCorrect,
           _sdmtAttempts,
+          _sdmtLog,
         ),
       },
       view: _CognitiveResultView(

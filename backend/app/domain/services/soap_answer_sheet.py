@@ -13,6 +13,7 @@ butir yang rusak tidak membuat seluruh hasil tes gagal disimpan.
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+REPLAY_TITLE = "Putar ulang tes"  # bagian untuk pemutar ulang di aplikasi; tidak ikut salinan teks
 MAX_SECTIONS = 12
 MAX_COLUMNS = 8
 MAX_ROWS = 160
@@ -106,6 +107,8 @@ def answer_sheet_lines(sections: List[Dict[str, Any]]) -> List[str]:
     """Teks polos per baris (untuk ekspor dan salin), mis. 'Gambar 3 | 74 | 71 | Salah'."""
     lines: List[str] = []
     for section in sections:
+        if section["title"] == REPLAY_TITLE:
+            continue
         lines.append(f"{section['title']}")
         lines.append(" | ".join(section["columns"]))
         lines.extend(" | ".join(cell_text(c) for c in row) for row in section["rows"])
