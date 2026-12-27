@@ -1,4 +1,4 @@
-import '../../domain/entities/patient_scan_summary_entity.dart';
+import '../entities/patient_scan_summary_entity.dart';
 
 const _levels = {'tenang', 'perhatian', 'segera'};
 

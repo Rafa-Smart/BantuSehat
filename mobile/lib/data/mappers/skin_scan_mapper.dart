@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../../domain/entities/skin_entity.dart';
 import 'clinical_citation_mapper.dart';
 import 'profile_risk_flags_mapper.dart';
-import 'patient_scan_summary_mapper.dart';
+import '../../domain/services/patient_scan_summary_mapper.dart';
 import 'scan_explanation_mapper.dart';
 import 'scan_trace_mapper.dart';
 

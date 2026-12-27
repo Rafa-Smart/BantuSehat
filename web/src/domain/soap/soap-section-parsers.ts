@@ -1,3 +1,4 @@
+import { parsePatientSummary } from '@/domain/scanner/patient-summary';
 import type { SoapAnswerSection, SoapExamEntry, SoapQaItem } from '@/domain/entities/soap';
 
 function str(value: unknown): string {
@@ -56,6 +57,8 @@ export function parseExams(raw: unknown): SoapExamEntry[] {
         lines,
         metrics,
         ...answerSheetField(row.answer_sheet),
+        plain: parsePatientSummary(row.plain),
+        imageUrl: str(row.image_url) || undefined,
       };
     })
     .filter((entry) => entry.title.length > 0);

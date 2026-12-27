@@ -16,6 +16,7 @@ OMITTED_FOR_INTERVIEW = (
     "Seluruh pertanyaan dan jawaban ada di bagian Keluhan."
 )
 _MAX_METRICS = 14
+_HIDDEN_METRIC_KEYS = frozenset({"image_path", "plain"})
 _MAX_QA_TEXT = 400
 
 
@@ -68,6 +69,8 @@ def _flat_metrics(facts: Dict[str, Any]) -> List[Dict[str, str]]:
     source = metrics if isinstance(metrics, dict) else facts
     out: List[Dict[str, str]] = []
     for key, value in source.items():
+        if key in _HIDDEN_METRIC_KEYS:
+            continue
         if isinstance(value, bool) or not isinstance(value, (int, float, str)) or value == "":
             continue
         out.append({"label": str(key).replace("_", " ").capitalize(), "value": _clip(value)})
@@ -91,6 +94,10 @@ def _structured_entry(item: EvidenceItem) -> Dict[str, Any]:
         "lines": interp.lines(),
         "metrics": _flat_metrics(item.facts),
     }
+    if isinstance(item.facts.get("plain"), dict) and item.facts["plain"]:
+        entry["plain"] = item.facts["plain"]
+    if isinstance(item.facts.get("image_path"), str) and item.facts["image_path"]:
+        entry["image_path"] = item.facts["image_path"]
     sheet = _answer_sheet(item.facts)
     if sheet:  # kunci hanya ada bila tes memang menyimpan rincian butir
         entry["answer_sheet"] = sheet

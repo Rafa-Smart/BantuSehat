@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.services.soap_scan_plain import skin_plain_for_row, wound_plain_for_row
 from app.domain.services.soap_interpretation.titles import INSTRUMENT_TITLES as _INSTRUMENT_TITLES
 from app.domain.services.soap_evidence_validator import (
     build_deidentified_profile,
@@ -181,6 +182,8 @@ class CollectSoapEvidenceUseCase:
                 "risk_level": row.get("risk_level", "unknown"),
                 "confidence": row.get("confidence"),
                 "abcde_score": row.get("abcde_score", ""),
+                "image_path": row.get("image_path"),
+                "plain": skin_plain_for_row(row),
             }
             items.append(
                 validate_evidence_item(
@@ -207,6 +210,8 @@ class CollectSoapEvidenceUseCase:
                 "tetanus_risk": row.get("tetanus_risk"),
                 "emergency_level": row.get("emergency_level"),
                 "clinical_summary": row.get("clinical_summary", ""),
+                "image_path": row.get("image_path"),
+                "plain": wound_plain_for_row(row),
             }
             items.append(
                 validate_evidence_item(

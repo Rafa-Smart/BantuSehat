@@ -7,6 +7,7 @@ from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.domain.services.share_expiry import is_share_expired
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse, SoapShareOptionsRequest
 from app.presentation.dependencies import get_soap_share_use_case
 from app.presentation.patient_security import get_current_user_id
@@ -68,11 +69,12 @@ async def view_shared_soap(token: str, response: Response,
     response.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"})
     try:
         bundle = await use_case.view_bundle(token)
-        return _soap_record_response(
+        payload = _soap_record_response(
             bundle["soap"],
             latest_medical_profile=bundle.get("latest_medical_profile"),
             share_options=bundle.get("share_options"),
         )
+        return await attach_scan_images(payload, bundle["soap"].user_id)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from None
     except ThirdPartyServiceError:

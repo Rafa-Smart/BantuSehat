@@ -53,7 +53,15 @@ def _qa(items: List[Dict[str, str]]) -> List[Dict[str, str]]:
     ]
 
 
-def _structured(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _kept_media(existing: List[Dict[str, Any]], title: str, captured_at: Any) -> Dict[str, Any]:
+    """Foto dan penjelasan awam hanya berasal dari catatan tersimpan, tidak dari kiriman klien."""
+    for old in existing:
+        if old.get("title") == title and old.get("captured_at") == captured_at:
+            return {k: old[k] for k in ("image_path", "plain") if old.get(k)}
+    return {}
+
+
+def _structured(items: List[Dict[str, Any]], existing: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if len(items) > MAX_ITEMS:
         raise ValueError("Terlalu banyak hasil pemeriksaan.")
     out: List[Dict[str, Any]] = []
@@ -68,7 +76,8 @@ def _structured(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             if isinstance(m, dict) and str(m.get("label", "")).strip()
         ]
         entry = {**{k: v for k, v in item.items() if k in {"source_type", "captured_at", "status"}},
-                 "title": title, "lines": lines, "metrics": metrics}
+                 "title": title, "lines": lines, "metrics": metrics,
+                 **_kept_media(existing, title, item.get("captured_at"))}
         sheet = sanitize_answer_sheet({"sections": item.get("answer_sheet") or []})
         if sheet:
             entry["answer_sheet"] = sheet
@@ -132,7 +141,7 @@ class EditSoapRecordUseCase:
         if edits.objective_notes is not None:
             o_changes["notes"] = _text(edits.objective_notes, "Catatan pemeriksaan")
         if edits.objective_structured is not None:
-            o_changes["structured"] = _structured(edits.objective_structured)
+            o_changes["structured"] = _structured(edits.objective_structured, list(record.objective.structured))
         if o_changes:
             o_changes["omitted_reason"] = ""
             changes["objective"] = ObjectiveData(**{**record.objective.__dict__, **o_changes})

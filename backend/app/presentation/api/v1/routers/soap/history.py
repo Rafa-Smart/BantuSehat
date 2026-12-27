@@ -8,6 +8,7 @@ from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
 from app.core.errors import EntityNotFoundException, ThirdPartyServiceError
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.api.v1.routers.soap.scan_media import attach_scan_images
 from app.presentation.api.v1.schemas.soap_schemas import (
     SoapExportRequest,
     SoapExportResponse,
@@ -90,7 +91,7 @@ async def get_soap_history_record(
         raise HTTPException(status_code=503, detail="Dokumen SOAP belum dapat dimuat.") from None
     if record is None or record.user_id != authenticated_user:
         raise HTTPException(status_code=404, detail="Dokumen SOAP tidak ditemukan.")
-    return _soap_record_response(record)
+    return await attach_scan_images(_soap_record_response(record), authenticated_user)
 
 
 @router.post(

@@ -1,3 +1,4 @@
+import type { PatientScanSummary } from '@/domain/scanner/patient-summary';
 import { formatSoapExamLines } from '@/domain/soap/soap-exam-text';
 
 export interface PatientProfile {
@@ -44,6 +45,10 @@ export interface SoapExamEntry {
   metrics: SoapExamMetric[];
   /** Rincian butir tes (butir, jawaban pasien, hasil) agar dokter tahu asal angka. */
   answerSheet?: SoapAnswerSection[];
+  /** Penjelasan awam hasil scan kulit/luka (disusun dari data tersimpan). */
+  plain?: PatientScanSummary;
+  /** Foto scan (tautan sementara bertanda tangan) agar dokter dapat memvalidasi. */
+  imageUrl?: string;
 }
 
 export interface SoapAnswerSection {

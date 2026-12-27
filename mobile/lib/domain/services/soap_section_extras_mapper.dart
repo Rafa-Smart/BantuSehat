@@ -1,4 +1,5 @@
 import '../entities/soap_entity.dart';
+import 'patient_scan_summary_mapper.dart';
 
 String _text(Object? value) => value is String ? value.trim() : '';
 
@@ -47,6 +48,8 @@ List<SoapExamEntity> mapSoapExams(Object? raw) {
                     ),
             ],
             answerSheet: mapSoapAnswerSheet(row['answer_sheet']),
+            plain: mapPatientScanSummary(row['plain']),
+            imageUrl: _text(row['image_url']),
           ),
         )
         .where((entry) => entry.title.isNotEmpty),

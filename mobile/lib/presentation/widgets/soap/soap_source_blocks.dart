@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
+import '../patient_scan_summary_card.dart';
 import 'soap_answer_sheet_view.dart';
 
 /// Label sumber catatan untuk lencana di bagian Keluhan.
@@ -142,6 +143,24 @@ class _ExamCard extends StatelessWidget {
   final SoapExamEntity exam;
   final bool expandSheet;
 
+  List<Widget> _details() => [
+    for (final line in exam.lines)
+      Text('• $line', style: AppTypography.bodySmall),
+    if (exam.metrics.isNotEmpty) const SizedBox(height: 6),
+    for (final metric in exam.metrics)
+      Row(
+        children: [
+          Expanded(child: Text(metric.label, style: AppTypography.caption)),
+          Text(
+            metric.value,
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final color = soapExamStatusColor(exam.status);
@@ -170,23 +189,45 @@ class _ExamCard extends StatelessWidget {
               ),
             ],
           ),
-          for (final line in exam.lines)
-            Text('• $line', style: AppTypography.bodySmall),
-          if (exam.metrics.isNotEmpty) const SizedBox(height: 6),
-          for (final metric in exam.metrics)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(metric.label, style: AppTypography.caption),
+          if (exam.imageUrl.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  exam.imageUrl,
+                  key: const Key('soap-exam-photo'),
+                  height: 220,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
-                Text(
-                  metric.value,
+              ),
+            ),
+          if (exam.plain != null) ...[
+            const SizedBox(height: 10),
+            PatientScanSummaryCard(summary: exam.plain!),
+            Theme(
+              data: Theme.of(context)
+                  .copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  'Data pemeriksaan (untuk dokter)',
                   style: AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ],
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: _details(),
+                  ),
+                ],
+              ),
             ),
+          ] else
+            ..._details(),
           SoapAnswerSheetView(
             sections: exam.answerSheet,
             initiallyExpanded: expandSheet,

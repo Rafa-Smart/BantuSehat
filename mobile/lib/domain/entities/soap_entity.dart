@@ -1,3 +1,5 @@
+import 'patient_scan_summary_entity.dart';
+
 class PatientProfileEntity {
   final String fullName;
   final String maskedNik;
@@ -78,6 +80,12 @@ class SoapExamEntity {
   /// Rincian butir (butir, jawaban pasien, hasil) agar dokter tahu asal angka.
   final List<SoapAnswerSectionEntity> answerSheet;
 
+  /// Penjelasan awam hasil scan kulit/luka (null bila bukan scan).
+  final PatientScanSummaryEntity? plain;
+
+  /// Foto scan (tautan sementara) agar dokter dapat memvalidasi.
+  final String imageUrl;
+
   const SoapExamEntity({
     required this.title,
     this.sourceType = '',
@@ -86,6 +94,8 @@ class SoapExamEntity {
     this.lines = const [],
     this.metrics = const [],
     this.answerSheet = const [],
+    this.plain,
+    this.imageUrl = '',
   });
 }
 
