@@ -85,6 +85,7 @@ scripts/migration_community_dm.sql
 scripts/migration_community_username_schedule.sql
 scripts/migration_doctor_credential_fields.sql
 scripts/migration_community_avatar.sql
+scripts/migration_community_post_author_avatar.sql
 scripts/migration_screening_number_range.sql
 scripts/migration_consultation_notification_dispatch.sql
 scripts/migration_soap_sharing.sql

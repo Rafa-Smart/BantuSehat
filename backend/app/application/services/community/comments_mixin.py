@@ -11,6 +11,7 @@ from .constants import (
     VALID_COMMENT_SORTS,
     CommunityError,
 )
+from .post_hydration import media_url
 
 def _enrich_comment(raw: dict, post: dict, names: dict, like_counts: dict[str, int],
                     viewer_liked_ids: set[str], viewer_id: str | None) -> dict:
@@ -109,11 +110,19 @@ class CommunityCommentsMixin:
         owners, (like_counts, viewer_liked_ids) = await asyncio.gather(
             self.db.get("community_members", {
                 "user_id": f"in.({','.join(sorted({r['author_id'] for r in rows}))})",
-                "select": "user_id,display_name,role",
+                "select": "user_id,display_name,role,avatar_path",
             }),
             self._comment_like_stats([r["id"] for r in rows], viewer_id),
         )
-        names = {r["user_id"]: r for r in owners}
+        names = {
+            r["user_id"]: {
+                "user_id": r["user_id"],
+                "display_name": r.get("display_name"),
+                "role": r.get("role"),
+                "avatar_url": media_url(self.db.base_url, r["avatar_path"]) if r.get("avatar_path") else None,
+            }
+            for r in owners
+        }
         enriched = [
             _enrich_comment(raw, posts[0], names, like_counts, viewer_liked_ids, viewer_id) for raw in rows
         ]

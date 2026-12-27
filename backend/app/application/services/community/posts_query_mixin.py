@@ -74,7 +74,7 @@ class CommunityPostsQueryMixin:
         # Empat bacaan independen: satu putaran ke database, bukan empat berurutan.
         people, likes, comment_counts, viewer_saved_ids = await asyncio.gather(
             self.db.get("community_members", {
-                "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,role,specialty",
+                "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,role,specialty,avatar_path",
             }),
             self.db.get("community_likes", {
                 "post_id": f"in.({joined_ids})", "select": "post_id,user_id", "limit": 1000,

@@ -79,15 +79,24 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
                     backgroundColor: post.authorRole == 'doctor'
                         ? AppColors.teal50
                         : AppColors.sky100,
-                    child: Icon(
-                      post.authorRole == 'doctor'
-                          ? Icons.verified_user_rounded
-                          : Icons.person_outline_rounded,
-                      size: 20,
-                      color: post.authorRole == 'doctor'
-                          ? AppColors.teal700
-                          : AppColors.navy800,
-                    ),
+                    backgroundImage:
+                        !post.anonymous &&
+                            post.authorAvatarUrl?.isNotEmpty == true
+                        ? NetworkImage(post.authorAvatarUrl!)
+                        : null,
+                    child:
+                        post.anonymous ||
+                            post.authorAvatarUrl?.isNotEmpty != true
+                        ? Icon(
+                            post.authorRole == 'doctor'
+                                ? Icons.verified_user_rounded
+                                : Icons.person_outline_rounded,
+                            size: 20,
+                            color: post.authorRole == 'doctor'
+                                ? AppColors.teal700
+                                : AppColors.navy800,
+                          )
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 10),

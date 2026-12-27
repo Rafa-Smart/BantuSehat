@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { formatNextSlot } from '@/domain/community/schedule-calendar';
 import { LoadingSkeleton } from '../components/loading-skeleton';
+import { CommunityAvatar } from './community-avatar';
 import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityDoctorDirectory({ screen }: { screen: CommunityScreenState }) {
@@ -33,9 +34,7 @@ export function CommunityDoctorDirectory({ screen }: { screen: CommunityScreenSt
               onClick={() => void openDoctor(doctor)}
               className="flex min-w-0 flex-1 items-center gap-3 text-left"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-50 font-bold text-teal-800">
-                {doctor.display_name[0]?.toUpperCase()}
-              </span>
+              <CommunityAvatar name={doctor.display_name} avatarUrl={doctor.avatar_url} className="h-11 w-11 shrink-0 bg-teal-50 text-teal-800" />
               <span className="min-w-0">
                 <strong className="block truncate text-sm text-navy-900">{doctor.display_name}</strong>
                 <small className="block text-text-muted">{doctor.specialty || 'Dokter terverifikasi'}</small>

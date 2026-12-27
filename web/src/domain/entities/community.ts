@@ -37,7 +37,7 @@ export interface CommunityComment {
   likes_count?: number;
   viewer_liked?: boolean;
   viewer_is_author?: boolean;
-  author: { user_id?: string; display_name: string; role?: string };
+  author: { user_id?: string; display_name: string; role?: string; avatar_url?: string | null };
 }
 
 export interface CommentNode extends CommunityComment {

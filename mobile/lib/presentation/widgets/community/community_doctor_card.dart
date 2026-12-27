@@ -27,9 +27,17 @@ class CommunityDoctorCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             backgroundColor: AppColors.teal50,
-            child: Icon(Icons.verified_user_rounded, color: AppColors.teal700),
+            backgroundImage: doctor.avatarUrl?.isNotEmpty == true
+                ? NetworkImage(doctor.avatarUrl!)
+                : null,
+            child: doctor.avatarUrl?.isNotEmpty != true
+                ? const Icon(
+                    Icons.verified_user_rounded,
+                    color: AppColors.teal700,
+                  )
+                : null,
           ),
           const SizedBox(width: 12),
           Expanded(

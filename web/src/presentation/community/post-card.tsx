@@ -9,6 +9,7 @@ import {
   type CommunityPost,
 } from '@/composition/community';
 import { CommentThread } from './comment-thread';
+import { CommunityAvatar } from './community-avatar';
 import { CommunityIcon } from './community-icon';
 
 const formatTime = (value: string) =>
@@ -105,7 +106,13 @@ export function PostCard({
       }`}
     >
       <div className={`flex items-center gap-3 ${compact ? 'p-4 pb-2' : 'p-4 pb-2 sm:px-5 sm:pt-5'}`}>
-        {post.author.user_id && !post.anonymous ? <Link href={`/komunitas/anggota/${post.author.user_id}`} aria-label={`Profil ${post.author.display_name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800 hover:bg-sky-200">{post.author.display_name?.[0]?.toUpperCase() ?? 'A'}</Link> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800">{post.author.display_name?.[0]?.toUpperCase() ?? 'A'}</div>}
+        {post.author.user_id && !post.anonymous ? (
+          <Link href={`/komunitas/anggota/${post.author.user_id}`} aria-label={`Profil ${post.author.display_name}`} className="block h-11 w-11 shrink-0">
+            <CommunityAvatar name={post.author.display_name} avatarUrl={post.author.avatar_url} className="h-11 w-11 bg-sky-100 text-lg text-navy-800 hover:bg-sky-200" />
+          </Link>
+        ) : (
+          <CommunityAvatar name={post.author.display_name} avatarUrl={post.author.avatar_url} className="h-11 w-11 shrink-0 bg-sky-100 text-lg text-navy-800" />
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-navy-900">
             {post.author.user_id && !post.anonymous ? <Link href={`/komunitas/anggota/${post.author.user_id}`} className="hover:underline">{post.author.display_name}</Link> : post.author.display_name}{' '}

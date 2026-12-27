@@ -68,6 +68,8 @@ def format_rpc_post(base_url: str, row: dict) -> dict:
     if not (post["anonymous"] and post["author"]["role"] != "doctor"):
         post["author"]["user_id"] = row.get("author_user_id")
         post["author"]["specialty"] = row.get("author_specialty")
+        avatar_path = row.get("author_avatar_path")
+        post["author"]["avatar_url"] = media_url(base_url, avatar_path) if avatar_path else None
     media_items = hydrate_media(base_url, row.get("media_items"), row.get("image_path"))
     if media_items:
         _attach_media(post, media_items)
@@ -113,6 +115,8 @@ def assemble_post(
         post.pop("author_id", None)
     else:
         post["author"] = {key: author.get(key) for key in ("user_id", "display_name", "role", "specialty")}
+        avatar_path = author.get("avatar_path")
+        post["author"]["avatar_url"] = media_url(base_url, avatar_path) if avatar_path else None
     post["likes_count"] = int(post.get("like_count")) if post.get("like_count") is not None else like_counts.get(post["id"], 0)
     post["comments_count"] = int(post.get("comment_count")) if post.get("comment_count") is not None else comment_counts.get(post["id"], 0)
     post.pop("like_count", None)

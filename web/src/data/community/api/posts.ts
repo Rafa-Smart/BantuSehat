@@ -24,7 +24,7 @@ export interface CommunityPost {
   viewer_is_author: boolean;
   viewer_liked?: boolean;
   viewer_saved?: boolean;
-  author: Pick<CommunityMember, 'display_name' | 'role' | 'specialty'> & { user_id?: string };
+  author: Pick<CommunityMember, 'display_name' | 'role' | 'specialty' | 'avatar_url'> & { user_id?: string };
 }
 
 export function listCommunityPosts(sort: FeedSort = 'new', limit = 20, offset = 0, search = ''): Promise<CommunityPost[]> {

@@ -155,6 +155,7 @@ class CommunityPostEntity {
   final String authorName;
   final String authorRole;
   final String? authorSpecialty;
+  final String? authorAvatarUrl;
 
   const CommunityPostEntity({
     required this.id,
@@ -172,6 +173,7 @@ class CommunityPostEntity {
     this.authorName = 'Anonim',
     this.authorRole = 'patient',
     this.authorSpecialty,
+    this.authorAvatarUrl,
   });
 
   List<CommunityMediaItemEntity> get effectiveMedia {
@@ -204,6 +206,7 @@ class CommunityPostEntity {
     authorName: authorName,
     authorRole: authorRole,
     authorSpecialty: authorSpecialty,
+    authorAvatarUrl: authorAvatarUrl,
   );
 
   factory CommunityPostEntity.fromJson(Map<String, dynamic> json) {
@@ -231,6 +234,7 @@ class CommunityPostEntity {
       authorName: _str(author['display_name'], 'Anggota'),
       authorRole: _str(author['role'], 'patient'),
       authorSpecialty: author['specialty']?.toString(),
+      authorAvatarUrl: author['avatar_url']?.toString(),
     );
   }
 }

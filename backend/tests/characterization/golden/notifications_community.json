@@ -7983,7 +7983,8 @@
       "display_name": "dr. C",
       "role": "doctor",
       "user_id": "u-c",
-      "specialty": "Anak"
+      "specialty": "Anak",
+      "avatar_url": null
      },
      "media_items": [
       {
@@ -8018,7 +8019,8 @@
       "display_name": "Budi",
       "role": "patient",
       "user_id": "u-b",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      }
     }
    ],
@@ -8100,7 +8102,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -8131,7 +8134,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -8172,7 +8176,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -8233,7 +8238,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -8294,7 +8299,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -8324,7 +8330,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -8370,7 +8377,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -8453,7 +8461,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -8514,7 +8522,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -8566,7 +8575,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -8612,7 +8622,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -8673,7 +8684,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -8770,7 +8781,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -8801,7 +8813,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -8842,7 +8855,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -8902,7 +8916,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -8963,7 +8977,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -8993,7 +9008,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -9039,7 +9055,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -9109,7 +9126,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9231,7 +9248,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 0,
@@ -9262,7 +9280,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -9303,7 +9322,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -9363,7 +9383,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9451,7 +9471,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-gone,u-pat,u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9561,7 +9581,8 @@
      "user_id": "u-pat",
      "display_name": "Pasien <A>",
      "role": "patient",
-     "specialty": null
+     "specialty": null,
+     "avatar_url": null
     },
     "likes_count": 2,
     "comments_count": 1,
@@ -9591,7 +9612,7 @@
       "community_members",
       {
        "user_id": "in.(u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9684,7 +9705,7 @@
       "community_members",
       {
        "user_id": "in.(u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9756,7 +9777,7 @@
       "community_members",
       {
        "user_id": "in.(u-viewer)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -9850,7 +9871,8 @@
       "user_id": null,
       "display_name": null,
       "role": null,
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 7,
      "comments_count": 3,
@@ -9895,7 +9917,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -9952,7 +9975,7 @@
       "community_members",
       {
        "user_id": "in.(u-gone,u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -10093,7 +10116,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -10150,7 +10174,7 @@
       "community_members",
       {
        "user_id": "in.(u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -10253,7 +10277,8 @@
       "user_id": "u-doc",
       "display_name": "dr. B",
       "role": "doctor",
-      "specialty": "Kulit & Kelamin"
+      "specialty": "Kulit & Kelamin",
+      "avatar_url": null
      },
      "likes_count": 3,
      "comments_count": 0,
@@ -10332,7 +10357,7 @@
       "community_members",
       {
        "user_id": "in.(u-doc,u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -10420,7 +10445,8 @@
       "user_id": "u-pat",
       "display_name": "Pasien <A>",
       "role": "patient",
-      "specialty": null
+      "specialty": null,
+      "avatar_url": null
      },
      "likes_count": 2,
      "comments_count": 1,
@@ -10490,7 +10516,7 @@
       "community_members",
       {
        "user_id": "in.(u-pat)",
-       "select": "user_id,display_name,role,specialty"
+       "select": "user_id,display_name,role,specialty,avatar_path"
       }
      ],
      {}
@@ -12221,7 +12247,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "parent_id": null,
      "depth": 0,
@@ -12288,7 +12315,8 @@
      "author": {
       "user_id": "u-viewer",
       "display_name": "Saya",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 1,
      "viewer_liked": false,
@@ -12303,7 +12331,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12346,7 +12375,7 @@
       "community_members",
       {
        "user_id": "in.(u-b,u-op,u-unknown,u-viewer)",
-       "select": "user_id,display_name,role"
+       "select": "user_id,display_name,role,avatar_path"
       }
      ],
      {}
@@ -12376,7 +12405,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "parent_id": null,
      "depth": 0,
@@ -12443,7 +12473,8 @@
      "author": {
       "user_id": "u-viewer",
       "display_name": "Saya",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 1,
      "viewer_liked": false,
@@ -12458,7 +12489,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12501,7 +12533,7 @@
       "community_members",
       {
        "user_id": "in.(u-b,u-op,u-unknown,u-viewer)",
-       "select": "user_id,display_name,role"
+       "select": "user_id,display_name,role,avatar_path"
       }
      ],
      {}
@@ -12531,7 +12563,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "parent_id": null,
      "depth": 0,
@@ -12598,7 +12631,8 @@
      "author": {
       "user_id": "u-viewer",
       "display_name": "Saya",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 1,
      "viewer_liked": false,
@@ -12613,7 +12647,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12656,7 +12691,7 @@
       "community_members",
       {
        "user_id": "in.(u-b,u-op,u-unknown,u-viewer)",
-       "select": "user_id,display_name,role"
+       "select": "user_id,display_name,role,avatar_path"
       }
      ],
      {}
@@ -12686,7 +12721,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "parent_id": null,
      "depth": 0,
@@ -12705,7 +12741,8 @@
      "author": {
       "user_id": "u-op",
       "display_name": "OP",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 2,
      "viewer_liked": true,
@@ -12754,7 +12791,8 @@
      "author": {
       "user_id": "u-viewer",
       "display_name": "Saya",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 1,
      "viewer_liked": false,
@@ -12769,7 +12807,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12812,7 +12851,7 @@
       "community_members",
       {
        "user_id": "in.(u-b,u-op,u-unknown,u-viewer)",
-       "select": "user_id,display_name,role"
+       "select": "user_id,display_name,role,avatar_path"
       }
      ],
      {}
@@ -12842,7 +12881,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "parent_id": null,
      "depth": 0,
@@ -12909,7 +12949,8 @@
      "author": {
       "user_id": "u-viewer",
       "display_name": "Saya",
-      "role": "patient"
+      "role": "patient",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12924,7 +12965,8 @@
      "author": {
       "user_id": "u-b",
       "display_name": "B",
-      "role": "doctor"
+      "role": "doctor",
+      "avatar_url": null
      },
      "likes_count": 0,
      "viewer_liked": false,
@@ -12967,7 +13009,7 @@
       "community_members",
       {
        "user_id": "in.(u-b,u-op,u-unknown,u-viewer)",
-       "select": "user_id,display_name,role"
+       "select": "user_id,display_name,role,avatar_path"
       }
      ],
      {}
