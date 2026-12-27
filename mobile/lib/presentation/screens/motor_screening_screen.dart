@@ -10,6 +10,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/motor_answer_sheets.dart';
 import '../../domain/services/motor_assessment_service.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -326,6 +327,11 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'speed_cv_pct': summary.speedCvPct,
         'dominant_tremor_hz': summary.dominantTremorHz,
         'tremor_band_ratio': summary.tremorBandRatio,
+        'answer_sheet': buildSpiralAnswerSheet(
+          _spiralHand,
+          summary,
+          capturedCount,
+        ),
         'asymmetry_pct': ?asym,
       },
       metadata: {
@@ -399,6 +405,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'fatigue_slope_per_bin': summary.fatigueSlopePerBin,
         'hesitation_count': summary.hesitationCount,
         'bin_counts_5': summary.binCounts5,
+        'answer_sheet': buildTappingAnswerSheet(_tapHand, summary),
         'asymmetry_pct': ?asym,
       },
       metadata: {
@@ -555,6 +562,11 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'eyes_closed_area95': closedSummary.swayArea95,
         'eyes_closed_path_length': closedSummary.swayPathLength,
         'gyro_rms': ?closedSummary.gyroRms,
+        'answer_sheet': buildBalanceAnswerSheet(
+          openArea: openSummary.swayArea95,
+          closedArea: closedSummary.swayArea95,
+          ratio: ratio,
+        ),
       },
       metadata: {
         'open_samples': _openSamples.length,

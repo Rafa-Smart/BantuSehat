@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/cognitive_answer_sheets.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
@@ -116,6 +117,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   List<SpatialTrailNode> _tmtNodes = const [];
   int _tmtNextIdx = 0;
   int _tmtErrors = 0;
+  final List<TrailTap> _tmtLog = [];
   DateTime? _tmtStartAt;
   DateTime? _tmtLastTapAt;
   int _tmtMaxHesitationMs = 0;
@@ -133,6 +135,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   List<StroopTrialSpec> _stroopTrials = const [];
   int _stroopIdx = 0;
   DateTime? _stroopShownAt;
+  final List<StroopLogEntry> _stroopLog = [];
   final List<int> _stroopNeutRts = [];
   final List<int> _stroopCongRts = [];
   final List<int> _stroopIncongRts = [];
@@ -382,6 +385,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'false_starts': _pvtFalseStarts,
         'trials': _pvtSamples.length,
         'samples_ms': List<int>.from(_pvtSamples),
+        'answer_sheet': buildReactionAnswerSheet(_pvtSamples, _pvtFalseStarts),
       },
       view: _CognitiveResultView(
         title: 'Hasil Tes Kecepatan Reaksi',
@@ -486,6 +490,13 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'false_alarms': falseAlarms,
         'math_distractor_correct': _recallMathCorrect,
         'word_set_index': _recallSetIdx,
+        'answer_sheet': buildRecallAnswerSheet(
+          targets: currentSet.targets,
+          freeText: _freeRecallCtrl.text,
+          picked: _pickedWords.toList(),
+          mathCorrect: _recallMathCorrect,
+          mathTotal: currentSet.mathDistractors.length,
+        ),
       },
       view: _CognitiveResultView(
         title: 'Hasil Tes Ingat 5 Kata',
@@ -544,6 +555,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _tmtStartAt = DateTime.now();
       _tmtLastTapAt = DateTime.now();
       _tmtMaxHesitationMs = 0;
+      _tmtLog.clear();
       _resultView = null;
     });
   }
@@ -553,13 +565,29 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     final expected = _tmtTargetSeq[_tmtNextIdx];
     if (label != expected) {
       setState(() => _tmtErrors++);
+      if (!_tmtPractice) {
+        _tmtLog.add(
+          TrailTap(
+            expected: expected,
+            tapped: label,
+            sinceLastMs: DateTime.now()
+                .difference(_tmtLastTapAt ?? DateTime.now())
+                .inMilliseconds,
+          ),
+        );
+      }
       return;
     }
 
     final now = DateTime.now();
-    if (_tmtLastTapAt != null) {
-      final delta = now.difference(_tmtLastTapAt!).inMilliseconds;
-      if (delta > _tmtMaxHesitationMs) _tmtMaxHesitationMs = delta;
+    final delta = _tmtLastTapAt == null
+        ? 0
+        : now.difference(_tmtLastTapAt!).inMilliseconds;
+    if (delta > _tmtMaxHesitationMs) _tmtMaxHesitationMs = delta;
+    if (!_tmtPractice) {
+      _tmtLog.add(
+        TrailTap(expected: expected, tapped: label, sinceLastMs: delta),
+      );
     }
     _tmtLastTapAt = now;
 
@@ -599,6 +627,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'errors': errors,
         'items': _tmtTargetSeq.length,
         'max_hesitation_ms': maxH,
+        'answer_sheet': buildTrailAnswerSheet(_tmtLog),
         'tmt_b_to_a_ratio': ?ratioBA,
       },
       view: _CognitiveResultView(
@@ -661,6 +690,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _stroopCongRts.clear();
       _stroopIncongRts.clear();
       _stroopCorrect = 0;
+      _stroopLog.clear();
       _resultView = null;
     });
   }
@@ -672,6 +702,17 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         .difference(_stroopShownAt ?? DateTime.now())
         .inMilliseconds
         .clamp(120, 4500);
+    if (!_stroopPractice) {
+      _stroopLog.add(
+        StroopLogEntry(
+          condition: trial.condition.name,
+          word: trial.displayWord,
+          inkLabel: stroopColorLabels[trial.inkIndex],
+          chosenLabel: stroopColorLabels[chosenInk],
+          rtMs: rt,
+        ),
+      );
+    }
     if (!_stroopPractice && chosenInk == trial.inkIndex) {
       _stroopCorrect++;
       switch (trial.condition) {
@@ -725,6 +766,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'interference_ms': summary.interferenceMs,
         'accuracy_pct': summary.accuracyPct,
         'trials': _stroopTrials.length,
+        'answer_sheet': buildStroopAnswerSheet(_stroopLog),
       },
       view: _CognitiveResultView(
         title: 'Hasil Tes Warna & Kata (Stroop)',
@@ -834,7 +876,21 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       await _saveCognitiveResult(
         task: 'digit_span',
         reliabilityGrade: 'high',
-        result: {'max_forward': fwd, 'max_backward': bwd, 'total_points': pts},
+        result: {
+          'max_forward': fwd,
+          'max_backward': bwd,
+          'total_points': pts,
+          'answer_sheet': buildDigitSpanAnswerSheet([
+            for (final a in _digitEngine.attempts)
+              DigitAttempt(
+                backward: a.backward,
+                length: a.length,
+                expected: a.expected,
+                input: a.input,
+                correct: a.correct,
+              ),
+          ]),
+        },
         view: _CognitiveResultView(
           title: 'Hasil Tes Ingat Angka',
           status: (fwd >= 5 && bwd >= 3)
@@ -937,6 +993,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         'accuracy_pct': acc,
         'duration_sec': 90,
         'segment_30s_counts': List<int>.from(_sdmtSegmentCorrect),
+        'answer_sheet': buildSdmtAnswerSheet(
+          _sdmtSegmentCorrect,
+          _sdmtCorrect,
+          _sdmtAttempts,
+        ),
       },
       view: _CognitiveResultView(
         title: 'Hasil Tes Cocokkan Simbol (90 Detik)',

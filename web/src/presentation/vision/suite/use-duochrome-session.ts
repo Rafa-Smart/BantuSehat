@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { buildDuochromeAnswerSheet } from '@/domain/early-detection/duochrome-answer-sheet';
 import { createUuidV4 } from '@/composition/measurements';
 import { summarizeDuochromeTrials, type DuochromePref } from '@/domain/services/vision-suite';
 import type { PersistMeasurement } from './use-vision-save';
@@ -32,6 +33,7 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
         right_consistent: rightDuoSum.consistent,
         left_consistent: leftDuoSum.consistent,
         trials_per_eye: Math.max(duoRightTrials.length, duoLeftTrials.length),
+        answer_sheet: buildDuochromeAnswerSheet(duoRightTrials, duoLeftTrials),
       },
       'Merah–Hijau (Duokrom)',
       {

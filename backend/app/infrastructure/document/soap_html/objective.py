@@ -4,6 +4,7 @@ import html
 from typing import Any
 
 from app.domain.entities.soap_record import SoapMedicalRecord
+from app.infrastructure.document.soap_html.exams import render_exams
 
 
 def _lab_rows(record: SoapMedicalRecord) -> str:
@@ -111,12 +112,13 @@ def render_objective(record: SoapMedicalRecord) -> str:
     derma_section = _derma_section(record)
     wound_section = _wound_section(record)
     lab_rows = _lab_rows(record)
+    exam_section = render_exams(record.objective.structured)
     return f"""<!-- [O] OBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[O] Objective (Hasil Pemeriksaan Terukur & Visual)</div>
             <div style="padding: 0 4px; font-size: 13.5px;">
                 {derma_section}
-                {wound_section}
+                {wound_section}{exam_section}
                 <div style="margin-top: 10px; margin-bottom: 4px; font-weight: 600; font-size: 13px;">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px;">
                     <thead>

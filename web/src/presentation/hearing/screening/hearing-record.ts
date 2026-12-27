@@ -1,5 +1,6 @@
 import type { HearingConsistency } from '@/domain/services/hearing-interpretation';
-import type { HughsonWestlakeSummary } from '@/domain/services/hearing-screening';
+import { buildHearingAnswerSheet } from '@/domain/early-detection/hearing-answer-sheet';
+import type { HughsonWestlakeResponse, HughsonWestlakeSummary } from '@/domain/services/hearing-screening';
 import type { StereoCheckState } from '../hearing-screening-helpers';
 
 interface RecordInput {
@@ -10,10 +11,11 @@ interface RecordInput {
   headphoneConfirmed: boolean;
   quietRoomConfirmed: boolean;
   stereoCheck: StereoCheckState;
+  responses: readonly HughsonWestlakeResponse[];
 }
 
 /** Bentuk catatan pengukuran yang disimpan untuk satu kali tes nada. */
-export function buildHearingRecord({ id, summary, check, reliability, headphoneConfirmed, quietRoomConfirmed, stereoCheck }: RecordInput) {
+export function buildHearingRecord({ id, summary, check, reliability, headphoneConfirmed, quietRoomConfirmed, stereoCheck, responses }: RecordInput) {
   return {
     id,
     instrument_id: 'hearing_screening',
@@ -32,6 +34,7 @@ export function buildHearingRecord({ id, summary, check, reliability, headphoneC
       false_positive_rate: summary.falsePositiveRate,
       asymmetric_alert: summary.asymmetricAlert,
       calibrated: false,
+      answer_sheet: buildHearingAnswerSheet(summary, responses),
     },
     metadata: {
       platform: 'web',

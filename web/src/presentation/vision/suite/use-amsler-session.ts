@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buildAmslerAnswerSheet } from '@/domain/early-detection/amsler-answer-sheet';
 import { createUuidV4, listMeasurementRecords } from '@/composition/measurements';
 import { summarizeAmslerGrid, type AmslerMarkType } from '@/domain/services/vision-suite';
 import type { PersistMeasurement } from './use-vision-save';
@@ -66,6 +67,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
         right_affected_pct: rightAmslerSum.affectedPct,
         left_affected_pct: leftAmslerSum.affectedPct,
         uses_corrective_lens: amslerUsesLens,
+        answer_sheet: buildAmslerAnswerSheet(amslerRightMarks, amslerLeftMarks, amslerUsesLens),
       },
       'Tes Garis Kisi (Amsler)',
       { viewing_distance_cm: 30, protocol_mode: 'amsler_20x20' },

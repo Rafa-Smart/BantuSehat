@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.screening.module_lookup import build_interview_qa, find_module_by_title
+from app.domain.services.soap_answer_sheet import sanitize_answer_sheet
 from app.domain.services.soap_interpretation import interpret_item
 
 INTERVIEW_SOURCES = {"consultation", "screening"}
@@ -75,9 +76,14 @@ def _flat_metrics(facts: Dict[str, Any]) -> List[Dict[str, str]]:
     return out
 
 
+def _answer_sheet(facts: Dict[str, Any]) -> List[Dict[str, Any]]:
+    metrics = facts.get("metrics")
+    return sanitize_answer_sheet(metrics.get("answer_sheet") if isinstance(metrics, dict) else None)
+
+
 def _structured_entry(item: EvidenceItem) -> Dict[str, Any]:
     interp = interpret_item(item)
-    return {
+    entry = {
         "title": item.title,
         "source_type": item.source_type,
         "captured_at": item.captured_at,
@@ -85,6 +91,10 @@ def _structured_entry(item: EvidenceItem) -> Dict[str, Any]:
         "lines": interp.lines(),
         "metrics": _flat_metrics(item.facts),
     }
+    sheet = _answer_sheet(item.facts)
+    if sheet:  # kunci hanya ada bila tes memang menyimpan rincian butir
+        entry["answer_sheet"] = sheet
+    return entry
 
 
 def build_structured_objective(bundle: EvidenceBundle) -> List[Dict[str, Any]]:

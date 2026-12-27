@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
+from app.domain.services.soap_answer_sheet import answer_sheet_lines, sanitize_answer_sheet
 from app.domain.entities.soap_record import (
     AssessmentData,
     ObjectiveData,
@@ -66,8 +67,12 @@ def _structured(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             for m in (item.get("metrics") or [])
             if isinstance(m, dict) and str(m.get("label", "")).strip()
         ]
-        out.append({**{k: v for k, v in item.items() if k in {"source_type", "captured_at", "status"}},
-                    "title": title, "lines": lines, "metrics": metrics})
+        entry = {**{k: v for k, v in item.items() if k in {"source_type", "captured_at", "status"}},
+                 "title": title, "lines": lines, "metrics": metrics}
+        sheet = sanitize_answer_sheet({"sections": item.get("answer_sheet") or []})
+        if sheet:
+            entry["answer_sheet"] = sheet
+        out.append(entry)
     return out
 
 
@@ -80,6 +85,7 @@ def _compose_for_regeneration(record: SoapMedicalRecord) -> str:
     for entry in o.structured:
         parts.append(f"Pemeriksaan {entry.get('title', '')}: " + " ".join(entry.get("lines") or []))
         parts.extend(f"{m['label']}: {m['value']}" for m in entry.get("metrics") or [])
+        parts.extend(answer_sheet_lines(entry.get("answer_sheet") or []))
     if o.notes:
         parts.append(f"Catatan pemeriksaan: {o.notes}")
     return "\n".join(p for p in parts if p.strip())

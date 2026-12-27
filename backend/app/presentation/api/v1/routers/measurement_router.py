@@ -12,6 +12,7 @@ from app.application.use_cases.manage_measurements import (
     MeasurementValidationError,
 )
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.soap_answer_sheet import sanitize_answer_sheet
 from app.domain.services.soap_interpretation import interpret_measurement, measurement_title
 from app.presentation.dependencies import get_manage_measurements_use_case
 from app.presentation.patient_security import get_current_user_id
@@ -34,8 +35,12 @@ class MeasurementCreate(BaseModel):
     @field_validator("result")
     @classmethod
     def validate_result(cls, value: dict[str, Any]) -> dict[str, Any]:
-        if len(str(value)) > 8000:
+        # Lembar jawaban (rincian butir) punya anggaran sendiri agar tidak mengurangi ringkasan hasil.
+        summary = {k: v for k, v in value.items() if k != "answer_sheet"}
+        if len(str(summary)) > 8000:
             raise ValueError("Ringkasan pengukuran terlalu besar.")
+        if "answer_sheet" in value:
+            value = {**summary, "answer_sheet": {"v": 1, "sections": sanitize_answer_sheet(value["answer_sheet"])}}
         return value
 
     @field_validator("metadata")

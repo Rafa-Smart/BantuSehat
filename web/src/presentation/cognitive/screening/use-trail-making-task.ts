@@ -1,5 +1,6 @@
 'use client';
 
+import { buildTrailAnswerSheet, type TrailTap } from '@/domain/early-detection/cognitive-answer-sheets';
 import { useRef, useState } from 'react';
 import {
   TMT_A_SEQ_15,
@@ -24,6 +25,7 @@ export function useTrailMakingTask({ stopAllTasks, setResultView, saveCognitiveR
   const tmtStartRef = useRef<number>(0);
   const tmtLastTapRef = useRef<number>(0);
   const tmtMaxHesitationRef = useRef<number>(0);
+  const tmtLogRef = useRef<TrailTap[]>([]);
   const lastTmtAMsRef = useRef<number | null>(null);
 
   const startTmt = (isPartB: boolean, practice = false) => {
@@ -46,18 +48,22 @@ export function useTrailMakingTask({ stopAllTasks, setResultView, saveCognitiveR
     tmtStartRef.current = startTs;
     tmtLastTapRef.current = startTs;
     tmtMaxHesitationRef.current = 0;
+    tmtLogRef.current = [];
     setResultView(null);
   };
 
   const tapTmtNode = async (label: string) => {
     if (!tmtActive || tmtNextIdx >= tmtTargetSeq.length) return;
-    if (label !== tmtTargetSeq[tmtNextIdx]) {
+    const expected = tmtTargetSeq[tmtNextIdx] ?? '';
+    if (label !== expected) {
       setTmtErrors((e) => e + 1);
+      if (!tmtPractice) tmtLogRef.current.push({ expected, tapped: label, sinceLastMs: nowMs() - tmtLastTapRef.current });
       return;
     }
     const now = nowMs();
     const delta = now - tmtLastTapRef.current;
     if (delta > tmtMaxHesitationRef.current) tmtMaxHesitationRef.current = delta;
+    if (!tmtPractice) tmtLogRef.current.push({ expected, tapped: label, sinceLastMs: delta });
     tmtLastTapRef.current = now;
 
     if (tmtNextIdx + 1 < tmtTargetSeq.length) {
@@ -81,6 +87,7 @@ export function useTrailMakingTask({ stopAllTasks, setResultView, saveCognitiveR
         completion_ms: elapsedMs,
         errors: tmtErrors,
         items: tmtTargetSeq.length,
+        answer_sheet: buildTrailAnswerSheet(tmtLogRef.current),
         max_hesitation_ms: maxH,
         ...(score.ratioBA != null ? { tmt_b_to_a_ratio: score.ratioBA } : {}),
       },

@@ -29,7 +29,12 @@ import '../widgets/vision_suite/jaeger_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/amsler_answer_sheet.dart';
+import '../../domain/services/early_detection/contrast_answer_sheet.dart';
+import '../../domain/services/early_detection/duochrome_answer_sheet.dart';
+import '../../domain/services/early_detection/jaeger_answer_sheet.dart';
 import '../../domain/services/early_detection/test_guides.dart';
+import '../../domain/services/early_detection/visual_field_answer_sheet.dart';
 
 enum VisionSubTest { contrast, amsler, jaeger, duochrome, visualField }
 
@@ -62,6 +67,8 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
   int _csTripletCorrect = 0;
   final List<int> _csRightTriplets = [];
   final List<int> _csLeftTriplets = [];
+  final List<ContrastTrial> _csTrials = [];
+  final List<JaegerTrial> _jaegerTrials = [];
   String _csTargetLetter = 'C';
   List<String> _csChoices = const ['C', 'D', 'H', 'K', 'N', 'R'];
   double _csRightLogCs = 0.0;
@@ -111,6 +118,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
   DateTime? _vfShownAt;
   bool _vfRespondedThisTrial = false;
   final List<({VisionQuadrant quadrant, bool seen, int? rtMs})> _vfTrials = [];
+  final List<VisualFieldTrace> _vfEyeTraces = [];
   int _vfRightFp = 0;
   int _vfLeftFp = 0;
   int _vfRightFixLoss = 0;
@@ -240,6 +248,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
   void _answerContrastLetter(String? chosen) {
     HapticFeedback.selectionClick();
     final correct = chosen != null && chosen == _csTargetLetter;
+    _csTrials.add(
+      ContrastTrial(
+        eye: _csEye,
+        logCs: contrastLogCsLevels[_csTripletIdx],
+        letter: _csTargetLetter,
+        chosen: chosen,
+      ),
+    );
     setState(() {
       if (correct) _csTripletCorrect++;
       if (_csLetterPos < 2) {
@@ -284,7 +300,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           idOverride: id,
           instrumentId: 'contrast_sensitivity',
           sourceType: 'contrast_plate_response',
-          result: {'right_log_cs': _csRightLogCs, 'left_log_cs': _csLeftLogCs},
+          result: {
+            'right_log_cs': _csRightLogCs,
+            'left_log_cs': _csLeftLogCs,
+            'answer_sheet': buildContrastAnswerSheet(_csTrials),
+          },
           journeyLabel: 'Tes Kontras Huruf',
           extraMeta: const {
             'gamma_corrected': true,
@@ -303,6 +323,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       _csTripletCorrect = 0;
       _csRightTriplets.clear();
       _csLeftTriplets.clear();
+      _csTrials.clear();
       _csRightLogCs = 0.0;
       _csLeftLogCs = 0.0;
       _csMeasurementId = null;
@@ -317,6 +338,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     final j = jaegerLevels[_jaegerStepIdx];
     final passage = jaegerPassages[j]!;
     final correct = chosenOption != null && chosenOption == passage.keyword;
+    _jaegerTrials.add(
+      JaegerTrial(
+        eye: _jaegerEye,
+        level: j,
+        keyword: passage.keyword,
+        chosen: chosenOption,
+      ),
+    );
     setState(() {
       if (correct) {
         if (_jaegerEye == 0) {
@@ -344,6 +373,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       _jaegerStepIdx = 0;
       _jaegerRightBest = null;
       _jaegerLeftBest = null;
+      _jaegerTrials.clear();
       _jaegerMeasurementId = null;
       _jaegerDone = false;
     });
@@ -365,6 +395,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
       _vfFixationFlash = false;
       _vfTrials.clear();
       if (eye == 0) {
+        _vfEyeTraces.clear();
         _vfMeasurementId = null;
         _vfRightFp = 0;
         _vfRightFixLoss = 0;
@@ -387,6 +418,16 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         trials: _vfTrials,
         falsePositives: fp,
         fixationLosses: fl,
+      );
+      _vfEyeTraces.add(
+        VisualFieldTrace(
+          trials: [
+            for (final t in _vfTrials)
+              (quadrant: t.quadrant.name, seen: t.seen, rtMs: t.rtMs),
+          ],
+          falsePositives: fp,
+          fixationLosses: fl,
+        ),
       );
       setState(() {
         _vfRunning = false;
@@ -424,6 +465,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               'left_fixation_losses': l.fixationLosses,
               'right_quadrants': r.seenRatioByQuadrant,
               'left_quadrants': l.seenRatioByQuadrant,
+              'answer_sheet': buildVisualFieldAnswerSheet(
+                _vfEyeTraces[0],
+                _vfEyeTraces[1],
+              ),
             },
             journeyLabel: 'Luas Pandangan',
             extraMeta: {'reliability_grade': reliabilityCode(rel)},
@@ -942,6 +987,17 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                                 'right_affected_pct': rightSum.affectedPct,
                                 'left_affected_pct': leftSum.affectedPct,
                                 'uses_corrective_lens': _amslerUsesLens,
+                                'answer_sheet': buildAmslerAnswerSheet(
+                                  {
+                                    for (final e in _amslerRightMarks.entries)
+                                      e.key: e.value.name,
+                                  },
+                                  {
+                                    for (final e in _amslerLeftMarks.entries)
+                                      e.key: e.value.name,
+                                  },
+                                  _amslerUsesLens,
+                                ),
                               },
                               journeyLabel: 'Tes Garis Kisi (Amsler)',
                               extraMeta: const {
@@ -999,6 +1055,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 'right_best_j': _jaegerRightBest ?? 15,
                 'left_best_j': _jaegerLeftBest ?? 15,
                 'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
+                'answer_sheet': buildJaegerAnswerSheet(_jaegerTrials),
               },
               journeyLabel: 'Tes Baca Dekat',
             ),
@@ -1239,6 +1296,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                           'trials_per_eye': max(
                             _duoRightTrials.length,
                             _duoLeftTrials.length,
+                          ),
+                          'answer_sheet': buildDuochromeAnswerSheet(
+                            _duoRightTrials,
+                            _duoLeftTrials,
                           ),
                         },
                         journeyLabel: 'Merah–Hijau (Duokrom)',

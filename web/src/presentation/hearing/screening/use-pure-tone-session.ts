@@ -95,7 +95,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     setHwSaveError(null);
     try {
       await saveMeasurementRecord(
-        buildHearingRecord({ id, summary, check, reliability: rel, headphoneConfirmed, quietRoomConfirmed, stereoCheck }),
+        buildHearingRecord({ id, summary, check, reliability: rel, headphoneConfirmed, quietRoomConfirmed, stereoCheck, responses: hwEngineRef.current.responses }),
       );
       await loadHistory();
     } catch (error) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { buildReactionAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
 import { scorePvt } from '@/domain/services/cognitive-task-scoring';
 import { nowMs, randomInt } from '../cognitive-screening-helpers';
 import { pvtResultView } from './cognitive-result-views';
@@ -84,6 +85,7 @@ export function usePvtTask({ stopAllTasks, setResultView, saveCognitiveResult }:
         false_starts: pvtFalseStarts,
         trials: nextSamples.length,
         samples_ms: nextSamples,
+        answer_sheet: buildReactionAnswerSheet(nextSamples, pvtFalseStarts),
       },
       score.rel,
       pvtResultView(score, nextSamples, pvtFalseStarts),

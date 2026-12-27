@@ -46,9 +46,31 @@ List<SoapExamEntity> mapSoapExams(Object? raw) {
                       value: _text(metric['value']),
                     ),
             ],
+            answerSheet: mapSoapAnswerSheet(row['answer_sheet']),
           ),
         )
         .where((entry) => entry.title.isNotEmpty),
+  );
+}
+
+/// Rincian butir tes; bagian tanpa judul, kolom, atau baris dibuang.
+List<SoapAnswerSectionEntity> mapSoapAnswerSheet(Object? raw) {
+  if (raw is! List) return const [];
+  return List.unmodifiable(
+    [
+      for (final section in raw.whereType<Map>())
+        if (_text(section['title']).isNotEmpty &&
+            section['columns'] is List &&
+            section['rows'] is List)
+          SoapAnswerSectionEntity(
+            title: _text(section['title']),
+            columns: [for (final c in section['columns'] as List) _text(c)],
+            rows: [
+              for (final row in (section['rows'] as List).whereType<List>())
+                [for (final cell in row) _text(cell)],
+            ],
+          ),
+    ].where((s) => s.columns.isNotEmpty && s.rows.isNotEmpty),
   );
 }
 

@@ -51,6 +51,19 @@ class SoapExamMetricEntity {
   const SoapExamMetricEntity({required this.label, required this.value});
 }
 
+/// Satu tabel rincian butir tes (kolom + baris teks), sama dengan `answer_sheet` backend.
+class SoapAnswerSectionEntity {
+  final String title;
+  final List<String> columns;
+  final List<List<String>> rows;
+
+  const SoapAnswerSectionEntity({
+    required this.title,
+    required this.columns,
+    required this.rows,
+  });
+}
+
 /// Satu hasil pemeriksaan terstruktur (satu tes atau pindai).
 class SoapExamEntity {
   final String title;
@@ -62,6 +75,9 @@ class SoapExamEntity {
   final List<String> lines;
   final List<SoapExamMetricEntity> metrics;
 
+  /// Rincian butir (butir, jawaban pasien, hasil) agar dokter tahu asal angka.
+  final List<SoapAnswerSectionEntity> answerSheet;
+
   const SoapExamEntity({
     required this.title,
     this.sourceType = '',
@@ -69,6 +85,7 @@ class SoapExamEntity {
     this.status = 'info',
     this.lines = const [],
     this.metrics = const [],
+    this.answerSheet = const [],
   });
 }
 

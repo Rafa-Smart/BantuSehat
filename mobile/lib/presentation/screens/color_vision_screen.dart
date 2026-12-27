@@ -16,6 +16,7 @@ import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/color_vision_answer_sheet.dart';
 import '../../domain/services/early_detection/test_guides.dart';
 
 class ColorVisionScreen extends StatefulWidget {
@@ -107,6 +108,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
             'tritan_correct': score.tritanCorrect,
             'tritan_total': score.tritanTotal,
             'screen_outcome': score.outcome,
+            'answer_sheet': buildColorVisionAnswerSheet(_plates, _answers),
           },
           metadata: {
             'platform': 'android',

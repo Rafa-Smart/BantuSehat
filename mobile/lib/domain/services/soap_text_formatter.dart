@@ -1,5 +1,6 @@
 import '../entities/soap_entity.dart';
 import 'js_number_format.dart';
+import 'soap_exam_text.dart';
 
 const _months = [
   'Januari',
@@ -70,6 +71,7 @@ String formatSoapFullText(
     if (o.woundFindings.isNotEmpty)
       '- WoundScan: ${o.woundFindings.join('; ')}',
     if (o.summary.isNotEmpty) '- Pemeriksaan Fisik: ${o.summary}',
+    ...formatSoapExamLines(o.structured),
     '[A] ASSESSMENT (Penilaian Klinis):',
     '- Dugaan Klinis: ${a.primaryDiagnoses.isEmpty ? 'Belum ada dugaan primer' : a.primaryDiagnoses.join(', ')}',
     if (a.icd10Codes.isNotEmpty) '- Kode ICD-10: ${a.icd10Codes.join(', ')}',

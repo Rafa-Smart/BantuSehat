@@ -17,6 +17,7 @@ export interface SoapSectionEdits {
     status?: string;
     lines: string[];
     metrics: { label: string; value: string }[];
+    answerSheet?: { title: string; columns: string[]; rows: string[][] }[];
   }[];
   clinicalSummary?: string;
   planLines?: string[];
@@ -44,7 +45,7 @@ export function editSoapSections(recordId: string, edits: SoapSectionEdits): Pro
     qa: edits.qa,
     objective_notes: edits.objectiveNotes,
     objective_structured: edits.objectiveStructured?.map((e) => ({
-      title: e.title, source_type: e.sourceType, captured_at: e.capturedAt, status: e.status, lines: e.lines, metrics: e.metrics,
+      title: e.title, source_type: e.sourceType, captured_at: e.capturedAt, status: e.status, lines: e.lines, metrics: e.metrics, ...(e.answerSheet ? { answer_sheet: e.answerSheet } : {}),
     })),
     clinical_summary: edits.clinicalSummary,
     plan_lines: edits.planLines,

@@ -51,6 +51,23 @@ class HughsonWestlakePrompt {
   });
 }
 
+/// Satu respons pasien pada satu nada (atau nada kosong/kontrol).
+class HughsonWestlakeResponse {
+  const HughsonWestlakeResponse({
+    required this.ear,
+    required this.frequencyHz,
+    required this.relativeDb,
+    required this.heard,
+    required this.isCatchTrial,
+  });
+
+  final String ear; // right | left
+  final int frequencyHz;
+  final double relativeDb;
+  final bool heard;
+  final bool isCatchTrial;
+}
+
 class HughsonWestlakeSummary {
   final List<int> rightHeardHz;
   final List<int> leftHeardHz;
@@ -91,6 +108,7 @@ class HughsonWestlakeEngine {
 
   int _totalPromptsIssued = 0;
   bool _currentIsCatch = false;
+  final List<HughsonWestlakeResponse> _responseLog = [];
   int _catchTotal = 0;
   int _catchFp = 0;
 
@@ -127,8 +145,22 @@ class HughsonWestlakeEngine {
     );
   }
 
+  /// Salinan seluruh respons pasien, berurutan.
+  List<HughsonWestlakeResponse> get responses =>
+      List.unmodifiable(_responseLog);
+
   void recordResponse({required bool heard}) {
     if (isFinished) return;
+    final prompt = currentPrompt;
+    _responseLog.add(
+      HughsonWestlakeResponse(
+        ear: prompt.ear,
+        frequencyHz: prompt.frequencyHz,
+        relativeDb: prompt.relativeDb,
+        heard: heard,
+        isCatchTrial: prompt.isCatchTrial,
+      ),
+    );
     _totalPromptsIssued++;
 
     if (_currentIsCatch) {

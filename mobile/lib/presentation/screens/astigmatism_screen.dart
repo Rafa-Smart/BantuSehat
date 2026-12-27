@@ -16,6 +16,7 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../widgets/early_detection/test_guide_card.dart';
+import '../../domain/services/early_detection/astigmatism_answer_sheet.dart';
 import '../../domain/services/early_detection/test_guides.dart';
 
 class AstigmatismScreen extends StatefulWidget {
@@ -177,6 +178,19 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                 : _rightOrthoConfirmed,
             'left_ortho_confirmed': _leftUniform ? true : _leftOrthoConfirmed,
             'uses_corrective_lens': _usesCorrectiveLens,
+            'answer_sheet': buildAstigmatismAnswerSheet(
+              AstigmatismEyeAnswer(
+                uniform: _rightUniform,
+                axes: rightSorted,
+                orthoConfirmed: _rightUniform ? true : _rightOrthoConfirmed,
+              ),
+              AstigmatismEyeAnswer(
+                uniform: _leftUniform,
+                axes: leftSorted,
+                orthoConfirmed: _leftUniform ? true : _leftOrthoConfirmed,
+              ),
+              _usesCorrectiveLens,
+            ),
           },
           metadata: {
             'platform': 'android',

@@ -11,6 +11,7 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/motor_answer_sheets.dart';
 import '../../domain/services/tremor_signal_processor.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -221,6 +222,14 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
             'posture': _posture,
             'hand_side': _handSide,
             'sample_count': analysis.sampleCount,
+            'answer_sheet': buildTremorAnswerSheet(
+              hand: _handSide,
+              posture: _posture,
+              rms: analysis.rmsAcceleration,
+              frequencyHz: analysis.dominantFrequencyHz,
+              bandRatio: analysis.bandPower4To12Ratio,
+              sampleCount: analysis.sampleCount,
+            ),
           },
           metadata: {
             'platform': 'android',

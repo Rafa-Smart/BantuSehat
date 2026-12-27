@@ -1,3 +1,5 @@
+import { formatSoapExamLines } from '@/domain/soap/soap-exam-text';
+
 export interface PatientProfile {
   fullName: string;
   maskedNik: string;
@@ -40,6 +42,14 @@ export interface SoapExamEntry {
   status?: string;
   lines: string[];
   metrics: SoapExamMetric[];
+  /** Rincian butir tes (butir, jawaban pasien, hasil) agar dokter tahu asal angka. */
+  answerSheet?: SoapAnswerSection[];
+}
+
+export interface SoapAnswerSection {
+  title: string;
+  columns: string[];
+  rows: string[][];
 }
 
 export interface SoapObjective {
@@ -265,6 +275,7 @@ export function formatSoapFullText(record: SoapRecord): string {
     record.objective.skinFindings.length > 0 ? `- DermaScan: ${record.objective.skinFindings.join('; ')}` : '',
     record.objective.woundFindings.length > 0 ? `- WoundScan: ${record.objective.woundFindings.join('; ')}` : '',
     record.objective.summary ? `- Pemeriksaan Fisik: ${record.objective.summary}` : '',
+    ...formatSoapExamLines(record.objective.structured),
     ``,
     `[A] ASSESSMENT (Penilaian Klinis):`,
     `- Dugaan Klinis: ${record.assessment.primaryDiagnoses.join(', ') || 'Belum ada dugaan primer'}`,

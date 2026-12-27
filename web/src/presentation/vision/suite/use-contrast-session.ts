@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { createUuidV4 } from '@/composition/measurements';
+import { buildContrastAnswerSheet, type ContrastTrial } from '@/domain/early-detection/contrast-answer-sheet';
 import {
   CONTRAST_LOG_CS_LEVELS,
   buildContrastLetterChoices,
@@ -23,6 +24,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
   const [csLeftLogCs, setCsLeftLogCs] = useState(0);
   const [csDone, setCsDone] = useState(false);
   const csIdRef = useRef<string | null>(null);
+  const trialsRef = useRef<ContrastTrial[]>([]);
   const [measurementId, setMeasurementId] = useState<string>();
 
   const nextContrastPrompt = () => {
@@ -37,7 +39,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
     void persistMeasurement(
       'contrast_sensitivity',
       'contrast_plate_response',
-      { right_log_cs: rLog, left_log_cs: lLog },
+      { right_log_cs: rLog, left_log_cs: lLog, answer_sheet: buildContrastAnswerSheet(trialsRef.current) },
       'Tes Kontras Huruf',
       { gamma_corrected: true, protocol_mode: 'pelli_robson_6afc' },
       'indicative',
@@ -64,6 +66,12 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
   };
 
   const handleContrastChoice = (chosen: string | null) => {
+    trialsRef.current.push({
+      eye: csEye === 0 ? 'right' : 'left',
+      logCs: CONTRAST_LOG_CS_LEVELS[csTripletIdx] ?? 0,
+      letter: csLetter,
+      chosen,
+    });
     if (chosen === null) {
       const nextRight = csEye === 0 ? [...csRightTriplets, csTripletCorrect] : csRightTriplets;
       const nextLeft = csEye === 1 ? [...csLeftTriplets, csTripletCorrect] : csLeftTriplets;
@@ -95,6 +103,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
 
   const resetContrast = () => {
     csIdRef.current = null;
+    trialsRef.current = [];
     setMeasurementId(undefined);
     setCsEye(0);
     setCsTripletIdx(0);

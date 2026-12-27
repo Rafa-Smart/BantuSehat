@@ -1,5 +1,6 @@
 'use client';
 
+import { buildDigitSpanAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
 import { useRef, useState } from 'react';
 import { DigitSpanEngine } from '@/domain/services/cognitive-screening';
 import { randomSeed } from '../cognitive-screening-helpers';
@@ -73,7 +74,7 @@ export function useDigitSpanTask({ stopAllTasks, setResultView, saveCognitiveRes
       const pts = engine.totalPoints;
       await saveCognitiveResult(
         'digit_span',
-        { max_forward: fwd, max_backward: bwd, total_points: pts },
+        { max_forward: fwd, max_backward: bwd, total_points: pts, answer_sheet: buildDigitSpanAnswerSheet(engine.attempts) },
         'high',
         digitSpanResultView(fwd, bwd, pts),
       );

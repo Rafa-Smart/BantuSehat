@@ -1,4 +1,4 @@
-import type { SoapExamEntry, SoapQaItem } from '@/domain/entities/soap';
+import type { SoapAnswerSection, SoapExamEntry, SoapQaItem } from '@/domain/entities/soap';
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -13,6 +13,26 @@ export function parseQa(raw: unknown): SoapQaItem[] {
       return { question: str(row.question), answer: str(row.answer) };
     })
     .filter((item) => item.question.length > 0);
+}
+
+function parseAnswerSheet(raw: unknown): SoapAnswerSection[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const sections = raw
+    .map((item) => {
+      const section = (item ?? {}) as Record<string, unknown>;
+      const columns = Array.isArray(section.columns) ? section.columns.map(str) : [];
+      const rows = (Array.isArray(section.rows) ? section.rows : [])
+        .filter((r): r is unknown[] => Array.isArray(r))
+        .map((r) => r.map(str));
+      return { title: str(section.title), columns, rows };
+    })
+    .filter((s) => s.title && s.columns.length > 0 && s.rows.length > 0);
+  return sections.length > 0 ? sections : undefined;
+}
+
+function answerSheetField(raw: unknown): { answerSheet: SoapAnswerSection[] } | Record<string, never> {
+  const sheet = parseAnswerSheet(raw);
+  return sheet ? { answerSheet: sheet } : {};
 }
 
 /** Hasil pemeriksaan terstruktur dari API; entri tanpa judul dibuang. */
@@ -35,6 +55,7 @@ export function parseExams(raw: unknown): SoapExamEntry[] {
         status: str(row.status) || undefined,
         lines,
         metrics,
+        ...answerSheetField(row.answer_sheet),
       };
     })
     .filter((entry) => entry.title.length > 0);

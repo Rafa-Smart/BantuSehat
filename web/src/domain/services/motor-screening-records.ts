@@ -1,4 +1,5 @@
 // Fungsi murni layar skrining motorik: galat spiral sesaat, muatan simpan, dan label riwayat.
+import { buildSpiralAnswerSheet, buildTappingAnswerSheet } from '@/domain/early-detection/motor-answer-sheets';
 import type { SpiralSummary, TappingSummary } from './motor-assessment';
 
 export type MotorHand = 'right' | 'left';
@@ -46,6 +47,7 @@ export function buildSpiralSavePayload(
       speed_cv_pct: summary.speedCvPct,
       dominant_tremor_hz: summary.dominantTremorHz,
       tremor_band_ratio: summary.tremorBandRatio,
+      answer_sheet: buildSpiralAnswerSheet(hand, summary, capturedCount),
       ...(asym != null ? { asymmetry_pct: asym } : {}),
     },
     metadata: {
@@ -77,6 +79,7 @@ export function buildTappingSavePayload(
       fatigue_slope_per_bin: summary.fatigueSlopePerBin,
       hesitation_count: summary.hesitationCount,
       bin_counts_5: summary.binCounts5,
+      answer_sheet: buildTappingAnswerSheet(hand, summary),
       ...(asym != null ? { asymmetry_pct: asym } : {}),
     },
     metadata: {

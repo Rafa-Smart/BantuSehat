@@ -19,6 +19,15 @@ export interface HughsonWestlakePrompt {
   isCatchTrial: boolean;
 }
 
+/** Satu respons pasien pada satu nada (atau nada kosong/kontrol). */
+export interface HughsonWestlakeResponse {
+  ear: 'right' | 'left';
+  frequencyHz: number;
+  relativeDb: number;
+  heard: boolean;
+  isCatchTrial: boolean;
+}
+
 export interface HughsonWestlakeSummary {
   rightHeardHz: number[];
   leftHeardHz: number[];
@@ -45,6 +54,7 @@ export class HughsonWestlakeEngine {
   private ascendingHeardCounts: Record<number, number> = {};
   private totalPromptsIssued = 0;
   private currentIsCatch = false;
+  private readonly responseLog: HughsonWestlakeResponse[] = [];
   private catchTotal = 0;
   private catchFp = 0;
   private rightThresholds: Record<number, number | null> = {};
@@ -88,8 +98,15 @@ export class HughsonWestlakeEngine {
     };
   }
 
+  /** Salinan seluruh respons pasien, berurutan. */
+  get responses(): readonly HughsonWestlakeResponse[] {
+    return [...this.responseLog];
+  }
+
   recordResponse(heard: boolean): void {
     if (this.isFinished) return;
+    const prompt = this.currentPrompt;
+    this.responseLog.push({ ear: prompt.ear, frequencyHz: prompt.frequencyHz, relativeDb: prompt.relativeDb, heard, isCatchTrial: prompt.isCatchTrial });
     this.totalPromptsIssued += 1;
 
     if (this.currentIsCatch) {

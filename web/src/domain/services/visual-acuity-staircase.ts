@@ -43,6 +43,11 @@ export class VisualAcuityStaircase {
     return VISUAL_ACUITY_LOGMAR_LADDER[this.levelIndex] ?? 0.8;
   }
 
+  /** Salinan riwayat percobaan (untuk lembar jawaban). */
+  get trials(): readonly VisualAcuityTrialRecord[] {
+    return [...this.trialHistory];
+  }
+
   get trialCount(): number {
     return this.trialHistory.length;
   }

@@ -14,6 +14,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/visual_acuity_answer_sheet.dart';
 import '../../domain/services/visual_acuity_staircase.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
@@ -234,6 +235,10 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             'left_reversals': left.reversals,
             'uses_corrective_lens': _usesLens,
             'test_distance_mm': _testDistanceMm,
+            'answer_sheet': buildVisualAcuityAnswerSheet(
+              _rightStaircase.history,
+              _leftStaircase.history,
+            ),
           },
           metadata: {
             'platform': 'android',

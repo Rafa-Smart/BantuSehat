@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/soap_entity.dart';
+import 'soap_answer_sheet_view.dart';
 
 /// Label sumber catatan untuk lencana di bagian Keluhan.
 String soapSourceLabel(String kind) => switch (kind) {
@@ -175,6 +176,7 @@ class _ExamCard extends StatelessWidget {
                 ),
               ],
             ),
+          SoapAnswerSheetView(sections: exam.answerSheet),
         ],
       ),
     );

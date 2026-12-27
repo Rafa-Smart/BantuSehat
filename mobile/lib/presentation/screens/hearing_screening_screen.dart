@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/utils/uuid_v4.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/hearing_answer_sheet.dart';
 import '../../domain/services/early_detection/test_guides.dart';
 import '../../domain/services/hearing_calibration.dart';
 import '../../domain/services/hearing_interpretation.dart';
@@ -249,6 +250,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             'false_positive_rate': summary.falsePositiveRate,
             'asymmetric_alert': summary.asymmetricAlert,
             'calibrated': false,
+            'answer_sheet': buildHearingAnswerSheet(summary, _engine.responses),
           },
           metadata: {
             'platform': 'android',

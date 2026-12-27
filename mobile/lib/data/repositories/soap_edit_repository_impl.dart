@@ -39,6 +39,15 @@ class SoapEditRepositoryImpl implements ISoapEditRepository {
                 for (final m in exam.metrics)
                   {'label': m.label, 'value': m.value},
               ],
+              if (exam.answerSheet.isNotEmpty)
+                'answer_sheet': [
+                  for (final section in exam.answerSheet)
+                    {
+                      'title': section.title,
+                      'columns': section.columns,
+                      'rows': section.rows,
+                    },
+                ],
             },
         ],
       if (edits.clinicalSummary != null)

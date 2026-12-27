@@ -1,8 +1,10 @@
 'use client';
 
+import { buildStroopAnswerSheet, type StroopLogEntry } from '@/domain/early-detection/cognitive-answer-sheets';
 import { useRef, useState } from 'react';
 import {
   buildStroopTrials,
+  STROOP_COLORS,
   summarizeStroop,
   type StroopTrialSpec,
 } from '@/domain/services/cognitive-screening';
@@ -21,6 +23,7 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
   const stroopCongRef = useRef<number[]>([]);
   const stroopIncongRef = useRef<number[]>([]);
   const stroopCorrectRef = useRef<number>(0);
+  const stroopLogRef = useRef<StroopLogEntry[]>([]);
 
   const startStroop = (withPractice = true) => {
     stopAllTasks();
@@ -37,6 +40,7 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
     stroopCongRef.current = [];
     stroopIncongRef.current = [];
     stroopCorrectRef.current = 0;
+    stroopLogRef.current = [];
     setResultView(null);
   };
 
@@ -44,6 +48,9 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
     const trial = stroopTrials[stroopIdx];
     if (!stroopActive || !trial) return;
     const rt = Math.min(4500, Math.max(120, nowMs() - stroopShownAtRef.current));
+    if (!stroopPractice) {
+      stroopLogRef.current.push({ condition: trial.condition, word: trial.displayWord, inkLabel: STROOP_COLORS[trial.inkIndex]?.label ?? '', chosenLabel: STROOP_COLORS[chosenInk]?.label ?? '', rtMs: rt });
+    }
     if (!stroopPractice && chosenInk === trial.inkIndex) {
       stroopCorrectRef.current += 1;
       if (trial.condition === 'neutral') stroopNeutRef.current.push(rt);
@@ -85,6 +92,7 @@ export function useStroopTask({ stopAllTasks, setResultView, saveCognitiveResult
         interference_ms: summary.interferenceMs,
         accuracy_pct: summary.accuracyPct,
         trials: stroopTrials.length,
+        answer_sheet: buildStroopAnswerSheet(stroopLogRef.current),
       },
       summary.reliabilityGrade,
       stroopResultView(summary, maxBar),

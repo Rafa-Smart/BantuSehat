@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { buildSdmtAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
 import { SDMT_SYMBOLS_9 } from '@/domain/services/cognitive-screening';
 import { scoreSdmt, sdmtSegmentIndex } from '@/domain/services/cognitive-task-scoring';
 import { randomInt } from '../cognitive-screening-helpers';
@@ -38,6 +39,7 @@ export function useSdmtTask({ stopAllTasks, setResultView, saveCognitiveResult }
         accuracy_pct: score.acc,
         duration_sec: 90,
         segment_30s_counts: segs,
+        answer_sheet: buildSdmtAnswerSheet(segs, correct, attempts),
       },
       score.rel,
       sdmtResultView(score, correct, attempts, segs, maxSeg),

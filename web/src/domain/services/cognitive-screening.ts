@@ -212,6 +212,8 @@ export class DigitSpanEngine {
   totalPoints = 0;
   finished = false;
   currentSequence = '';
+  /** Seluruh jawaban pasien berurutan (untuk lembar jawaban). */
+  readonly attempts: { backward: boolean; length: number; expected: string; input: string; correct: boolean }[] = [];
 
   constructor(seed = 33) {
     this.rnd = createMulberry32(seed);
@@ -239,6 +241,7 @@ export class DigitSpanEngine {
   submit(rawInput: string): boolean {
     if (this.finished) return false;
     const ok = rawInput.trim() === this.expectedAnswer;
+    this.attempts.push({ backward: this.backward, length: this.currentLength, expected: this.expectedAnswer, input: rawInput, correct: ok });
     if (ok) {
       this.totalPoints += 1;
       this.passedAtLength += 1;

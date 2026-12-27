@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buildVisualFieldAnswerSheet, type VisualFieldTrace } from '@/domain/early-detection/visual-field-answer-sheet';
+import type { AnswerSheet } from '@/domain/early-detection/answer-sheet';
 import { createUuidV4 } from '@/composition/measurements';
 import {
   buildVisualFieldSchedule,
@@ -23,12 +25,21 @@ export function combineVfReliability(r: VisualFieldSummary, l: VisualFieldSummar
       : 'high';
 }
 
+const EMPTY_TRACE: VisualFieldTrace = { trials: [], falsePositives: 0, fixationLosses: 0 };
+
+const snapshotTrace = (trials: readonly VisualFieldTrial[], falsePositives: number, fixationLosses: number): VisualFieldTrace => ({
+  trials: [...trials],
+  falsePositives,
+  fixationLosses,
+});
+
 export function persistVisualFieldResult(
   persistMeasurement: PersistMeasurement,
   id: string,
   r: VisualFieldSummary,
   l: VisualFieldSummary,
   rel: Reliability,
+  answerSheet: AnswerSheet,
 ): void {
   void persistMeasurement(
     'visual_field_screening',
@@ -42,6 +53,7 @@ export function persistVisualFieldResult(
       left_fixation_losses: l.fixationLosses,
       right_quadrants: r.seenRatioByQuadrant,
       left_quadrants: l.seenRatioByQuadrant,
+      answer_sheet: answerSheet,
     },
     'Luas Pandangan',
     { reliability_grade: rel },
@@ -79,17 +91,17 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
     };
   }, []);
 
+  const vfEyeTraceRef = useRef<[VisualFieldTrace, VisualFieldTrace]>([EMPTY_TRACE, EMPTY_TRACE]);
+  const currentSheet = () => buildVisualFieldAnswerSheet(...vfEyeTraceRef.current);
+
   const runVfTrial = (eye: 0 | 1, idx: number) => {
     const schedule = vfScheduleRef.current;
     if (idx >= schedule.length) {
-      const summary = summarizeVisualField(
-        vfTrialsRef.current,
-        vfFpRef.current,
-        vfFixLossRef.current,
-      );
+      const summary = summarizeVisualField(vfTrialsRef.current, vfFpRef.current, vfFixLossRef.current);
       setVfRunning(false);
       setVfCurrentItem(null);
       setVfFixFlash(false);
+      vfEyeTraceRef.current[eye] = snapshotTrace(vfTrialsRef.current, vfFpRef.current, vfFixLossRef.current);
       if (eye === 0) {
         vfRightSummaryRef.current = summary;
         setVfRightSummary(summary);
@@ -102,7 +114,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
         const rel = combineVfReliability(r, l);
         const id = (vfIdRef.current ??= createUuidV4());
         setMeasurementId(id);
-        persistVisualFieldResult(persistMeasurement, id, r, l, rel);
+        persistVisualFieldResult(persistMeasurement, id, r, l, rel, currentSheet());
       }
       return;
     }
@@ -174,7 +186,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
   ) => {
     const id = (vfIdRef.current ??= createUuidV4());
     setMeasurementId(id);
-    persistVisualFieldResult(persistMeasurement, id, r, l, rel);
+    persistVisualFieldResult(persistMeasurement, id, r, l, rel, currentSheet());
   };
 
   const retakeVisualField = () => {

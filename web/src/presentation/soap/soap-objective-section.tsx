@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SoapExamEntry, SoapObjective } from '@/domain/entities/soap';
+import { SoapAnswerSheet } from './soap-answer-sheet';
 import { SoapObjectiveCard } from './soap-objective-card';
 import { SoapEditForm, SoapSectionFrame, fieldClass } from './soap-section-frame';
 import type { SoapSectionEditor } from './use-soap-section-edit';
@@ -32,6 +33,7 @@ function ExamCard({ entry }: { entry: SoapExamEntry }) {
           ))}
         </dl>
       )}
+      {entry.answerSheet && <SoapAnswerSheet sections={entry.answerSheet} />}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { buildRecallAnswerSheet } from '@/domain/early-detection/cognitive-answer-sheets';
 import { RECALL_WORD_SETS } from '@/domain/services/cognitive-screening';
 import { scoreRecall } from '@/domain/services/cognitive-task-scoring';
 import { randomInt, shuffleStrings } from '../cognitive-screening-helpers';
@@ -57,6 +58,7 @@ export function useRecallTask({ stopAllTasks, setResultView, saveCognitiveResult
         false_alarms: score.falseAlarms,
         math_distractor_correct: recallMathCorrect,
         word_set_index: recallSetIdx,
+        answer_sheet: buildRecallAnswerSheet({ targets: set.targets, freeText: freeRecallInput, picked: pickedWords, mathCorrect: recallMathCorrect, mathTotal: set.mathDistractors.length }),
       },
       score.rel,
       recallResultView(score, recallMathCorrect, recallSetIdx),

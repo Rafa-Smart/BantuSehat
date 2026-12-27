@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { createUuidV4 } from '@/composition/measurements';
+import { buildJaegerAnswerSheet, type JaegerTrial } from '@/domain/early-detection/jaeger-answer-sheet';
 import { JAEGER_LEVELS, JAEGER_PASSAGES } from '@/domain/services/vision-suite';
 import type { PersistMeasurement } from './use-vision-save';
 
@@ -12,6 +13,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
   const [jaegerLeft, setJaegerLeft] = useState<number | null>(null);
   const [jaegerDone, setJaegerDone] = useState(false);
   const jaegerIdRef = useRef<string | null>(null);
+  const trialsRef = useRef<JaegerTrial[]>([]);
   const [measurementId, setMeasurementId] = useState<string>();
 
   const persistJaeger = (id: string, right: number | null, left: number | null) => {
@@ -22,6 +24,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
         right_best_j: right ?? 15,
         left_best_j: left ?? 15,
         pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
+        answer_sheet: buildJaegerAnswerSheet(trialsRef.current),
       },
       'Tes Baca Dekat',
       undefined,
@@ -34,6 +37,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
     const j = JAEGER_LEVELS[jaegerStepIdx] ?? 14;
     const passage = JAEGER_PASSAGES[j];
     const ok = option !== null && passage !== undefined && option === passage.keyword;
+    trialsRef.current.push({ eye: jaegerEye === 0 ? 'right' : 'left', level: j, keyword: passage?.keyword ?? '', chosen: option });
     let nextRight = jaegerRight;
     let nextLeft = jaegerLeft;
     if (ok) {
@@ -68,6 +72,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
 
   const retakeJaeger = () => {
     jaegerIdRef.current = null;
+    trialsRef.current = [];
     setMeasurementId(undefined);
     setJaegerEye(0);
     setJaegerStepIdx(0);

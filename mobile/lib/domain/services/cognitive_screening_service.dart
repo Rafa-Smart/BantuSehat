@@ -303,8 +303,27 @@ StroopSummary summarizeStroop({
 }
 
 // ── WAIS-Style Digit Span Engine (2 Trials/Length, Discontinue on 2/2 Miss) ─
+class DigitSpanAttemptRecord {
+  const DigitSpanAttemptRecord({
+    required this.backward,
+    required this.length,
+    required this.expected,
+    required this.input,
+    required this.correct,
+  });
+
+  final bool backward;
+  final int length;
+  final String expected;
+  final String input;
+  final bool correct;
+}
+
 class DigitSpanEngine {
   final math.Random _rng;
+
+  /// Seluruh jawaban pasien berurutan (untuk lembar jawaban).
+  final List<DigitSpanAttemptRecord> attempts = [];
   bool backward = false;
   int currentLength = 3;
   int trialAtLength = 0; // 0 or 1
@@ -339,6 +358,15 @@ class DigitSpanEngine {
   bool submit(String rawInput) {
     if (finished) return false;
     final ok = rawInput.trim() == expectedAnswer;
+    attempts.add(
+      DigitSpanAttemptRecord(
+        backward: backward,
+        length: currentLength,
+        expected: expectedAnswer,
+        input: rawInput,
+        correct: ok,
+      ),
+    );
     if (ok) {
       totalPoints++;
       passedAtLength++;
