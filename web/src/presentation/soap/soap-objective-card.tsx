@@ -4,6 +4,33 @@ export interface SoapObjectiveCardProps {
   objective: SoapObjective;
 }
 
+/** Pecah ringkasan "Label: nilai" per baris; null bila bukan format itu. */
+function parseSummaryRows(summary: string): Array<{ label: string; value: string }> | null {
+  const lines = summary.split('\n').map((l) => l.trim()).filter(Boolean);
+  const rows = lines.map((line) => {
+    const at = line.indexOf(': ');
+    return at > 0 ? { label: line.slice(0, at), value: line.slice(at + 2) } : null;
+  });
+  return lines.length > 1 && rows.every(Boolean) ? (rows as Array<{ label: string; value: string }>) : null;
+}
+
+function SummaryRows({ summary }: { summary: string }) {
+  const rows = parseSummaryRows(summary);
+  if (!rows) {
+    return <p className="text-sm font-semibold text-navy-900 leading-relaxed whitespace-pre-line">{summary}</p>;
+  }
+  return (
+    <dl className="grid gap-2 sm:grid-cols-2">
+      {rows.map((row) => (
+        <div key={row.label} className="rounded-xl border border-sky-100 bg-sky-50/50 px-3 py-2">
+          <dt className="text-xs font-bold text-sky-700">{row.label}</dt>
+          <dd className="mt-0.5 text-sm font-semibold text-navy-900 break-words">{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
   const hasLab = objective.labFindings.length > 0;
   const hasSkin = objective.skinFindings.length > 0;
@@ -40,9 +67,7 @@ export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
             <div className="text-[11px] font-bold text-sky-600 uppercase tracking-wider mb-1">
               Pemeriksaan Fisik & Tanda Vital
             </div>
-            <p className="text-sm font-semibold text-navy-900 leading-relaxed">
-              {objective.summary.trim()}
-            </p>
+            <SummaryRows summary={objective.summary.trim()} />
           </div>
         )}
 

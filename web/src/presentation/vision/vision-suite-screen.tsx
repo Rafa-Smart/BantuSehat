@@ -22,6 +22,7 @@ import { useVisualFieldSession } from './suite/use-visual-field-session';
 import { VisualFieldActiveView } from './suite/visual-field-active-view';
 import { VisualFieldResultView } from './suite/visual-field-result-view';
 import { MeasurementHistoryCard } from '@/presentation/components/measurement-history-card';
+import { PillTabs } from '@/presentation/components/pill-tabs';
 import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { VISION_METHODOLOGY, type VisionTab } from './vision-suite-helpers';
@@ -77,27 +78,17 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
         includePractice={false}
       />
 
-      <div className="flex flex-wrap gap-2">
-        {TABS.map(([tabId, label]) => (
-          <button
-            key={tabId}
-            type="button"
-            onClick={() => {
-              setActiveTab(tabId);
-              clearSaveStatus();
-            }}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition ${
-              activeTab === tabId
-                ? 'bg-navy-800 text-white'
-                : 'border border-sky-200 bg-white text-navy-800 hover:bg-sky-50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PillTabs
+        label="Pilih tes penglihatan"
+        tabs={TABS}
+        selected={activeTab}
+        onSelect={(tabId) => {
+          setActiveTab(tabId);
+          clearSaveStatus();
+        }}
+      />
 
-      <TestGuideCard id={activeTab} compact defaultOpen />
+      <TestGuideCard id={activeTab} compact />
 
       {saveMessage ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
