@@ -26,8 +26,21 @@ function formatWhen(iso: string): string {
   return `${day}, ${time}`;
 }
 
+const INSTRUMENT_LABEL: Record<string, string> = {
+  contrast_sensitivity: 'Tes Kontras Huruf',
+  amsler_grid: 'Tes Garis Kisi (Amsler)',
+  near_vision_jaeger: 'Tes Baca Dekat (Jaeger)',
+  duochrome_balance: 'Tes Merah–Hijau (Duokrom)',
+  visual_field_screening: 'Tes Luas Pandangan',
+  visual_acuity: 'Tes Ketajaman Penglihatan',
+  clock_drawing: 'Tes Menggambar Jam (lama)',
+};
+
 function describe(item: MeasurementRecordDto): string {
-  return item.interpretation?.result || item.interpretation?.title || 'Hasil tersimpan';
+  const result = item.interpretation?.result;
+  // Teks umum dari backend ("sudah dikerjakan") kurang berguna; pakai nama tes yang ramah.
+  if (result && !/sudah dikerjakan/i.test(result)) return result;
+  return `${INSTRUMENT_LABEL[item.instrument_id] ?? 'Tes'} selesai dikerjakan`;
 }
 
 /** Riwayat satu tes: tiap hasil yang selesai dikerjakan masuk otomatis, mengulang tes menambah satu baris baru. */

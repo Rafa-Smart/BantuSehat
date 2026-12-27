@@ -75,10 +75,25 @@ class _MeasurementHistoryCardState extends State<MeasurementHistoryCard> {
     });
   }
 
+  static const _instrumentLabels = {
+    'contrast_sensitivity': 'Tes Kontras Huruf',
+    'amsler_grid': 'Tes Garis Kisi (Amsler)',
+    'near_vision_jaeger': 'Tes Baca Dekat (Jaeger)',
+    'duochrome_balance': 'Tes Merah–Hijau (Duokrom)',
+    'visual_field_screening': 'Tes Luas Pandangan',
+    'visual_acuity': 'Tes Ketajaman Penglihatan',
+    'clock_drawing': 'Tes Menggambar Jam (lama)',
+  };
+
   String _describe(HealthMeasurementEntity item) {
-    final i = item.interpretation;
-    final text = (i?['result'] ?? '').isNotEmpty ? i!['result']! : i?['title'];
-    return (text == null || text.isEmpty) ? 'Hasil tersimpan' : text;
+    final result = item.interpretation?['result'] ?? '';
+    // Teks umum dari backend ("sudah dikerjakan") kurang berguna; pakai nama tes.
+    if (result.isNotEmpty &&
+        !result.toLowerCase().contains('sudah dikerjakan')) {
+      return result;
+    }
+    final name = _instrumentLabels[item.instrumentId] ?? 'Tes';
+    return '$name selesai dikerjakan';
   }
 
   String _when(DateTime d) {
