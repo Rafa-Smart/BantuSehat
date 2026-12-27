@@ -10,7 +10,8 @@ import { SoapGroupsPanel } from './soap-groups-panel';
 import { SoapGroupChoiceDialog } from './soap-group-choice-dialog';
 import { useSoapGroups } from './use-soap-groups';
 import { useSoapScreen } from './use-soap-screen';
-import { SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
+import { useSoapHistoryView } from './use-soap-history-view';
+import { SoapEmptyState, SoapHistoryDialog, SoapRecordContent } from './soap-screen-sections';
 import { SoapGroupRecordDetail } from './soap-group-record-detail';
 import { SoapCreatePanel, SoapTabBar, type SoapTab } from './soap-create-panel';
 import './soap-screen.css';
@@ -43,11 +44,30 @@ function SoapExportErrorBanner({ message, onDismiss }: { message: string; onDism
   );
 }
 
+function SoapOldRecordBanner({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-navy-900">
+      <span>Anda sedang membuka <strong>catatan lama</strong> dari riwayat.</span>
+      <button type="button" onClick={onBack} className="min-h-10 rounded-xl border border-sky-300 bg-white px-4 text-xs font-bold text-sky-800 hover:bg-sky-100">Kembali ke terbaru</button>
+    </div>
+  );
+}
+
+function SoapGroupErrorAlert({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  return (
+    <div role="alert" className="flex items-start justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+      <span>⚠️ {message}</span>
+      <button type="button" onClick={onDismiss} className="px-2 font-bold text-amber-900">✕</button>
+    </div>
+  );
+}
+
 export function SoapScreen({ repository, initialCoords, className = '' }: SoapScreenProps) {
   const {
     requestedConsultationId, activeJourney, record, isLoading, errorMessage,
     isExporting, exportedDoc, isModalOpen, setIsModalOpen, exportError, setExportError,
-    isHistoryLoading,
+    isHistoryLoading, isHistoryOpen, setIsHistoryOpen, historyError, soapHistory,
+    openSoapHistory, openSavedSoapRecord,
     manualNote, setManualNote,
     loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleExport,
   } = useSoapScreen({ repository, initialCoords });
@@ -60,6 +80,9 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
   // null = ikuti keadaan: terbuka selama belum ada catatan, tertutup bila sudah ada.
   const [createOverride, setCreateOverride] = useState<boolean | null>(null);
   const [groupsDirty, setGroupsDirty] = useState(false);
+  const { fromHistory, clearFromHistory, selectFromHistory, backToLatest } = useSoapHistoryView({
+    soapHistory, openSavedSoapRecord, onShowLatestTab: () => setTab('latest'),
+  });
   const createOpen = createOverride ?? !record;
 
   function selectTab(next: SoapTab) {
@@ -82,6 +105,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
     const note = pendingCreate.note;
     setIsCreating(true);
     setGroupError(null);
+    clearFromHistory();
     try {
       const created = await loadRecord(note);
       setPendingCreate(null);
@@ -100,7 +124,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
 
   return (
     <div className={`soap-page ${className}`}>
-      <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} />
+      <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} onOpenHistory={() => void openSoapHistory()} />
 
       <SoapTabBar
         tab={tab}
@@ -120,12 +144,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
         />
       )}
 
-      {groupError && (
-        <div role="alert" className="flex items-start justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <span>⚠️ {groupError}</span>
-          <button type="button" onClick={() => setGroupError(null)} className="px-2 font-bold text-amber-900">✕</button>
-        </div>
-      )}
+      {groupError && <SoapGroupErrorAlert message={groupError} onDismiss={() => setGroupError(null)} />}
 
       {pendingCreate && (
         <SoapGroupChoiceDialog
@@ -165,9 +184,20 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
         <SoapEmptyState requestedConsultationId={requestedConsultationId} activeJourney={activeJourney} onSaved={(saved) => { setRecord(saved); void refreshHistoryList(); }} />
       )}
 
+      {tab === 'latest' && !isLoading && record && fromHistory && <SoapOldRecordBanner onBack={backToLatest} />}
+
       {tab === 'latest' && !isLoading && record && (
         <SoapRecordContent record={record} onExport={() => void handleExport()} isExporting={isExporting} onRecordUpdated={setRecord} />
       )}
+
+      <SoapHistoryDialog
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        isHistoryLoading={isHistoryLoading}
+        historyError={historyError}
+        soapHistory={soapHistory}
+        onSelectRecord={(id) => void selectFromHistory(id)}
+      />
 
       {exportedDoc && <SoapExportModal document={exportedDoc} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
 

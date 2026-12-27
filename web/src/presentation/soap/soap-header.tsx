@@ -8,6 +8,8 @@ export interface SoapHeaderProps {
   glyph?: string;
   isLoading?: boolean;
   onRefresh?: () => void;
+  /** Membuka daftar riwayat catatan (per hari). */
+  onOpenHistory?: () => void;
 }
 
 export function SoapHeader({
@@ -17,6 +19,7 @@ export function SoapHeader({
   glyph = '⌗',
   isLoading = false,
   onRefresh,
+  onOpenHistory,
 }: SoapHeaderProps) {
   return (
     <WorkspacePageHeader
@@ -24,6 +27,13 @@ export function SoapHeader({
       eyebrow={<><span aria-hidden="true">{glyph}</span>{eyebrow}</>}
       description={description}
       actions={onRefresh ? (
+        <>
+        {onOpenHistory ? (
+          <button type="button" onClick={onOpenHistory} className={workspaceHeaderAction}>
+            <span aria-hidden="true">🕘</span>
+            <span>Riwayat</span>
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onRefresh}
@@ -34,6 +44,7 @@ export function SoapHeader({
           {isLoading ? <LoadingSkeleton variant="inline" label="Memuat catatan" /> : <span aria-hidden="true">↻</span>}
           <span>{isLoading ? 'Memuat…' : 'Perbarui'}</span>
         </button>
+        </>
       ) : null}
     />
   );
