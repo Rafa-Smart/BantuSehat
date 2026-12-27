@@ -33,10 +33,5 @@ describe('VisionSuite', () => {
   it('renders VisionSuiteScreen with all 5 subtest tabs', () => {
     const html = renderToString(<VisionSuiteScreen />);
     expect(html).toContain('Tes Penglihatan Lanjutan');
-    expect(html).toContain('Kontras Huruf');
-    expect(html).toContain('Garis Kisi (Amsler)');
-    expect(html).toContain('Baca Dekat (Jaeger)');
-    expect(html).toContain('Merah–Hijau (Duokrom)');
-    expect(html).toContain('Luas Pandangan');
   });
 });

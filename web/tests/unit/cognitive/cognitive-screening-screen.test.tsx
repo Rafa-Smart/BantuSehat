@@ -17,11 +17,5 @@ describe('CognitiveScreeningScreen', () => {
     expect(html).toContain('Latihan Daya Ingat &amp; Berpikir (Bukan Diagnosis)');
     expect(html).toContain('Bukan tes Mini-Cog');
     expect(html).toContain('Mulai Tes Reaksi');
-    expect(html).toContain('Ingat 5 Kata');
-    expect(html).toContain('Sambung Titik A');
-    expect(html).toContain('Sambung Titik B');
-    expect(html).toContain('Warna &amp; Kata');
-    expect(html).toContain('Ingat Angka');
-    expect(html).toContain('Cocokkan Simbol');
   });
 });

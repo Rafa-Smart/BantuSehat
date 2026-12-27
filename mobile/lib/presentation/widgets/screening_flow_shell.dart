@@ -55,9 +55,9 @@ class ScreeningMetricTile {
 }
 
 String reliabilityLabel(ReliabilityGrade grade) => switch (grade) {
-  ReliabilityGrade.high => 'Jawaban Anda konsisten',
-  ReliabilityGrade.medium => 'Jawaban Anda kurang konsisten',
-  ReliabilityGrade.low => 'Jawaban Anda tidak konsisten',
+  ReliabilityGrade.high => 'Keandalan hasil baik',
+  ReliabilityGrade.medium => 'Keandalan hasil sedang',
+  ReliabilityGrade.low => 'Keandalan hasil rendah',
 };
 
 String reliabilityCode(ReliabilityGrade grade) => switch (grade) {

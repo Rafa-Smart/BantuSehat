@@ -22,7 +22,6 @@ import { useVisualFieldSession } from './suite/use-visual-field-session';
 import { VisualFieldActiveView } from './suite/visual-field-active-view';
 import { VisualFieldResultView } from './suite/visual-field-result-view';
 import { MeasurementHistoryCard } from '@/presentation/components/measurement-history-card';
-import { PillTabs } from '@/presentation/components/pill-tabs';
 import { TestGuideCard } from '@/presentation/components/test-guide-card';
 import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { VISION_METHODOLOGY, type VisionTab } from './vision-suite-helpers';
@@ -46,7 +45,7 @@ const TABS = [
 ] as const;
 
 export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) {
-  const [activeTab, setActiveTab] = useState<VisionTab>(() => pickInitialTest(initialTab, TABS.map(([id]) => id), 'contrast'));
+  const [activeTab] = useState<VisionTab>(() => pickInitialTest(initialTab, TABS.map(([id]) => id), 'contrast'));
   const { saving, saveMessage, saveError, persistMeasurement, clearSaveStatus } = useVisionSave();
   const { calibrationWidthPx, setCalibrationWidthPx, savedPpm, pixelsPerMm } = useDisplayCalibration();
   const contrast = useContrastSession(persistMeasurement);
@@ -60,8 +59,8 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
     <ClinicalDetailPage
       evidenceTopic="advancedVision"
       title="Tes Penglihatan Lanjutan"
-      eyebrow="Penglihatan · pilih satu dari 5 tes"
-      description="Setiap tes punya panduan sendiri di bawah pilihan. Kerjakan satu per satu, tidak harus berurutan."
+      eyebrow={`Penglihatan · ${TABS.find(([id]) => id === activeTab)?.[1] ?? ''}`}
+      description="Ikuti panduan di bawah, lalu kerjakan tesnya. Untuk tes lain, kembali ke Katalog Tes."
     >
 
       <ScreeningStageStepper
@@ -76,16 +75,6 @@ export function VisionSuiteScreen({ initialTab }: { initialTab?: string } = {}) 
         }
         methodology={METHODOLOGY}
         includePractice={false}
-      />
-
-      <PillTabs
-        label="Pilih tes penglihatan"
-        tabs={TABS}
-        selected={activeTab}
-        onSelect={(tabId) => {
-          setActiveTab(tabId);
-          clearSaveStatus();
-        }}
       />
 
       <TestGuideCard id={activeTab} compact />

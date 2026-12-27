@@ -78,7 +78,7 @@ export function useColorVisionScreen() {
     if (nextAnswers.length < plates.length) return;
     const computed = scoreColorSession(plates, nextAnswers);
     setScore(computed);
-    if (computed.controlPassed) await persistScore(computed, seed);
+    await persistScore(computed, seed);
   };
 
   const stage: ScreeningStage = !started ? 'prepare' : score ? 'result' : 'active';
@@ -93,7 +93,7 @@ export function useColorVisionScreen() {
 
   const dynamicStatus: IndicativeStatus | undefined = !score ? undefined : !score.controlPassed ? 'monitor' : score.outcome === 'no_indication' ? 'normal' : 'consult';
   const dynamicInterpretation = !score ? undefined : !score.controlPassed
-    ? 'Gambar kontrol belum terbaca dengan benar, jadi hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
+    ? 'Hasil sudah tersimpan, tetapi gambar kontrol belum terbaca dengan benar sehingga keandalannya rendah. Untuk hasil yang lebih tepat, naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
     : score.outcome === 'no_indication'
       ? `Semua kelompok warna (${score.testCorrect}/${score.testTotal} gambar) terbaca dengan benar (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}). Bila perlu hasil resmi, tetap lakukan tes buta warna dengan buku Ishihara/D-15 di dokter mata.`
       : `Ada jawaban yang keliru pada kelompok warna: ${missedAxes.join(', ')}. Hasil dari layar ini perkiraan awal, bukan diagnosis, dan dipengaruhi pengaturan warna layar. Lakukan tes buta warna resmi (Ishihara atau Farnsworth D-15) di dokter mata.`;

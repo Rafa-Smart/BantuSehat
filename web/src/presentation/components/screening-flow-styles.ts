@@ -26,15 +26,15 @@ export const RELIABILITY_STYLE: Record<
   { label: string; badge: string }
 > = {
   high: {
-    label: 'Jawaban Anda konsisten',
+    label: 'Keandalan hasil baik',
     badge: 'border-emerald-300 bg-emerald-50 text-emerald-800',
   },
   medium: {
-    label: 'Jawaban Anda kurang konsisten',
+    label: 'Keandalan hasil sedang',
     badge: 'border-amber-300 bg-amber-50 text-amber-800',
   },
   low: {
-    label: 'Jawaban Anda tidak konsisten',
+    label: 'Keandalan hasil rendah',
     badge: 'border-rose-300 bg-rose-50 text-rose-800',
   },
 };

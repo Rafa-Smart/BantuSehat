@@ -80,12 +80,12 @@ export function ColorVisionScreen() {
           ]} />}
           interpretation={dynamicInterpretation}
           whenToSeeDoctor="Untuk syarat sekolah atau pekerjaan, atau bila warna tiba-tiba terlihat berbeda, periksakan ke dokter spesialis mata."
-          shareableSummary={score.controlPassed ? `Tes membedakan warna BantuSehat (tes awal): ${score.testCorrect}/${score.testTotal} jawaban benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal}).` : undefined}
+          shareableSummary={`Tes membedakan warna BantuSehat (tes awal): ${score.testCorrect}/${score.testTotal} jawaban benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal}).`}
           saving={saving}
-          saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
-          onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
+          saveError={saveError}
+          onRetrySave={() => void persistScore(score, seed)}
           onRetake={start}
-          chatHandoff={score.controlPassed ? { instrumentTab: 'color_vision', instrumentLabel: 'Tes Membedakan Warna (12 Gambar)', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId } : undefined}
+          chatHandoff={{ instrumentTab: 'color_vision', instrumentLabel: 'Tes Membedakan Warna (12 Gambar)', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId }}
         />
       ) : null}
 

@@ -14,7 +14,6 @@ import 'package:flutter/services.dart';
 import '../../core/services/display_calibration_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../widgets/measurement_history_card.dart';
-import '../widgets/pill_tab_bar.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -50,7 +49,7 @@ class VisionSuiteScreen extends StatefulWidget {
 }
 
 class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
-  late VisionSubTest _activeTest = widget.initialTest;
+  late final VisionSubTest _activeTest = widget.initialTest;
   bool _saving = false;
   String? _saveStatus;
   String? _saveError;
@@ -527,32 +526,13 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                     style: AppTypography.eyebrow,
                   ),
                   const SizedBox(height: 6),
-                  PillTabBar<VisionSubTest>(
-                    selected: _activeTest,
-                    onSelected: _selectTest,
-                    tabs: const [
-                      PillTab(
-                        value: VisionSubTest.contrast,
-                        label: 'Kontras Huruf',
-                      ),
-                      PillTab(
-                        value: VisionSubTest.amsler,
-                        label: 'Garis Kisi (Amsler)',
-                      ),
-                      PillTab(
-                        value: VisionSubTest.jaeger,
-                        label: 'Baca Dekat (Jaeger)',
-                      ),
-                      PillTab(
-                        value: VisionSubTest.duochrome,
-                        label: 'Merah–Hijau (Duokrom)',
-                      ),
-                      PillTab(
-                        value: VisionSubTest.visualField,
-                        label: 'Luas Pandangan',
-                      ),
-                    ],
-                  ),
+                  Text(switch (_activeTest) {
+                    VisionSubTest.contrast => 'Kontras Huruf',
+                    VisionSubTest.amsler => 'Garis Kisi (Amsler)',
+                    VisionSubTest.jaeger => 'Baca Dekat (Jaeger)',
+                    VisionSubTest.duochrome => 'Merah–Hijau (Duokrom)',
+                    VisionSubTest.visualField => 'Luas Pandangan',
+                  }, style: AppTypography.titleLarge),
                 ],
               ),
             ),
@@ -633,14 +613,6 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         ),
       ),
     );
-  }
-
-  void _selectTest(VisionSubTest test) {
-    setState(() {
-      _activeTest = test;
-      _saveStatus = null;
-      _saveError = null;
-    });
   }
 
   Widget _buildContrastCard() {

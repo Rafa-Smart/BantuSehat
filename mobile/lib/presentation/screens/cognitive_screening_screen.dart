@@ -11,7 +11,6 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
-import '../widgets/pill_tab_bar.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
@@ -72,7 +71,7 @@ class CognitiveScreeningScreen extends StatefulWidget {
 }
 
 class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
-  late CognitiveTaskType _selectedTask = widget.initialTask;
+  late final CognitiveTaskType _selectedTask = widget.initialTask;
   bool _ageConfirmed = false;
   String _ageBracket = '18-29';
   String _educationLevel = 'tinggi';
@@ -1091,22 +1090,15 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          PillTabBar<CognitiveTaskType>(
-            selected: _selectedTask,
-            onSelected: _selectTask,
-            tabs: const [
-              PillTab(
-                value: CognitiveTaskType.reaction,
-                label: 'Kecepatan Reaksi',
-              ),
-              PillTab(value: CognitiveTaskType.recall, label: 'Ingat 5 Kata'),
-              PillTab(value: CognitiveTaskType.trail, label: 'Sambung Titik A'),
-              PillTab(value: CognitiveTaskType.tmtB, label: 'Sambung Titik B'),
-              PillTab(value: CognitiveTaskType.stroop, label: 'Warna & Kata'),
-              PillTab(value: CognitiveTaskType.digitSpan, label: 'Ingat Angka'),
-              PillTab(value: CognitiveTaskType.sdmt, label: 'Cocokkan Simbol'),
-            ],
-          ),
+          Text(switch (_selectedTask) {
+            CognitiveTaskType.reaction => 'Kecepatan Reaksi',
+            CognitiveTaskType.recall => 'Ingat 5 Kata',
+            CognitiveTaskType.trail => 'Sambung Titik A',
+            CognitiveTaskType.tmtB => 'Sambung Titik B',
+            CognitiveTaskType.stroop => 'Warna & Kata',
+            CognitiveTaskType.digitSpan => 'Ingat Angka',
+            CognitiveTaskType.sdmt => 'Cocokkan Simbol',
+          }, style: AppTypography.titleLarge),
           const SizedBox(height: 14),
           TestGuideCard(
             key: ValueKey(_selectedTask),
@@ -1172,14 +1164,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         ],
       ),
     );
-  }
-
-  void _selectTask(CognitiveTaskType task) {
-    _stopAllRunningTasks();
-    setState(() {
-      _selectedTask = task;
-      _resultView = null;
-    });
   }
 
   Widget _buildPvtCard() {

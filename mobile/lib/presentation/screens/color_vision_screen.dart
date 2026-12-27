@@ -75,7 +75,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
     }
     final score = scoreColorSession(_plates, _answers);
     setState(() => _score = score);
-    if (score.controlPassed) await _save(score);
+    await _save(score);
   }
 
   Future<void> _save(ColorScreeningScore score) async {
@@ -334,7 +334,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       'Biru-Kuning/Tritan (${s.tritanCorrect}/${s.tritanTotal})',
                   ];
                   final interp = !s.controlPassed
-                      ? 'Gambar kontrol belum terbaca dengan benar, jadi hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
+                      ? 'Hasil sudah tersimpan, tetapi gambar kontrol belum terbaca dengan benar sehingga keandalannya rendah. Untuk hasil yang lebih tepat, naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
                       : s.outcome == 'no_indication'
                       ? 'Semua kelompok warna (${s.testCorrect}/${s.testTotal} gambar) terbaca dengan benar (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}). Bila perlu hasil resmi, tetap lakukan tes buta warna dengan buku Ishihara/D-15 di dokter mata.'
                       : 'Ada jawaban yang keliru pada kelompok warna: ${missedAxes.join(', ')}. Hasil dari layar ini perkiraan awal, bukan diagnosis, dan dipengaruhi pengaturan warna layar. Lakukan tes buta warna resmi (Ishihara atau Farnsworth D-15) di dokter mata.';
@@ -404,25 +404,20 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                     ),
                     interpretation: interp,
                     whenToSeeDoctor: 'Untuk syarat sekolah atau pekerjaan, atau bila warna tiba-tiba terlihat berbeda, periksakan ke dokter spesialis mata.',
-                    shareableSummary: s.controlPassed
-                        ? 'Tes membedakan warna BantuSehat (tes awal): ${s.testCorrect}/${s.testTotal} jawaban benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).'
-                        : null,
+                    shareableSummary:
+                        'Tes membedakan warna BantuSehat (tes awal): ${s.testCorrect}/${s.testTotal} jawaban benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).',
                     saving: _saving,
-                    saveError: !s.controlPassed
-                        ? 'Tidak disimpan.'
-                        : _saveError,
-                    onRetrySave: s.controlPassed ? () => _save(s) : null,
+                    saveError: _saveError,
+                    onRetrySave: () => _save(s),
                     onRetake: _start,
                     appState: widget.appState,
-                    chatHandoff: s.controlPassed
-                        ? EarlyDetectionChatHandoff(
-                            instrumentTab: 'color_vision',
-                            instrumentLabel: 'Tes Membedakan Warna (12 Gambar)',
-                            summary:
-                                'Skor ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal})',
-                            measurementId: _measurementId,
-                          )
-                        : null,
+                    chatHandoff: EarlyDetectionChatHandoff(
+                      instrumentTab: 'color_vision',
+                      instrumentLabel: 'Tes Membedakan Warna (12 Gambar)',
+                      summary:
+                          'Skor ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal})',
+                      measurementId: _measurementId,
+                    ),
                   );
                 },
               ),

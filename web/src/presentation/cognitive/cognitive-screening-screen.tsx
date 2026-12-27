@@ -14,7 +14,7 @@ import { pickInitialTest } from '../early-detection/pick-initial-test';
 import { COGNITIVE_METHODOLOGY, COGNITIVE_TASK_IDS, type CognitiveTaskType } from './cognitive-screening-helpers';
 import { CognitiveHistoryCard } from './screening/cognitive-history-card';
 import { CognitiveIntroCard } from './screening/cognitive-intro-card';
-import { CognitiveTaskPicker } from './screening/cognitive-task-picker';
+import { COGNITIVE_TASK_LABEL } from './screening/cognitive-task-label';
 import { DigitSpanTaskView } from './screening/digit-span-task-view';
 import { PvtTaskView } from './screening/pvt-task-view';
 import { RecallTaskView } from './screening/recall-task-view';
@@ -71,12 +71,6 @@ export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string
     recall.setFreeRecallInput('');
   };
 
-  const selectTask = (id: CognitiveTaskType) => {
-    stopAllTasks();
-    session.setSelectedTask(id);
-    session.setResultView(null);
-  };
-
   const currentStage: ScreeningStage = resultView
     ? 'result'
     : pvt.pvtPractice || tmt.tmtPractice || stroop.stroopPractice || sdmt.sdmtPractice
@@ -89,11 +83,10 @@ export function CognitiveScreeningScreen({ initialTask }: { initialTask?: string
     <ClinicalDetailPage
       evidenceTopic="cognitive"
       title="Tes Daya Ingat & Berpikir"
-      description="Delapan tes singkat untuk perhatian, ingatan, dan cara berpikir. Pilih salah satu; panduannya muncul di bawah pilihan."
+      eyebrow={`Daya pikir · ${COGNITIVE_TASK_LABEL[selectedTask]}`}
+      description="Ikuti panduan di bawah, lalu kerjakan tesnya. Untuk tes lain, kembali ke Katalog Tes."
     >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice />
-
-      <CognitiveTaskPicker selectedTask={selectedTask} onSelect={selectTask} />
 
       <TestGuideCard id={selectedTask} compact={currentStage !== 'prepare'} defaultOpen={currentStage === 'prepare'} />
 
