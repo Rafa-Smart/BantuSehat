@@ -23,6 +23,10 @@ class CommunityMemberEntity {
   final String role; // 'patient' | 'doctor_applicant' | 'doctor' | 'admin'
   final String? doctorStatus;
   final String? specialty;
+
+  /// Hanya terisi untuk pemilik akun dan admin: jenis profesi dan nama lengkap sesuai STR/SIP.
+  final String professionType;
+  final String legalName;
   final String? verificationNote;
   final bool hasProof;
   final bool viewerIsFollowing;
@@ -42,6 +46,8 @@ class CommunityMemberEntity {
     this.role = 'patient',
     this.doctorStatus,
     this.specialty,
+    this.professionType = 'tenaga_medis',
+    this.legalName = '',
     this.verificationNote,
     this.hasProof = false,
     this.viewerIsFollowing = false,
@@ -63,6 +69,8 @@ class CommunityMemberEntity {
         role: _str(json['role'], 'patient'),
         doctorStatus: json['doctor_status']?.toString(),
         specialty: json['specialty']?.toString(),
+        professionType: _str(json['profession_type'], 'tenaga_medis'),
+        legalName: _str(json['legal_name']),
         verificationNote: json['verification_note']?.toString(),
         hasProof: _bool(json['has_proof']),
         viewerIsFollowing: _bool(json['viewer_is_following']),

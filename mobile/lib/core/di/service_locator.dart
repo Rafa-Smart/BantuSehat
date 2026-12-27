@@ -323,6 +323,13 @@ abstract final class ServiceLocator {
     required Future<void> Function() reload,
   }) => DoctorApplicationController(
     applyProfile: repository.applyDoctor,
+    applyCredentials: (specialty, license, professionType, legalName) =>
+        repository.applyDoctor(
+          specialty,
+          license,
+          professionType: professionType,
+          legalName: legalName,
+        ),
     uploadProof: repository.uploadDoctorProof,
     reload: reload,
   );

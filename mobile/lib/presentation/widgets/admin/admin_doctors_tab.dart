@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
+import '../../../domain/services/doctor_credentials.dart';
 import '../../../domain/services/doctor_search_filter.dart';
 import 'admin_panel_widgets.dart';
 
@@ -39,7 +40,8 @@ class _AdminDoctorsTabState extends State<AdminDoctorsTab> {
           ),
         ),
         const SizedBox(height: 8),
-        if (doctors.isEmpty) const AdminEmptyCard('Tidak ada dokter yang cocok.'),
+        if (doctors.isEmpty)
+          const AdminEmptyCard('Tidak ada dokter yang cocok.'),
         for (final doc in doctors)
           AdminItemCard(
             child: Row(
@@ -48,9 +50,14 @@ class _AdminDoctorsTabState extends State<AdminDoctorsTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(doc.displayName, style: AppTypography.titleMedium),
                       Text(
-                        '${doc.specialty ?? '-'} · Status: ${doc.doctorStatus ?? doc.role}',
+                        doc.legalName.isNotEmpty
+                            ? doc.legalName
+                            : doc.displayName,
+                        style: AppTypography.titleMedium,
+                      ),
+                      Text(
+                        '${professionTypeLabel(doc.professionType)} · ${doc.specialty ?? '-'} · Status: ${doc.doctorStatus ?? doc.role}',
                         style: AppTypography.caption,
                       ),
                     ],

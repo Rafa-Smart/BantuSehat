@@ -1,6 +1,7 @@
 """Public community and role-checked doctor/admin endpoints."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import HTTPException, UploadFile
@@ -63,6 +64,9 @@ class ReportInput(BaseModel):
 class DoctorInput(BaseModel):
     specialty: str = Field(min_length=2, max_length=100)
     license_reference: str = Field(min_length=5, max_length=160)
+    # Opsional agar klien lama (mis. aplikasi seluler) tetap bisa mengajukan; web selalu mengirimnya.
+    profession_type: Literal["tenaga_medis", "tenaga_kesehatan"] = "tenaga_medis"
+    legal_name: str = Field(default="", max_length=120)
 
 
 class ReviewInput(BaseModel):

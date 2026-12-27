@@ -35,7 +35,12 @@ abstract interface class ICommunityRepository {
     bool? shareWithPatient,
   });
   Future<void> setNoteSaved(String appointmentId, bool saved);
-  Future<void> applyDoctor(String specialty, String license);
+  Future<void> applyDoctor(
+    String specialty,
+    String license, {
+    String professionType,
+    String legalName,
+  });
   Future<void> createSlots(SlotBatch batch);
   Future<void> closeSlot(String id);
   Future<void> updateSlot(String id, SlotUpdate update);

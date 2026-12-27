@@ -1,5 +1,6 @@
 'use client';
 
+import { professionTypeLabel } from '@/domain/community/doctor-credentials';
 import { DoctorApplyForm } from './doctor-apply-form';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
@@ -21,10 +22,12 @@ export function DoctorApplicationPanels({ dash }: { dash: DoctorDashboardState }
             <h2 className="mt-2 text-xl font-bold text-navy-900">
               Pengajuan dokter sedang ditinjau
             </h2>
-            <p className="mt-1 text-sm text-text-body">
-              Bidang: <strong>{me.specialty || '-'}</strong> · Status bukti:{' '}
-              <strong>{me.has_proof ? 'Sudah diunggah' : 'Belum ada foto bukti'}</strong>
-            </p>
+            <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm text-text-body sm:grid-cols-2">
+              <div><dt className="inline text-text-muted">Nama: </dt><dd className="inline font-semibold text-navy-900">{me.legal_name || '-'}</dd></div>
+              <div><dt className="inline text-text-muted">Jenis: </dt><dd className="inline font-semibold text-navy-900">{professionTypeLabel(me.profession_type)}</dd></div>
+              <div><dt className="inline text-text-muted">Profesi: </dt><dd className="inline font-semibold text-navy-900">{me.specialty || '-'}</dd></div>
+              <div><dt className="inline text-text-muted">Foto bukti: </dt><dd className="inline font-semibold text-navy-900">{me.has_proof ? 'Sudah diunggah' : 'Belum ada'}</dd></div>
+            </dl>
           </div>
           <button
             type="button"

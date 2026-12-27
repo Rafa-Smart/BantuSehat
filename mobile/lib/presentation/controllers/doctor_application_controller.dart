@@ -9,6 +9,7 @@ import '../../domain/services/doctor_application_status.dart';
 class DoctorApplicationController extends ChangeNotifier {
   DoctorApplicationController({
     required this.applyProfile,
+    this.applyCredentials,
     required this.uploadProof,
     required this.reload,
   });
@@ -17,7 +18,20 @@ class DoctorApplicationController extends ChangeNotifier {
   static const incompleteMessage =
       'Lengkapi bidang praktik (min. 2 karakter), nomor STR/SIP (min. 5 karakter), dan foto bukti kewenangan.';
 
+  static const legalNameMessage =
+      'Isi nama lengkap sesuai STR/SIP (min. 3 karakter).';
+
   final Future<void> Function(String specialty, String license) applyProfile;
+
+  /// Bila diisi, pengajuan juga mengirim jenis profesi dan nama lengkap (dan nama wajib diisi).
+  /// Tanpanya (pemanggil lama) hanya [applyProfile] yang dipakai.
+  final Future<void> Function(
+    String specialty,
+    String license,
+    String professionType,
+    String legalName,
+  )?
+  applyCredentials;
   final Future<void> Function(File proof) uploadProof;
   final Future<void> Function() reload;
 
@@ -63,11 +77,14 @@ class DoctorApplicationController extends ChangeNotifier {
   Future<bool> apply({
     required String specialty,
     required String license,
+    String professionType = 'tenaga_medis',
+    String legalName = '',
     File? proof,
   }) async {
     if (_busy) return false;
     final s = specialty.trim();
     final l = license.trim();
+    final n = legalName.trim();
     if (s.length < 2 ||
         s.length > 100 ||
         l.length < 5 ||
@@ -77,11 +94,21 @@ class DoctorApplicationController extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    if (applyCredentials != null && (n.length < 3 || n.length > 120)) {
+      _message = legalNameMessage;
+      notifyListeners();
+      return false;
+    }
     _busy = true;
     _message = null;
     notifyListeners();
     try {
-      await applyProfile(s, l);
+      final detailed = applyCredentials;
+      if (detailed != null) {
+        await detailed(s, l, professionType, n);
+      } else {
+        await applyProfile(s, l);
+      }
       try {
         await uploadProof(proof);
       } catch (uploadError) {

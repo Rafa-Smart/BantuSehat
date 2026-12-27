@@ -28,7 +28,10 @@ router = APIRouter()
 async def apply_doctor(payload: DoctorInput, user_id: str = Depends(get_current_user_id),
                        use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.apply_doctor(user_id, payload.specialty, payload.license_reference)
+        return await use_case.apply_doctor(
+            user_id, payload.specialty, payload.license_reference,
+            profession_type=payload.profession_type, legal_name=payload.legal_name,
+        )
     except Exception as exc:
         raise translate(exc) from exc
 

@@ -19,7 +19,7 @@ import {
 import { buildJourneyCarryHref } from '../journey/journey-carry';
 import { useActiveJourney } from '../journey/use-active-journey';
 
-import { useShellPreferences, useShellRole } from './use-shell-session';
+import { useIdlePrefetch, useShellPreferences, useShellRole } from './use-shell-session';
 import { findActiveDestinationIndex, resolveNavPath } from './active-destination';
 import { ShellMain } from './app-shell-sections';
 
@@ -95,6 +95,8 @@ export function AppShell({
     : isPatientRole
     ? DEFAULT_SIDE_DESTINATIONS
     : [];
+
+  useIdlePrefetch(sideDestinations.map((dest) => dest.path), router, showNav && !onNavigate);
 
   const openSos = useCallback(() => setIsSosModalOpen(true), []);
 

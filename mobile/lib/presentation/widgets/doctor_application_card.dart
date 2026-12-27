@@ -10,7 +10,9 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/doctor_application_status.dart';
+import '../../domain/services/doctor_credentials.dart';
 import '../controllers/doctor_application_controller.dart';
+import 'doctor_credential_fields.dart';
 
 /// Kartu status pengajuan dokter (port `doctor-dashboard.tsx` web).
 /// Semua keputusan tampilan ada di [DoctorApplicationController]; kartu hanya menampilkan state-nya.
@@ -29,14 +31,12 @@ class DoctorApplicationCard extends StatefulWidget {
 }
 
 class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
-  final _specialty = TextEditingController();
-  final _license = TextEditingController();
+  final _draft = DoctorCredentialDraft();
   File? _proof;
 
   @override
   void dispose() {
-    _specialty.dispose();
-    _license.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -52,8 +52,10 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
 
   Future<void> _submitApplication() async {
     await widget.controller.apply(
-      specialty: _specialty.text,
-      license: _license.text,
+      specialty: _draft.specialty.text,
+      license: _draft.license.text,
+      professionType: _draft.professionType,
+      legalName: _draft.legalName.text,
       proof: _proof,
     );
   }
@@ -101,8 +103,10 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Bidang: ${m.specialty?.isNotEmpty == true ? m.specialty : '-'} · '
-            'Status bukti: ${m.hasProof ? 'Sudah diunggah' : 'Belum ada foto bukti'}',
+            'Nama: ${m.legalName.isNotEmpty ? m.legalName : '-'} · '
+            'Jenis: ${professionTypeLabel(m.professionType)}\n'
+            'Profesi: ${m.specialty?.isNotEmpty == true ? m.specialty : '-'} · '
+            'Foto bukti: ${m.hasProof ? 'Sudah diunggah' : 'Belum ada'}',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 10),
@@ -188,30 +192,8 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Lengkapi bidang praktik, nomor STR/SIP, dan foto bukti kewenangan. '
-            'Lencana dan jadwal baru aktif setelah diverifikasi admin.',
-            style: AppTypography.bodySmall,
-          ),
+          DoctorCredentialFields(draft: _draft),
           const SizedBox(height: 12),
-          TextField(
-            controller: _specialty,
-            maxLength: 100,
-            decoration: const InputDecoration(
-              labelText: 'Bidang praktik',
-              hintText: 'Contoh: Dokter Umum / Penyakit Dalam',
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _license,
-            maxLength: 160,
-            decoration: const InputDecoration(
-              labelText: 'Nomor referensi izin profesi (STR/SIP)',
-              hintText: 'Contoh: STR-3111100...',
-            ),
-          ),
-          const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: c.busy
                 ? null
@@ -222,7 +204,7 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
             icon: const Icon(Icons.upload_file_rounded, size: 16),
             label: Text(
               _proof == null
-                  ? 'Foto bukti kewenangan (JPEG/PNG/WebP, maks 5 MB)'
+                  ? 'Foto STR/SIP (JPEG/PNG/WebP, maks 5 MB)'
                   : 'Foto bukti: ${_proof!.path.split(Platform.pathSeparator).last}',
             ),
           ),
@@ -244,7 +226,7 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Nomor referensi dan foto bukti hanya ditampilkan kepada admin, bukan di profil publik.',
+            'Data dan foto hanya terlihat oleh admin, tidak tampil di profil publik.',
             style: AppTypography.caption.copyWith(color: AppColors.sky600),
           ),
         ],

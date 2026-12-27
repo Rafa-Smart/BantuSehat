@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { countApplicationsByStatus } from '@/domain/community/doctor-application-view';
+import { KKI_CHECK_URL, professionTypeLabel } from '@/domain/community/doctor-credentials';
 import type { AdminApplication } from '@/composition/community';
 
 interface AdminApplicationsTabProps {
@@ -14,91 +16,147 @@ interface AdminApplicationsTabProps {
   reviewDoctor: (id: string, approved: boolean) => Promise<void>;
 }
 
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-bold uppercase tracking-wide text-text-muted">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm font-semibold text-navy-900">{children}</dd>
+    </div>
+  );
+}
+
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard diblokir: admin tetap bisa menyalin manual dari teks.
+    }
+  }
+  return (
+    <button type="button" onClick={() => void copy()} className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-700">
+      {copied ? 'Tersalin' : 'Salin'}
+    </button>
+  );
+}
+
+function ApplicationCard({ app, note, onNote, reviewDoctor }: {
+  app: AdminApplication; note: string; onNote: (value: string) => void;
+  reviewDoctor: (id: string, approved: boolean) => Promise<void>;
+}) {
+  return (
+    <article className="rounded-2xl border border-sky-100 bg-white p-4 sm:p-5">
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="font-bold text-navy-900">{app.legal_name || app.display_name}</h3>
+          {app.legal_name && app.legal_name !== app.display_name && (
+            <p className="text-xs text-text-muted">Nama akun: {app.display_name}</p>
+          )}
+        </div>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${app.has_proof ? 'bg-teal-50 text-teal-800' : 'bg-amber-100 text-amber-900'}`}>
+          {app.has_proof ? 'Bukti tersedia' : 'Belum unggah bukti'}
+        </span>
+      </header>
+
+      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        <Detail label="Jenis profesi">{professionTypeLabel(app.profession_type)}</Detail>
+        <Detail label="Profesi">{app.specialty || '-'}</Detail>
+        <Detail label="Nomor STR/SIP">
+          {app.license_reference}
+          <CopyButton value={app.license_reference} />
+        </Detail>
+      </dl>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a
+          href={KKI_CHECK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white"
+        >
+          Cek validitas di KKI ↗
+        </a>
+        {app.has_proof && (
+          <a
+            href={`/api/healty/community/admin/applications/${app.user_id}/proof`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-sky-700"
+          >
+            Lihat bukti privat
+          </a>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-text-muted">
+        Di situs KKI pilih jenis profesi di atas, tipe pencarian &ldquo;No STR&rdquo;, lalu cocokkan nama dan profesi dengan foto bukti.
+      </p>
+
+      <input
+        type="text"
+        value={note}
+        onChange={(e) => onNote(e.target.value)}
+        placeholder="Catatan verifikasi atau alasan penolakan (min. 5 karakter jika ditolak)"
+        className="mt-4 w-full rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm"
+      />
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={!app.has_proof}
+          onClick={() => void reviewDoctor(app.user_id, true)}
+          className="rounded-full bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+        >
+          Setujui
+        </button>
+        <button
+          type="button"
+          onClick={() => void reviewDoctor(app.user_id, false)}
+          className="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"
+        >
+          Tolak
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export function AdminApplicationsTab({ applications, filteredApps, pendingCount, appFilter, setAppFilter, notes, setNotes, reviewDoctor }: AdminApplicationsTabProps) {
   return (
-      <section className="rounded-[28px] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-navy-900">Pengajuan dokter</h2>
-          <div className="flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold">
+    <section className="rounded-[28px] bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-navy-900">Pengajuan dokter</h2>
+        <div className="flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold">
+          {(['pending', 'rejected'] as const).map((key) => (
             <button
+              key={key}
               type="button"
-              onClick={() => setAppFilter('pending')}
-              className={`rounded-full px-3 py-1.5 ${
-                appFilter === 'pending' ? 'bg-navy-900 text-white' : 'text-text-muted'
-              }`}
+              onClick={() => setAppFilter(key)}
+              className={`rounded-full px-3 py-1.5 ${appFilter === key ? 'bg-navy-900 text-white' : 'text-text-muted'}`}
             >
-              Menunggu ({pendingCount})
+              {key === 'pending'
+                ? `Menunggu (${pendingCount})`
+                : `Ditolak (${countApplicationsByStatus(applications, 'rejected')})`}
             </button>
-            <button
-              type="button"
-              onClick={() => setAppFilter('rejected')}
-              className={`rounded-full px-3 py-1.5 ${
-                appFilter === 'rejected' ? 'bg-navy-900 text-white' : 'text-text-muted'
-              }`}
-            >
-              Ditolak ({countApplicationsByStatus(applications, 'rejected')})
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          {filteredApps.length === 0 && (
-            <p className="text-sm text-text-muted">Tidak ada pengajuan pada kategori ini.</p>
-          )}
-          {filteredApps.map((app) => (
-            <article key={app.user_id} className="rounded-2xl border border-sky-100 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-navy-900">{app.display_name}</h3>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                    app.has_proof ? 'bg-teal-50 text-teal-800' : 'bg-amber-100 text-amber-900'
-                  }`}
-                >
-                  {app.has_proof ? 'Bukti tersedia' : 'Belum unggah bukti'}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-text-body">
-                {app.specialty} · Referensi izin: {app.license_reference}
-              </p>
-              {app.has_proof && (
-                <a
-                  href={`/api/healty/community/admin/applications/${app.user_id}/proof`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-block text-sm font-bold text-sky-700 underline"
-                >
-                  Lihat bukti privat
-                </a>
-              )}
-              <div className="mt-3">
-                <input
-                  type="text"
-                  value={notes[app.user_id] ?? ''}
-                  onChange={(e) => setNotes((prev) => ({ ...prev, [app.user_id]: e.target.value }))}
-                  placeholder="Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)"
-                  className="w-full rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm"
-                />
-              </div>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  disabled={!app.has_proof}
-                  onClick={() => void reviewDoctor(app.user_id, true)}
-                  className="rounded-full bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
-                >
-                  Setujui
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void reviewDoctor(app.user_id, false)}
-                  className="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"
-                >
-                  Tolak
-                </button>
-              </div>
-            </article>
           ))}
         </div>
-      </section>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        {filteredApps.length === 0 && (
+          <p className="text-sm text-text-muted">Tidak ada pengajuan pada kategori ini.</p>
+        )}
+        {filteredApps.map((app) => (
+          <ApplicationCard
+            key={app.user_id}
+            app={app}
+            note={notes[app.user_id] ?? ''}
+            onNote={(value) => setNotes((prev) => ({ ...prev, [app.user_id]: value }))}
+            reviewDoctor={reviewDoctor}
+          />
+        ))}
+      </div>
+    </section>
   );
 }

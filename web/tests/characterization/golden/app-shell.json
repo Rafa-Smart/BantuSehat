@@ -179,6 +179,78 @@
           "args": []
         },
         {
+          "fn": "router.prefetch",
+          "args": [
+            "/app"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/deteksi-dini"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/skrining"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/pindai"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/konsultasi"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/chat"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/komunitas"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/chats"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/radar"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/pengingat"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/catatan"
+          ]
+        },
+        {
+          "fn": "router.prefetch",
+          "args": [
+            "/app/pengaturan"
+          ]
+        },
+        {
           "fn": "app.syncRemindersWithCloud",
           "args": []
         },

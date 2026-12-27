@@ -153,8 +153,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       filter: _admin.appFilter,
       onFilter: _admin.setAppFilter,
       onViewProof: _viewProof,
-      onReview: (userId, {required approve}) =>
-          _run(() => _admin.reviewApplication(userId, approve: approve)),
+      onReview: (userId, {required approve, String note = ''}) => _run(
+        () => _admin.reviewApplication(userId, approve: approve, note: note),
+      ),
     ),
     _AdminTab.doctors => AdminDoctorsTab(
       doctors: _admin.doctors,

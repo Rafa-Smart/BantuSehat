@@ -8,12 +8,16 @@ from .constants import (
 )
 
 class CommunityModerationMixin:
-    async def apply_doctor(self, user_id: str, specialty: str, license_reference: str) -> dict:
+    async def apply_doctor(
+        self, user_id: str, specialty: str, license_reference: str,
+        *, profession_type: str = "tenaga_medis", legal_name: str = "",
+    ) -> dict:
         member = await self.member(user_id)
         if member["role"] in ("admin", "doctor"):
             raise CommunityError("Akun ini tidak perlu mengajukan verifikasi.", 409)
         rows = await self.db.patch("community_members", {"user_id": f"eq.{user_id}"}, {
             "specialty": specialty.strip(), "license_reference": license_reference.strip(),
+            "profession_type": profession_type, "legal_name": legal_name.strip(),
             "role": "doctor_applicant", "doctor_status": "pending", "verification_note": "",
             "proof_path": None,
         })
@@ -50,7 +54,7 @@ class CommunityModerationMixin:
         await self.require_role(admin_id, "admin")
         rows = await self.db.get("community_members", {
             "role": "eq.doctor_applicant", "order": "updated_at.desc", "limit": 100,
-            "select": "user_id,display_name,bio,specialty,license_reference,proof_path,doctor_status,verification_note,updated_at",
+            "select": "user_id,display_name,bio,specialty,license_reference,profession_type,legal_name,proof_path,doctor_status,verification_note,updated_at",
         })
         result = []
         for row in rows:
@@ -65,7 +69,7 @@ class CommunityModerationMixin:
             "or": "(role.eq.doctor,and(role.eq.doctor_applicant,doctor_status.eq.suspended))",
             "order": "display_name.asc",
             "limit": 100,
-            "select": "user_id,display_name,bio,role,specialty,license_reference,doctor_status,verification_note,updated_at",
+            "select": "user_id,display_name,bio,role,specialty,license_reference,profession_type,legal_name,doctor_status,verification_note,updated_at",
         })
         return rows
 

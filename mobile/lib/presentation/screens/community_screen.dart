@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/community_limits.dart';
@@ -30,6 +28,7 @@ import 'doctor_dashboard_screen.dart';
 import 'member_profile_screen.dart';
 import 'patient_consultations_screen.dart';
 import 'post_detail_screen.dart';
+import '../widgets/doctor_apply_dialog.dart';
 import '../widgets/healty_app_bar.dart';
 
 class CommunityScreen extends StatefulWidget {
@@ -367,72 +366,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
       );
 
   Future<void> _openApplyDoctorDialog() async {
-    final specCtrl = TextEditingController();
-    final licCtrl = TextEditingController();
-    File? proofFile;
-    final submit = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Verifikasi Akun Dokter'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: specCtrl,
-                  decoration: const InputDecoration(labelText: 'Spesialisasi'),
-                ),
-                TextField(
-                  controller: licCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nomor STR / SIP Resmi',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final picked = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                      imageQuality: 85,
-                    );
-                    if (picked != null) {
-                      setModalState(() => proofFile = File(picked.path));
-                    }
-                  },
-                  icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: Text(
-                    proofFile != null
-                        ? 'Dokumen STR dipilih'
-                        : 'Unggah Foto STR (Wajib)',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Ajukan'),
-            ),
-          ],
-        ),
-      ),
-    );
-    final spec = specCtrl.text.trim();
-    final lic = licCtrl.text.trim();
-    specCtrl.dispose();
-    licCtrl.dispose();
-    if (submit != true || spec.isEmpty || lic.isEmpty) return;
+    final input = await showDoctorApplyDialog(context);
+    if (input == null) return;
     try {
-      await _repo.applyDoctor(spec, lic);
-      if (proofFile != null) {
-        await _repo.uploadDoctorProof(proofFile!);
-      }
+      await _repo.applyDoctor(
+        input.specialty,
+        input.license,
+        professionType: input.professionType,
+        legalName: input.legalName,
+      );
+      await _repo.uploadDoctorProof(input.proof);
       await widget.appState.refreshMemberRole();
       await _refreshCommunity();
       _notice('Pengajuan dokter dikirim untuk ditinjau Admin.');

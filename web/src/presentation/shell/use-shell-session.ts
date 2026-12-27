@@ -157,3 +157,22 @@ export function useShellRole(currentPath: string, showNav: boolean, router: Retu
 
   return { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute, isEntryReady: entryReady, isRoleLoading: showNav && !roleChecked && resolvedRole === null };
 }
+
+
+/**
+ * Prefetch semua tujuan navigasi saat browser senggang: pindah halaman (termasuk lewat dock seluler,
+ * yang tidak punya hover) tinggal memakai potongan kode yang sudah terunduh. Di mode dev Next menonaktifkan prefetch.
+ */
+export function useIdlePrefetch(paths: readonly string[], router: ReturnType<typeof useRouter>, enabled: boolean) {
+  const key = paths.join('|');
+  useEffect(() => {
+    if (!enabled || key === '') return;
+    const run = () => key.split('|').forEach((path) => router.prefetch(path));
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(run, { timeout: 2_500 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(run, 800);
+    return () => window.clearTimeout(timer);
+  }, [key, enabled, router]);
+}

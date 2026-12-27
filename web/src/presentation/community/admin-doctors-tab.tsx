@@ -1,5 +1,6 @@
 'use client';
 
+import { professionTypeLabel } from '@/domain/community/doctor-credentials';
 import type { AdminApplication } from '@/composition/community';
 
 interface AdminDoctorsTabProps {
@@ -43,9 +44,9 @@ export function AdminDoctorsTab({ doctors, doctorQuery, setDoctorQuery, notes, s
               <article key={doc.user_id} className="rounded-2xl border border-sky-100 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-bold text-navy-900">{doc.display_name}</h3>
+                    <h3 className="font-bold text-navy-900">{doc.legal_name || doc.display_name}</h3>
                     <p className="text-sm text-text-muted">
-                      {doc.specialty} · {doc.license_reference}
+                      {professionTypeLabel(doc.profession_type)} · {doc.specialty} · {doc.license_reference}
                     </p>
                   </div>
                   <span

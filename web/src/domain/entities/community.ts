@@ -7,6 +7,9 @@ export interface CommunityMember {
   role: 'patient' | 'doctor_applicant' | 'doctor' | 'admin';
   doctor_status?: string;
   specialty?: string;
+  /** Hanya untuk pemilik akun dan admin: jenis profesi dan nama lengkap sesuai dokumen STR/SIP. */
+  profession_type?: 'tenaga_medis' | 'tenaga_kesehatan';
+  legal_name?: string;
   verification_note?: string;
   has_proof?: boolean;
   viewer_is_following?: boolean;

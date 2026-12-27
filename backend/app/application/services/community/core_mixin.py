@@ -60,6 +60,8 @@ class CommunityCoreMixin:
         if include_private:
             data["verification_note"] = row.get("verification_note") or ""
             data["has_proof"] = bool(row.get("proof_path"))
+            data["profession_type"] = row.get("profession_type") or "tenaga_medis"
+            data["legal_name"] = row.get("legal_name") or ""
         return data
 
     async def list_doctors(self, viewer_id: str | None = None) -> list[dict]:

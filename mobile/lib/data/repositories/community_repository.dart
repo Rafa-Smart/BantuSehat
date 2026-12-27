@@ -211,11 +211,21 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
-  Future<void> applyDoctor(String specialty, String license) async {
+  Future<void> applyDoctor(
+    String specialty,
+    String license, {
+    String professionType = 'tenaga_medis',
+    String legalName = '',
+  }) async {
     await _client.post(
       '$_base/doctor/apply',
       authenticated: true,
-      body: {'specialty': specialty, 'license_reference': license},
+      body: {
+        'specialty': specialty,
+        'license_reference': license,
+        'profession_type': professionType,
+        'legal_name': legalName,
+      },
     );
   }
 

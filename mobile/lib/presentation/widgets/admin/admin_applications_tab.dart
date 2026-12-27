@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
+import '../../../domain/services/doctor_credentials.dart';
 import 'admin_panel_widgets.dart';
 
-/// Tab "Verifikasi Dokter": filter Menunggu/Ditolak dan aksi setujui, tolak, atau lihat bukti.
+/// Tab "Verifikasi Dokter": filter Menunggu/Ditolak dan aksi cek KKI, setujui, tolak, atau lihat bukti.
 class AdminApplicationsTab extends StatelessWidget {
   final List<AdminApplicationEntity> shown;
   final int pendingCount;
@@ -12,7 +15,8 @@ class AdminApplicationsTab extends StatelessWidget {
   final String filter;
   final ValueChanged<String> onFilter;
   final ValueChanged<String> onViewProof;
-  final void Function(String userId, {required bool approve}) onReview;
+  final void Function(String userId, {required bool approve, String note})
+  onReview;
 
   const AdminApplicationsTab({
     super.key,
@@ -50,43 +54,165 @@ class AdminApplicationsTab extends StatelessWidget {
           const AdminEmptyCard('Tidak ada pengajuan pada kategori ini.')
         else
           for (final app in shown)
-            AdminItemCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    app.member.displayName,
-                    style: AppTypography.titleMedium,
-                  ),
-                  Text(
-                    '${app.member.specialty ?? '-'} · STR/SIP: ${app.licenseReference}',
-                    style: AppTypography.bodySmall,
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      if (app.hasProof)
-                        OutlinedButton(
-                          onPressed: () => onViewProof(app.member.userId),
-                          child: const Text('Lihat Bukti'),
-                        ),
-                      FilledButton(
-                        onPressed: () =>
-                            onReview(app.member.userId, approve: true),
-                        child: const Text('Setujui'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () =>
-                            onReview(app.member.userId, approve: false),
-                        child: const Text('Tolak'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            _ApplicationCard(
+              key: ValueKey(app.member.userId),
+              app: app,
+              onViewProof: onViewProof,
+              onReview: onReview,
             ),
       ],
+    );
+  }
+}
+
+class _ApplicationCard extends StatefulWidget {
+  const _ApplicationCard({
+    super.key,
+    required this.app,
+    required this.onViewProof,
+    required this.onReview,
+  });
+
+  final AdminApplicationEntity app;
+  final ValueChanged<String> onViewProof;
+  final void Function(String userId, {required bool approve, String note})
+  onReview;
+
+  @override
+  State<_ApplicationCard> createState() => _ApplicationCardState();
+}
+
+class _ApplicationCardState extends State<_ApplicationCard> {
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openKki() async {
+    final opened = await launchUrl(
+      Uri.parse(kkiCheckUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tidak dapat membuka situs KKI.')),
+      );
+    }
+  }
+
+  Future<void> _copyLicense() async {
+    await Clipboard.setData(ClipboardData(text: widget.app.licenseReference));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Nomor STR/SIP disalin.')));
+  }
+
+  void _review({required bool approve}) {
+    final note = _note.text.trim();
+    // Sama dengan web: alasan penolakan wajib minimal 5 karakter.
+    if (!approve && note.length < 5) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Sertakan alasan penolakan minimal 5 karakter.'),
+        ),
+      );
+      return;
+    }
+    widget.onReview(widget.app.member.userId, approve: approve, note: note);
+  }
+
+  Widget _detail(String label, String value, {Widget? trailing}) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 96, child: Text(label, style: AppTypography.caption)),
+        Expanded(child: Text(value, style: AppTypography.bodySmall)),
+        ?trailing,
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final app = widget.app;
+    final m = app.member;
+    final legalName = m.legalName.isNotEmpty ? m.legalName : m.displayName;
+    return AdminItemCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(legalName, style: AppTypography.titleMedium),
+          if (m.legalName.isNotEmpty && m.legalName != m.displayName)
+            Text('Nama akun: ${m.displayName}', style: AppTypography.caption),
+          const SizedBox(height: 4),
+          Text(
+            app.hasProof ? 'Bukti tersedia' : 'Belum unggah bukti',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 10),
+          _detail('Jenis profesi', professionTypeLabel(m.professionType)),
+          _detail(
+            'Profesi',
+            m.specialty?.isNotEmpty == true ? m.specialty! : '-',
+          ),
+          _detail(
+            'Nomor STR/SIP',
+            app.licenseReference,
+            trailing: TextButton(
+              onPressed: _copyLicense,
+              child: const Text('Salin'),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              FilledButton.icon(
+                onPressed: _openKki,
+                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                label: const Text('Cek validitas di KKI'),
+              ),
+              if (app.hasProof)
+                OutlinedButton(
+                  onPressed: () => widget.onViewProof(m.userId),
+                  child: const Text('Lihat Bukti'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Di situs KKI pilih jenis profesi di atas, tipe pencarian "No STR", '
+            'lalu cocokkan nama dan profesi dengan foto bukti.',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _note,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              hintText: 'Catatan verifikasi atau alasan penolakan (min. 5 karakter jika ditolak)',
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton(
+                onPressed: app.hasProof ? () => _review(approve: true) : null,
+                child: const Text('Setujui'),
+              ),
+              OutlinedButton(
+                onPressed: () => _review(approve: false),
+                child: const Text('Tolak'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

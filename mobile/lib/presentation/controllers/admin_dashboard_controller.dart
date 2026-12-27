@@ -64,11 +64,19 @@ class AdminDashboardController extends ChangeNotifier {
     }
   }
 
-  Future<void> reviewApplication(String userId, {required bool approve}) async {
+  /// Catatan admin dikirim apa adanya (seperti kolom catatan di web); kosong memakai teks bawaan.
+  Future<void> reviewApplication(
+    String userId, {
+    required bool approve,
+    String note = '',
+  }) async {
+    final text = note.trim();
     await repository.reviewDoctor(
       userId,
       approve,
-      approve ? 'Disetujui admin' : 'Perlu verifikasi ulang',
+      text.isNotEmpty
+          ? text
+          : (approve ? 'Disetujui admin' : 'Perlu verifikasi ulang'),
     );
     await load();
   }
