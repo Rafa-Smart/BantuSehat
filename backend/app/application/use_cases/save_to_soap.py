@@ -26,10 +26,11 @@ from app.domain.entities.soap_record import (
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.domain.services.soap_basis import build_basis, build_plain_summary
 from app.domain.services.soap_sections import (
-    OMITTED_FOR_INTERVIEW,
     build_structured_objective,
     build_subjective_qa,
     classify_source_kind,
+    objective_omitted_reason,
+    screening_plan_lines,
 )
 from app.domain.services.soap_wording import LEGAL_DISCLAIMER
 from app.domain.services.soap_integrity import calculate_soap_integrity_hash, to_jsonable
@@ -210,7 +211,7 @@ def _new_record_sections(
         **{
             **objective.__dict__,
             "structured": build_structured_objective(bundle),
-            "omitted_reason": OMITTED_FOR_INTERVIEW if kind == "interview" else "",
+            "omitted_reason": objective_omitted_reason(bundle, kind),
         }
     )
     assessment = AssessmentData(
@@ -222,6 +223,7 @@ def _new_record_sections(
         cited_guidelines=cited_sources,
     )
     plan_lines = [line.lstrip("- ").strip() for line in narrative.plan_narrative.splitlines() if line.strip()]
+    plan_lines = list(dict.fromkeys([*plan_lines, *screening_plan_lines(bundle)]))
     plan = PlanData(
         prescribed_medications=[],
         first_aid_and_care=plan_lines,
@@ -247,7 +249,7 @@ def _merge_sections(existing: SoapMedicalRecord, bundle: EvidenceBundle) -> tupl
         **{
             **existing.objective.__dict__,
             "structured": [*existing.objective.structured, *build_structured_objective(bundle)],
-            "omitted_reason": "" if merged_kind != "interview" else existing.objective.omitted_reason,
+            "omitted_reason": existing.objective.omitted_reason if merged_kind == "interview" and objective_omitted_reason(bundle, new_kind) else "",
         }
     )
     return subjective, objective

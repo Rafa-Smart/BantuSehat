@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.application.use_cases.screening.soap_screening_explanation import screening_soap_extras
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.domain.services.soap_scan_plain import skin_plain_for_row, wound_plain_for_row
@@ -130,6 +131,7 @@ class CollectSoapEvidenceUseCase:
             "triggered_rules": rec.get("triggered_rules") or [],
             "red_flags": rec.get("red_flags") or [],
         }
+        facts.update(await screening_soap_extras(facts["module_title"] or facts["title"], facts["answers"]))
         return validate_evidence_item(
             source_type="screening",
             source_id=str(rec.get("id") or record_id),

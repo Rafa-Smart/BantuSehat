@@ -186,6 +186,11 @@ class ScreeningEngine:
         validate_screening_answers(module.get("questions", []), answers, self.evaluate_condition)
         return self._evaluate_answered_subset(module_id, answers)
 
+    def evaluate_saved(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
+        """Evaluasi jawaban yang sudah tersimpan (sudah divalidasi saat disimpan), tanpa validasi ulang terhadap modul terbaru."""
+        self._require_public_module(module_id, self.get_module(module_id))
+        return self._evaluate_answered_subset(module_id, answers)
+
     @classmethod
     def _require_public_module(cls, module_id: str, module: Dict[str, Any]) -> None:
         if module.get("review_status") not in cls.PUBLIC_REVIEW_STATUSES:

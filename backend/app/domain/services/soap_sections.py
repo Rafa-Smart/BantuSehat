@@ -104,5 +104,50 @@ def _structured_entry(item: EvidenceItem) -> Dict[str, Any]:
     return entry
 
 
+_RISK_LABEL = {"low": "Rendah", "medium": "Sedang", "high": "Tinggi", "emergency": "Darurat"}
+
+
+def _screening_entry(item: EvidenceItem) -> Dict[str, Any]:
+    """Hasil wawancara sebagai hasil pemeriksaan: skor, tingkat risiko, dan penjelasan yang sama dengan halaman hasil."""
+    entry = _structured_entry(item)
+    facts = item.facts
+    metrics = [{"label": "Modul", "value": _clip(facts.get("module_title") or facts.get("title") or "Wawancara AI")}]
+    risk = _RISK_LABEL.get(str(facts.get("risk_level") or "").lower())
+    if risk:
+        metrics.append({"label": "Tingkat risiko", "value": risk})
+    if isinstance(facts.get("score"), (int, float)) and not isinstance(facts.get("score"), bool):
+        metrics.append({"label": "Skor", "value": _clip(facts["score"])})
+    for rule in facts.get("triggered_rules") or []:
+        text = str(rule.get("explanation") if isinstance(rule, dict) else rule).strip()
+        if text:
+            metrics.append({"label": "Aturan terpicu", "value": _clip(text)})
+    entry["metrics"] = metrics[:_MAX_METRICS]
+    return entry
+
+
 def build_structured_objective(bundle: EvidenceBundle) -> List[Dict[str, Any]]:
-    return [_structured_entry(item) for item in bundle.items if item.source_type in EXAM_SOURCES]
+    return [
+        _screening_entry(item) if item.source_type == "screening" else _structured_entry(item)
+        for item in bundle.items
+        if item.source_type in EXAM_SOURCES or item.source_type == "screening"
+    ]
+
+
+def objective_omitted_reason(bundle: EvidenceBundle, kind: str) -> str:
+    """Alasan bagian Objektif kosong: hanya untuk wawancara chat tanpa hasil skrining."""
+    has_screening = any(item.source_type == "screening" for item in bundle.items)
+    return OMITTED_FOR_INTERVIEW if kind == "interview" and not has_screening else ""
+
+
+def screening_plan_lines(bundle: EvidenceBundle) -> List[str]:
+    """Langkah tindak lanjut dari hasil skrining (penjelasan awam + langkah sistem + tanda bahaya), tanpa duplikat."""
+    lines: List[str] = []
+    for item in bundle.items:
+        if item.source_type != "screening":
+            continue
+        plain = item.facts.get("plain") if isinstance(item.facts.get("plain"), dict) else {}
+        steps = [*(plain.get("actions") or []), *(item.facts.get("next_steps") or [])]
+        warnings = [*(plain.get("warning_signs") or []), *(item.facts.get("red_flags") or [])]
+        lines.extend(str(s).strip() for s in steps if str(s).strip())
+        lines.extend(f"Segera ke fasilitas kesehatan bila: {str(w).strip()}" for w in warnings if str(w).strip())
+    return list(dict.fromkeys(lines))

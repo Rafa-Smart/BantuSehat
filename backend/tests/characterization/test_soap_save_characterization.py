@@ -11,7 +11,7 @@ from soap_save_expected import NARRATIVE_EXPECTED, SAVE_EXPECTED
 from soap_save_harness import NARRATIVE_SCENARIOS, SAVE_SCENARIOS, run_narrative_fallback, run_save
 from app.domain.services.soap_integrity import calculate_soap_integrity_hash
 
-NEW_RICH_FALLBACK_HASH = "5f19968b025081a28c2e63b201f52118b6c4a32e5c3c88a95a973d11baf343f4"
+NEW_RICH_FALLBACK_HASH = "c8c5690ec01ef8033cc272255e9cb64be48c0b0f3176064a746a332f6fdfdf0c"
 
 
 @pytest.mark.parametrize("name", sorted(NARRATIVE_SCENARIOS))
