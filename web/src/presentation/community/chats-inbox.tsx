@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { formatCommunityClock } from '@/domain/community/community-format';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { CommunityAvatar } from './community-avatar';
 import { CommunityIcon } from './community-icon';
 import type { ChatsScreenState } from './use-chats-screen';
 
@@ -66,7 +67,7 @@ export function ChatsInbox({ chats }: { chats: ChatsScreenState }) {
             aria-current={selectedId === thread.id ? 'true' : undefined}
             className="chats-thread"
           >
-            <span className="chats-avatar" aria-hidden="true">{thread.peer.display_name[0]?.toUpperCase()}</span>
+            <CommunityAvatar name={thread.peer.display_name} avatarUrl={thread.peer.avatar_url} className="chats-avatar" />
             <span className="chats-thread__content">
               <span className="chats-thread__top">
                 <strong>{thread.peer.display_name}</strong>

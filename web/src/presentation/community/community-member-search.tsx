@@ -3,6 +3,7 @@
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import type { CommunityMember } from '@/composition/community';
+import { CommunityAvatar } from './community-avatar';
 import type { CommunityScreenState } from './use-community-screen';
 import { useMemberSearch } from './use-member-search';
 
@@ -37,6 +38,7 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
         )}
         {search.results.map((member) => (
           <div key={member.user_id} className="flex items-center gap-2 rounded-2xl p-2 hover:bg-sky-50">
+            <CommunityAvatar name={member.display_name} avatarUrl={member.avatar_url} className="h-9 w-9 shrink-0 bg-sky-100 text-navy-800" />
             <span className="min-w-0 flex-1">
               <strong className="block truncate text-sm text-navy-900">{member.display_name}</strong>
               <small className="text-text-muted">@{member.username} · {roleLabel(member)}</small>

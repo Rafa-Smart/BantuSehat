@@ -16,6 +16,7 @@ import '../../domain/entities/community_entities.dart';
 import '../../domain/services/dm_threads.dart';
 import '../controllers/dm_messages_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/community_avatar.dart';
 import '../widgets/healty_app_bar.dart';
 
 class DmChatsScreen extends StatefulWidget {
@@ -149,18 +150,16 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
                       },
                       child: Row(
                         children: [
-                          CircleAvatar(
-                            backgroundColor: t.peer.isDoctor
+                          CommunityAvatar(
+                            name: t.peer.displayName,
+                            avatarUrl: t.peer.avatarUrl,
+                            size: 40,
+                            background: t.peer.isDoctor
                                 ? AppColors.teal50
                                 : AppColors.sky100,
-                            child: Icon(
-                              t.peer.isDoctor
-                                  ? Icons.verified_user_rounded
-                                  : Icons.person_outline_rounded,
-                              color: t.peer.isDoctor
-                                  ? AppColors.teal700
-                                  : AppColors.navy800,
-                            ),
+                            foreground: t.peer.isDoctor
+                                ? AppColors.teal700
+                                : AppColors.navy800,
                           ),
                           const SizedBox(width: 12),
                           Expanded(

@@ -6,6 +6,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/loading/app_skeleton.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/repositories/i_community_repository.dart';
+import 'community_avatar.dart';
 
 const _minQueryLength = 2;
 const _debounce = Duration(milliseconds: 300);
@@ -113,6 +114,13 @@ class _MemberSearchSheetState extends State<MemberSearchSheet> {
               for (final member in _results)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  leading: CommunityAvatar(
+                    name: member.displayName,
+                    avatarUrl: member.avatarUrl,
+                    size: 40,
+                    background: const Color(0xFFE0F2F1),
+                    foreground: const Color(0xFF0D6873),
+                  ),
                   title: Text(member.displayName),
                   subtitle: Text(
                     '@${member.username} · '

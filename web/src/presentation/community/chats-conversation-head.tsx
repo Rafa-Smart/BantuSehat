@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CommunityAvatar } from './community-avatar';
 import type { ChatsScreenState } from './use-chats-screen';
 
 export function ChatsConversationHead({ chats }: { chats: ChatsScreenState }) {
@@ -12,7 +13,7 @@ export function ChatsConversationHead({ chats }: { chats: ChatsScreenState }) {
             <header className="chats-conversation__head">
               <button type="button" onClick={closeConversation} aria-label="Kembali ke daftar chats" className="chats-back">←</button>
               <Link href={`/komunitas/anggota/${peer.user_id}`} className="chats-peer">
-                <span className="chats-avatar" aria-hidden="true">{peer.display_name[0]?.toUpperCase()}</span>
+                <CommunityAvatar name={peer.display_name} avatarUrl={peer.avatar_url} className="chats-avatar" />
                 <span>
                   <strong>{peer.display_name}</strong>
                   <small>{peer.role === 'doctor' && peer.doctor_status === 'approved' ? 'Dokter terverifikasi' : 'Anggota komunitas'}</small>

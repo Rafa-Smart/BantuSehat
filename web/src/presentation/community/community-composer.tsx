@@ -3,6 +3,7 @@
 import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import { MAX_POST_PHOTOS, MAX_POST_VIDEO_BYTES } from '@/composition/community';
+import { CommunityAvatar } from './community-avatar';
 import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityComposer({ screen }: { screen: CommunityScreenState }) {
@@ -19,9 +20,7 @@ export function CommunityComposer({ screen }: { screen: CommunityScreenState }) 
       className="community-composer mb-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
     >
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-navy-800">
-          {me.display_name[0]?.toUpperCase()}
-        </div>
+        <CommunityAvatar name={me.display_name} avatarUrl={me.avatar_url} className="h-10 w-10 bg-sky-100 text-navy-800" />
         <div>
           <p className="font-bold text-navy-900">Bagikan cerita</p>
           <p className="text-xs text-text-muted">Sebagai {me.display_name}</p>
