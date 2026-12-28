@@ -36,7 +36,7 @@ void main() {
     await _open(tester);
 
     expect(find.textContaining('Rabu, 16 Desember 2026'), findsOneWidget);
-    expect(find.text('9 jadwal akan dibuat.'), findsOneWidget);
+    expect(find.text('Akan dibuat 1 sesi @ 20 menit.'), findsOneWidget);
     expect(find.text('Sampai tanggal'), findsNothing);
   });
 
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final batch = result.value!;
-    expect(batch.starts, hasLength(9));
+    expect(batch.starts, hasLength(1));
     expect(batch.starts.every((s) => s.day == 16 && s.month == 12), isTrue);
     expect(batch.durationMinutes, 20);
     expect(batch.kind, DoctorSlotEntity.kindVideo);

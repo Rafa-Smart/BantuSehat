@@ -33,7 +33,8 @@ class _SlotFormState extends State<_SlotForm> {
   int _duration = 20;
   late final Set<int> _weekdays = {_day.weekday % DateTime.daysPerWeek};
   TimeOfDay _start = const TimeOfDay(hour: 9, minute: 0);
-  TimeOfDay _end = const TimeOfDay(hour: 12, minute: 0);
+  TimeOfDay _end = const TimeOfDay(hour: 9, minute: 20);
+  bool _endEdited = false;
   final _location = TextEditingController();
 
   @override
@@ -42,10 +43,8 @@ class _SlotFormState extends State<_SlotForm> {
     super.dispose();
   }
 
-  ({List<DateTime> valid, int skipped}) get _bookable => splitBookableStarts(
-    _candidateStarts,
-    widget.now ?? DateTime.now(),
-  );
+  ({List<DateTime> valid, int skipped}) get _bookable =>
+      splitBookableStarts(_candidateStarts, widget.now ?? DateTime.now());
 
   List<DateTime> get _candidateStarts => expandSlotStarts(
     fromDay: _day,
@@ -55,6 +54,19 @@ class _SlotFormState extends State<_SlotForm> {
     endMinutes: _end.hour * 60 + _end.minute,
     durationMinutes: _duration,
   );
+
+  /// Selama jam selesai belum diubah manual, ia mengikuti jam mulai + durasi (satu sesi).
+  void _syncEnd() {
+    if (_endEdited) return;
+    final total = (_start.hour * 60 + _start.minute + _duration).clamp(
+      0,
+      23 * 60 + 59,
+    );
+    _end = TimeOfDay(hour: total ~/ 60, minute: total % 60);
+  }
+
+  String _clock(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
 
   bool get _locationMissing =>
       _kind == DoctorSlotEntity.kindInPerson &&
@@ -77,7 +89,15 @@ class _SlotFormState extends State<_SlotForm> {
       initialTime: start ? _start : _end,
     );
     if (picked == null) return;
-    setState(() => start ? _start = picked : _end = picked);
+    setState(() {
+      if (start) {
+        _start = picked;
+        _syncEnd();
+      } else {
+        _end = picked;
+        _endEdited = true;
+      }
+    });
   }
 
   @override
@@ -118,7 +138,10 @@ class _SlotFormState extends State<_SlotForm> {
               for (final m in slotDurations)
                 DropdownMenuItem(value: m, child: Text('$m menit')),
             ],
-            onChanged: (value) => setState(() => _duration = value ?? 20),
+            onChanged: (value) => setState(() {
+              _duration = value ?? 20;
+              _syncEnd();
+            }),
           ),
           if (_kind == DoctorSlotEntity.kindInPerson)
             TextField(
@@ -130,22 +153,29 @@ class _SlotFormState extends State<_SlotForm> {
                 hintText: 'Contoh: Klinik Sehat, Jl. Mawar 5',
               ),
             ),
+          const SizedBox(height: 8),
+          Text(
+            'Pasien memesan satu sesi konsultasi sepanjang durasi yang Anda pilih. '
+            'Isi jam praktik Anda, lalu sistem membaginya otomatis jadi sesi berurutan. '
+            'Contoh: 09.00–10.00 dengan durasi 20 menit menjadi 3 sesi.',
+            style: AppTypography.bodySmall,
+          ),
           Wrap(
             spacing: 8,
             children: [
               OutlinedButton(
                 onPressed: () => _pickTime(start: true),
-                child: Text('Jam mulai ${_start.format(context)}'),
+                child: Text('Praktik mulai ${_start.format(context)}'),
               ),
               OutlinedButton(
                 onPressed: () => _pickTime(start: false),
-                child: Text('Jam selesai ${_end.format(context)}'),
+                child: Text('Praktik selesai ${_end.format(context)}'),
               ),
             ],
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ulangi mingguan'),
+            title: const Text('Ulangi tiap minggu di hari yang dipilih'),
             value: _repeat,
             onChanged: (on) => setState(() => _repeat = on),
           ),
@@ -171,11 +201,18 @@ class _SlotFormState extends State<_SlotForm> {
           const SizedBox(height: 8),
           Text(
             starts.isEmpty
-                ? 'Belum ada jadwal yang dapat dibuat: jam sudah lewat atau kurang dari 5 menit lagi.'
-                : '${starts.length} jadwal akan dibuat.'
-                      '${bookable.skipped > 0 ? ' ${bookable.skipped} jam dilewati karena sudah lewat atau kurang dari 5 menit lagi.' : ''}',
+                ? 'Belum ada sesi yang dapat dibuat: jam praktik harus muat satu sesi dan belum lewat (minimal 5 menit lagi).'
+                : 'Akan dibuat ${starts.length} sesi @ $_duration menit.'
+                      '${bookable.skipped > 0 ? ' ${bookable.skipped} sesi dilewati karena sudah lewat atau kurang dari 5 menit lagi.' : ''}',
             style: AppTypography.bodySmall,
           ),
+          if (starts.isNotEmpty)
+            Text(
+              'Sesi: ${[for (final t in starts.where((t) => t.day == starts.first.day && t.month == starts.first.month).take(4)) '${_clock(t)}–${_clock(t.add(Duration(minutes: _duration)))}'].join(' · ')}',
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: starts.isEmpty || _locationMissing

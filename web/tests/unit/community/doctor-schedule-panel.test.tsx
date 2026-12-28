@@ -49,19 +49,19 @@ it('membuka popup untuk tanggal yang diklik dan mendaftar slot hari itu', () => 
 
   expect(dialog()).toBeTruthy();
   expect(screen.getAllByText(/09:00–09:20/).length).toBeGreaterThan(0);
-  expect(screen.getByText('9 jadwal akan dibuat.')).toBeTruthy();
+  expect(screen.getByText('Akan dibuat 1 sesi @ 20 menit.')).toBeTruthy();
 });
 
 it('memperbarui jumlah slot dari jam dan pengulangan mingguan', () => {
   render(<Harness addSlots={vi.fn()} />);
   fireEvent.click(dayButton('2026-12-16'));
 
-  fireEvent.change(screen.getByLabelText('Jam selesai'), { target: { value: '10:00' } });
-  expect(screen.getByText('3 jadwal akan dibuat.')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Praktik selesai'), { target: { value: '10:00' } });
+  expect(screen.getByText('Akan dibuat 3 sesi @ 20 menit.')).toBeTruthy();
 
-  fireEvent.click(screen.getByLabelText('Ulangi mingguan'));
+  fireEvent.click(screen.getByLabelText('Ulangi tiap minggu di hari yang dipilih'));
   fireEvent.change(screen.getByLabelText('Sampai tanggal'), { target: { value: '2026-12-30' } });
-  expect(screen.getByText('9 jadwal akan dibuat.')).toBeTruthy();
+  expect(screen.getByText('Akan dibuat 9 sesi @ 20 menit di 3 hari.')).toBeTruthy();
 });
 
 it('mengirim form lewat addSlots', () => {
