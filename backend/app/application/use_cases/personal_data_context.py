@@ -11,17 +11,18 @@ import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
+from app.application.use_cases.personal_scan_context import scan_block
 from app.application.use_cases.soap_chat_context.budget import clip
 from app.application.use_cases.soap_chat_context.sections import soap_context_text
 from app.domain.services.personal_data_intent import (
-    MEASUREMENTS, PROFILE, REMINDERS, SOAP, detect_personal_topics, mentioned_date, message_keywords,
+    MEASUREMENTS, PROFILE, REMINDERS, SCANS, SOAP, detect_personal_topics, mentioned_date, message_keywords,
 )
 
 logger = logging.getLogger(__name__)
 
 _WIB = timezone(timedelta(hours=7))
-_TOTAL_LIMIT = 6000
-_SOAP_DETAIL_LIMIT = 2800
+_TOTAL_LIMIT = 10000
+_SOAP_DETAIL_LIMIT = 5000
 
 
 def _age(birth: Optional[str], today: date) -> Optional[int]:
@@ -121,7 +122,7 @@ class LoadPersonalDataContextUseCase:
         if not topics:
             return None
         today = self._now().date()
-        blocks = [await self._safe(t, user_id, message, today) for t in (PROFILE, REMINDERS, SOAP, MEASUREMENTS) if t in topics]
+        blocks = [await self._safe(t, user_id, message, today) for t in (PROFILE, REMINDERS, SOAP, SCANS, MEASUREMENTS) if t in topics]
         return clip("\n\n".join(blocks), _TOTAL_LIMIT)
 
     async def _safe(self, topic: str, user_id: str, message: str, today: date) -> str:
@@ -142,4 +143,6 @@ class LoadPersonalDataContextUseCase:
             return _reminder_block(reminders, logs, today)
         if topic == SOAP:
             return _soap_block(await self._soap_repo.list_soap_records(user_id, 30), message, today)
+        if topic == SCANS:
+            return await scan_block(self._soap_repo, user_id)
         return _measurement_block(await self._soap_repo.get_patient_measurements(user_id, 12))

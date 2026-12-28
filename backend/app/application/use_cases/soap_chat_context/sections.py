@@ -58,6 +58,33 @@ def examination_lines(record: SoapMedicalRecord) -> List[str]:
     )
 
 
+def structured_exam_lines(record: SoapMedicalRecord) -> List[str]:
+    """Hasil pemeriksaan terstruktur (skor, risiko, penjelasan) yang tampil di halaman SOAP."""
+    objective = record.objective
+    lines: List[str] = []
+    for item in objective.structured:
+        if not isinstance(item, dict):
+            continue
+        metrics = "; ".join(
+            f"{m.get('label')}: {m.get('value')}" for m in item.get("metrics") or [] if isinstance(m, dict) and m.get("value")
+        )
+        body = " ".join(str(x) for x in item.get("lines") or [] if x)
+        lines.append(
+            f"- {item.get('title') or 'Pemeriksaan'} ({str(item.get('captured_at') or '')[:10]})"
+            + (f": {metrics}" if metrics else "") + (f". {clip(body, 600)}" if body else "")
+        )
+    if objective.notes:
+        lines.append(f"- Catatan pasien: {objective.notes}")
+    return lines
+
+
+def interview_lines(record: SoapMedicalRecord) -> List[str]:
+    return [
+        f"- {qa.get('question')}: {qa.get('answer')}"
+        for qa in record.subjective.qa[:12] if qa.get("question") and qa.get("answer")
+    ]
+
+
 def assessment_lines(record: SoapMedicalRecord) -> List[str]:
     assessment = record.assessment
     primary = assessment.primary_diagnosis or {}
@@ -102,6 +129,8 @@ def soap_context_text(record: SoapMedicalRecord) -> str:
         ("Ringkasan klinis", clinical_summary_lines(record)),
         ("Riwayat & kondisi", history_lines(record)),
         ("Pemeriksaan", examination_lines(record)),
+        ("Hasil pemeriksaan terstruktur", structured_exam_lines(record)),
+        ("Tanya-jawab wawancara", interview_lines(record)),
         ("Penilaian", assessment_lines(record)),
         ("Rencana", plan_lines(record)),
         ("Catatan harian (wawancara, pemindaian, deteksi dini)", entry_lines(record.entries)),

@@ -101,7 +101,7 @@ def format_clinical_context_block(clinical_context: Optional[dict]) -> str:
     if personal_text:
         lines.append(
             "DATA PRIBADI PENGGUNA YANG DIMINTA DI PESAN INI (dibaca langsung dari akun pengguna; "
-            "JAWAB memakai data ini dengan jelas dan runtut, jangan mengaku tidak punya akses; "
+            "JAWAB HANYA berdasarkan data ini: sebutkan isi sebenarnya (angka, diagnosis, skor, tingkat risiko, rencana, tanggal, nomor rekam) dan jangan mengganti dengan penjelasan umum; jangan mengaku tidak punya akses; "
             "bila ada bagian 'belum diisi' atau 'tidak dapat dimuat', katakan apa adanya):\n"
             + personal_text
         )

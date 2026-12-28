@@ -10,6 +10,7 @@ PROFILE = "profile"
 REMINDERS = "reminders"
 SOAP = "soap"
 MEASUREMENTS = "measurements"
+SCANS = "scans"
 
 _PATTERNS: dict[str, tuple[str, ...]] = {
     PROFILE: (
@@ -22,8 +23,13 @@ _PATTERNS: dict[str, tuple[str, ...]] = {
         r"obat\s+(saya|aku)?\s*hari\s+ini", r"kepatuhan",
     ),
     SOAP: (
-        r"\bsoap\b", r"rekam\s+medis", r"catatan\s+medis", r"riwayat\s+(konsultasi|sakit|penyakit)",
-        r"hasil\s+(konsultasi|soap)", r"\b(soap|rekam)\s+(saya|aku|terakhir|kemarin)",
+        # "swap"/"suap"/"soep" = salah dengar/ketik "SOAP" (mis. dikte suara).
+        r"\b(soap|swap|suap|soep|sop)\b", r"rekam\s+medis", r"catatan\s+medis", r"riwayat\s+(konsultasi|sakit|penyakit)",
+        r"hasil\s+(konsultasi|soap)", r"\b(soap|swap|rekam)\s+(saya|aku|terakhir|kemarin)", r"catatan\s+dokter",
+    ),
+    SCANS: (
+        r"\bscan\b", r"pindai", r"skrining|screening", r"foto\s+(kulit|luka)", r"hasil\s+(scan|skrining|pindai|wawancara)",
+        r"\b(kulit|luka)\s+(saya|aku|ku)\b", r"dermascan|woundscan", r"wawancara\s+(ai|saya|terakhir)",
     ),
     MEASUREMENTS: (
         r"tekanan\s+darah", r"\btensi\b", r"gula\s+darah", r"suhu\s+tubuh", r"saturasi", r"\bspo2\b",
@@ -37,14 +43,22 @@ _MONTHS = {
     "agustus": 8, "september": 9, "oktober": 10, "november": 11, "desember": 12,
 }
 _STOPWORDS = frozenset(
-    "yang dengan untuk dari pada saya aku tolong coba baca bacakan lihat jelaskan tanggal soap rekam medis "
+    "yang dengan untuk dari pada saya aku tolong coba baca bacakan lihat jelaskan tanggal soap swap suap rekam medis "
     "tentang hasil apa bagaimana kenapa apakah sudah belum hari ini itu ada tidak bisa dan atau saat waktu "
     "catatan riwayat terakhir kemarin lalu".split()
 )
 
 
+_EVERYTHING = (
+    r"\b(semua|seluruh)\s+(data|informasi|catatan)", r"ringkas(kan)?\s+(kesehatan|kondisi|data)\s+(saya|aku)",
+    r"apa\s+(saja\s+)?(yang\s+)?(kamu|anda)\s+(tahu|ketahui)\s+(tentang|soal)\s+(saya|aku)",
+)
+
+
 def detect_personal_topics(message: str) -> frozenset[str]:
     text = (message or "").lower()
+    if any(re.search(p, text) for p in _EVERYTHING):
+        return frozenset(_PATTERNS)
     return frozenset(topic for topic, pats in _PATTERNS.items() if any(re.search(p, text) for p in pats))
 
 
