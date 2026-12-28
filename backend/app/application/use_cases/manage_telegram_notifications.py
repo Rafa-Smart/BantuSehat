@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
@@ -31,6 +32,10 @@ from app.application.use_cases.telegram.telegram_reminder_dispatch import (
     is_reminder_due_at,
     local_time,
 )
+
+
+# Jumlah pengguna yang diproses bersamaan saat mengirim pengingat jatuh tempo.
+DISPATCH_CONCURRENCY = 8
 
 
 class ManageTelegramNotificationsUseCase:
@@ -238,17 +243,23 @@ class ManageTelegramNotificationsUseCase:
         sender = ReminderPhaseSender(
             self._repo, self._bot, self._dose_repo, public_web_url=self._public_web_url
         )
-        for prof in profiles:
+        gate = asyncio.Semaphore(DISPATCH_CONCURRENCY)
+
+        async def dispatch_profile(prof: Dict[str, Any]) -> None:
             patient_id = prof.get("id")
             chat_id = prof.get("telegram_chat_id")
             if not patient_id or chat_id is None:
-                continue
-            tz_name = prof.get("timezone") or "Asia/Jakarta"
-            local_dt = local_time(utc_now, tz_name)
-            reminders = await self._repo.list_active_reminders_for_patient(patient_id)
-            for rem in reminders:
-                for scheduled_date, slot, phase in self._due_phases(rem, local_dt, window_minutes):
-                    await sender.send(rem, patient_id, chat_id, tz_name, scheduled_date, slot, phase)
+                return
+            async with gate:
+                tz_name = prof.get("timezone") or "Asia/Jakarta"
+                local_dt = local_time(utc_now, tz_name)
+                reminders = await self._repo.list_active_reminders_for_patient(patient_id)
+                for rem in reminders:
+                    for scheduled_date, slot, phase in self._due_phases(rem, local_dt, window_minutes):
+                        await sender.send(rem, patient_id, chat_id, tz_name, scheduled_date, slot, phase)
+
+        # Pengguna diproses paralel (dibatasi) agar satu pengguna lambat tidak menunda pengingat lainnya.
+        await asyncio.gather(*(dispatch_profile(prof) for prof in profiles))
 
         return {
             "status": "ok",
