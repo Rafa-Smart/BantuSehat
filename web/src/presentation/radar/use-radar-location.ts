@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { readSavedLocation, writeSavedLocation } from '@/composition/radar-saved-location';
 import type { GeocodeAddressUseCase } from '@/domain/usecases/geocode-address';
 
 export interface RadarCoords {
@@ -61,6 +62,7 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
 
   const handleDetectCurrentLocation = useCallback(() => {
     const id = ++requests.current.latest;
+    writeSavedLocation(null);
     setPending('gps');
     setGeocodeError(null);
 
@@ -99,7 +101,15 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
 
   useEffect(() => {
     const activeRequests = requests.current;
-    const timer = initialCoords ? undefined : window.setTimeout(handleDetectCurrentLocation, 0);
+    const saved = initialCoords ? null : readSavedLocation();
+    const timer = initialCoords
+      ? undefined
+      : window.setTimeout(() => {
+          if (!saved) return handleDetectCurrentLocation();
+          setCoords({ latitude: saved.latitude, longitude: saved.longitude });
+          setLocationName(saved.name || null);
+          setPending(null);
+        }, 0);
     return () => {
       window.clearTimeout(timer);
       activeRequests.latest++;
@@ -116,6 +126,7 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
       setCoords({ latitude: geo.latitude, longitude: geo.longitude });
       setAccuracyMeters(null);
       setLocationName(geo.displayName);
+      writeSavedLocation({ latitude: geo.latitude, longitude: geo.longitude, name: geo.displayName });
     } catch (error) {
       if (id !== requests.current.latest) return;
       setGeocodeError(error instanceof Error ? error.message : 'Lokasi tidak ditemukan.');

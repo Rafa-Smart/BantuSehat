@@ -2,7 +2,8 @@ import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { UiGlyph } from '../components/ui-glyph';
 import { useState } from 'react';
 
-const UNCERTAIN_ACCURACY_METERS = 500;
+/** GPS asli biasanya di bawah ~50 m; di atas ini hampir pasti Wi-Fi/IP yang bisa meleset jauh. */
+const UNCERTAIN_ACCURACY_METERS = 150;
 
 function isLocationUncertain(accuracyMeters?: number | null): accuracyMeters is number {
   return accuracyMeters != null && accuracyMeters >= UNCERTAIN_ACCURACY_METERS;
@@ -52,6 +53,7 @@ export function RadarLocationBanner({
     }
   };
 
+  const isApproximate = isLocationUncertain(accuracyMeters);
   const formattedCoords = latitude !== undefined && longitude !== undefined
     ? `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` : null;
 
@@ -64,7 +66,7 @@ export function RadarLocationBanner({
         <div className="flex items-start gap-3">
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-              isGpsActive
+              isGpsActive && !isApproximate
                 ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
                 : 'bg-sky-50 text-sky-600 border border-sky-200'
             }`}
@@ -80,27 +82,29 @@ export function RadarLocationBanner({
             <div className="flex items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
-                  isGpsActive
+                  isApproximate
+                    ? 'bg-amber-100/80 text-amber-800'
+                    : isGpsActive
                     ? 'bg-emerald-100/70 text-emerald-800'
                     : 'bg-sky-100/70 text-sky-800'
                 }`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isGpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'
+                    isApproximate ? 'bg-amber-500' : isGpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'
                   }`}
                 />
-                {isLocating ? 'Mendeteksi lokasi' : isGpsActive ? 'GPS Aktif' : formattedCoords ? 'Lokasi Manual' : 'Lokasi belum tersedia'}
+                {isLocating ? 'Mendeteksi lokasi' : isApproximate ? 'Lokasi Perkiraan' : isGpsActive ? 'GPS Aktif' : formattedCoords ? 'Lokasi Manual' : 'Lokasi belum tersedia'}
               </span>
               {formattedCoords && <span className="text-xs font-mono text-text-muted">{formattedCoords}</span>}
             </div>
 
             <p className="text-sm font-semibold text-navy-900 mt-0.5">
-              {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : formattedCoords ? 'Lokasi yang dipilih' : 'Gunakan GPS atau cari kota/alamat.')}
+              {locationName || (isApproximate ? 'Perkiraan dari Wi-Fi/jaringan' : isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : formattedCoords ? 'Lokasi yang dipilih' : 'Gunakan GPS atau cari kota/alamat.')}
             </p>
-            {isLocationUncertain(accuracyMeters) && (
+            {isApproximate && (
               <p role="alert" className="mt-1 text-xs font-semibold text-amber-800">
-                {`Posisi hanya perkiraan (akurasi sekitar ${describeAccuracy(accuracyMeters)}), bisa meleset dari lokasi Anda. Untuk hasil tepat, cari kecamatan atau alamat Anda.`}
+                {`Perangkat ini tidak punya GPS sungguhan, jadi posisi hanya perkiraan Wi-Fi/jaringan (akurasi sekitar ${describeAccuracy(accuracyMeters)}) dan bisa meleset ke kota lain. Klik \"Cari Kota / Alamat\" lalu isi kecamatan Anda; pilihan itu akan diingat.`}
               </p>
             )}
           </div>

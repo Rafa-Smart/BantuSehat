@@ -946,7 +946,9 @@
         }
       ],
       "storage": {
-        "local": {},
+        "local": {
+          "bantusehat.radar.manual-location": "{\"latitude\":-6.2,\"longitude\":106.8,\"name\":\"Hasil: Menteng\"}"
+        },
         "session": {}
       },
       "post": {
