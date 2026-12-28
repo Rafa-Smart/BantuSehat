@@ -32,8 +32,7 @@ class CommunityAvatar extends StatelessWidget {
               width: size,
               height: size,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  _initial(context),
+              errorBuilder: (context, error, stackTrace) => _initial(context),
             )
           : _initial(context),
     );

@@ -45,6 +45,14 @@ Future<List<(DoctorSlotEntity, String)>> _pump(
   return booked;
 }
 
+bool _submitEnabled(WidgetTester tester) =>
+    tester
+        .widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Kirim permintaan'),
+        )
+        .onPressed !=
+    null;
+
 void main() {
   testWidgets('shows nearest slots and groups the nearest day by period', (
     tester,
@@ -62,11 +70,12 @@ void main() {
     tester,
   ) async {
     final booked = await _pump(tester, _slots);
-    expect(find.text('Kirim permintaan'), findsNothing);
+    expect(_submitEnabled(tester), isFalse);
 
     await tester.tap(find.byKey(const ValueKey('slot-s2')));
     await tester.pump();
-    expect(find.text('Ringkasan permintaan'), findsOneWidget);
+    expect(_submitEnabled(tester), isTrue);
+    expect(find.text('Pilih tanggal dan jam'), findsNothing);
     expect(find.textContaining('14:00–14:20'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), 'Demam tiga hari');
@@ -89,7 +98,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('slot-s3')), findsOneWidget);
     expect(find.byKey(const ValueKey('slot-s1')), findsNothing);
-    expect(find.text('Kirim permintaan'), findsNothing);
+    expect(_submitEnabled(tester), isFalse);
   });
 
   testWidgets('shows an empty state without slots', (tester) async {

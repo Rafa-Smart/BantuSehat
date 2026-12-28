@@ -39,16 +39,15 @@ Future<void> showDoctorBookingSheet(
   final request = await showModalBottomSheet<(DoctorSlotEntity, String)>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (sheetContext) => Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        16,
-        20,
-        MediaQuery.viewInsetsOf(sheetContext).bottom + 24,
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
       ),
       child: BookingCalendarSheet(
         doctor: doctor,

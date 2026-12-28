@@ -27,7 +27,11 @@ class MemberProfileHeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CommunityAvatar(name: m.displayName, avatarUrl: m.avatarUrl, size: 76),
+          CommunityAvatar(
+            name: m.displayName,
+            avatarUrl: m.avatarUrl,
+            size: 76,
+          ),
           const SizedBox(height: 12),
           Text(
             m.displayName,
@@ -75,14 +79,36 @@ class MemberProfileHeaderCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _StatCount(count: m.followingCount, label: 'Mengikuti'),
-              const SizedBox(width: 20),
-              _StatCount(count: m.followersCount, label: 'Pengikut'),
-            ],
+          const SizedBox(height: 16),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StatCount(
+                      count: m.followingCount,
+                      label: 'Mengikuti',
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 28,
+                    color: Colors.white.withValues(alpha: 0.25),
+                  ),
+                  Expanded(
+                    child: _StatCount(
+                      count: m.followersCount,
+                      label: 'Pengikut',
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -97,19 +123,21 @@ class _StatCount extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => RichText(
-    text: TextSpan(
-      style: const TextStyle(fontSize: 13, color: AppColors.sky100),
-      children: [
-        TextSpan(
-          text: '$count ',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
         ),
-        TextSpan(text: label),
-      ],
-    ),
+      ),
+      Text(
+        label,
+        style: const TextStyle(color: AppColors.sky100, fontSize: 12),
+      ),
+    ],
   );
 }

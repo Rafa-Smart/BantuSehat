@@ -62,11 +62,25 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
   @override
   Widget build(BuildContext context) {
     final cells = buildMonthGrid(_cursor.year, _cursor.month);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfacePure,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+        child: _grid(cells),
+      ),
+    );
+  }
+
+  Widget _grid(List<CalendarCell> cells) {
     return Column(
       children: [
         Row(
           children: [
-            IconButton(
+            IconButton.filledTonal(
               tooltip: 'Bulan sebelumnya',
               onPressed: _canGoBack ? () => _shift(-1) : null,
               icon: const Icon(Icons.chevron_left_rounded),
@@ -87,18 +101,26 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
               ),
               child: const Text('Hari ini'),
             ),
-            IconButton(
+            IconButton.filledTonal(
               tooltip: 'Bulan berikutnya',
               onPressed: () => _shift(1),
               icon: const Icon(Icons.chevron_right_rounded),
             ),
           ],
         ),
+        const SizedBox(height: 6),
         Row(
           children: [
             for (final label in weekdayLabels)
               Expanded(
-                child: Center(child: Text(label, style: AppTypography.caption)),
+                child: Center(
+                  child: Text(
+                    label,
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -173,9 +195,11 @@ class _DayCell extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.navy900
+                ? AppColors.navy800
                 : disabled
-                ? AppColors.textSubtle.withValues(alpha: 0.06)
+                ? AppColors.textSubtle.withValues(alpha: 0.05)
+                : mark != null
+                ? _toneColor(mark.tone).withValues(alpha: 0.06)
                 : null,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(

@@ -6,7 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
-import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/scroll_tabs.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../core/widgets/sectioned_lazy_list.dart';
@@ -204,26 +204,29 @@ class _PatientConsultationsScreenState
             itemCount: _error == null && !finding ? shown.length : 0,
             itemBuilder: (_, index) => _buildAppointmentCard(shown[index]),
             header: [
-              GlassSegmentedControl(
-                items: [
-                  (
-                    label: 'Aktif (${active.length})',
+              ScrollTabs(
+                selected: _selectedIndex(),
+                tabs: [
+                  ScrollTab(
+                    'Aktif',
                     icon: Icons.upcoming_outlined,
+                    count: active.length,
                   ),
-                  (
-                    label: 'Riwayat (${past.length})',
+                  ScrollTab(
+                    'Riwayat',
                     icon: Icons.history_rounded,
+                    count: past.length,
                   ),
                   if (!isDoctorAccount)
-                    (
-                      label: 'Hasil (${saved.length})',
+                    ScrollTab(
+                      'Hasil',
                       icon: Icons.bookmark_border_rounded,
+                      count: saved.length,
                     ),
                   if (!isDoctorAccount)
-                    (label: 'Cari Dokter', icon: Icons.search_rounded),
+                    const ScrollTab('Cari Dokter', icon: Icons.search_rounded),
                 ],
-                selectedIndex: _selectedIndex(),
-                onChanged: (idx) => setState(() => _filter = _filters[idx]),
+                onSelected: (idx) => setState(() => _filter = _filters[idx]),
               ),
               const SizedBox(height: 14),
               if (finding)

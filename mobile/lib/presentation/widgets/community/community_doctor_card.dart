@@ -28,6 +28,7 @@ class CommunityDoctorCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
+            radius: 24,
             backgroundColor: AppColors.teal50,
             backgroundImage: doctor.avatarUrl?.isNotEmpty == true
                 ? NetworkImage(doctor.avatarUrl!)
@@ -44,10 +45,19 @@ class CommunityDoctorCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(doctor.displayName, style: AppTypography.titleMedium),
+                Text(
+                  doctor.displayName,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   doctor.specialty ?? 'Dokter Umum',
-                  style: AppTypography.bodySmall,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.teal700,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 DoctorNextSlotBadge(nextSlotAt: doctor.nextSlotAt),
               ],
@@ -56,6 +66,12 @@ class CommunityDoctorCard extends StatelessWidget {
           // Tombol ber-ukuran sendiri: ButtonInButton memakai Expanded dan
           // meledak (layout error, kartu kosong) di dalam Row tanpa lebar tetap.
           FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
             onPressed: onOpenSchedule,
             icon: const Icon(Icons.calendar_month_rounded, size: 18),
             label: const Text('Jadwal'),

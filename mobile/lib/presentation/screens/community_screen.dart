@@ -18,7 +18,8 @@ import '../state/healty_app_state.dart';
 import '../widgets/community/community_composer_sheet.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/community_doctor_card.dart';
-import '../widgets/community/community_menu_sheet.dart';
+import '../widgets/community/community_header_actions.dart';
+import '../widgets/community/community_toolbar.dart';
 import '../widgets/community/member_search_sheet.dart';
 import '../widgets/community/community_post_card.dart';
 import 'admin_dashboard_screen.dart';
@@ -27,7 +28,6 @@ import 'doctor_dashboard_screen.dart';
 import 'member_profile_screen.dart';
 import 'patient_consultations_screen.dart';
 import 'post_detail_screen.dart';
-import '../widgets/doctor_apply_dialog.dart';
 import '../widgets/healty_app_bar.dart';
 
 class CommunityScreen extends StatefulWidget {
@@ -357,25 +357,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
             _push(PatientConsultationsScreen(appState: widget.appState)),
       );
 
-  Future<void> _openApplyDoctorDialog() async {
-    final input = await showDoctorApplyDialog(context);
-    if (input == null) return;
-    try {
-      await _repo.applyDoctor(
-        input.specialty,
-        input.license,
-        professionType: input.professionType,
-        legalName: input.legalName,
-      );
-      await _repo.uploadDoctorProof(input.proof);
-      await widget.appState.refreshMemberRole();
-      await _refreshCommunity();
-      _notice('Pengajuan dokter dikirim untuk ditinjau Admin.');
-    } catch (e) {
-      _notice('Pengajuan gagal: $e');
-    }
-  }
-
   void _push(Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
@@ -399,75 +380,29 @@ class _CommunityScreenState extends State<CommunityScreen> {
     unawaited(_load());
   }
 
-  void _openMenu() {
-    FocusManager.instance.primaryFocus?.unfocus();
+  /// Pintasan di menu titik tiga header; peran dokter/admin membuka portalnya.
+  List<CommunityShortcut> _shortcuts() {
     final member = _me;
     final state = widget.appState;
-    unawaited(
-      showCommunityMenu(
-        context: context,
-        scope: _scope,
-        sort: _sort,
-        onScope: _selectScope,
-        onSort: _selectSort,
-        shortcuts: [
-          if (member != null)
-            CommunityMenuEntry(
-              icon: Icons.edit_note_rounded,
-              title: _submitting ? 'Mengirim cerita…' : 'Bagikan Cerita',
-              onSelected: _submitting ? null : _openComposer,
-            ),
-          CommunityMenuEntry(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: 'Pesan Langsung (DM)',
-            onSelected: () => _push(DmChatsScreen(appState: state)),
-          ),
-          CommunityMenuEntry(
-            icon: Icons.video_camera_front_outlined,
-            title: 'Konsultasi Saya',
-            onSelected: () =>
-                _push(PatientConsultationsScreen(appState: state)),
-          ),
-          if (member != null) ...[
-            CommunityMenuEntry(
-              icon: Icons.person_search_outlined,
-              title: 'Cari anggota',
-              onSelected: _openMemberSearch,
-            ),
-            CommunityMenuEntry(
-              icon: Icons.account_circle_outlined,
-              title: 'Profil komunitas',
-              onSelected: _openProfile,
-            ),
-            _roleShortcut(member),
-          ],
-        ],
+    return [
+      CommunityShortcut(
+        icon: Icons.video_camera_front_outlined,
+        title: 'Konsultasi Saya',
+        onSelected: () => _push(PatientConsultationsScreen(appState: state)),
       ),
-    );
-  }
-
-  CommunityMenuEntry _roleShortcut(CommunityMemberEntity member) {
-    if (member.isDoctor || member.isDoctorApplicant) {
-      return CommunityMenuEntry(
-        icon: Icons.medical_services_outlined,
-        title: 'Portal Dokter',
-        onSelected: () =>
-            _push(DoctorDashboardScreen(appState: widget.appState)),
-      );
-    }
-    if (member.isAdmin) {
-      return CommunityMenuEntry(
-        icon: Icons.admin_panel_settings_outlined,
-        title: 'Panel Admin',
-        onSelected: () =>
-            _push(AdminDashboardScreen(appState: widget.appState)),
-      );
-    }
-    return CommunityMenuEntry(
-      icon: Icons.verified_outlined,
-      title: 'Daftar Sebagai Dokter',
-      onSelected: _openApplyDoctorDialog,
-    );
+      if (member != null && (member.isDoctor || member.isDoctorApplicant))
+        CommunityShortcut(
+          icon: Icons.medical_services_outlined,
+          title: 'Portal Dokter',
+          onSelected: () => _push(DoctorDashboardScreen(appState: state)),
+        ),
+      if (member != null && member.isAdmin)
+        CommunityShortcut(
+          icon: Icons.admin_panel_settings_outlined,
+          title: 'Panel Admin',
+          onSelected: () => _push(AdminDashboardScreen(appState: state)),
+        ),
+    ];
   }
 
   @override
@@ -483,9 +418,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final showDoctors = _scope == CommunityFeedScope.doctors;
     final count = showDoctors ? _doctors.length : visiblePosts.length;
     final status = _feedStatus(count, showDoctors);
-    final label = _scope == CommunityFeedScope.all
-        ? '${_scope.label} · ${_sort.label}'
-        : _scope.label;
 
     return GlassBackdrop(
       child: Scaffold(
@@ -493,37 +425,46 @@ class _CommunityScreenState extends State<CommunityScreen> {
         appBar: HealtyAppBar(
           title: 'Komunitas',
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton.icon(
-                key: const Key('community-menu'),
-                onPressed: _openMenu,
-                icon: const Icon(Icons.more_horiz_rounded),
-                label: const Text('Menu'),
-              ),
+            CommunityHeaderActions(
+              onDm: () => _push(DmChatsScreen(appState: widget.appState)),
+              shortcuts: _shortcuts(),
             ),
+            CommunityProfileButton(
+              member: _me,
+              onPressed: _me == null ? null : _openProfile,
+            ),
+            const SizedBox(width: 4),
           ],
         ),
+        floatingActionButton: _me == null
+            ? null
+            : FloatingActionButton.extended(
+                key: const Key('community-compose'),
+                heroTag: 'community-compose',
+                backgroundColor: AppColors.navy800,
+                foregroundColor: Colors.white,
+                onPressed: _submitting ? null : _openComposer,
+                icon: const Icon(Icons.edit_note_rounded),
+                label: Text(_submitting ? 'Mengirim…' : 'Bagikan cerita'),
+              ),
         body: SkeletonRefresh(
           onRefresh: _refreshCommunity,
           child: SectionedLazyList(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 150),
             itemCount: status == null ? count : 0,
             itemBuilder: (_, index) => showDoctors
                 ? _buildDoctor(_doctors[index])
                 : _buildPost(visiblePosts[index]),
             header: [
-              TextField(
-                key: const Key('community-search'),
-                onChanged: (value) => setState(() => _search.setQuery(value)),
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'Cari di komunitas',
-                  prefixIcon: Icon(Icons.search_rounded),
-                ),
+              CommunityToolbar(
+                onSearchChanged: (value) =>
+                    setState(() => _search.setQuery(value)),
+                onMemberSearch: _me == null ? null : _openMemberSearch,
+                scope: _scope,
+                sort: _sort,
+                onScope: _selectScope,
+                onSort: _selectSort,
               ),
-              const SizedBox(height: 14),
-              Text(label, style: AppTypography.titleMedium),
               const SizedBox(height: 12),
               if (_submitting) ...[
                 const ContentSkeleton(

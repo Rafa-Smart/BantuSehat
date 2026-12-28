@@ -231,7 +231,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
-    // Urutan menu aksi: Wawancara, Deteksi Dini, Pindai, Chats, Pengingat, Radar, Konsultasi, Pengaturan.
+    // Urutan menu aksi: Wawancara, Deteksi Dini, Pindai, Chats, Pengingat, Radar, Konsultasi.
     await tester.tap(find.byKey(const ValueKey('nav-more-5')));
     await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);

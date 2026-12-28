@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/security/cooldown_guard.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_lock_controller.dart';
+import 'lock_hero.dart';
 
 /// Layar kunci: kata sandi aplikasi atau sidik jari. "Lupa" = keluar akun (data di server aman).
 class AppLockScreen extends StatefulWidget {
@@ -103,93 +104,49 @@ class _AppLockScreenState extends State<AppLockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return PopScope(
       canPop: false,
       child: Scaffold(
         key: const Key('app-lock-screen'),
-        backgroundColor: AppColors.surfaceSoft,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 380),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      size: 52,
-                      color: AppColors.navy800,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'BantuSehat terkunci',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: AppColors.headerDark,
+            ),
+          ),
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LockHero(
+                        hint:
+                            'Masukkan kata sandi aplikasi${_c.biometricEnabled ? ' atau gunakan sidik jari' : ''}.',
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Masukkan kata sandi aplikasi${_c.biometricEnabled ? ' atau gunakan sidik jari' : ''}.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      key: const Key('app-lock-field'),
-                      controller: _field,
-                      focusNode: _focus,
-                      obscureText: _obscure,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      onSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: 'Kata sandi aplikasi',
-                        errorText: _error,
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          tooltip: _obscure
-                              ? 'Tampilkan kata sandi'
-                              : 'Sembunyikan kata sandi',
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: FilledButton(
-                        key: const Key('app-lock-submit'),
-                        onPressed: _busy ? null : _submit,
-                        child: const Text('Buka'),
-                      ),
-                    ),
-                    if (_c.biometricEnabled) ...[
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: OutlinedButton.icon(
-                          key: const Key('app-lock-biometric'),
+                      const SizedBox(height: 24),
+                      _passcodeCard(),
+                      if (_c.biometricEnabled) ...[
+                        const SizedBox(height: 22),
+                        LockBiometricButton(
                           onPressed: _busy ? null : _biometric,
-                          icon: const Icon(Icons.fingerprint_rounded),
-                          label: const Text('Gunakan sidik jari'),
                         ),
+                      ],
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _confirmForgot,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white.withValues(alpha: 0.85),
+                        ),
+                        child: const Text('Lupa kata sandi aplikasi?'),
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: _confirmForgot,
-                      child: const Text('Lupa kata sandi aplikasi?'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -198,4 +155,61 @@ class _AppLockScreenState extends State<AppLockScreen> {
       ),
     );
   }
+
+  Widget _passcodeCard() => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        children: [
+          TextField(
+            key: const Key('app-lock-field'),
+            controller: _field,
+            focusNode: _focus,
+            obscureText: _obscure,
+            autocorrect: false,
+            enableSuggestions: false,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: 'Kata sandi aplikasi',
+              errorText: _error,
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              suffixIcon: IconButton(
+                tooltip: _obscure
+                    ? 'Tampilkan kata sandi'
+                    : 'Sembunyikan kata sandi',
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: FilledButton(
+              key: const Key('app-lock-submit'),
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: _busy ? null : _submit,
+              child: const Text('Buka'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

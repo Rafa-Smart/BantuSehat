@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/services/schedule_calendar.dart';
+import 'booking_bottom_bar.dart';
+import 'community_avatar.dart';
 import 'schedule_calendar.dart';
-import 'slot_day_list.dart';
 import 'slot_kind_chip.dart';
+import 'slot_time_pills.dart';
 
 /// Isi sheet pemesanan: kalender jadwal dokter. Pasien hanya bisa memilih hari
 /// yang punya slot kosong, lalu jam, lalu mengirim permintaan dengan keluhan singkat.
+/// Tombol kirim berada di bilah tetap di dasar sheet.
 class BookingCalendarSheet extends StatefulWidget {
   static const _nearestCount = 3;
 
@@ -65,145 +67,105 @@ class _BookingCalendarSheetState extends State<BookingCalendarSheet> {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(widget.doctor.displayName, style: AppTypography.titleLarge),
-          if (widget.doctor.specialty?.isNotEmpty ?? false)
-            Text(widget.doctor.specialty!, style: AppTypography.bodySmall),
-          const SizedBox(height: 12),
-          if (_open.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('Belum ada jadwal tersedia.'),
-            )
-          else ...[
-            _NearestChips(
-              slots: _open.take(BookingCalendarSheet._nearestCount).toList(),
-              now: _now,
-              selected: _selectedSlot,
-              onSelect: _selectSlot,
-            ),
-            const SizedBox(height: 12),
-            ScheduleCalendar(
-              mode: CalendarMode.patient,
-              marks: buildSlotMarks(_open),
-              selectedDay: _selectedDay,
-              onSelectDay: _selectDay,
-              initialDay: _selectedDay,
-              now: _now,
-            ),
-            if (_selectedDay != null) ..._dayDetail(_selectedDay!),
-          ],
-        ],
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Flexible(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _DoctorHeader(doctor: widget.doctor),
+              const SizedBox(height: 14),
+              if (_open.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text('Belum ada jadwal tersedia.'),
+                )
+              else ...[
+                NearestSlotChips(
+                  slots: _open
+                      .take(BookingCalendarSheet._nearestCount)
+                      .toList(),
+                  now: _now,
+                  selected: _selectedSlot,
+                  onSelect: _selectSlot,
+                ),
+                const SizedBox(height: 14),
+                ScheduleCalendar(
+                  mode: CalendarMode.patient,
+                  marks: buildSlotMarks(_open),
+                  selectedDay: _selectedDay,
+                  onSelectDay: _selectDay,
+                  initialDay: _selectedDay,
+                  now: _now,
+                ),
+                if (_selectedDay != null) ..._dayDetail(_selectedDay!),
+              ],
+            ],
+          ),
+        ),
       ),
-    );
-  }
+      if (_open.isNotEmpty)
+        BookingBottomBar(
+          slot: _selectedSlot,
+          onSubmit: () => widget.onBook(_selectedSlot!, _note.text.trim()),
+        ),
+    ],
+  );
 
   List<Widget> _dayDetail(String day) {
     final slots = _byDay[day] ?? const <DoctorSlotEntity>[];
-    final groups = groupSlotsByPeriod(slots);
     final selected = _selectedSlot;
     return [
+      const SizedBox(height: 8),
       DayHeading(dayKeyValue: day, count: slots.length),
-      for (final period in DayPart.values)
-        if (groups[period]!.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: Text(period.label, style: AppTypography.caption),
+      SlotPeriodGrid(slots: slots, selected: selected, onSelect: _selectSlot),
+      if (selected != null) ...[
+        const SizedBox(height: 14),
+        SlotKindChip(slot: selected),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _note,
+          maxLength: 500,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'Tulis keluhan singkat untuk dokter (opsional)...',
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final slot in groups[period]!)
-                ChoiceChip(
-                  key: ValueKey('slot-${slot.id}'),
-                  label: Text(formatSlotTime(slot)),
-                  selected: selected?.id == slot.id,
-                  onSelected: (_) => _selectSlot(slot),
-                ),
-            ],
-          ),
-        ],
-      if (selected != null) ..._confirmation(selected),
-    ];
-  }
-
-  List<Widget> _confirmation(DoctorSlotEntity slot) => [
-    const SizedBox(height: 16),
-    Text('Ringkasan permintaan', style: AppTypography.titleMedium),
-    const SizedBox(height: 6),
-    Text(formatDayHeading(dayKey(slotStart(slot)))),
-    Text(
-      '${formatSlotTime(slot)} · ${slotDurationMinutes(slot)} menit',
-      style: AppTypography.bodySmall,
-    ),
-    const SizedBox(height: 4),
-    SlotKindChip(slot: slot),
-    const SizedBox(height: 8),
-    TextField(
-      controller: _note,
-      maxLength: 500,
-      maxLines: 3,
-      decoration: const InputDecoration(
-        hintText: 'Tulis keluhan singkat untuk dokter (opsional)...',
-      ),
-    ),
-    SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: () => widget.onBook(slot, _note.text.trim()),
-        child: const Text('Kirim permintaan'),
-      ),
-    ),
-  ];
-}
-
-class _NearestChips extends StatelessWidget {
-  final List<DoctorSlotEntity> slots;
-  final DateTime now;
-  final DoctorSlotEntity? selected;
-  final ValueChanged<DoctorSlotEntity> onSelect;
-
-  const _NearestChips({
-    required this.slots,
-    required this.now,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Terdekat',
-          style: AppTypography.caption.copyWith(color: AppColors.textSubtle),
-        ),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final slot in slots)
-              ActionChip(
-                label: Text(formatNextSlot(slot.startsAt, now)),
-                backgroundColor: selected?.id == slot.id
-                    ? AppColors.navy900
-                    : null,
-                labelStyle: selected?.id == slot.id
-                    ? const TextStyle(color: Colors.white)
-                    : null,
-                onPressed: () => onSelect(slot),
-              ),
-          ],
         ),
       ],
-    );
+    ];
   }
+}
+
+class _DoctorHeader extends StatelessWidget {
+  const _DoctorHeader({required this.doctor});
+
+  final CommunityMemberEntity doctor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      CommunityAvatar(
+        name: doctor.displayName,
+        avatarUrl: doctor.avatarUrl,
+        size: 52,
+        background: const Color(0xFFEAF5FA),
+        foreground: const Color(0xFF082838),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(doctor.displayName, style: AppTypography.titleLarge),
+            if (doctor.specialty?.isNotEmpty ?? false)
+              Text(doctor.specialty!, style: AppTypography.bodySmall),
+          ],
+        ),
+      ),
+    ],
+  );
 }

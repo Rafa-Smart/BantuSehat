@@ -6,11 +6,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
-import '../../core/widgets/glass_segmented_control.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/comment_sort_menu.dart';
 import '../widgets/community/community_comment_tree.dart';
 import '../widgets/community/community_post_card.dart';
 import 'member_profile_screen.dart';
@@ -245,24 +245,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           style: AppTypography.titleMedium,
                         ),
                         const Spacer(),
-                        SizedBox(
-                          width: 196,
-                          child: GlassSegmentedControl(
-                            items: const [
-                              (
-                                label: 'Terbaik',
-                                icon: Icons.auto_awesome_outlined,
-                              ),
-                              (label: 'Terbaru', icon: Icons.schedule_rounded),
-                            ],
-                            selectedIndex: _commentSort == 'new' ? 1 : 0,
-                            onChanged: (idx) {
-                              setState(() {
-                                _commentSort = idx == 1 ? 'new' : 'best';
-                              });
-                              unawaited(_load());
-                            },
-                          ),
+                        CommentSortMenu(
+                          sort: _commentSort,
+                          onChanged: (value) {
+                            setState(() => _commentSort = value);
+                            unawaited(_load());
+                          },
                         ),
                       ],
                     ),

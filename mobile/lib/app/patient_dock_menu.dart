@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/nav_dock_item.dart';
 import '../presentation/screens/early_detection_hub_screen.dart';
-import '../presentation/screens/profile_settings_screen.dart';
 import '../presentation/screens/screening_catalog_screen.dart';
 import '../presentation/state/healty_app_state.dart';
 
@@ -37,7 +36,6 @@ const List<NavDockItem> patientDockMenuItems = [
     'Konsultasi',
     accent: AppColors.teal700,
   ),
-  NavDockItem(Icons.settings_outlined, 'Pengaturan', accent: AppColors.navy800),
 ];
 
 /// Tab pasien di dock bawah: Beranda, Chat AI, Komunitas, Catatan.
@@ -47,11 +45,8 @@ const List<int> patientDockTabs = [0, 1, 5, 4];
 void openPatientDockDestination(
   BuildContext context,
   HealtyAppState appState,
-  int index, {
-  required VoidCallback onSignOut,
-  required Future<void> Function() onDeleteAccount,
-  required Future<void> Function() onSignOutAll,
-}) {
+  int index,
+) {
   void push(Widget screen) =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -70,14 +65,5 @@ void openPatientDockDestination(
       appState.setTabIndex(3);
     case 6:
       appState.setTabIndex(6);
-    case 7:
-      push(
-        ProfileSettingsScreen(
-          appState: appState,
-          onSignOut: onSignOut,
-          onDeleteAccount: onDeleteAccount,
-          onSignOutAll: onSignOutAll,
-        ),
-      );
   }
 }

@@ -190,14 +190,8 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (tabIndex >= 0) widget.appState.setTabIndex(tabIndex);
   }
 
-  void _onPatientMoreSelected(int index) => openPatientDockDestination(
-    context,
-    widget.appState,
-    index,
-    onSignOut: widget.onSignOut,
-    onDeleteAccount: widget.onDeleteAccount,
-    onSignOutAll: widget.onSignOutAll,
-  );
+  void _onPatientMoreSelected(int index) =>
+      openPatientDockDestination(context, widget.appState, index);
 
   void _resetScreensForRole(String roleKey) {
     final count = _tabCount(roleKey);

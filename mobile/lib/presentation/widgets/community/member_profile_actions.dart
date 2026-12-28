@@ -31,12 +31,32 @@ class MemberProfileActions extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (member.isDoctor) ...[
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 54),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: onSchedule,
+              icon: const Icon(Icons.calendar_month_rounded, size: 20),
+              label: const Text('Jadwalkan konsultasi'),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                   onPressed: onToggleFollow,
                   icon: Icon(
                     member.viewerIsFollowing
@@ -55,22 +75,11 @@ class MemberProfileActions extends StatelessWidget {
               ],
             ],
           ),
-          if (member.isDoctor) ...[
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onSchedule,
-                icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                label: const Text('Jadwalkan konsultasi'),
-              ),
+          if (member.isDoctor && !_canChat)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(chatLockedNote, style: AppTypography.caption),
             ),
-            if (!_canChat)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(chatLockedNote, style: AppTypography.caption),
-              ),
-          ],
         ],
       ),
     );

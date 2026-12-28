@@ -7,7 +7,7 @@ import 'package:healty_mobile/presentation/screens/community_screen.dart';
 import 'package:healty_mobile/presentation/state/healty_app_state.dart';
 
 void main() {
-  testWidgets('one community menu exposes shortcuts and changes the feed', (
+  testWidgets('community header, filter menu and compose button work', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 680);
@@ -27,31 +27,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final menu = find.byKey(const Key('community-menu'));
     expect(find.byKey(const Key('community-search')), findsOneWidget);
-    expect(find.text('Bagikan Cerita'), findsNothing);
-    expect(find.text('Pesan Langsung (DM)'), findsNothing);
+    expect(find.byKey(const Key('community-compose')), findsOneWidget);
+    expect(find.byTooltip('Pesan langsung'), findsOneWidget);
+    expect(find.byTooltip('Profil komunitas'), findsOneWidget);
 
-    await tester.tap(menu);
+    await tester.tap(find.byKey(const Key('community-more')));
     await tester.pumpAndSettle();
-    expect(find.text('Bagikan Cerita'), findsOneWidget);
-    expect(find.text('Pesan Langsung (DM)'), findsOneWidget);
     expect(find.text('Konsultasi Saya'), findsOneWidget);
-    final menuScroll = find.byType(Scrollable).last;
-    final applyForDoctor = find.text('Daftar Sebagai Dokter');
-    await tester.scrollUntilVisible(
-      applyForDoctor,
-      150,
-      scrollable: menuScroll,
-    );
-    expect(applyForDoctor.hitTestable(), findsOneWidget);
-
-    final saved = find.widgetWithText(ChoiceChip, 'Disimpan');
-    await tester.scrollUntilVisible(saved, 180, scrollable: menuScroll);
-    await tester.tap(saved);
+    expect(find.text('Daftar Sebagai Dokter'), findsNothing);
+    await tester.tapAt(const Offset(5, 400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Menu komunitas'), findsNothing);
+    await tester.tap(find.byKey(const Key('community-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Disimpan'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Disimpan'), findsOneWidget);
     expect(repo.savedRequests, 1);
     expect(repo.memberRequests, 1);
