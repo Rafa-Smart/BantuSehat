@@ -293,10 +293,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     if (me == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MemberProfileScreen(
-          appState: widget.appState,
-          memberId: me.userId,
-        ),
+        builder: (_) =>
+            MemberProfileScreen(appState: widget.appState, memberId: me.userId),
       ),
     );
     unawaited(_refreshCommunity());
@@ -319,6 +317,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         child: MemberSearchSheet(
           repository: _repo,
+          onOpenProfile: (member) {
+            Navigator.pop(sheetCtx);
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MemberProfileScreen(
+                  appState: widget.appState,
+                  memberId: member.userId,
+                ),
+              ),
+            );
+          },
           onChat: (member) {
             Navigator.pop(sheetCtx);
             Navigator.of(context).push(

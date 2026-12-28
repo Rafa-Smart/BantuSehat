@@ -12,16 +12,19 @@ const _minQueryLength = 2;
 const _debounce = Duration(milliseconds: 300);
 
 /// Pencarian anggota: dokter maupun pasien bisa ditemukan lewat nama atau
-/// username. Hasil dikembalikan lewat [onChat] / [onSchedule].
+/// username. Mengetuk kartu membuka profil ([onOpenProfile]); tombol lain lewat
+/// [onChat] / [onSchedule].
 class MemberSearchSheet extends StatefulWidget {
   final ICommunityRepository repository;
   final ValueChanged<CommunityMemberEntity> onChat;
+  final ValueChanged<CommunityMemberEntity> onOpenProfile;
   final ValueChanged<CommunityMemberEntity> onSchedule;
 
   const MemberSearchSheet({
     super.key,
     required this.repository,
     required this.onChat,
+    required this.onOpenProfile,
     required this.onSchedule,
   });
 
@@ -114,6 +117,7 @@ class _MemberSearchSheetState extends State<MemberSearchSheet> {
               for (final member in _results)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  onTap: () => widget.onOpenProfile(member),
                   leading: CommunityAvatar(
                     name: member.displayName,
                     avatarUrl: member.avatarUrl,

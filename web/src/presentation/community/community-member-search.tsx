@@ -37,12 +37,18 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
           <p className="text-sm text-text-muted">Tidak ada anggota yang cocok.</p>
         )}
         {search.results.map((member) => (
-          <div key={member.user_id} className="flex items-center gap-2 rounded-2xl p-2 hover:bg-sky-50">
-            <CommunityAvatar name={member.display_name} avatarUrl={member.avatar_url} className="h-9 w-9 shrink-0 bg-sky-100 text-navy-800" />
-            <span className="min-w-0 flex-1">
-              <strong className="block truncate text-sm text-navy-900">{member.display_name}</strong>
-              <small className="text-text-muted">@{member.username} · {roleLabel(member)}</small>
-            </span>
+          <div key={member.user_id} className="flex items-center gap-2 rounded-2xl p-1 hover:bg-sky-50">
+            <Link
+              href={`/komunitas/anggota/${encodeURIComponent(member.user_id)}`}
+              aria-label={`Buka profil ${member.display_name}`}
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500"
+            >
+              <CommunityAvatar name={member.display_name} avatarUrl={member.avatar_url} className="h-9 w-9 shrink-0 bg-sky-100 text-navy-800" />
+              <span className="min-w-0 flex-1">
+                <strong className="block truncate text-sm text-navy-900">{member.display_name}</strong>
+                <small className="text-text-muted">@{member.username} · {roleLabel(member)}</small>
+              </span>
+            </Link>
             <Link href={`/app/chats?to=${encodeURIComponent(member.user_id)}`} className="rounded-full px-2 py-1 text-xs font-bold text-sky-700 hover:bg-sky-100">Chat</Link>
             {member.role === 'doctor' && (
               <button type="button" onClick={() => void openDoctor(member)} className="rounded-full border border-sky-200 px-3 py-1.5 text-xs font-bold text-sky-700">Jadwal</button>

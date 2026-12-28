@@ -126,8 +126,13 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
       remoteJoinedOnceRef.current = true;
       setRemoteOnline(true);
     }
-    const local = call.participants()?.local?.tracks?.audio;
-    if (local) setSelfMic(local.state === 'blocked' ? 'blocked' : local.state === 'off' ? 'off' : 'on');
+    try {
+      // Hanya penanda status; kegagalan membacanya tidak boleh membatalkan panggilan.
+      const local = call.participants().local?.tracks?.audio;
+      if (local) setSelfMic(local.state === 'blocked' ? 'blocked' : local.state === 'off' ? 'off' : 'on');
+    } catch {
+      setSelfMic(null);
+    }
     setActive(true);
   } catch (cause) {
     if (!isCurrent()) return;
