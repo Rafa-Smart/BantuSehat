@@ -8,6 +8,9 @@ export interface RadarCoords {
   longitude: number;
 }
 
+const GPS_WATCH_MS = 15000;
+const GPS_GOOD_ENOUGH_METERS = 100;
+
 const GPS_ERRORS: Record<number, string> = {
   1: 'Izin lokasi belum diberikan. Izinkan lokasi di browser atau cari kota/alamat.',
   2: 'Posisi perangkat belum tersedia. Aktifkan layanan lokasi atau cari kota/alamat.',
@@ -22,6 +25,30 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
   const [pending, setPending] = useState<'gps' | 'address' | null>(initialCoords ? null : 'gps');
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
   const requests = useRef({ latest: 0 });
+
+  /** Pembacaan pertama sering dari Wi-Fi/IP dan meleset jauh (mis. kota lain): pantau sebentar, pakai yang lebih tepat. */
+  const refineWithWatch = useCallback((id: number, firstAccuracy: number) => {
+    if (typeof navigator.geolocation.watchPosition !== 'function') return;
+    let best = firstAccuracy;
+    let watchId = 0;
+    const stop = () => {
+      navigator.geolocation.clearWatch(watchId);
+      window.clearTimeout(stopTimer);
+    };
+    const stopTimer = window.setTimeout(stop, GPS_WATCH_MS);
+    watchId = navigator.geolocation.watchPosition(
+      ({ coords: position }) => {
+        if (id !== requests.current.latest) return stop();
+        if (position.accuracy >= best) return;
+        best = position.accuracy;
+        setCoords({ latitude: position.latitude, longitude: position.longitude });
+        setAccuracyMeters(position.accuracy);
+        if (position.accuracy <= GPS_GOOD_ENOUGH_METERS) stop();
+      },
+      stop,
+      { enableHighAccuracy: true, timeout: GPS_WATCH_MS, maximumAge: 0 },
+    );
+  }, []);
 
   const handleDetectCurrentLocation = useCallback(() => {
     const id = ++requests.current.latest;
@@ -50,11 +77,12 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
         setAccuracyMeters(position.accuracy);
         setLocationName(null);
         setPending(null);
+        if (position.accuracy > GPS_GOOD_ENOUGH_METERS) refineWithWatch(id, position.accuracy);
       },
       ({ code }) => onError(code),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
     );
-  }, []);
+  }, [refineWithWatch]);
 
   useEffect(() => {
     const activeRequests = requests.current;

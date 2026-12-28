@@ -11,6 +11,9 @@ export '../../domain/entities/user_location.dart';
 /// Akurasi di atas ini dianggap perkiraan (sama dengan web).
 const approximateAccuracyMeters = 500.0;
 
+/// Akurasi yang dianggap cukup tepat untuk berhenti memantau.
+const _goodEnoughMeters = 100.0;
+
 class LocationService implements ILocationService {
   const LocationService({this.preferPrecise = false});
 
@@ -34,7 +37,7 @@ class LocationService implements ILocationService {
           permission == LocationPermission.deniedForever) {
         return UserLocation.fallback;
       }
-      final pos = await Geolocator.getCurrentPosition(
+      var pos = await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(
           accuracy: preferPrecise
               ? LocationAccuracy.high
@@ -42,6 +45,9 @@ class LocationService implements ILocationService {
           timeLimit: Duration(seconds: preferPrecise ? 12 : 10),
         ),
       );
+      if (preferPrecise && pos.accuracy > _goodEnoughMeters) {
+        pos = await _refine(pos);
+      }
       return UserLocation(
         pos.latitude,
         pos.longitude,
@@ -51,5 +57,26 @@ class LocationService implements ILocationService {
     } catch (_) {
       return UserLocation.fallback;
     }
+  }
+
+  /// Pembacaan pertama sering kasar (Wi-Fi/seluler, bisa meleset ke kota lain): pantau
+  /// beberapa detik dan pakai yang paling akurat.
+  Future<Position> _refine(Position first) async {
+    var best = first;
+    try {
+      await Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.best,
+            ),
+          )
+          .firstWhere((p) {
+            if (p.accuracy < best.accuracy) best = p;
+            return best.accuracy <= _goodEnoughMeters;
+          })
+          .timeout(const Duration(seconds: 12));
+    } catch (_) {
+      // Waktu habis atau stream gagal: pakai pembacaan terbaik sejauh ini.
+    }
+    return best;
   }
 }
