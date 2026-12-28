@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../core/di/service_locator.dart';
 import '../core/network/api_client.dart';
 import '../data/datasources/medical_remote_datasource.dart';
 import '../data/datasources/onboarding_preferences.dart';
@@ -106,6 +107,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         SupabaseAuthRepository.createDefault(
           googleIdentityProvider: NativeGoogleIdentityProvider(),
         );
+    ServiceLocator.sessionAuth = _auth;
     _onboardingPreferences =
         widget.onboardingPreferences ??
         (widget.auth != null

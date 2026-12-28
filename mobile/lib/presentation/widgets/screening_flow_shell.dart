@@ -548,10 +548,12 @@ class ScreeningResultCard extends StatelessWidget {
                   color: AppColors.triageGreen,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Tersimpan otomatis ke riwayat dan rekam medis akun Anda.',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.triageGreen,
+                Expanded(
+                  child: Text(
+                    'Tersimpan otomatis ke riwayat dan rekam medis akun Anda.',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.triageGreen,
+                    ),
                   ),
                 ),
               ],

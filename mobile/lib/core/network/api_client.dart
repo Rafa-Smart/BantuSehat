@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'package:http/http.dart' as http;
 
 import '../services/upload_image_sanitizer.dart';
@@ -423,6 +425,11 @@ class ApiClient {
 
   ApiException _handleException(dynamic e) {
     if (e is ApiException) return e;
+    // Hanya mode debug: tampilkan sebab asli agar kegagalan tak terjelaskan bisa dilacak.
+    assert(() {
+      debugPrint('[ApiClient] ${e.runtimeType}: $e');
+      return true;
+    }());
     if (e is SocketException) {
       return ApiException(
         'Tidak dapat terhubung ke layanan BantuSehat. Periksa koneksi internet lalu coba lagi.',
@@ -475,8 +482,10 @@ class ApiClient {
       401 => 'Sesi login berakhir. Silakan masuk kembali.',
       403 => 'Anda tidak memiliki akses untuk data ini.',
       404 => 'Layanan yang diminta belum tersedia. Coba lagi nanti.',
-      503 => 'Server BantuSehat sedang menyala. Tunggu sebentar lalu coba lagi.',
-      >= 500 => 'Layanan BantuSehat sedang mengalami gangguan. Coba lagi nanti.',
+      503 =>
+        'Server BantuSehat sedang menyala. Tunggu sebentar lalu coba lagi.',
+      >= 500 =>
+        'Layanan BantuSehat sedang mengalami gangguan. Coba lagi nanti.',
       _ => 'Permintaan belum dapat diproses. Periksa data lalu coba lagi.',
     };
     try {

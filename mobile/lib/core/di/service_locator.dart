@@ -106,9 +106,18 @@ abstract final class ServiceLocator {
     accessToken: accessTokenProvider,
   );
 
+  /// Auth sesi aplikasi yang sedang berjalan (didaftarkan `HealtyApp`). Dipakai
+  /// bila pemanggil tidak meneruskan sumber data, supaya permintaan memakai
+  /// token login yang sama, bukan singleton lain yang tidak punya sesi.
+  static IAuthRepository? sessionAuth;
+
   static MedicalRemoteDataSource _resolveRemote(Object? remoteDataSource) {
     if (remoteDataSource is MedicalRemoteDataSource) {
       return remoteDataSource;
+    }
+    final auth = sessionAuth;
+    if (auth != null) {
+      return MedicalRemoteDataSource(apiClient: ApiClient(auth: auth));
     }
     return MedicalRemoteDataSource();
   }
