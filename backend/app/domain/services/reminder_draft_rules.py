@@ -18,7 +18,7 @@ _TIME_WITH_PREFIX_RE = re.compile(
     r"\b(?:jam|pukul|pkl)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pagi|siang|sore|malam|dini hari)?\b"
 )
 _TIME_HHMM_RE = re.compile(r"\b(\d{1,2})[:.](\d{2})\s*(pagi|siang|sore|malam|dini hari)?\b")
-_MEDICINE_SEGMENT_RE = re.compile(r"\b(?:obat|minum)\s+(.+)")
+_MEDICINE_SEGMENT_RE = re.compile(r"\b(?:obat(?:nya)?|minum)\s+(.+)")
 _SEGMENT_STOP_RE = re.compile(
     r"\b(tiap|setiap|jam|pukul|pkl|setelah|sebelum|selama|tanggal|mulai|sampai|sehari|per|untuk|besok|hari)\b"
 )
@@ -118,6 +118,13 @@ def parse_times(text: str) -> Tuple[List[str], bool]:
     return unique, ambiguous and not unique
 
 
+def clean_medicine_name(raw: str) -> str:
+    """Membersihkan satu nama obat: tanpa dosis, kata pengisi, atau panjang berlebih."""
+    cleaned = _DOSE_RE.sub(" ", raw.strip().lower())
+    words = [w for w in cleaned.split() if w not in _FILLER_WORDS]
+    return " ".join(words)[:MAX_MEDICINE_NAME_CHARS].strip(" ,")
+
+
 def extract_medicine_names(text: str) -> List[str]:
     """Nama obat dari frasa setelah kata 'obat' atau 'minum', dipisah koma atau 'dan'."""
     match = _MEDICINE_SEGMENT_RE.search(text.lower())
@@ -127,9 +134,7 @@ def extract_medicine_names(text: str) -> List[str]:
     segment = re.split(r"[.!?\n]", segment, maxsplit=1)[0]
     names: List[str] = []
     for raw in _NAME_SPLIT_RE.split(segment):
-        cleaned = _DOSE_RE.sub(" ", raw.strip())
-        words = [w for w in cleaned.split() if w not in _FILLER_WORDS]
-        name = " ".join(words)[:MAX_MEDICINE_NAME_CHARS].strip(" ,")
+        name = clean_medicine_name(raw)
         if name and name not in names:
             names.append(name)
     return names[:MAX_MEDICINES_PER_REQUEST]

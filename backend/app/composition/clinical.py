@@ -10,6 +10,7 @@ from app.application.use_cases.manage_measurements import ManageMeasurementsUseC
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
 from app.application.use_cases.soap_chat_context import ResolveSoapChatContextUseCase
 from app.application.use_cases.propose_reminder_draft import ProposeReminderDraftUseCase
+from app.infrastructure.ai.reminder_intent_reader import GroqReminderIntentReader
 from app.application.use_cases.recommend_medicines import RecommendMedicinesUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.core.config import get_settings
@@ -141,7 +142,10 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         soap_group_context_resolver=get_soap_group_chat_context_resolver(),
         result_context_resolver=ResolveResultChatContextUseCase(get_collect_soap_evidence_use_case()),
         reminder_drafts=(
-            ProposeReminderDraftUseCase(await get_search_medicines_use_case())
+            ProposeReminderDraftUseCase(
+                await get_search_medicines_use_case(),
+                GroqReminderIntentReader(),
+            )
             if get_settings().REMINDER_DRAFTS_ENABLED
             else None
         ),
