@@ -195,10 +195,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
             ),
             if (me != null) ...[
               const SizedBox(height: 14),
-              DoctorApplicationCard(
-                controller: _apply,
-                member: me,
-              ),
+              DoctorApplicationCard(controller: _apply, member: me),
             ],
           ],
         );
