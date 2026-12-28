@@ -163,6 +163,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           _run(() => _admin.toggleDoctorSuspension(doc)),
     ),
     _AdminTab.reports => AdminReportsTab(
+      appState: widget.appState,
       postReports: _admin.postReports,
       commentReports: _admin.commentReports,
       onPostReview: (id, {required hide}) =>

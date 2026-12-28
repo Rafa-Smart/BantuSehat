@@ -582,6 +582,13 @@ class AdminReportEntity {
   final String reason;
   final String? postCaption;
   final String? postImageUrl;
+  final bool postAnonymous;
+  final String? authorId;
+  final String? authorName;
+  final String? authorUsername;
+  final String? reporterId;
+  final String? reporterName;
+  final String? reporterUsername;
   final String createdAt;
 
   const AdminReportEntity({
@@ -590,6 +597,13 @@ class AdminReportEntity {
     required this.reason,
     this.postCaption,
     this.postImageUrl,
+    this.postAnonymous = false,
+    this.authorId,
+    this.authorName,
+    this.authorUsername,
+    this.reporterId,
+    this.reporterName,
+    this.reporterUsername,
     required this.createdAt,
   });
 
@@ -600,6 +614,13 @@ class AdminReportEntity {
         reason: _str(json['reason']),
         postCaption: json['post_caption']?.toString(),
         postImageUrl: json['post_image_url']?.toString(),
+        postAnonymous: json['post_anonymous'] == true,
+        authorId: json['author_id']?.toString(),
+        authorName: json['author_name']?.toString(),
+        authorUsername: json['author_username']?.toString(),
+        reporterId: json['reporter_id']?.toString(),
+        reporterName: json['reporter_name']?.toString(),
+        reporterUsername: json['reporter_username']?.toString(),
         createdAt: _str(json['created_at']),
       );
 }

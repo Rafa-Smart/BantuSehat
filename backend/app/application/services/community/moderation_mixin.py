@@ -117,9 +117,10 @@ class CommunityModerationMixin:
         if rows:
             posts = await self.db.get("community_posts", {
                 "id": f"in.({','.join(sorted({row['post_id'] for row in rows}))})",
-                "select": "id,caption,image_path,hidden_at", "limit": 100,
+                "select": "id,author_id,anonymous,caption,image_path,hidden_at", "limit": 100,
             })
             indexed = {post["id"]: post for post in posts}
+            members = await self._report_members(rows, posts)
             for row in rows:
                 post = indexed.get(row["post_id"])
                 row["post_caption"] = post["caption"] if post else "Posting tidak tersedia"
@@ -127,7 +128,25 @@ class CommunityModerationMixin:
                     row["post_image_url"] = (
                         f"{self.db.base_url}/storage/v1/object/public/community-media/{post['image_path']}"
                     )
+                self._attach_report_people(row, post, members)
         return rows
+
+    async def _report_members(self, rows: list[dict], posts: list[dict]) -> dict[str, dict]:
+        ids = {row["reporter_id"] for row in rows} | {post["author_id"] for post in posts}
+        found = await self.db.get("community_members", {
+            "user_id": f"in.({','.join(sorted(ids))})", "select": "user_id,username,display_name", "limit": 200,
+        })
+        return {member["user_id"]: member for member in found}
+
+    @staticmethod
+    def _attach_report_people(row: dict, post: dict | None, members: dict[str, dict]) -> None:
+        """Admin melihat akun asli penulis (termasuk posting anonim) dan pelapor untuk keperluan moderasi."""
+        for prefix, user_id in (("author", post["author_id"] if post else None), ("reporter", row["reporter_id"])):
+            member = members.get(user_id) if user_id else None
+            row[f"{prefix}_id"] = user_id
+            row[f"{prefix}_name"] = (member.get("display_name") or member.get("username")) if member else None
+            row[f"{prefix}_username"] = member.get("username") if member else None
+        row["post_anonymous"] = bool(post and post.get("anonymous"))
 
     async def review_report(self, admin_id: str, report_id: UUID, hide: bool) -> None:
         await self.require_role(admin_id, "admin")

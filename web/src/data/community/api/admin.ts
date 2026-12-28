@@ -13,6 +13,13 @@ export interface AdminReport {
   reason: string;
   post_caption?: string;
   post_image_url?: string;
+  post_anonymous?: boolean;
+  author_id?: string | null;
+  author_name?: string | null;
+  author_username?: string | null;
+  reporter_id?: string | null;
+  reporter_name?: string | null;
+  reporter_username?: string | null;
   created_at: string;
 }
 
