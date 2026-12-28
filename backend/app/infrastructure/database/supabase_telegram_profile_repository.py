@@ -1,3 +1,4 @@
+import httpx
 import logging
 from typing import Any, Dict, List, Optional
 from app.infrastructure.database.supabase_client import SupabaseClient
@@ -38,11 +39,20 @@ class SupabaseTelegramProfileRepository:
 
     async def update_profile(self, user_id: str, fields: Dict[str, Any]) -> Dict[str, Any]:
         await self.ensure_profile_exists(user_id)
-        rows = await self._client.patch(
-            "profiles",
-            params={"id": f"eq.{user_id}"},
-            data=fields,
-        )
+        try:
+            rows = await self._client.patch(
+                "profiles",
+                params={"id": f"eq.{user_id}"},
+                data=fields,
+            )
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 409 and "telegram_chat_id" in exc.response.text:
+                # Indeks unik: satu akun Telegram hanya boleh tertaut ke satu akun BantuSehat.
+                raise ValueError(
+                    "Akun Telegram ini sudah tertaut ke akun BantuSehat lain. "
+                    "Putuskan tautan di akun tersebut atau gunakan akun Telegram yang berbeda."
+                ) from None
+            raise
         return rows[0] if rows else {"id": user_id, **fields}
 
     async def list_telegram_enabled_profiles(self) -> List[Dict[str, Any]]:
