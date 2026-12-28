@@ -111,6 +111,14 @@ class SoapSharingRepository implements ISoapBundleSharing {
     return rows.cast<Map<String, dynamic>>();
   }
 
+  /// Pasien menarik SOAP yang pernah dikirim ke konsultasi ini.
+  Future<void> removeFromSession(String appointmentId, String recordId) async {
+    await _client.delete(
+      '$_base/session/$appointmentId/$recordId',
+      authenticated: true,
+    );
+  }
+
   Future<void> saveSession(String appointmentId, String recordId) async {
     await _client.post(
       '$_base/session/$appointmentId/$recordId/save',

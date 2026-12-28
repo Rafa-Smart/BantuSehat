@@ -28,6 +28,7 @@ const SOURCES = [
       'getDoctorSoapHistory',
       'getSessionSoaps',
       'getSoapShareStatus',
+      'unsendSessionSoap',
       'readSoapShare',
       'readSoapShareBundle',
       'revokeSoapShare',

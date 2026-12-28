@@ -163,10 +163,19 @@ class ShareSoapRecordUseCase:
             raise LookupError("Sesi konsultasi belum aktif atau sudah selesai.")
         return appointment
 
-    async def send_private(self, appointment_id: str, record_id: str, patient_id: str):
-        appointment = await self._active_appointment(appointment_id)
-        if appointment["patient_id"] != patient_id:
+    async def _patient_appointment(self, appointment_id: str, patient_id: str):
+        """Janji terkonfirmasi/selesai milik pasien; pengiriman dan penggantian SOAP tidak dibatasi jendela sesi."""
+        appointment = await self.shares.appointment(appointment_id)
+        if not appointment or appointment["patient_id"] != patient_id or appointment["status"] not in ("confirmed", "completed"):
             raise LookupError("Konsultasi tidak ditemukan.")
+        return appointment
+
+    async def unsend_private(self, appointment_id: str, record_id: str, patient_id: str) -> None:
+        await self._patient_appointment(appointment_id, patient_id)
+        await self.shares.remove_from_session(appointment_id, record_id, patient_id)
+
+    async def send_private(self, appointment_id: str, record_id: str, patient_id: str):
+        appointment = await self._patient_appointment(appointment_id, patient_id)
         record = await self.records.get_soap_record(record_id)
         if not record or record.user_id != patient_id:
             raise LookupError("SOAP tidak ditemukan.")
@@ -185,7 +194,7 @@ class ShareSoapRecordUseCase:
                 result.append(record)
         return result
 
-    async def consultation_history(self, appointment_id: str, user_id: str) -> list[tuple[Any, str | None]]:
+    async def consultation_history(self, appointment_id: str, user_id: str) -> list[tuple[Any, str | None, dict[str, Any] | None]]:
         """SOAP yang dikirim pasien ke konsultasi ini; dibaca dokter atau pasien pemiliknya kapan saja setelah janji dikonfirmasi."""
         appointment = await self.shares.appointment(appointment_id)
         if not appointment or appointment["status"] not in ("confirmed", "completed"):
@@ -193,13 +202,23 @@ class ShareSoapRecordUseCase:
         if user_id not in (appointment["doctor_id"], appointment["patient_id"]):
             raise LookupError("Konsultasi tidak ditemukan.")
         result = []
+        profile = None
         for item in await self.shares.session_records(appointment_id):
             if item["patient_id"] != appointment["patient_id"] or item["doctor_id"] != appointment["doctor_id"]:
                 continue
             record = await self.records.get_soap_record(item["record_id"])
             if record and record.user_id == item["patient_id"]:
-                result.append((record, item.get("sent_at")))
+                if profile is None:
+                    profile = await self._identity(item["patient_id"])
+                result.append((record, item.get("sent_at"), profile))
         return result
+
+    async def _identity(self, patient_id: str) -> dict[str, Any] | None:
+        """Identitas pasien terbaru untuk dokter; nama memakai profil medis, lalu nama komunitas bila kosong."""
+        profile = await self.latest_profile(patient_id, normalize_share_options(None))
+        if profile is not None and not profile.get("full_name"):
+            profile["full_name"] = await self.shares.patient_display_name(patient_id)
+        return profile
 
     async def save_private(self, appointment_id: str, record_id: str, doctor_id: str):
         records = await self.private_records(appointment_id, doctor_id)

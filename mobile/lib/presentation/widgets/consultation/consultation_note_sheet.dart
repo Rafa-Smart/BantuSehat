@@ -87,6 +87,7 @@ class _NoteSoapTabsState extends State<_NoteSoapTabs> {
         if (_showSoap)
           ConsultationSoapList(
             loader: widget.soapLoader,
+            pollInterval: const Duration(seconds: 5),
             appointmentId: widget.appointment.id,
             emptyText: 'Pasien belum mengirim SOAP di konsultasi ini. SOAP yang dikirim saat video call akan muncul di sini.',
           )

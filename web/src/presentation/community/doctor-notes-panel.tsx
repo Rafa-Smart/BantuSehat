@@ -104,7 +104,7 @@ export function DoctorNotesPanel({ dash }: { dash: DoctorDashboardState }) {
               />
             </>
           ) : (
-            <ConsultationSoapList key={selected.id} appointmentId={selected.id} emptyText="Pasien belum mengirim SOAP di konsultasi ini. SOAP yang dikirim pasien saat video call akan muncul di sini." />
+            <ConsultationSoapList key={selected.id} appointmentId={selected.id} pollMs={5000} emptyText="Pasien belum mengirim SOAP di konsultasi ini. SOAP yang dikirim pasien saat video call akan muncul di sini." />
           )}
         </section>
       )}

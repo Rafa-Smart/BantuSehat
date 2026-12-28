@@ -231,6 +231,14 @@ class CommunityConsultationsMixin:
         }, {"status": "no_show", "updated_at": datetime.now(timezone.utc).isoformat()})
         return {**row, "status": "no_show"} if updated else row
 
+    async def _medical_names(self, members: dict[str, dict], patient_ids: set[str]) -> dict[str, str]:
+        """Nama dari profil medis untuk pasien yang belum mengganti nama komunitas bawaan ("Anggota xxxx")."""
+        unnamed = sorted(uid for uid in patient_ids if str(members.get(uid, {}).get("display_name") or "Anggota ").startswith("Anggota "))
+        if not unnamed:
+            return {}
+        rows = await self.db.get("profiles", {"id": f"in.({','.join(unnamed)})", "select": "id,full_name"})
+        return {r["id"]: r["full_name"].strip() for r in rows if isinstance(r.get("full_name"), str) and r["full_name"].strip()}
+
     async def appointments(self, user_id: str) -> list[dict]:
         member = await self.member(user_id)
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
@@ -247,10 +255,11 @@ class CommunityConsultationsMixin:
             "select": "user_id,display_name,specialty",
         })
         names = {p["user_id"]: p for p in people}
+        fallback = await self._medical_names(names, {r["patient_id"] for r in rows})
         for row in rows:
             patient = names.get(row["patient_id"], {})
             doctor = names.get(row["doctor_id"], {})
-            row["patient_name"] = patient.get("display_name") or "Pasien"
+            row["patient_name"] = fallback.get(row["patient_id"]) or patient.get("display_name") or "Pasien"
             row["doctor_name"] = doctor.get("display_name") or "Dokter"
             row["doctor_specialty"] = doctor.get("specialty") or ""
         return rows
@@ -283,7 +292,8 @@ class CommunityConsultationsMixin:
         names = {p["user_id"]: p for p in people}
         patient = names.get(row["patient_id"], {})
         doctor = names.get(row["doctor_id"], {})
-        row["patient_name"] = patient.get("display_name") or "Pasien"
+        fallback = await self._medical_names(names, {row["patient_id"]})
+        row["patient_name"] = fallback.get(row["patient_id"]) or patient.get("display_name") or "Pasien"
         row["doctor_name"] = doctor.get("display_name") or "Dokter"
         row["doctor_specialty"] = doctor.get("specialty") or ""
         row["server_now"] = datetime.now(timezone.utc).isoformat()

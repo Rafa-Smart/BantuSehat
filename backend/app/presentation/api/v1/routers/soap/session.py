@@ -51,10 +51,28 @@ async def get_session_soap_history(appointment_id: str, user_id: str = Depends(g
     except ThirdPartyServiceError:
         raise HTTPException(503, "Riwayat SOAP konsultasi belum dapat dimuat.") from None
     records = []
-    for record, sent_at in items:
+    for record, sent_at, identity in items:
         payload = await attach_scan_images(_soap_record_response(record), record.user_id)
-        records.append({**payload.model_dump(mode="json"), "sent_at": sent_at})
+        data = payload.model_dump(mode="json")
+        name = (identity or {}).get("full_name")
+        if name:
+            data["patient_name"] = name
+        records.append({**data, "sent_at": sent_at, "latest_medical_profile": identity})
     return {"records": records}
+
+
+@router.delete("/session/{appointment_id}/{record_id}")
+async def unsend_session_soap(appointment_id: str, record_id: str,
+                              user_id: str = Depends(get_current_user_id),
+                              use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    """Pasien menarik SOAP yang pernah dikirim ke konsultasi ini (untuk mengganti dengan yang lain)."""
+    try:
+        await use_case.unsend_private(appointment_id, record_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat ditarik.") from None
+    return {"removed": True}
 
 
 @router.post("/session/{appointment_id}/{record_id}/save")

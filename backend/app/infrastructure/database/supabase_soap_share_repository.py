@@ -193,6 +193,22 @@ class SupabaseSoapShareRepository(BaseSoapShareRepository):
             {"appointment_id": appointment_id, "record_id": record_id, "patient_id": patient_id, "doctor_id": doctor_id},
         )
 
+    async def remove_from_session(self, appointment_id: str, record_id: str, patient_id: str) -> None:
+        self._ready()
+        await self._query(
+            "delete",
+            "soap_session_shares",
+            {"appointment_id": f"eq.{appointment_id}", "record_id": f"eq.{record_id}", "patient_id": f"eq.{patient_id}"},
+        )
+
+    async def patient_display_name(self, user_id: str) -> str | None:
+        self._ready()
+        rows = await self._query(
+            "get", "community_members", {"user_id": f"eq.{user_id}", "select": "display_name", "limit": "1"},
+        )
+        name = str(rows[0].get("display_name") or "").strip() if rows else ""
+        return None if not name or name.startswith("Anggota ") else name
+
     async def session_records(self, appointment_id: str) -> list[dict[str, Any]]:
         self._ready()
         return await self._query(

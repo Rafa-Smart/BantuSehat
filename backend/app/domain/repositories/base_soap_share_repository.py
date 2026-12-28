@@ -45,5 +45,13 @@ class BaseSoapShareRepository(ABC):
     @abstractmethod
     async def send_to_session(self, appointment_id: str, record_id: str, patient_id: str, doctor_id: str) -> None: ...
 
+    async def remove_from_session(self, appointment_id: str, record_id: str, patient_id: str) -> None:
+        """Tarik SOAP yang pernah dikirim pasien ke konsultasi ini."""
+        raise NotImplementedError
+
+    async def patient_display_name(self, user_id: str) -> str | None:
+        """Nama komunitas pasien; None bila belum diatur (masih nama bawaan)."""
+        return None
+
     @abstractmethod
     async def session_records(self, appointment_id: str) -> list[dict[str, Any]]: ...

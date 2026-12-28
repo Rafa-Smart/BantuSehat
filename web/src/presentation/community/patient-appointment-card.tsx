@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LocalHospitalIcon, PhoneInTalkIcon } from '../components/icons';
 import { formatAppointmentStatus, formatCountdown, getAppointmentTimeState, type Appointment } from '@/composition/community';
 import { SlotKindBadge } from './slot-badge';
-import { ConsultationSoapList } from './consultation-soap-list';
+import { ConsultationSoapManager } from './consultation-soap-manager';
 import { PatientSharedNote } from './patient-shared-note';
 import { VideoRoomLink } from './video-room-link';
 
@@ -47,11 +47,11 @@ export function AppointmentCard({ item, nowMs, onCancel, onToggleSaved }: {
       {(item.status === 'confirmed' || item.status === 'completed') && (
         <div className="mt-3">
           <button type="button" onClick={() => setShowSoap((open) => !open)} aria-expanded={showSoap} className="min-h-10 cursor-pointer rounded-xl border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900 hover:bg-sky-50">
-            {showSoap ? 'Sembunyikan SOAP yang saya kirim' : 'Lihat SOAP yang saya kirim'}
+            {showSoap ? 'Tutup SOAP konsultasi' : 'Kirim / ganti SOAP untuk dokter'}
           </button>
           {showSoap && (
             <div className="mt-3">
-              <ConsultationSoapList appointmentId={item.id} emptyText="Anda belum mengirim SOAP di konsultasi ini. Kirim dari panel SOAP di ruang video saat sesi berlangsung." />
+              <ConsultationSoapManager appointmentId={item.id} />
             </div>
           )}
         </div>

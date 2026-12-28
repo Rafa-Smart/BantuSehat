@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/di/service_locator.dart';
@@ -15,6 +17,9 @@ class ConsultationSoapList extends StatefulWidget {
     required this.loader,
     required this.appointmentId,
     required this.emptyText,
+    this.pollInterval,
+    this.refreshKey = 0,
+    this.onRemove,
   });
 
   /// Memuat SOAP konsultasi berdasarkan id janji.
@@ -23,36 +28,75 @@ class ConsultationSoapList extends StatefulWidget {
   final String appointmentId;
   final String emptyText;
 
+  /// Muat ulang otomatis (dokter membaca SOAP baru pasien tanpa menyegarkan layar).
+  final Duration? pollInterval;
+
+  /// Naikkan nilainya untuk memuat ulang setelah pasien mengirim atau menarik SOAP.
+  final int refreshKey;
+
+  /// Bila diisi, tiap SOAP punya tombol tarik (tampilan pasien).
+  final void Function(String recordId)? onRemove;
+
   @override
   State<ConsultationSoapList> createState() => _ConsultationSoapListState();
 }
 
 class _ConsultationSoapListState extends State<ConsultationSoapList> {
-  late final Future<List<Map<String, dynamic>>> _future = widget.loader(
-    widget.appointmentId,
-  );
+  List<Map<String, dynamic>>? _rows;
+  bool _failed = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+    final interval = widget.pollInterval;
+    if (interval != null) {
+      _timer = Timer.periodic(interval, (_) => unawaited(_load()));
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ConsultationSoapList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshKey != widget.refreshKey) unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final rows = await widget.loader(widget.appointmentId);
+      if (mounted) {
+        setState(() {
+          _rows = rows;
+          _failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted && _rows == null) setState(() => _failed = true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(24),
-            child: ContentSkeleton(count: 2),
-          );
-        }
-        if (snapshot.hasError) {
-          return _notice('SOAP konsultasi gagal dimuat. Coba lagi nanti.');
-        }
-        final rows = snapshot.data ?? const [];
-        if (rows.isEmpty) return _notice(widget.emptyText);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final raw in rows) _entry(raw)],
-        );
-      },
+    final rows = _rows;
+    if (rows == null) {
+      return _failed
+          ? _notice('SOAP konsultasi gagal dimuat. Coba lagi nanti.')
+          : const Padding(
+              padding: EdgeInsets.all(24),
+              child: ContentSkeleton(count: 2),
+            );
+    }
+    if (rows.isEmpty) return _notice(widget.emptyText);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [for (final raw in rows) _entry(raw)],
     );
   }
 
@@ -68,9 +112,21 @@ class _ConsultationSoapListState extends State<ConsultationSoapList> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            _title(record, raw['sent_at']?.toString()),
-            style: AppTypography.titleMedium,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _title(record, raw['sent_at']?.toString()),
+                  style: AppTypography.titleMedium,
+                ),
+              ),
+              if (widget.onRemove != null)
+                TextButton(
+                  key: Key('soap-unsend-${record.recordId}'),
+                  onPressed: () => widget.onRemove!(record.recordId),
+                  child: const Text('Tarik'),
+                ),
+            ],
           ),
           const SizedBox(height: 10),
           SoapPatientCard(patient: record.patient, avatarUrl: avatar),
@@ -95,37 +151,5 @@ class _ConsultationSoapListState extends State<ConsultationSoapList> {
       borderRadius: BorderRadius.circular(14),
     ),
     child: Text(text, style: AppTypography.bodyMedium),
-  );
-}
-
-/// Sheet penuh berisi SOAP yang dikirim pasien di satu konsultasi.
-Future<void> showConsultationSoapSheet(
-  BuildContext context, {
-  required Future<List<Map<String, dynamic>>> Function(String) loader,
-  required String appointmentId,
-  required String title,
-  required String emptyText,
-}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(sheetContext).height * 0.85,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          children: [
-            Text(title, style: AppTypography.titleMedium),
-            const SizedBox(height: 12),
-            ConsultationSoapList(
-              loader: loader,
-              appointmentId: appointmentId,
-              emptyText: emptyText,
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 }

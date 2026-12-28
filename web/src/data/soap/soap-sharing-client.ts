@@ -56,6 +56,11 @@ export async function sendSessionSoap(appointmentId: string, recordId: string): 
   await checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' }, body: JSON.stringify({ record_id: recordId }) }));
 }
 
+/** Pasien menarik SOAP yang pernah dikirim ke konsultasi ini. */
+export async function unsendSessionSoap(appointmentId: string, recordId: string): Promise<void> {
+  await checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/${encodeURIComponent(recordId)}`, { method: 'DELETE', headers: { [CSRF_HEADER]: '1' } }));
+}
+
 export async function getSessionSoaps(appointmentId: string): Promise<{ records: unknown[] }> {
   return checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}`, { cache: 'no-store' }));
 }
