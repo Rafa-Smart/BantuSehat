@@ -28,10 +28,18 @@ _KIND_GUIDE = {
     ),
     "screening": (
         "Ini hasil wawancara kesehatan (skrining). Di data ada daftar jawaban pasien (pertanyaan, jawaban, "
-        "pengaruh pada risiko). Jelaskan hasilnya seperti dokter: mengapa tingkat risikonya begitu, "
-        "jawaban mana yang paling berpengaruh dan artinya bagi kondisi pasien, serta apa yang sebaiknya "
-        "dilakukan. Tulis satu butir points untuk tiap jawaban penting (title = inti pertanyaan, text = "
-        "jawaban pasien + analisisnya). Jangan mendiagnosis; ini skrining, bukan diagnosis."
+        "pengaruh pada risiko). Tugasmu MENAFSIRKAN seperti dokter, bukan mengulang jawaban pasien: pasien "
+        "sudah tahu apa yang ia jawab, ia butuh tahu ARTINYA. DILARANG menulis satu butir untuk setiap "
+        "pertanyaan dan DILARANG memulai butir dengan 'Anda menjawab', 'Anda menyampaikan', atau 'Anda "
+        "mengeluhkan'. Kelompokkan jawaban yang berkaitan menjadi 3 sampai 5 butir points bertema, urut dari "
+        "yang paling mengkhawatirkan (title = nama tema singkat, misalnya 'Tanda bahaya yang muncul', 'Pola "
+        "gejala', 'Kelompok rentan', 'Faktor lingkungan'). Tiap butir menyebut temuan pentingnya dengan "
+        "singkat, lalu menjelaskan apa artinya bagi kondisi pasien dan mengapa ia menaikkan atau tidak "
+        "menaikkan risiko. Jawaban yang tidak berpengaruh cukup dirangkum sekilas, tidak perlu butir sendiri. "
+        "summary harus langsung memberi kesimpulan: tingkat risikonya, alasan utamanya, dan apa yang perlu "
+        "dilakukan sekarang. actions berisi langkah konkret berurutan (mis. ke IGD, apa yang dibawa, apa yang "
+        "boleh dan tidak boleh dilakukan sebelum tiba). warning_signs berisi tanda yang membuat pasien harus "
+        "segera ke IGD. Jangan mendiagnosis; ini skrining, bukan diagnosis."
     ),
     "lab": (
         "Ini hasil laboratorium. Untuk SETIAP parameter di luar normal, tulis satu butir di points dengan "

@@ -49,11 +49,11 @@ def screening_plain_summary(*, evaluation: Dict[str, Any], review: List[Dict[str
     level = _LEVEL.get(str(evaluation.get("risk_level")), "perhatian")
     raised = [r for r in review if r["effect"] == "naik"]
     summary = str(evaluation.get("summary") or "").strip() or _HEADLINE[level]
-    points = [{"title": r["question"], "text": f"Anda menjawab \"{r['answer']}\". " + (r["note"] or "Jawaban ini ikut menambah tingkat risiko.")}
-              for r in raised[:8]]
     reasons = [str(rule.get("explanation") or "").strip() for rule in evaluation.get("triggered_rules") or []
                if isinstance(rule, dict) and str(rule.get("explanation") or "").strip()]
-    points += [{"title": "Yang membuat hasil ini muncul", "text": text} for text in reasons[:3]]
+    points = [{"title": "Alasan utama hasil ini", "text": text} for text in reasons[:3]]
+    points += [{"title": r["question"], "text": f"{r['answer']}. " + (r["note"] or "Jawaban ini ikut menambah tingkat risiko.")}
+               for r in raised[:5]]
     steps = [str(s).strip() for s in evaluation.get("next_steps") or [] if str(s).strip()][:5]
     flags = [str(f).strip() for f in evaluation.get("red_flags") or [] if str(f).strip()][:5]
     return {
