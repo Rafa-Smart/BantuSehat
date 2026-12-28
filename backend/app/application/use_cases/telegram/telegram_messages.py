@@ -55,23 +55,15 @@ def build_engagement_text(headline: str, message: str, public_web_url: str) -> s
 def build_reminder_text(
     rem: Dict[str, Any], scheduled_date: date, slot: str, phase: str, tz_name: str, public_web_url: str
 ) -> str:
-    r_type = "Perawatan Luka" if rem.get("reminder_type") == "wound_care" else "Minum Obat"
     title = html_escape(str(rem.get("title") or "Jadwal Terapi"))
     dosage = html_escape(str(rem.get("dosage_instructions") or ""))
     label = "Obat" if rem.get("reminder_type") == "medication" else "Perawatan"
-    phase_title = {
-        "due": f"Waktunya {r_type}",
-        "plus30": "Obat Belum Dikonfirmasi",
-        "plus60": "Obat Belum Dikonfirmasi",
-        "plus90": "Obat Belum Dikonfirmasi",
-    }.get(phase, f"Waktunya {r_type}")
     return (
-        f"<b>{phase_title}</b>\n"
+        "<b>Pengingat</b>\n"
         + DIVIDER
         + f"{label} : <b>{title}</b>\n"
         f"Waktu : {scheduled_date.strftime('%d-%m-%Y')} - {slot} {tz_name}\n"
         + (f"Catatan : {dosage}\n" if dosage else "")
-        + ("Status : Belum dikonfirmasi\n" if phase.startswith("plus") else "")
         + DIVIDER
         + _web_link(public_web_url, "/app/pengingat", "Buka jadwal hari ini")
     )

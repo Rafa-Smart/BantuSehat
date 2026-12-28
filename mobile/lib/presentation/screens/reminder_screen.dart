@@ -125,6 +125,18 @@ class _ReminderScreenState extends State<ReminderScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _syncClockRefreshTimer();
+    if (state == AppLifecycleState.resumed) _pullCloudDoseStates();
+  }
+
+  /// Tombol "Sudah diminum" di Telegram menulis ke cloud; tarik ulang agar langsung tampil.
+  void _pullCloudDoseStates() {
+    if (!mounted) return;
+    unawaited(
+      widget.appState
+          .syncReminders()
+          .then<void>((_) {})
+          .catchError((Object _) {}),
+    );
   }
 
   void _syncClockRefreshTimer() {
@@ -133,6 +145,7 @@ class _ReminderScreenState extends State<ReminderScreen>
     if (shouldRefresh && _clockRefreshTimer == null) {
       _clockRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
         if (mounted) setState(() {});
+        _pullCloudDoseStates();
       });
     } else if (!shouldRefresh) {
       _clockRefreshTimer?.cancel();

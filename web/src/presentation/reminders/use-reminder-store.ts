@@ -20,6 +20,23 @@ export function useReminderStore() {
     return () => window.removeEventListener('healty:reminders-updated', refresh);
   }, []);
 
+  // Tombol "Sudah diminum" di Telegram menulis ke cloud; tarik ulang tiap 30 dtk dan saat tab aktif lagi.
+  useEffect(() => {
+    const pull = () => {
+      if (document.visibilityState !== 'visible') return;
+      void syncRemindersWithCloud().then((cloudReminders) => {
+        if (cloudReminders) setReminders(cloudReminders);
+        setAdherenceLogs(readAdherenceLogs());
+      });
+    };
+    const timer = window.setInterval(pull, 30000);
+    document.addEventListener('visibilitychange', pull);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', pull);
+    };
+  }, []);
+
   // Load persisted reminders & logs on mount via data store
   useEffect(() => {
     let isCancelled = false;
