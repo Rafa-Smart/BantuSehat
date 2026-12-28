@@ -2,82 +2,98 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Resume Medis RME & Surat Rujukan - RME-MIN</title>
     <style>
+        :root {
+            --ink: #0b2d3d; --muted: #4d6977; --blue: #14566f; --deep: #0b4057;
+            --tint: #eaf5fa; --line: #d8e6ee; --paper: #f5f8fb; --accent: #66aecb;
+        }
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: #1e293b;
-            line-height: 1.5;
-            background-color: #f1f5f9;
-            margin: 0;
-            padding: 24px;
+            color: var(--ink); line-height: 1.55; background: var(--paper); margin: 0; padding: 24px;
+            -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
         .document-container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 36px 44px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            border: 1px solid #cbd5e1;
+            max-width: 820px; margin: 0 auto; background: #fff; overflow: hidden;
+            border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 32px rgba(11, 64, 87, .08);
         }
+        .doc-body { padding: 26px 40px 32px; }
         .header {
-            border-bottom: 2px solid #0284c7;
-            padding-bottom: 16px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            padding: 24px 40px; color: #fff; background: linear-gradient(135deg, #0b4057, #14566f 60%, #1e7393);
         }
-        .header-title {
-            font-size: 20px;
-            font-weight: 800;
-            color: #0369a1;
-            letter-spacing: -0.5px;
-        }
-        .header-subtitle {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 2px;
-        }
+        .header-title { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
+        .header-subtitle { font-size: 12px; color: #cfe6f0; margin-top: 3px; }
+        .header-meta { text-align: right; }
+        .record-number { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; }
+        .record-date { font-size: 11.5px; color: #cfe6f0; margin-top: 2px; }
         .meta-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-bottom: 22px; padding: 16px 18px;
+            border: 1px solid var(--line); border-radius: 14px; background: var(--tint); font-size: 13px;
         }
-        .section-soap {
-            margin-bottom: 20px;
-        }
+        .fact-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+        .fact-value { font-size: 14px; font-weight: 700; color: var(--ink); }
+        .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .chip-green { background: #dcfce7; color: #166534; }
+        .chip-yellow { background: #fef3c7; color: #92400e; }
+        .chip-red { background: #fee2e2; color: #b91c1c; }
+        .chip-gray { background: #eef2f6; color: #475569; }
+        .section-soap { margin-bottom: 22px; break-inside: avoid-page; }
         .soap-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #0f172a;
-            background: #e2e8f0;
-            padding: 6px 12px;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 9px 14px;
+            border-left: 5px solid var(--blue); border-radius: 8px; background: var(--tint);
+            font-size: 14px; font-weight: 800; color: var(--deep);
         }
+        .soap-body { padding: 0 4px; font-size: 13.5px; }
+        .soap-body p { margin: 0 0 8px; }
+        .soap-body ul { margin: 0 0 10px; padding-left: 20px; }
+        .sub-label { margin: 12px 0 6px; font-weight: 800; font-size: 13px; color: var(--deep); }
+        .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .danger { color: #b91c1c; font-weight: 700; }
+        .block {
+            margin-bottom: 10px; padding: 11px 15px; border: 1px solid var(--line);
+            border-left: 4px solid var(--accent); border-radius: 10px; background: #fbfdfe;
+        }
+        .block-alert { border-left-color: #e08a2d; }
+        .block-facility { background: var(--tint); border-left-color: var(--blue); }
+        .facility-name { font-size: 15px; font-weight: 800; color: var(--deep); }
+        .btn-link {
+            display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 8px;
+            background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; text-decoration: none;
+        }
+        table.data { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 12px; font-size: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+        table.data th { padding: 8px 10px; text-align: left; background: var(--tint); color: var(--deep); font-weight: 800; border-bottom: 1px solid var(--line); }
+        table.data td { padding: 7px 10px; border-bottom: 1px solid #eaf0f4; }
+        table.data tr:last-child td { border-bottom: 0; }
+        .timeline-entry { margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; }
+        .timeline-date { font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+        .timeline-entry p { margin: 0 0 6px; font-size: 13px; }
+        .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+        .fact { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); }
+        .qa { margin: 0 0 10px; padding-left: 20px; }
+        .qa li { margin-bottom: 8px; }
+        .qa-q { font-weight: 700; }
+        .qa-a { margin-top: 2px; padding: 5px 10px; border-radius: 8px; background: var(--tint); }
+        .plain { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--tint); }
+        .plain p { margin: 6px 0; }
+        .exam-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
         .footer {
-            border-top: 1px solid #e2e8f0;
-            padding-top: 16px;
-            margin-top: 28px;
-            font-size: 11px;
-            color: #64748b;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted);
+        }
+        .footer code { padding: 2px 5px; border-radius: 4px; background: var(--tint); word-break: break-all; }
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .doc-body, .header { padding-left: 18px; padding-right: 18px; }
+            .header, .footer { flex-direction: column; align-items: flex-start; }
+            .header-meta { text-align: left; }
+            .meta-box, .fact-grid { grid-template-columns: 1fr; }
         }
         @media print {
-            body { background: transparent; padding: 0; }
-            .document-container { box-shadow: none; border: none; padding: 0; width: 100%; }
+            body { background: #fff; padding: 0; }
+            .document-container { box-shadow: none; border: none; border-radius: 0; }
             .no-print { display: none; }
         }
     </style>
@@ -90,83 +106,77 @@
                 <div class="header-title">BANTUSEHAT — PRATINJAU</div>
                 <div class="header-subtitle">Ringkasan klinis otomatis — bukan RME resmi atau surat rujukan</div>
             </div>
-            <div style="text-align: right;">
-                <div style="font-weight: bold; font-family: monospace; font-size: 14px; color: #0284c7;">RME-MIN</div>
-                <div style="font-size: 11px; color: #64748b;">2026-01-01T00:00:00+07:00</div>
+            <div class="header-meta">
+                <div class="record-number">RME-MIN</div>
+                <div class="record-date">2026-01-01T00:00:00+07:00</div>
             </div>
         </div>
-
+        <div class="doc-body">
         <!-- IDENTITAS PASIEN -->
         <div class="meta-box">
-            <div><strong>Nama Pasien:</strong> Siti</div>
-            <div><strong>NIK (Privasi Terjaga):</strong> Belum tersedia</div>
-            <div><strong>Usia / Gender:</strong> - Tahun / -</div>
-            <div><strong>Status Triase:</strong> <span style="font-weight: bold; color: #64748b;">BELUM DINILAI</span></div>
+            <div><span class="fact-label">Nama Pasien</span><span class="fact-value">Siti</span></div>
+            <div><span class="fact-label">NIK (Privasi Terjaga)</span><span class="fact-value">Belum tersedia</span></div>
+            <div><span class="fact-label">Usia / Gender</span><span class="fact-value">- Tahun / -</span></div>
+            <div><span class="fact-label">Status Triase</span><span class="chip chip-gray">BELUM DINILAI</span></div>
         </div>
 
-        <!-- RINGKASAN TERPADU & LINIMASA ENTRI (jika ada) -->
+        
+
         
 
         <!-- [S] SUBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[S] Subjective (Anamnesis & Keluhan Pasien)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
+            <div class="soap-body">
+                
                 <p><strong>Keluhan Utama:</strong> Batuk</p>
+                
                 <p><strong>Riwayat Penyakit Sekarang:</strong> Tidak ada</p>
-                <p><strong>Riwayat Alergi:</strong> <span style="color: #b91c1c; font-weight: 500;">Belum tercatat</span></p>
-                <p><strong>Penyakit Penyerta (Komorbid):</strong> Belum tercatat</p>
-                <p><strong>Obat Rutin:</strong> Belum tercatat</p>
+                <div class="fact-grid"><div class="fact"><span class="fact-label">Tingkat nyeri</span><span class="fact-value">Belum tercatat</span></div><div class="fact"><span class="fact-label">Sudah berapa lama</span><span class="fact-value">Belum tercatat</span></div><div class="fact"><span class="fact-label">Riwayat alergi</span><span class="fact-value">Belum tercatat</span></div><div class="fact"><span class="fact-label">Penyakit penyerta (komorbid)</span><span class="fact-value">Belum tercatat</span></div><div class="fact"><span class="fact-label">Obat rutin</span><span class="fact-value">Belum tercatat</span></div></div>
+                
             </div>
         </div>
 
         <!-- [O] OBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[O] Objective (Hasil Pemeriksaan Terukur & Visual)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
+            <div class="soap-body">
                 
                 
-                <div style="margin-top: 10px; margin-bottom: 4px; font-weight: 600; font-size: 13px;">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
-                <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px;">
-                    <thead>
-                        <tr style="background: #f1f5f9; text-align: left;">
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Parameter</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Kode LOINC</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Hasil Ekstraksi</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Rentang Rujukan</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td colspan='5' style='padding: 8px; text-align: center; color: #64748b; font-style: italic;'>Tidak ada rekam uji lab darah pada sesi ini.</td></tr>
-                    </tbody>
+                <div class="sub-label">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
+                <table class="data">
+                    <thead><tr><th>Parameter</th><th>Kode LOINC</th><th>Hasil Ekstraksi</th><th>Rentang Rujukan</th><th>Status</th></tr></thead>
+                    <tbody><tr><td colspan='5' class='note' style='text-align: center;'>Tidak ada rekam uji lab darah pada sesi ini.</td></tr></tbody>
                 </table>
+                
             </div>
         </div>
 
         <!-- [A] ASSESSMENT -->
         <div class="section-soap">
             <div class="soap-title">[A] Assessment (Sintesis Klinis & Diagnosis Banding)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
-                <p><strong>Diagnosis Utama (ICD-10):</strong> <span style="font-weight: bold; color: #0f172a;">Evaluasi Klinis (Kode: R69)</span></p>
-                <p><strong>Rangkuman Klinis:</strong> </p>
-                <div style="font-size: 12px; color: #0284c7; margin-top: 4px;">
-                    <strong>Landasan Klinis Kemenkes:</strong> KMK No. HK.01.07/MENKES/1186/2022
-                </div>
+            <div class="soap-body">
+                <p><strong>Diagnosis Utama (ICD-10):</strong> <strong>Evaluasi Klinis (Kode: R69)</strong></p>
+                <p><strong>Tingkat Triase:</strong> <span class="chip chip-gray">BELUM DINILAI</span> </p>
+                <p><strong>Rangkuman Klinis:</strong> Belum tercatat</p>
+                
+                <div class="note"><strong>Landasan Klinis Kemenkes:</strong> KMK No. HK.01.07/MENKES/1186/2022</div>
             </div>
         </div>
 
         <!-- [P] PLAN -->
         <div class="section-soap">
             <div class="soap-title">[P] Plan (Tata Laksana, Obat BPOM & Faskes Rujukan)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
-                <div style="font-weight: 600; margin-bottom: 4px;">Rekomendasi Farmakoterapi:</div>
-                <ul style="margin-top: 0; padding-left: 20px;">
-                    <li style='color: #64748b; font-style: italic;'>Belum ada rekomendasi obat yang tercatat.</li>
+            <div class="soap-body">
+                <div class="sub-label">Rekomendasi Farmakoterapi:</div>
+                <ul>
+                    <li class='note'>Belum ada rekomendasi obat yang tercatat.</li>
                 </ul>
-                <div style="font-weight: 600; margin-top: 10px; margin-bottom: 4px;">Pertolongan Pertama / Perawatan Mandiri:</div>
-                <ul style="margin-top: 0; padding-left: 20px;">
+                <div class="sub-label">Pertolongan Pertama / Perawatan Mandiri:</div>
+                <ul>
                     <li>Belum ada instruksi perawatan yang tercatat.</li>
                 </ul>
+                
                 
             </div>
         </div>
@@ -174,12 +184,11 @@
         <!-- Local integrity fingerprint; no online verification endpoint is implemented. -->
         <div class="footer">
             <div style="max-width: 580px;">
-                <div><strong>Fingerprint SHA-256 lokal (bukan tanda tangan digital):</strong> <code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px;">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code></div>
-                <div style="margin-top: 4px; font-size: 10px; color: #94a3b8;">
-                    Disclaimer
-                </div>
+                <div><strong>Fingerprint SHA-256 lokal (bukan tanda tangan digital):</strong> <code>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code></div>
+                <div class="note">Disclaimer</div>
             </div>
-            <div style="text-align: center; max-width: 140px; font-size: 10px; color: #64748b;">Belum ada tanda tangan atau verifikasi daring</div>
+            <div style="max-width: 150px;">Belum ada tanda tangan atau verifikasi daring</div>
+        </div>
         </div>
     </div>
 </body>
