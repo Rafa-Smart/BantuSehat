@@ -12,7 +12,7 @@ class SearchMedicinesUseCase {
   }) async {
     // Kueri kosong adalah katalog awal live dari Cek BPOM (bukan daftar kosong).
     final cleanQ = query.trim();
-    final sanitizedLimit = limit.clamp(1, 50);
+    final sanitizedLimit = limit.clamp(1, 200);
 
     return await _repository.searchMedicines(
       query: cleanQ,

@@ -22,6 +22,9 @@ from app.presentation.dependencies import (
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.rate_limiting import patient_rate_limit
 
+# Katalog umum berisi lebih dari 100 nama obat; batas ini membuat seluruhnya bisa dimuat sekali jalan.
+MAX_CATALOG_LIMIT = 200
+
 router = APIRouter(prefix="/pharmacy", tags=["Pharmacy Directory"])
 
 
@@ -36,7 +39,7 @@ router = APIRouter(prefix="/pharmacy", tags=["Pharmacy Directory"])
 )
 async def search_medicines(
     q: str = Query(default="", max_length=200, description="Kata kunci nama generik, merk obat, atau indikasi penyakit (kosongkan untuk melihat semua katalog)"),
-    limit: int = Query(default=50, ge=1, le=100),
+    limit: int = Query(default=50, ge=1, le=MAX_CATALOG_LIMIT),
     drug_class: Optional[Literal["Bebas", "Bebas Terbatas", "Keras"]] = Query(
         default=None,
         description="Filter golongan resmi: Bebas, Bebas Terbatas, atau Keras",

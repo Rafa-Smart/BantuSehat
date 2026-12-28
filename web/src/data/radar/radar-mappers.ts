@@ -1,4 +1,5 @@
 import type { BpomMedicine, GeocodedLocation } from '@/domain/entities/radar';
+import { mapGeneralMedicine } from './general-medicine-mapper';
 import { mapTrustedMedicine } from './trusted-medicine-mapper';
 
 export function parseGeocodeResponse(raw: unknown): GeocodedLocation {
@@ -29,9 +30,13 @@ export function parseMedicineSearchResponse(raw: unknown, now: Date = new Date()
 
   const data = raw as Record<string, unknown>;
   const query = typeof data.query === 'string' ? data.query : '';
-  // Sama dengan Flutter: hanya produk dengan provenance BPOM yang masih berlaku.
+  // Sama dengan Flutter: hasil pencarian hanya produk dengan provenance BPOM yang masih berlaku.
+  // Katalog awal (tanpa kata kunci) boleh memuat informasi umum nama dan fungsi obat tanpa nomor izin edar.
+  const isCatalog = query.trim() === '';
   const items = Array.isArray(data.items)
-    ? data.items.map((item) => mapTrustedMedicine(item, now)).filter((m): m is BpomMedicine => m !== null)
+    ? data.items
+        .map((item) => mapTrustedMedicine(item, now) ?? (isCatalog ? mapGeneralMedicine(item) : null))
+        .filter((m): m is BpomMedicine => m !== null)
     : [];
   const totalFound = typeof data.total_found === 'number' ? data.total_found : items.length;
 

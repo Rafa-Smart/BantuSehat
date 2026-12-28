@@ -40,6 +40,11 @@ export interface BpomMedicine {
   registrationExpiresAt?: string | null;
 }
 
+/** Informasi umum nama dan fungsi obat dari katalog awal: tidak punya nomor izin edar BPOM. */
+export function isGeneralInfoMedicine(medicine: BpomMedicine): boolean {
+  return !medicine.bpomRegistrationNumber?.trim();
+}
+
 export interface GeocodedLocation {
   latitude: number;
   longitude: number;

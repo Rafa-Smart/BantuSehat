@@ -1,6 +1,7 @@
 import '../../core/network/api_client.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/repositories/i_medicine_repository.dart';
+import '../mappers/general_medicine_mapper.dart';
 import '../mappers/trusted_medicine_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
 
@@ -22,8 +23,15 @@ class MedicineRepositoryImpl implements IMedicineRepository {
     );
 
     final rawItems = res['items'] as List<dynamic>? ?? [];
+    // Hasil pencarian hanya produk BPOM; katalog awal (kata kunci kosong)
+    // boleh memuat informasi umum nama dan fungsi obat tanpa nomor izin edar.
+    final isCatalog = query.trim().isEmpty;
     final items = rawItems
-        .map(mapTrustedMedicine)
+        .map(
+          (raw) =>
+              mapTrustedMedicine(raw) ??
+              (isCatalog ? mapGeneralMedicine(raw) : null),
+        )
         .whereType<MedicineEntity>()
         .toList();
 

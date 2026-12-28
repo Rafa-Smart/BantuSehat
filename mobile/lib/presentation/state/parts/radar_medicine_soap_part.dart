@@ -174,7 +174,8 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     try {
       final res = await _medicineUseCase.execute(
         query: query,
-        limit: 20,
+        // Katalog awal (>100 obat) dimuat utuh; pencarian per nama cukup 20 hasil.
+        limit: query.trim().isEmpty ? 200 : 20,
         drugClass: drugClass,
       );
       if (requestId != _medicineSearchRequestId) return;

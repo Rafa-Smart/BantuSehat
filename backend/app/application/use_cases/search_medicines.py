@@ -29,12 +29,12 @@ class SearchMedicinesUseCase:
 
     async def execute(self, inp: MedicineSearchInput) -> MedicineSearchOutput:
         clean_query = inp.query.strip()
-        requested_limit = min(max(inp.limit, 1), 100)
+        requested_limit = min(max(inp.limit, 1), 200)
 
         if not clean_query:
             # Katalog awal: daftar statis nama obat umum dan fungsinya (lihat common_medicine_catalog.py).
             if self._browse is not None:
-                medicines = await self._browse.execute(limit=100)
+                medicines = await self._browse.execute(limit=200)
             else:
                 medicines = []
         else:

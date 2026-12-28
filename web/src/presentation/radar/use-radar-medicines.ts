@@ -32,11 +32,9 @@ export function useRadarMedicines({ searchMedicinesUseCase, activeTab }: UseRada
       setIsSearchingMedicines(true);
       setMedicinesError(null);
       try {
-        const res = await searchMedicinesUseCase.execute({
-          query: trimmed,
-          limit: 50,
-          drugClass: drugClassFilter,
-        });
+        const res = trimmed
+          ? await searchMedicinesUseCase.execute({ query: trimmed, limit: 50, drugClass: drugClassFilter })
+          : await searchMedicinesUseCase.loadCatalog(drugClassFilter);
         setMedicinesResult(res);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Gagal mencari obat pada katalog BPOM.';

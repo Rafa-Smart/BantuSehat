@@ -17,14 +17,4 @@ abstract interface class IReminderNotificationService {
     required String title,
     required String message,
   });
-
-  Future<bool> updateWidget({
-    required String title,
-    required String time,
-    String? dosage,
-    String? type,
-  });
-
-  /// Minta peluncur Android menambahkan widget pengingat ke layar utama.
-  Future<bool> requestPinWidget();
 }

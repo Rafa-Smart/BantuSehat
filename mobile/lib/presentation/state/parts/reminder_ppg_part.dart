@@ -10,58 +10,6 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
   List<AdherenceLogEntity> get adherenceLogs =>
       List.unmodifiable(_adherenceLogs);
 
-  /// Minta peluncur menambahkan widget pengingat; false bila peluncur tidak mendukung.
-  Future<bool> requestHomeWidget() => _alarmService.requestPinWidget();
-
-  void _updateNativeWidgetWithNextReminder() {
-    if (_disposed) return;
-    final now = DateTime.now();
-    ReminderEntity? closestReminder;
-    DateTime? closestOccurrence;
-    for (final reminder in activeReminders) {
-      final occurrence = reminder.nextOccurrence(now);
-      if (occurrence != null &&
-          (closestOccurrence == null ||
-              occurrence.isBefore(closestOccurrence))) {
-        closestReminder = reminder;
-        closestOccurrence = occurrence;
-      }
-    }
-
-    if (closestReminder == null || closestOccurrence == null) {
-      _alarmService.updateWidget(
-        title: 'Semua jadwal selesai',
-        time: '--:--',
-        dosage: 'Tetap jaga kesehatan Anda',
-        type: 'completed',
-      );
-      return;
-    }
-
-    final time =
-        '${closestOccurrence.hour.toString().padLeft(2, '0')}:'
-        '${closestOccurrence.minute.toString().padLeft(2, '0')}';
-    final isToday =
-        closestOccurrence.year == now.year &&
-        closestOccurrence.month == now.month &&
-        closestOccurrence.day == now.day;
-    final widgetTime = isToday
-        ? time
-        : '${closestOccurrence.day.toString().padLeft(2, '0')}/'
-              '${closestOccurrence.month.toString().padLeft(2, '0')} $time';
-
-    _alarmService.updateWidget(
-      title: closestReminder.title,
-      time: widgetTime,
-      dosage:
-          closestReminder.dosageInstructions ??
-          (closestReminder.type == ReminderType.medication
-              ? 'Sesuai anjuran resep/dokter'
-              : 'Rawat & bersihkan luka'),
-      type: closestReminder.type.name,
-    );
-  }
-
   Future<void> loadReminders() async {
     if (_disposed) return;
     final requestId = ++_remindersLoadRequestId;
@@ -74,7 +22,6 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       if (_disposed || requestId != _remindersLoadRequestId) return;
       _reminders = list;
       _adherenceLogs = logs;
-      _updateNativeWidgetWithNextReminder();
     } catch (_) {
       if (!_disposed && requestId == _remindersLoadRequestId) {
         _remindersLoadError =
@@ -144,7 +91,6 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       await _reminderRepository.toggleReminderActive(id, isActive);
       _reminders[index] = _reminders[index].copyWith(isActive: isActive);
       notifyListeners();
-      _updateNativeWidgetWithNextReminder();
       _syncRemindersInBackground();
     }
   }
@@ -154,7 +100,6 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     final index = _reminders.indexWhere((item) => item.id == reminder.id);
     if (index != -1) _reminders[index] = reminder;
     notifyListeners();
-    _updateNativeWidgetWithNextReminder();
     _syncRemindersInBackground();
   }
 
@@ -162,7 +107,6 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     await _reminderRepository.deleteReminder(id);
     _reminders.removeWhere((r) => r.id == id);
     notifyListeners();
-    _updateNativeWidgetWithNextReminder();
     _syncRemindersInBackground();
   }
 

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { UiGlyph } from '../components/ui-glyph';
 import {
   type BpomMedicine,
+  isGeneralInfoMedicine,
   formatBrandNames,
   getDrugClassificationLabel,
   medicineRefFromSourceUrl,
@@ -75,6 +76,7 @@ export function MedicineCard({
         : 'bg-red-50 text-red-800 border-red-200';
 
   const brandNamesFormatted = formatBrandNames(medicine.brandNames);
+  const isGeneralInfo = isGeneralInfoMedicine(medicine);
 
   return (
     <article
@@ -97,6 +99,11 @@ export function MedicineCard({
             <span>{classLabel}</span>
           </span>
 
+          {isGeneralInfo && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              <span>Informasi umum</span>
+            </span>
+          )}
           {medicine.bpomRegistrationNumber && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
               <UiGlyph name="shield" size={13} />
@@ -142,7 +149,7 @@ export function MedicineCard({
       )}
 
       {/* Warnings & Precautions */}
-      {medicine.warnings && (
+      {medicine.warnings && !isGeneralInfo && (
         <div className="mt-2 text-xs text-amber-800 bg-amber-50/70 p-2 rounded-xl border border-amber-200/80 flex items-start gap-1.5">
           <span className="select-none">⚠️</span>
           <p className="leading-relaxed">{medicine.warnings}</p>

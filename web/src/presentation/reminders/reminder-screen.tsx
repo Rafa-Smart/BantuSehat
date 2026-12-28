@@ -11,7 +11,6 @@ import { DoseSlotsSection } from './dose-slots-section';
 import { downloadReminderCalendar } from './reminder-calendar-download';
 import { ReminderCardGrid } from './reminder-card-grid';
 import { ReminderFilters } from './reminder-filters';
-import { ReminderAndroidOptions } from './reminder-android-options';
 import { ReminderSyncBanner } from './reminder-sync-banner';
 import { ReminderHeaderSection } from './reminder-header-section';
 import { ReminderTabSwitcher, type ReminderTab } from './reminder-tab-switcher';
@@ -115,8 +114,6 @@ export function ReminderScreen() {
         /* Tab 1: Adherence Analytics */
         <AdherenceAnalytics reminders={visibleReminders} adherenceLogs={adherenceLogs} />
       )}
-
-      <ReminderAndroidOptions />
 
       {/* Modal Form Tambah Pengingat Baru */}
       {isAddModalOpen && <AddReminderModal form={form} onClose={() => setIsAddModalOpen(false)} />}

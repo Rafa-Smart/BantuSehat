@@ -37,7 +37,6 @@ import '../../domain/repositories/i_location_service.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
 import '../../domain/repositories/i_notification_center_repository.dart';
 import '../../domain/repositories/i_radar_repository.dart';
-import '../../domain/repositories/i_reminder_notification_service.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
 import '../../domain/repositories/i_screening_repository.dart';
 import '../../domain/repositories/i_skin_repository.dart';
@@ -150,7 +149,6 @@ class HealtyAppState extends ChangeNotifier {
 
   /// Akun yang memilih "Dokter" saat masuk tetapi belum mengirim pengajuan (peran server masih pasien).
   String? _doctorIntentUserId;
-  final IReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
   late final ICommunityRepository communityRepository;
   late final INotificationCenterRepository _notificationCenterRepository;
@@ -188,13 +186,10 @@ class HealtyAppState extends ChangeNotifier {
     IMultiAccountVault? accountVault,
     IAccountLabelRepository? accountLabelRepository,
     ILocationService? locationService,
-    IReminderNotificationService? alarmService,
     this.accessTokenProvider,
     ICommunityRepository? communityRepository,
     INotificationCenterRepository? notificationCenterRepository,
-  }) : _alarmService =
-           alarmService ?? ServiceLocator.reminderNotificationService(),
-       communityRepository =
+  }) : communityRepository =
            communityRepository ??
            ServiceLocator.communityRepository(
              auth: _authRepository,

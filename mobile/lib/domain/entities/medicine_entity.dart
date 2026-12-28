@@ -93,6 +93,9 @@ class MedicineEntity {
   String get brandNamesFormatted =>
       brandNames.isEmpty ? '-' : brandNames.join(', ');
 
+  /// Informasi umum nama dan fungsi obat dari katalog awal; tanpa nomor izin edar BPOM.
+  bool get isGeneralInfo => (bpomRegistrationNumber ?? '').trim().isEmpty;
+
   Uri? get bpomVerificationUri {
     final registration = bpomRegistrationNumber?.trim();
     if (registration == null || registration.isEmpty) return null;

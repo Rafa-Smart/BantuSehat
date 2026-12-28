@@ -197,3 +197,35 @@
   .radar-results-list > article { border-radius: 18px; }
   .radar-medicine-search { padding: 15px; border-radius: 19px; }
 }
+
+/* Direktori obat: katalog awal per huruf dan catatan informasi umum. */
+.radar-medicine-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #d8e6ee;
+  border-radius: 12px;
+  background: #eaf5fa;
+  color: #14566f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.radar-letter-group { grid-column: 1 / -1; display: grid; gap: 10px; }
+.radar-letter-group__initial {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #14566f;
+  font-size: 15px;
+  font-weight: 800;
+}
+.radar-letter-group__initial::after { content: ''; flex: 1; height: 1px; background: #d8e6ee; }
+.radar-letter-group__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 13px; min-width: 0; }
+.radar-letter-group__items > article {
+  min-width: 0;
+  border-color: #dfebee;
+  border-radius: 20px;
+  box-shadow: 0 9px 27px rgb(20 68 82 / 5%);
+}
+@media (max-width: 1023px) { .radar-letter-group__items { grid-template-columns: minmax(0, 1fr); } }

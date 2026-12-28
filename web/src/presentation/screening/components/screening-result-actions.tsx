@@ -108,7 +108,7 @@ export function ScreeningHandoffButtons({ evaluation, buildScanHref, onNavigate 
           onClick={() =>
             onNavigate(buildScanHref('derma'))
           }
-          className="min-h-11 w-full py-3 px-4 bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+          className="min-h-11 w-full py-3 px-4 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-navy-800 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
         >
           <UiGlyph name="camera" size={16} />
           <span>Buka Kamera DermaScan (Pindai Ruam Kulit) &rarr;</span>
@@ -146,7 +146,7 @@ export function ScreeningHandoffButtons({ evaluation, buildScanHref, onNavigate 
 
 export function ScreeningResultFooterButtons({ onRestartScreening }: { onRestartScreening: () => void }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div className="scr-footer">
       <Link
         href="/app/pengingat"
         className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors text-center"

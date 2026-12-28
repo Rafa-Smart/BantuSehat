@@ -4,6 +4,7 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { BpomMedicine } from '@/domain/entities/radar';
 import { UiGlyph } from '../components/ui-glyph';
 import { MedicineCard } from './medicine-card';
+import { MedicineCatalogList } from './medicine-catalog-list';
 import { MedicineSearchBar, type DrugClassFilter } from './medicine-search-bar';
 
 export function RadarMedicineTab({ activeTab, medicineQuery, handleMedicineQueryChange, selectedDrugClass, handleDrugClassChange, isSearchingMedicines, medicinesError, medicinesResult, recommendedMedicines }: { activeTab: number; medicineQuery: string; handleMedicineQueryChange: (q: string) => void; selectedDrugClass: DrugClassFilter; handleDrugClassChange: (cls: DrugClassFilter) => void; isSearchingMedicines: boolean; medicinesError: string | null; medicinesResult: { query: string; totalFound: number; items: BpomMedicine[]; } | null; recommendedMedicines: BpomMedicine[] }) {
@@ -31,29 +32,8 @@ export function RadarMedicineTab({ activeTab, medicineQuery, handleMedicineQuery
             </div>
           )}
 
-          {/* Search Results List */}
           {!isSearchingMedicines && medicinesResult && medicinesResult.items.length > 0 && (
-            <div className="radar-results-list radar-results-list--medicines">
-              <div className="radar-results-list__heading flex items-center justify-between text-xs text-text-muted px-1">
-                <span className="font-bold uppercase tracking-wider">
-                  {medicinesResult.query
-                    ? `Ditemukan ${medicinesResult.totalFound} Obat`
-                    : `Menampilkan ${medicinesResult.totalFound} Obat Umum`}
-                </span>
-                <span>
-                  {medicinesResult.query
-                    ? `Kata Kunci: "${medicinesResult.query}"`
-                    : 'Nama & Fungsi Obat'}
-                </span>
-              </div>
-
-              {medicinesResult.items.map((medicine, idx) => (
-                <MedicineCard
-                  key={medicine.id ?? `${medicine.genericName}-${idx}`}
-                  medicine={medicine}
-                />
-              ))}
-            </div>
+            <MedicineCatalogList query={medicinesResult.query} totalFound={medicinesResult.totalFound} items={medicinesResult.items} />
           )}
 
           {/* Empty Search Result */}

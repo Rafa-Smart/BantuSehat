@@ -166,7 +166,6 @@ extension HealtyAppStateChat on HealtyAppState {
     _isSyncingReminders = false;
     _latestHeartRate = null;
     _heartRateHistoryError = null;
-    _updateNativeWidgetWithNextReminder();
   }
 
   Future<void> restoreLatestChatHistory() async {

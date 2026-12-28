@@ -105,17 +105,6 @@ class MainActivity : FlutterFragmentActivity() {
                         val shown = showNotificationNative(reminderId, title, message)
                         result.success(shown)
                     }
-                    "updateWidget" -> {
-                        val title = call.argument<String>("title") ?: "Belum ada jadwal aktif"
-                        val time = call.argument<String>("time") ?: "--:--"
-                        val dosage = call.argument<String>("dosage")
-                        val type = call.argument<String>("type")
-                        HealtyReminderWidgetProvider.updateWidgetData(this@MainActivity, title, time, dosage, type)
-                        result.success(true)
-                    }
-                    "requestPinWidget" -> {
-                        result.success(HealtyReminderWidgetProvider.requestPin(this@MainActivity))
-                    }
                     "checkOpenRemindersAction" -> {
                         val triggered = openRemindersTriggered || (intent?.action == "id.healty.mobile.OPEN_REMINDERS")
                         openRemindersTriggered = false

@@ -22,7 +22,7 @@ import '../widgets/empty_state_card.dart';
 import '../widgets/facility_map_view.dart';
 import '../widgets/radar_location_panel.dart';
 import '../widgets/radar_name_search_field.dart';
-import '../widgets/radar_medicine_card.dart';
+import '../widgets/radar_medicine_catalog_list.dart';
 import 'medicine_detail_screen.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
@@ -1101,33 +1101,26 @@ class _RadarScreenState extends State<RadarScreen> {
           _buildMedicineSearchError()
         else if (medicines.isEmpty)
           _buildEmptyState(
-            widget.appState.medicineSearchQuery.trim().length < 2
+            widget.appState.medicineSearchQuery.trim().isEmpty
+                ? 'Daftar obat belum bisa dimuat. Periksa koneksi lalu tarik untuk memuat ulang, atau ketik nama obat untuk mencari.'
+                : widget.appState.medicineSearchQuery.trim().length < 2
                 ? 'Masukkan sedikitnya 2 karakter. Hasil hanya ditampilkan bila data produk memiliki sumber BPOM dan tanggal verifikasi.'
                 : 'Belum ditemukan produk yang cocok dengan data BPOM aktif dan sumber klinis terverifikasi. Coba nama generik atau ejaan lain; tanyakan pemilihan dan dosis obat kepada apoteker.',
-            title: widget.appState.medicineSearchQuery.trim().length < 2
+            title: widget.appState.medicineSearchQuery.trim().isEmpty
+                ? 'Daftar obat kosong'
+                : widget.appState.medicineSearchQuery.trim().length < 2
                 ? 'Cari informasi obat'
                 : 'Obat belum ditemukan',
             icon: Icons.medication_outlined,
           )
-        else ...[
-          Text(
-            'Ditemukan ${medicines.length} produk dengan sumber dan tanggal verifikasi',
-            style: AppTypography.caption.copyWith(
-              color: highContrast ? AppColors.textMain : AppColors.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
+        else
+          RadarMedicineCatalogList(
+            medicines: medicines,
+            query: widget.appState.medicineSearchQuery,
+            onReminder: _openReminderForMedicine,
+            onVerify: (uri) => _openSourceLink(uri.toString()),
+            onDetail: _openMedicineDetail,
           ),
-          const SizedBox(height: 10),
-          for (final medicine in medicines)
-            RadarMedicineCard(
-              med: medicine,
-              onReminder: () => _openReminderForMedicine(medicine),
-              onVerify: (uri) => _openSourceLink(uri.toString()),
-              onDetail: medicine.catalogRef == null
-                  ? null
-                  : () => _openMedicineDetail(medicine),
-            ),
-        ],
       ],
     );
   }

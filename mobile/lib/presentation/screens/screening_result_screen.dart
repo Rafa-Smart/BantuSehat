@@ -18,6 +18,7 @@ import '../../domain/entities/chat_result_context.dart';
 import '../../domain/entities/screening_explanation_entity.dart';
 import '../../domain/repositories/i_screening_explainer.dart';
 import '../widgets/screening/screening_explanation_section.dart';
+import '../widgets/screening/screening_result_cards.dart';
 
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -247,9 +248,14 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: LayoutBuilder(
             builder: (context, box) {
+              final hero = ScreeningRiskHero(
+                evaluation: eval,
+                moduleTitle: widget.moduleTitle,
+                color: riskColor,
+                icon: riskIcon,
+                label: riskLabel,
+              );
               final left = <Widget>[
-                _buildRiskBadgeCard(riskColor, riskIcon, riskLabel, eval),
-                const SizedBox(height: 16),
                 if (eval.historySaved == false) ...[
                   Container(
                     width: double.infinity,
@@ -278,11 +284,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               final right = <Widget>[
                 if (eval.triggeredRules.isNotEmpty ||
                     eval.redFlags.isNotEmpty) ...[
-                  _buildTriggeredRulesCard(eval),
+                  ScreeningReasonsCard(evaluation: eval),
                   const SizedBox(height: 16),
                 ],
                 if (eval.nextSteps.isNotEmpty) ...[
-                  _buildNextStepsCard(eval),
+                  ScreeningNextStepsCard(evaluation: eval),
                   const SizedBox(height: 20),
                 ],
                 _buildActionButtons(eval),
@@ -293,127 +299,44 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               if (box.maxWidth < 900) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [...left, ...right],
+                  children: [
+                    hero,
+                    const SizedBox(height: 16),
+                    ...left,
+                    ...right,
+                  ],
                 );
               }
-              return Row(
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 17,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: left,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    flex: 10,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: right,
-                    ),
+                  hero,
+                  const SizedBox(height: 20),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 17,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: left,
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        flex: 10,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: right,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               );
             },
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildRiskBadgeCard(
-    Color riskColor,
-    IconData riskIcon,
-    String riskLabel,
-    ScreeningEvaluationEntity eval,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: riskColor.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: riskColor.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: riskColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(riskIcon, color: riskColor, size: 28),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: riskColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        riskLabel,
-                        style: TextStyle(
-                          color: riskColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.moduleTitle,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            eval.title,
-            style: AppTypography.titleLarge.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              height: 1.25,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            eval.summary,
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textMain,
-              height: 1.4,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -486,130 +409,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTriggeredRulesCard(ScreeningEvaluationEntity eval) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.fact_check_outlined,
-                color: AppColors.sky600,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Mengapa risiko ini terdeteksi?',
-                style: AppTypography.titleLarge.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...eval.triggeredRules.map((rule) {
-            final isRedFlag = rule.redFlag;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    isRedFlag ? Icons.error_rounded : Icons.arrow_right_rounded,
-                    color: isRedFlag ? AppColors.rose500 : AppColors.sky600,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      rule.explanation,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.35,
-                        fontWeight: isRedFlag
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isRedFlag
-                            ? AppColors.rose600
-                            : AppColors.textMain,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNextStepsCard(ScreeningEvaluationEntity eval) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.playlist_add_check_rounded,
-                color: AppColors.emerald600,
-                size: 22,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Langkah yang Disarankan',
-                style: AppTypography.titleLarge.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...eval.nextSteps.map((step) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.check_circle_outline_rounded,
-                    color: AppColors.emerald600,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      step,
-                      style: const TextStyle(fontSize: 13, height: 1.35),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
         ],
       ),
     );
@@ -769,7 +568,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
             ),
           ),
           const SizedBox(height: 12),
-
         ],
         const SizedBox(height: 12),
 

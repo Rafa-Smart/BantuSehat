@@ -21,6 +21,7 @@ import {
 import { writeChatResultContext } from '@/composition/chat';
 import { ScreeningExplanationBlock } from './screening-explanation-sections';
 import { useScreeningExplanation } from '../use-screening-explanation';
+import './screening-result.css';
 
 export interface ScreeningResultViewProps {
   className?: string;
@@ -49,7 +50,7 @@ export function ScreeningResultView({
   const prefillPrompt = buildScreeningPrefillQuery(selectedModule.title, evaluation);
 
   return (
-    <div className={`w-full space-y-5 pb-20 sm:pb-8 text-left ${className}`}>
+    <div className={`scr-result w-full space-y-5 pb-20 sm:pb-8 text-left ${className}`}>
       {/* Top Header */}
       <ScreeningResultHeader
         selectedModule={selectedModule}
@@ -63,10 +64,11 @@ export function ScreeningResultView({
         </div>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-5">
       <ScreeningRiskCard evaluation={evaluation} />
       {isEmergency && <ScreeningEmergencyBanner />}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-5">
       <ScreeningExplanationBlock state={explanation} />
       </div>
       <div className="min-w-0 space-y-5 lg:sticky lg:top-4">
@@ -80,7 +82,7 @@ export function ScreeningResultView({
       {evaluation.nextSteps.length > 0 && <ScreeningNextStepsCard evaluation={evaluation} />}
 
       {/* Action Buttons: Simpan SOAP & Pengingat */}
-      <div className="space-y-3 pt-2">
+      <div className="scr-actions">
         {isEmergency ? (
           <ScreeningEmergencyActions
             evaluation={evaluation}

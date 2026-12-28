@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -364,23 +362,6 @@ class _ReminderScreenState extends State<ReminderScreen>
     }
   }
 
-  Future<void> _addHomeWidget() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final requested = await widget.appState.requestHomeWidget();
-    if (!mounted) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          requested
-              ? 'Ikuti petunjuk di layar untuk menempatkan widget.'
-              : 'Peluncur belum mendukung penambahan otomatis. Tekan lama layar '
-                    'utama, pilih Widget, lalu cari BantuSehat.',
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   Future<void> _confirmDeleteReminder(ReminderEntity reminder) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -483,12 +464,6 @@ class _ReminderScreenState extends State<ReminderScreen>
             appBar: HealtyAppBar(
               title: 'Jadwal & Pengingat',
               actions: [
-                if (defaultTargetPlatform == TargetPlatform.android)
-                  IconButton(
-                    tooltip: 'Tambah widget ke layar utama',
-                    icon: const Icon(Icons.widgets_outlined),
-                    onPressed: _addHomeWidget,
-                  ),
                 IconButton(
                   tooltip: 'Unduh jadwal (.ics)',
                   icon: const Icon(Icons.event_available_outlined),

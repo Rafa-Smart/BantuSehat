@@ -87,37 +87,6 @@ class ReminderNotificationService implements IReminderNotificationService {
     }
   }
 
-  @override
-  Future<bool> updateWidget({
-    required String title,
-    required String time,
-    String? dosage,
-    String? type,
-  }) async {
-    try {
-      final result = await channel.invokeMethod<bool>('updateWidget', {
-        'title': title,
-        'time': time,
-        'dosage': dosage,
-        'type': type,
-      });
-      return result ?? false;
-    } on MissingPluginException {
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Future<bool> requestPinWidget() async {
-    try {
-      return await channel.invokeMethod<bool>('requestPinWidget') ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
   Future<bool> checkOpenRemindersAction() async {
     try {
       final result = await channel.invokeMethod<bool>(
