@@ -13,9 +13,12 @@ import '../../state/healty_app_state.dart';
 /// Kartu "Buat catatan SOAP baru": dari data pasien, atau dari tulisan sendiri.
 /// Keduanya lewat dialog pilihan grup sebelum catatan dibuat.
 class SoapCreateCard extends StatefulWidget {
-  const SoapCreateCard({super.key, required this.appState});
+  const SoapCreateCard({super.key, required this.appState, this.onCreated});
 
   final HealtyAppState appState;
+
+  /// Dipanggil setelah catatan baru tersimpan (mis. untuk menutup lembar pembuatnya).
+  final VoidCallback? onCreated;
 
   @override
   State<SoapCreateCard> createState() => _SoapCreateCardState();
@@ -48,6 +51,7 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
         create: () => widget.appState.loadSoapPreview(manualNote: note),
       );
       if (saved && note != null && mounted) _note.clear();
+      if (saved) widget.onCreated?.call();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

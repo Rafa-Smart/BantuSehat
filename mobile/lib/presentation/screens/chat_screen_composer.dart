@@ -18,11 +18,20 @@ extension _ChatComposer on _ChatScreenState {
           key: const Key('chat-soap-context-button'),
           onPressed: disabled || groups == null ? null : _openSoapContext,
           icon: Icons.library_books_outlined,
+          expand: true,
           label: covered > 0 ? 'Konteks SOAP · $covered' : 'Konteks SOAP',
         );
       },
     );
   }
+
+  /// Simpan percakapan aktif ke catatan SOAP (lembar yang sama dengan tombol Simpan ke SOAP).
+  Future<void> _saveConversationToSoap() => showSaveToSoapSheet(
+    context,
+    sources: SoapSources(consultationId: widget.appState.consultationId),
+    onSaved: widget.appState.linkSoapRecordToJourney,
+    onOpenRecord: (id) => openSavedSoapInApp(context, widget.appState, id),
+  );
 
   /// Buka lembar pilihan grup dan catatan SOAP; daftar dimuat ulang setiap dibuka.
   Future<void> _openSoapContext() async {

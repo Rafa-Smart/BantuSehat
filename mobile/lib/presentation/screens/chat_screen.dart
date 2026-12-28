@@ -271,31 +271,24 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                                 ChatActionPill(
                                   icon: Icons.tune_outlined,
+                                  expand: true,
                                   label: 'Nyeri & durasi',
                                   tooltip:
                                       'Atur Parameter Klinis (Nyeri & Durasi)',
                                   onPressed: _showClinicalParameters,
                                 ),
                                 // Setara web: simpan percakapan tersimpan ke SOAP (aktif bila ada consultation_id).
-                                ChatPillTheme(
-                                  child: SaveToSoapButton(
-                                    onSaved:
-                                        widget.appState.linkSoapRecordToJourney,
-                                    secondary: true,
-                                    enabled:
-                                        !isLoading &&
-                                        !isLoadingHistory &&
-                                        widget.appState.consultationId != null,
-                                    sources: SoapSources(
-                                      consultationId:
-                                          widget.appState.consultationId,
-                                    ),
-                                    onOpenRecord: (id) => openSavedSoapInApp(
-                                      context,
-                                      widget.appState,
-                                      id,
-                                    ),
-                                  ),
+                                ChatActionPill(
+                                  key: const Key('save-to-soap'),
+                                  icon: Icons.description_outlined,
+                                  label: 'Simpan ke SOAP',
+                                  expand: true,
+                                  onPressed:
+                                      !isLoading &&
+                                          !isLoadingHistory &&
+                                          widget.appState.consultationId != null
+                                      ? _saveConversationToSoap
+                                      : null,
                                 ),
                               ],
                             ),

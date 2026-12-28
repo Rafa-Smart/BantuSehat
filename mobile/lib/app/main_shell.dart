@@ -4,7 +4,7 @@ import '../core/network/api_client.dart';
 
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
+import 'patient_dock_menu.dart';
 import 'reminder_auto_sync.dart';
 import '../core/widgets/floating_nav_dock.dart';
 import '../core/widgets/glass_backdrop.dart';
@@ -25,9 +25,7 @@ import '../presentation/screens/soap_rme_screen.dart';
 import '../presentation/widgets/healty_app_bar.dart';
 import '../presentation/widgets/shell_header_scope.dart';
 import '../presentation/screens/reminder_screen.dart';
-import '../presentation/screens/early_detection_hub_screen.dart';
 import '../presentation/screens/emergency_sos_screen.dart';
-import '../presentation/screens/screening_catalog_screen.dart';
 import '../data/services/android_emergency_service.dart';
 import '../data/services/reminder_notification_service.dart';
 import '../presentation/state/healty_app_state.dart';
@@ -92,27 +90,6 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     'doctor' || 'doctor_applicant' => 'doctor',
     _ => 'patient',
   };
-
-  /// Pilihan di menu aksi kanan dock. Urutan ini juga dipakai di [_onPatientMoreSelected].
-  static const _patientMoreItems = [
-    NavDockItem(
-      Icons.monitor_heart_outlined,
-      'Deteksi Dini',
-      accent: AppColors.rose500,
-    ),
-    NavDockItem(
-      Icons.fact_check_outlined,
-      'Wawancara',
-      accent: AppColors.triageGreen,
-    ),
-    NavDockItem(
-      Icons.document_scanner_outlined,
-      'Pindai',
-      accent: AppColors.sky600,
-    ),
-    NavDockItem(Icons.groups_outlined, 'Komunitas', accent: AppColors.amber500),
-    NavDockItem(Icons.apps_rounded, 'Lainnya', accent: AppColors.navy700),
-  ];
 
   List<NavDockItem> _navItemsForRole(String roleKey) {
     return switch (roleKey) {
@@ -187,7 +164,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   /// Tab yang ditampilkan di dock pasien, sesuai urutan [FloatingNavDock.defaultPatientItems].
-  static const _patientDockTabs = [0, 1, 8, 4];
+  static const _patientDockTabs = patientDockTabs;
   static const _doctorDockTabs = [0, 1, 2, 3, 4, 5];
   static const _adminDockTabs = [0, 1, 2];
 
@@ -206,108 +183,21 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// Posisi item dock yang aktif. -1 jika tab tidak ada di dock.
   int _dockIndexFor(String roleKey, int tabIndex) =>
-      roleKey == 'patient' && !_patientDockTabs.contains(tabIndex)
-      ? 2
-      : _dockTabsFor(roleKey).indexOf(tabIndex);
+      _dockTabsFor(roleKey).indexOf(tabIndex);
 
   void _onDockTap(String roleKey, int dockIndex) {
     final tabIndex = _dockTabsFor(roleKey)[dockIndex];
     if (tabIndex >= 0) widget.appState.setTabIndex(tabIndex);
   }
 
-  void _onPatientMoreSelected(int index) {
-    switch (index) {
-      case 0:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => EarlyDetectionHubScreen(appState: widget.appState),
-          ),
-        );
-      case 1:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ScreeningCatalogScreen(appState: widget.appState),
-          ),
-        );
-      case 2:
-        widget.appState.setTabIndex(2);
-      case 3:
-        widget.appState.setTabIndex(5);
-      case 4:
-        _showPatientMoreSheet();
-    }
-  }
-
-  void _showPatientMoreSheet() {
-    final destinations = <({String label, IconData icon, VoidCallback action})>[
-      (
-        label: 'Radar kesehatan',
-        icon: Icons.location_on_outlined,
-        action: () => widget.appState.setTabIndex(3),
-      ),
-      (
-        label: 'Komunitas',
-        icon: Icons.groups_outlined,
-        action: () => widget.appState.setTabIndex(5),
-      ),
-      (
-        label: 'Konsultasi dokter',
-        icon: Icons.medical_services_outlined,
-        action: () => widget.appState.setTabIndex(6),
-      ),
-      (
-        label: 'Chats',
-        icon: Icons.mark_chat_unread_outlined,
-        action: () => widget.appState.setTabIndex(7),
-      ),
-      (
-        label: 'Pengaturan',
-        icon: Icons.settings_outlined,
-        action: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ProfileSettingsScreen(
-              appState: widget.appState,
-              onSignOut: widget.onSignOut,
-              onDeleteAccount: widget.onDeleteAccount,
-              onSignOutAll: widget.onSignOutAll,
-            ),
-          ),
-        ),
-      ),
-    ];
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: Text(
-                  'Menu lainnya',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-              ),
-              for (final destination in destinations)
-                ListTile(
-                  leading: Icon(destination.icon, color: AppColors.navy800),
-                  title: Text(destination.label),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    destination.action();
-                  },
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  void _onPatientMoreSelected(int index) => openPatientDockDestination(
+    context,
+    widget.appState,
+    index,
+    onSignOut: widget.onSignOut,
+    onDeleteAccount: widget.onDeleteAccount,
+    onSignOutAll: widget.onSignOutAll,
+  );
 
   void _resetScreensForRole(String roleKey) {
     final count = _tabCount(roleKey);
@@ -576,7 +466,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
               : FloatingNavDock(
                   currentIndex: _dockIndexFor(roleKey, index),
                   items: _navItemsForRole(roleKey),
-                  moreItems: isPatient ? _patientMoreItems : const [],
+                  moreItems: isPatient ? patientDockMenuItems : const [],
                   onMoreSelected: isPatient ? _onPatientMoreSelected : null,
                   onIndexChanged: (index) => _onDockTap(roleKey, index),
                 ),

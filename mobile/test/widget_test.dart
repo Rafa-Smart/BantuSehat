@@ -234,22 +234,23 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
-    // Urutan menu aksi: Deteksi Dini, Wawancara, Pindai, Komunitas, Lainnya.
-    await tester.tap(find.byKey(const ValueKey('nav-more-4')));
-    await _pumpUi(tester);
-    await tester.tap(find.text('Radar kesehatan').last);
+    // Urutan menu aksi: Wawancara, Deteksi Dini, Pindai, Chats, Pengingat, Radar, Konsultasi, Pengaturan.
+    await tester.tap(find.byKey(const ValueKey('nav-more-5')));
     await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);
     expect(find.text('Radar kesehatan'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('nav-2')));
+    await tester.tap(find.byKey(const ValueKey('dock-action')));
+    await _pumpUi(tester);
+    await tester.tap(find.byKey(const ValueKey('nav-more-4')));
     await _pumpUi(tester);
     expect(find.byType(ReminderScreen), findsOneWidget);
 
+    // Dock bawah: Beranda, Chat AI, Komunitas, Catatan.
     await tester.tap(find.byKey(const ValueKey('nav-3')));
     await _pumpUi(tester);
     expect(find.byType(SoapRmeScreen), findsOneWidget);
-    expect(find.text('Catatan medis'), findsOneWidget);
+    expect(find.byKey(const Key('soap-tabs')), findsOneWidget);
     // Drain API timeout timers started by the Radar tab in this smoke test.
     await tester.pump(const Duration(seconds: 30));
   });

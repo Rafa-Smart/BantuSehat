@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
-import '../../core/widgets/bino_mascot.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
@@ -22,6 +21,7 @@ import '../widgets/soap/soap_document_extras.dart';
 import '../widgets/soap/soap_edit_actions.dart';
 import '../widgets/soap/soap_section_editors.dart';
 import '../widgets/soap/soap_overview_cards.dart';
+import '../widgets/soap/soap_section_card.dart';
 import '../widgets/soap/soap_source_blocks.dart';
 import '../controllers/soap_edit_controller.dart';
 import '../controllers/soap_groups_controller.dart';
@@ -29,6 +29,7 @@ import '../controllers/soap_groups_controller.dart';
 part 'soap_rme_cards.dart';
 part 'soap_rme_sections.dart';
 part 'soap_rme_export.dart';
+part 'soap_rme_actions.dart';
 
 class SoapRmeScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -56,6 +57,9 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
       _groupsCtrl ??= ServiceLocator.soapGroupsController(
         auth: widget.appState.authRepository!,
       );
+
+  /// Jalan masuk `setState` bagi extension pada part file (yang tidak boleh memanggilnya langsung).
+  void _update(VoidCallback change) => setState(change);
 
   @override
   void dispose() {
@@ -162,127 +166,6 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     }
   }
 
-  /// Pintu masuk grup catatan di layar utama: penjelasan singkat dan tombol buka panel grup.
-  Widget _buildGroupsEntryCard() {
-    return Container(
-      key: const Key('soap-groups-entry'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfacePure,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sky200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Grup Catatan', style: AppTypography.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Kelompokkan catatan per keluhan, misalnya "Luka jatuh", agar AI chat memahami riwayat Anda.',
-            style: AppTypography.caption,
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _showSoapGroupsSheet,
-            icon: const Icon(Icons.folder_outlined),
-            label: const Text('Kelola grup'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Panel grup catatan. Controller dibuat per sheet dan dibuang setelah sheet tertutup.
-  Future<void> _showSoapGroupsSheet() async {
-    final controller = ServiceLocator.soapGroupsController(
-      auth: widget.appState.authRepository!,
-    );
-    try {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (sheetContext) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: SizedBox(
-            height: MediaQuery.sizeOf(sheetContext).height * 0.75,
-            child: SoapGroupsPanel(controller: controller),
-          ),
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
-  }
-
-  Future<void> _showSoapHistory() async {
-    unawaited(widget.appState.loadSoapHistory());
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (sheetContext) => AnimatedBuilder(
-        animation: widget.appState,
-        builder: (context, _) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.65,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Riwayat Catatan',
-                        style: AppTypography.titleLarge,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: _showSoapGroupsSheet,
-                      icon: const Icon(Icons.folder_outlined),
-                      label: const Text('Kelola grup'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Dokumen yang benar-benar tersimpan pada akun Anda.',
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: widget.appState.isLoadingSoapHistory
-                      ? const Center(child: ContentSkeleton(count: 1))
-                      : widget.appState.soapHistoryErrorMessage != null
-                      ? Center(
-                          child: Text(widget.appState.soapHistoryErrorMessage!),
-                        )
-                      : widget.appState.soapHistoryItems.isEmpty
-                      ? const Center(
-                          child: Text('Belum ada dokumen SOAP tersimpan.'),
-                        )
-                      : SoapHistoryDayList(
-                          items: widget.appState.soapHistoryItems,
-                          onSelect: (recordId) {
-                            Navigator.pop(sheetContext);
-                            unawaited(
-                              widget.appState.openSavedSoapRecord(recordId),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return TabStateBuilder(
@@ -337,6 +220,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             },
             child: Scaffold(
               backgroundColor: Colors.transparent,
+              floatingActionButton: _buildFloatingActions(record),
               body: SafeArea(
                 bottom: false,
                 child: SingleChildScrollView(
@@ -345,15 +229,14 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                     compactWidth ? 16 : 20,
                     10,
                     compactWidth ? 16 : 20,
-                    28,
+                    // Ruang di bawah agar isi terakhir tidak tertutup tombol melayang.
+                    150,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeader(),
-                      const SizedBox(height: 12),
-                      _buildTabSwitcher(),
-                      const SizedBox(height: 12),
+                      _buildToolbar(),
+                      const SizedBox(height: 14),
                       if (_tab == 1) ...[
                         _buildGroupsTab(),
                       ] else if (isLoading) ...[
@@ -380,25 +263,9 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                         RepaintBoundary(child: _buildPlanSection(record)),
                         const SizedBox(height: 12),
                         SoapNarrativeTimeline(record: record),
-                        const SizedBox(height: 12),
-                        const SizedBox(height: 8),
-                        SoapShareCard(
-                          key: ValueKey(record.recordId),
-                          recordId: record.recordId,
-                          history: widget.appState.soapHistoryItems,
-                          auth: widget.appState.authRepository!,
-                        ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         _buildExportAction(),
-                        const SizedBox(height: 12),
-                        SoapCreateCard(appState: widget.appState),
-                        const SizedBox(height: 12),
-                        _buildGroupsEntryCard(),
                       ] else ...[
-                        SoapCreateCard(appState: widget.appState),
-                        const SizedBox(height: 12),
-                        _buildGroupsEntryCard(),
-                        const SizedBox(height: 12),
                         _buildEmptyState(),
                       ],
                     ],
@@ -409,142 +276,6 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildTabSwitcher() {
-    return SegmentedButton<int>(
-      key: const Key('soap-tabs'),
-      segments: const [
-        ButtonSegment(value: 0, label: Text('Terbaru')),
-        ButtonSegment(value: 1, label: Text('Grup')),
-      ],
-      style: SegmentedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-      ),
-      selected: {_tab},
-      onSelectionChanged: (v) => setState(() => _tab = v.first),
-    );
-  }
-
-  /// Daftar grup di dalam tab; ketuk catatan untuk membuka isi lengkapnya.
-  Widget _buildGroupsTab() {
-    return SizedBox(
-      key: const Key('soap-groups-tab'),
-      height: MediaQuery.sizeOf(context).height * 0.7,
-      child: SoapGroupsPanel(
-        controller: _groups,
-        onOpenRecord: (record) {
-          unawaited(widget.appState.openSavedSoapRecord(record.recordId));
-          setState(() {
-            _tab = 0;
-            _fromGroup = true;
-          });
-        },
-      ),
-    );
-  }
-
-  Widget _buildFromGroupBanner() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          const Expanded(child: Text('Catatan dari grup')),
-          TextButton(
-            onPressed: () {
-              setState(() => _fromGroup = false);
-              unawaited(widget.appState.showLatestSoap());
-            },
-            child: const Text('Kembali ke terbaru'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'RINGKASAN KLINIS',
-                style: AppTypography.eyebrow.copyWith(
-                  fontSize: 12,
-                  letterSpacing: 1.5,
-                  color: AppColors.sky600,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Semantics(
-                header: true,
-                child: Text(
-                  'Catatan medis',
-                  style: AppTypography.displayMedium.copyWith(
-                    fontSize: 27,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                    letterSpacing: -0.85,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Ringkasan pemeriksaan dalam format SOAP.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const BinoMascot(pose: BinoPose.checklist, width: 39, height: 43),
-        IconButton(
-          tooltip: 'Riwayat Catatan',
-          onPressed: _showSoapHistory,
-          icon: const Icon(Icons.history_rounded),
-        ),
-        IconButton(
-          tooltip: widget.appState.isLoadingSoap
-              ? 'Sedang memuat catatan'
-              : 'Muat ulang catatan',
-          icon: AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 160),
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(scale: animation, child: child),
-            ),
-            child: widget.appState.isLoadingSoap
-                ? SizedBox.square(
-                    key: ValueKey('soap-refresh-loading'),
-                    dimension: 20,
-                    child: ExcludeSemantics(child: SkeletonAction()),
-                  )
-                : Icon(
-                    Icons.refresh_rounded,
-                    key: ValueKey('soap-refresh-idle'),
-                    color: highContrast ? AppColors.textMain : AppColors.sky500,
-                  ),
-          ),
-          onPressed: widget.appState.isLoadingSoap
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  widget.appState.reloadCurrentSoap();
-                },
-        ),
-      ],
     );
   }
 

@@ -30,7 +30,7 @@ class FloatingNavDock extends StatefulWidget {
   static const List<NavDockItem> defaultPatientItems = [
     NavDockItem(Icons.home_rounded, 'Beranda'),
     NavDockItem(Icons.chat_bubble_outline_rounded, 'Chat AI'),
-    NavDockItem(Icons.alarm_rounded, 'Pengingat'),
+    NavDockItem(Icons.groups_outlined, 'Komunitas'),
     NavDockItem(Icons.description_outlined, 'Catatan'),
   ];
 

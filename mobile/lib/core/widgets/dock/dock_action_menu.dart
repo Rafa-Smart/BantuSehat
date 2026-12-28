@@ -51,23 +51,32 @@ class DockActionMenu extends StatelessWidget {
         targetAnchor: Alignment.topRight,
         followerAnchor: Alignment.bottomRight,
         offset: const Offset(0, -DockStyle.menuGap),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var index = 0; index < items.length; index++) ...[
-              if (index > 0) const SizedBox(height: DockStyle.menuSpacing),
-              _StaggeredRow(
-                animation: animation,
-                rank: items.length - 1 - index,
-                child: DockActionRow(
-                  key: ValueKey('nav-more-$index'),
-                  item: items[index],
-                  onTap: () => onSelected(index),
-                ),
-              ),
-            ],
-          ],
+        // Menu panjang (8 pilihan) tetap muat di layar pendek: dapat digulir.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.74,
+          ),
+          child: SingleChildScrollView(
+            reverse: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var index = 0; index < items.length; index++) ...[
+                  if (index > 0) const SizedBox(height: DockStyle.menuSpacing),
+                  _StaggeredRow(
+                    animation: animation,
+                    rank: items.length - 1 - index,
+                    child: DockActionRow(
+                      key: ValueKey('nav-more-$index'),
+                      item: items[index],
+                      onTap: () => onSelected(index),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     ],

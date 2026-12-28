@@ -10,6 +10,7 @@ class ChatActionPill extends StatelessWidget {
     required this.onPressed,
     this.tooltip,
     this.filled = false,
+    this.expand = false,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class ChatActionPill extends StatelessWidget {
   final VoidCallback? onPressed;
   final String? tooltip;
   final bool filled;
+
+  /// Memenuhi lebar yang diberikan induk (ikon + label di tengah).
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -38,17 +42,21 @@ class ChatActionPill extends StatelessWidget {
             child: Opacity(
               opacity: enabled ? 1 : 0.45,
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icon, size: 18, color: foreground),
                   const SizedBox(width: 6),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: foreground,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -62,7 +70,8 @@ class ChatActionPill extends StatelessWidget {
   }
 }
 
-/// Bilah aksi atas chat: baris status + Riwayat/Baru, lalu baris pil konteks yang bisa digulir.
+/// Bilah aksi atas chat: baris status, lalu pil aksi yang memenuhi lebar layar
+/// dua per baris (pil terakhir yang ganjil memanjang penuh) agar simetris.
 class ChatHeaderActions extends StatelessWidget {
   const ChatHeaderActions({
     required this.hasConsultation,
@@ -78,95 +87,79 @@ class ChatHeaderActions extends StatelessWidget {
   final VoidCallback onHistory;
   final VoidCallback onNewConsultation;
 
-  /// Pil konteks (SOAP, parameter, simpan) yang tampil di baris kedua.
+  /// Pil konteks (SOAP, parameter, simpan) setelah Riwayat dan Baru.
+  /// Tiap pil harus mengisi lebar yang diberikan (`expand: true`).
   final List<Widget> contextPills;
 
   @override
   Widget build(BuildContext context) {
+    final pills = <Widget>[
+      ChatActionPill(
+        icon: Icons.history_rounded,
+        label: 'Riwayat',
+        tooltip: 'Riwayat chat',
+        expand: true,
+        onPressed: busy ? null : onHistory,
+      ),
+      ChatActionPill(
+        icon: Icons.edit_square,
+        label: 'Baru',
+        tooltip: 'Konsultasi baru',
+        filled: true,
+        expand: true,
+        onPressed: busy ? null : onNewConsultation,
+      ),
+      ...contextPills,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final compact =
-                constraints.maxWidth < 380 ||
-                MediaQuery.textScalerOf(context).scale(14) > 16;
-            final status = Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.sky500,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    hasConsultation ? 'Percakapan aktif' : 'Percakapan baru',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textBody,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            );
-            final actions = Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              alignment: WrapAlignment.end,
-              children: [
-                ChatActionPill(
-                  icon: Icons.history_rounded,
-                  label: 'Riwayat',
-                  tooltip: 'Riwayat chat',
-                  onPressed: busy ? null : onHistory,
-                ),
-                ChatActionPill(
-                  icon: Icons.edit_square,
-                  label: 'Baru',
-                  tooltip: 'Konsultasi baru',
-                  filled: true,
-                  onPressed: busy ? null : onNewConsultation,
-                ),
-              ],
-            );
-            if (compact) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [status, const SizedBox(height: 6), actions],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: status),
-                const SizedBox(width: 8),
-                actions,
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+        _StatusLine(active: hasConsultation),
+        const SizedBox(height: 10),
+        for (var i = 0; i < pills.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
             children: [
-              for (var i = 0; i < contextPills.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                contextPills[i],
+              Expanded(child: pills[i]),
+              if (i + 1 < pills.length) ...[
+                const SizedBox(width: 8),
+                Expanded(child: pills[i + 1]),
               ],
             ],
           ),
-        ),
+        ],
       ],
     );
   }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: const BoxDecoration(
+          color: AppColors.sky500,
+          shape: BoxShape.circle,
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        active ? 'Percakapan aktif' : 'Percakapan baru',
+        style: const TextStyle(
+          color: AppColors.textBody,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Menyamakan bentuk tombol Outlined bawaan (mis. Simpan ke SOAP) dengan [ChatActionPill].
