@@ -129,7 +129,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
         labFindings: _stringifyFindings(rawObj['lab_findings']),
         skinFindings: summarizeSkinFindings(rawObj['skin_findings']),
         woundFindings: summarizeWoundFindings(rawObj['wound_findings']),
-        summary: rawObj['summary'] ?? rawObj['vital_signs']?.toString() ?? '',
+        summary: rawObj['summary'] is String ? rawObj['summary'] as String : '',
       ),
       rawObj,
     );
@@ -278,7 +278,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
           labFindings: _stringifyFindings(objective['lab_findings']),
           skinFindings: summarizeSkinFindings(objective['skin_findings']),
           woundFindings: summarizeWoundFindings(objective['wound_findings']),
-          summary: objective['vital_signs']?.toString() ?? '',
+          summary: '',
         ),
         objective,
       ),
