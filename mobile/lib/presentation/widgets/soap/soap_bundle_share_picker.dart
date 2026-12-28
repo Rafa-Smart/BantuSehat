@@ -68,7 +68,7 @@ class _SoapBundleSharePickerState extends State<SoapBundleSharePicker> {
         checkboxTheme: CheckboxThemeData(
           fillColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? AppColors.teal700
+                ? AppColors.navy700
                 : null,
           ),
         ),
@@ -119,7 +119,7 @@ class _SoapBundleSharePickerState extends State<SoapBundleSharePicker> {
           const SizedBox(height: 8),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.teal700,
+              backgroundColor: AppColors.navy700,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),

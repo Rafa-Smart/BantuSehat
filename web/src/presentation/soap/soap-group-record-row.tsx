@@ -80,7 +80,7 @@ export function SoapGroupRecordRow({ record, targets, onRename, onMove, onDelete
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {renderDetail && (
-              <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((open) => !open)} className="min-h-11 rounded-xl bg-teal-700 px-3 text-xs font-bold text-white hover:bg-teal-800">
+              <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((open) => !open)} className="min-h-11 rounded-xl bg-navy-700 px-3 text-xs font-bold text-white hover:bg-navy-800">
                 {isOpen ? 'Tutup isi' : 'Lihat isi'}
               </button>
             )}

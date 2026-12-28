@@ -1,12 +1,12 @@
-/* Palet satu keluarga untuk halaman Catatan: teal (aksi), tinta biru-laut (teks), kertas putih kehijauan (latar). */
+/* Palet biru brand aplikasi: aksi biru-laut, teks tinta biru gelap, latar putih kebiruan. */
 .soap-page {
-  --soap-ink: #183f50;
-  --soap-ink-soft: #4f6b75;
-  --soap-teal: #0d6873;
-  --soap-teal-deep: #0b5360;
-  --soap-tint: #edf7f7;
-  --soap-line: #dbe8eb;
-  --soap-paper: #fbfdfd;
+  --soap-ink: #0b2d3d;
+  --soap-ink-soft: #4d6977;
+  --soap-teal: #14566f;
+  --soap-teal-deep: #0b4057;
+  --soap-tint: #eaf5fa;
+  --soap-line: #d8e6ee;
+  --soap-paper: #fbfdfe;
   --soap-danger: #b42335;
 }
 
@@ -29,7 +29,7 @@
 .soap-btn--primary { background: var(--soap-teal); color: #fff; }
 .soap-btn--primary:hover:not(:disabled) { background: var(--soap-teal-deep); }
 .soap-btn--ghost { border-color: var(--soap-line); background: #fff; color: var(--soap-ink); }
-.soap-btn--ghost:hover { border-color: #9dc9cc; background: var(--soap-tint); }
+.soap-btn--ghost:hover { border-color: #9ccde1; background: var(--soap-tint); }
 .soap-btn--danger { border-color: #f0c9cf; background: #fff5f6; color: var(--soap-danger); }
 .soap-btn--danger:hover:not(:disabled) { background: #fde8eb; }
 
@@ -72,6 +72,7 @@
   padding: 22px;
 }
 .soap-ident__who { display: flex; min-width: 0; align-items: center; gap: 16px; }
+.soap-ident__avatar.soap-ident__avatar--photo { object-fit: cover; border-radius: 50%; }
 .soap-ident__avatar {
   display: grid;
   width: 56px;
@@ -109,11 +110,11 @@
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  border: 1px solid #d3e9e8;
+  border: 1px solid #d8e6ee;
   border-radius: 22px;
   background: var(--soap-tint);
 }
-.soap-share h3 { margin: 0; color: #174653; font-size: 19px; font-weight: 900; letter-spacing: -.01em; }
+.soap-share h3 { margin: 0; color: #0b2d3d; font-size: 19px; font-weight: 900; letter-spacing: -.01em; }
 .soap-share__lead { max-width: 72ch; margin: 0; color: var(--soap-ink-soft); font-size: 14.5px; line-height: 1.65; }
 .soap-share__options {
   display: grid;
@@ -121,7 +122,7 @@
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   margin: 0;
   padding: 16px 18px 14px;
-  border: 1px solid #d3e4e5;
+  border: 1px solid #d8e6ee;
   border-radius: 16px;
   background: #fff;
 }
@@ -136,7 +137,7 @@
 /* Pilih catatan */
 .soap-pick { display: flex; flex-direction: column; gap: 14px; }
 .soap-pick__empty { margin: 0; color: var(--soap-ink-soft); font-size: 14.5px; }
-.soap-pick__day { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px 16px 14px; border: 1px solid #d3e4e5; border-radius: 16px; background: #fff; }
+.soap-pick__day { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px 16px 14px; border: 1px solid #d8e6ee; border-radius: 16px; background: #fff; }
 .soap-pick__day legend { padding: 0 8px; color: var(--soap-ink); font-size: 14.5px; font-weight: 800; }
 .soap-pick__all { display: flex; align-items: center; gap: 10px; padding: 8px 0; color: var(--soap-teal); font-size: 14.5px; font-weight: 800; border-bottom: 1px dashed var(--soap-line); }
 .soap-pick__item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0 8px 4px; }
@@ -151,7 +152,7 @@
   align-items: center;
   gap: 22px 28px;
   padding: 20px;
-  border: 1px solid #d3e4e5;
+  border: 1px solid #d8e6ee;
   border-radius: 20px;
   background: #fff;
 }
@@ -163,7 +164,7 @@
   border: 1px solid var(--soap-line);
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 10px 26px rgb(13 104 115 / 10%);
+  box-shadow: 0 10px 26px rgb(20 86 111 / 10%);
 }
 .soap-qr__frame img { display: block; width: 216px; height: 216px; border-radius: 8px; }
 .soap-qr__info { display: flex; min-width: min(100%, 240px); flex: 1; flex-direction: column; gap: 10px; }
@@ -229,7 +230,7 @@
   line-height: 1.55;
   resize: vertical;
 }
-.soap-manual-form__input:focus { border-color: #75b3b9; outline: 0; box-shadow: 0 0 0 3px rgb(117 179 185 / 20%); }
+.soap-manual-form__input:focus { border-color: #66aecb; outline: 0; box-shadow: 0 0 0 3px rgb(102 174 203 / 20%); }
 .soap-manual-form__actions { display: flex; justify-content: flex-end; }
 
 /* Tab dan form edit: samakan dari biru ke teal */

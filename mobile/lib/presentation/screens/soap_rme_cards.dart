@@ -18,23 +18,31 @@ extension _SoapRmeCards on _SoapRmeScreenState {
         children: [
           Row(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.teal50,
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                child: Text(
-                  _patientInitials(patient.fullName),
-                  style: const TextStyle(
-                    color: AppColors.teal700,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
+              _avatarUrl != null && _avatarUrl!.isNotEmpty
+                  ? CommunityAvatar(
+                      name: patient.fullName,
+                      avatarUrl: _avatarUrl,
+                      size: 52,
+                      background: AppColors.sky100,
+                      foreground: AppColors.navy700,
+                    )
+                  : Container(
+                      width: 52,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.sky100,
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: Text(
+                        _patientInitials(patient.fullName),
+                        style: const TextStyle(
+                          color: AppColors.navy700,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

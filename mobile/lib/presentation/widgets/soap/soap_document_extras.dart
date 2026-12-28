@@ -88,7 +88,7 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
               FilledButton(
                 key: const Key('soap-create-from-data'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.teal700,
+                  backgroundColor: AppColors.navy700,
                   minimumSize: const Size.fromHeight(56),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -149,7 +149,7 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.teal700,
+                      color: AppColors.navy700,
                       width: 1.5,
                     ),
                   ),
@@ -159,9 +159,9 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
               OutlinedButton(
                 key: const Key('soap-manual-note-submit'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.teal700,
+                  foregroundColor: AppColors.navy700,
                   minimumSize: const Size.fromHeight(50),
-                  side: const BorderSide(color: AppColors.teal700),
+                  side: const BorderSide(color: AppColors.navy700),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),

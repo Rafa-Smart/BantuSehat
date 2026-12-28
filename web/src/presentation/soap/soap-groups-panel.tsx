@@ -54,7 +54,7 @@ export function SoapGroupsPanel({ groups, renderRecordDetail }: SoapGroupsPanelP
             onChange={(event) => setNewGroupName(event.target.value)}
             className="min-h-11 rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs text-navy-900 outline-none focus:border-sky-500"
           />
-          <button type="submit" disabled={isCreating} className="min-h-11 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-50">
+          <button type="submit" disabled={isCreating} className="min-h-11 rounded-xl bg-navy-700 px-4 py-2 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50">
             {isCreating ? <><BusySkeleton /> Membuat…</> : '+ Buat grup'}
           </button>
         </form>

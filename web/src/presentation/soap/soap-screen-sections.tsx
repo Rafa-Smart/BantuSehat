@@ -5,6 +5,7 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { SaveToSoapButton } from './save-to-soap-button';
 import { SoapDayGroupList } from './soap-day-group-list';
 import { PatientMetaBanner } from './patient-meta-banner';
+import { useCommunityAvatar } from '../settings/use-community-avatar';
 import { SoapNarrativeTimeline } from './soap-narrative-timeline';
 import { SoapSubjectiveCard } from './soap-subjective-card';
 import { SoapObjectiveCard } from './soap-objective-card';
@@ -45,7 +46,7 @@ export function SoapHistoryPreview({ soapHistory, selectedRecordId, onSelectReco
           const isSelected = selectedRecordId === item.record_id;
           return (
             <button key={item.record_id} type="button" onClick={() => onSelectRecord(item.record_id)}
-              className={`rounded-xl border p-3 text-left transition ${isSelected ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-500' : 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/50'}`}
+              className={`rounded-xl border p-3 text-left transition ${isSelected ? 'border-navy-500 bg-sky-50/70 ring-1 ring-navy-500' : 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/50'}`}
             >
               <span className="block truncate text-xs font-bold text-navy-900">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
               <span className="mt-1 block text-[11px] text-slate-600">
@@ -125,9 +126,11 @@ interface SoapRecordContentProps {
 }
 
 export function SoapRecordContent({ record, onRecordUpdated, onExport, isExporting = false }: SoapRecordContentProps) {
+  // Catatan ini milik akun yang sedang masuk, jadi fotonya adalah foto profil komunitas akun itu.
+  const avatarUrl = useCommunityAvatar('me');
   return (
     <div className="soap-record space-y-6 animate-fade-in">
-      <PatientMetaBanner patient={record.patient} recordNumber={record.recordNumber} createdAt={record.createdAt} />
+      <PatientMetaBanner patient={record.patient} recordNumber={record.recordNumber} createdAt={record.createdAt} avatarUrl={avatarUrl} />
       <SoapNarrativeTimeline record={record} />
       {onRecordUpdated ? (
         <SoapEditableSections record={record} onUpdated={onRecordUpdated} />

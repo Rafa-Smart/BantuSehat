@@ -12,6 +12,7 @@ import '../../core/widgets/bino_mascot.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/community_avatar.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
@@ -43,6 +44,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   bool _fromGroup = false;
   SoapEditController? _editCtrl;
   SoapGroupsController? _groupsCtrl;
+  String? _avatarUrl;
 
   SoapEditController get _edit =>
       _editCtrl ??= ServiceLocator.soapEditController(
@@ -66,6 +68,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   void initState() {
     super.initState();
     widget.appState.recordPatientVisit('/app/catatan');
+    _loadAvatar();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           widget.appState.soapRecord == null &&
@@ -73,6 +76,16 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         widget.appState.openLatestSoap();
       }
     });
+  }
+
+  /// Foto profil komunitas akun ini, dipakai di kartu identitas pasien.
+  Future<void> _loadAvatar() async {
+    try {
+      final member = await widget.appState.communityRepository.fetchMeTyped();
+      if (mounted) setState(() => _avatarUrl = member.avatarUrl);
+    } catch (_) {
+      // Tanpa foto, kartu identitas tetap menampilkan inisial.
+    }
   }
 
   Future<bool> _copyToClipboard(String text, String label) async {

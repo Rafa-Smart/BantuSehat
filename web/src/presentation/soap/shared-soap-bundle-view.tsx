@@ -62,7 +62,7 @@ export function SharedSoapBundleView({ token }: { token: string }) {
             </section>
           ))}
           {records.length > 0 && (
-            <section className="rounded-2xl bg-teal-50 p-5 space-y-3">
+            <section className="rounded-2xl bg-sky-50 p-5 space-y-3">
               <h2 className="font-bold">Simpan semua ke riwayat dokter</h2>
               <p className="text-sm">
                 Salinan saat disimpan tetap ada setelah pasien mencabut QR, namun akan terhapus otomatis jika pasien menghapus akunnya di BantuSehat.
@@ -72,7 +72,7 @@ export function SharedSoapBundleView({ token }: { token: string }) {
                 type="button"
                 onClick={() => void saveAll()}
                 disabled={busy}
-                className="rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
+                className="rounded-xl bg-navy-700 px-4 py-2 text-white disabled:opacity-50"
               >
                 {busy ? <><BusySkeleton /> Menyimpan…</> : `Simpan ${records.length} catatan`}
               </button>

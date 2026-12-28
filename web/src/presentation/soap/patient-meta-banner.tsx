@@ -1,11 +1,14 @@
 import { UiGlyph } from '../components/ui-glyph';
 import type { PatientProfile } from '@/domain/entities/soap';
 import { formatSoapDateIndonesian } from '@/domain/entities/soap';
+import { CommunityAvatar } from '../community/community-avatar';
 
 export interface PatientMetaBannerProps {
   patient: PatientProfile;
   recordNumber: string;
   createdAt: string;
+  /** Foto profil komunitas pemilik catatan; bila kosong tampil inisial nama. */
+  avatarUrl?: string | null;
 }
 
 const GENDER_LABEL: Record<string, string> = { male: 'Laki-laki', female: 'Perempuan' };
@@ -27,7 +30,7 @@ function Fact({ label, value, mono = false, note }: { label: string; value: stri
   );
 }
 
-export function PatientMetaBanner({ patient, recordNumber, createdAt }: PatientMetaBannerProps) {
+export function PatientMetaBanner({ patient, recordNumber, createdAt, avatarUrl }: PatientMetaBannerProps) {
   const ageDisplay = patient.ageYears != null ? `${patient.ageYears} tahun` : 'Belum tercatat';
   const gender = GENDER_LABEL[patient.gender.toLowerCase()] ?? patient.gender;
 
@@ -44,7 +47,11 @@ export function PatientMetaBanner({ patient, recordNumber, createdAt }: PatientM
 
       <div className="soap-ident__body">
         <div className="soap-ident__who">
-          <span className="soap-ident__avatar" aria-hidden="true">{initialsOf(patient.fullName)}</span>
+          {avatarUrl ? (
+            <CommunityAvatar name={patient.fullName} avatarUrl={avatarUrl} className="soap-ident__avatar soap-ident__avatar--photo" />
+          ) : (
+            <span className="soap-ident__avatar" aria-hidden="true">{initialsOf(patient.fullName)}</span>
+          )}
           <div>
             <div className="soap-ident__label">Identitas Pasien</div>
             <h2 className="soap-ident__name">{patient.fullName}</h2>

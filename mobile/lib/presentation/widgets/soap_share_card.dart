@@ -107,7 +107,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
   }
 
   static final _primaryStyle = FilledButton.styleFrom(
-    backgroundColor: AppColors.teal700,
+    backgroundColor: AppColors.navy700,
     minimumSize: const Size(0, 48),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   );
@@ -125,14 +125,14 @@ class _SoapShareCardState extends State<SoapShareCard> {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFD3E4E5)),
+      border: Border.all(color: const Color(0xFFD8E6EE)),
     ),
     child: Theme(
       data: Theme.of(context).copyWith(
         checkboxTheme: CheckboxThemeData(
           fillColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? AppColors.teal700
+                ? AppColors.navy700
                 : null,
           ),
         ),
@@ -208,9 +208,9 @@ class _SoapShareCardState extends State<SoapShareCard> {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: AppColors.teal50,
+      color: AppColors.sky100,
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFFD3E9E8)),
+      border: Border.all(color: const Color(0xFFD8E6EE)),
     ),
     child: Padding(
       padding: const EdgeInsets.all(18),
@@ -222,7 +222,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
             style: AppTypography.titleMedium.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: AppColors.teal800,
+              color: AppColors.navy800,
             ),
           ),
           const SizedBox(height: 8),
@@ -263,7 +263,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFD3E4E5)),
+                border: Border.all(color: const Color(0xFFD8E6EE)),
               ),
               child: Column(
                 children: [
@@ -275,7 +275,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
                       border: Border.all(color: AppColors.surfaceLine),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.teal700.withValues(alpha: 0.1),
+                          color: AppColors.navy700.withValues(alpha: 0.1),
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
@@ -299,7 +299,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
                     child: SelectableText(
                       _url!,
                       style: const TextStyle(
-                        color: AppColors.teal700,
+                        color: AppColors.navy700,
                         fontSize: 12.5,
                         height: 1.5,
                       ),
@@ -308,7 +308,7 @@ class _SoapShareCardState extends State<SoapShareCard> {
                   const SizedBox(height: 6),
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.teal700,
+                      foregroundColor: AppColors.navy700,
                     ),
                     onPressed: () =>
                         Clipboard.setData(ClipboardData(text: _url!)),

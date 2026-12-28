@@ -17,14 +17,14 @@ export function SoapAssessmentCard({ assessment }: SoapAssessmentCardProps) {
     >
       <div className="flex items-center gap-3 pb-3 mb-4 border-b border-sky-100">
         <div
-          className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 font-bold text-sm shrink-0"
+          className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-navy-700 font-bold text-sm shrink-0"
           aria-hidden="true"
         >
           A
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded">
+            <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-navy-700 bg-sky-50 border border-sky-200 rounded">
               A
             </span>
             <h2 className="text-base font-bold text-navy-900">Kesimpulan (A)</h2>
@@ -42,7 +42,7 @@ export function SoapAssessmentCard({ assessment }: SoapAssessmentCardProps) {
             <ul className="space-y-1 text-sm font-semibold text-navy-900">
               {assessment.primaryDiagnoses.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span aria-hidden="true" className="text-emerald-600 select-none">•</span>
+                  <span aria-hidden="true" className="text-navy-700 select-none">•</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -70,7 +70,7 @@ export function SoapAssessmentCard({ assessment }: SoapAssessmentCardProps) {
               {assessment.icd10Codes.map((code, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg font-mono"
+                  className="inline-flex items-center px-2.5 py-1 text-xs font-bold text-navy-800 bg-sky-50 border border-sky-200 rounded-lg font-mono"
                 >
                   {`ICD-10: ${code}`}
                 </span>

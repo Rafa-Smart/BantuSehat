@@ -135,7 +135,7 @@ export function SoapGroupChoiceDialog({
           <button
             type="submit"
             disabled={busy}
-            className="min-h-11 rounded-xl bg-teal-700 px-5 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-navy-700 px-5 py-2 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50"
           >
             {busy ? <><BusySkeleton /> Menyimpan…</> : confirmLabel}
           </button>

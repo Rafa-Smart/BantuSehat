@@ -96,9 +96,9 @@ function SingleSharedSoapScreen() {
           {record && (
             <>
               {latest && (
-                <section className="rounded-2xl border border-teal-200 bg-teal-50/60 p-5 space-y-1">
+                <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-xl font-bold text-teal-950">Profil medis terbaru</h2>
+                    <h2 className="text-xl font-bold text-navy-900">Profil medis terbaru</h2>
                     <span className="text-xs text-slate-600">Diperbarui: {latest.updatedAt ? formatSoapDateIndonesian(latest.updatedAt) : 'Belum diisi'}</span>
                   </div>
                   {soapLine('Nama', latest.fullName)}
@@ -125,13 +125,13 @@ function SingleSharedSoapScreen() {
                   )}
                 </details>
               )}
-              <section className="rounded-2xl bg-teal-50 p-5 space-y-3">
+              <section className="rounded-2xl bg-sky-50 p-5 space-y-3">
                 <h2 className="font-bold">Simpan ke riwayat dokter</h2>
                 <p className="text-sm">Salinan saat disimpan tetap ada setelah pasien mencabut QR, namun akan terhapus otomatis jika pasien menghapus akunnya di BantuSehat.</p>
                 <div className="flex flex-wrap gap-3">
-                  <button type="button" onClick={() => void save()} disabled={busy} className="rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50">{busy ? <><BusySkeleton /> Menyimpan…</> : 'Simpan ke riwayat'}</button>
-                  <button type="button" onClick={register} className="rounded-xl border border-teal-700 px-4 py-2 text-teal-900">Daftar sebagai dokter</button>
-                  <Link href="/masuk?redirect=%2Fsoap%2Fshare" onClick={() => writePendingSoapToken(token)} className="rounded-xl px-4 py-2 text-teal-900 underline">Sudah punya akun? Masuk</Link>
+                  <button type="button" onClick={() => void save()} disabled={busy} className="rounded-xl bg-navy-700 px-4 py-2 text-white disabled:opacity-50">{busy ? <><BusySkeleton /> Menyimpan…</> : 'Simpan ke riwayat'}</button>
+                  <button type="button" onClick={register} className="rounded-xl border border-navy-700 px-4 py-2 text-navy-900">Daftar sebagai dokter</button>
+                  <Link href="/masuk?redirect=%2Fsoap%2Fshare" onClick={() => writePendingSoapToken(token)} className="rounded-xl px-4 py-2 text-navy-900 underline">Sudah punya akun? Masuk</Link>
                 </div>
               </section>
             </>

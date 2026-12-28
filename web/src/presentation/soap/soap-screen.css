@@ -57,7 +57,7 @@
 .soap-empty h3 { margin: 15px 0 0; color: #173e4e; font-size: 18px; letter-spacing: -.025em; }
 .soap-empty p { margin: 5px 0 0; color: #72858e; font-size: 12px; line-height: 1.6; }
 .soap-empty .pt-2 { padding-top: 12px; }
-.soap-empty .pt-2 button { min-height: 42px; background: #0d6873; font-size: 12px; font-weight: 800; }
+.soap-empty .pt-2 button { min-height: 42px; background: #14566f; font-size: 12px; font-weight: 800; }
 .soap-empty .pt-2 button:hover { background: #0b5360; }
 .soap-empty__links { display: flex; justify-content: center; gap: 18px; margin-top: 7px; }
 .soap-empty__links a { color: #277580; font-size: 11px; font-weight: 800; text-decoration: underline; text-decoration-color: #b9d9dc; text-underline-offset: 3px; }
