@@ -11,10 +11,17 @@ function callErrorMessage(error: unknown) {
   return message?.replace(/https?:\/\/\S+/g, '[alamat ruang]') || 'Ruang video belum dapat dibuka.';
 }
 
+/** Origin ruang Daily beserta semua host cadangannya, untuk atribut `allow` iframe. */
+export function dailyRoomOrigins(room: URL): string[] {
+  const base = room.hostname.replace(/\.(daily\.co|dailywebrtc\.com|dailywebrtc\.net)$/, '');
+  return ['daily.co', 'dailywebrtc.com', 'dailywebrtc.net']
+    .map((domain) => `${room.protocol}//${base}.${domain}`);
+}
+
 export async function joinConsultation(session: VideoCallSession, appointmentId: string) {
   const {
     container, callRef, attempts, remoteJoinedOnceRef, active, setJoining, setMessage, setRemoteOnline,
-    setStartsAt, setExpiresAt, setActive, leave,
+    setStartsAt, setExpiresAt, setActive, setPeerMicOn, setSelfMic, leave,
   } = session;
   const lifecycle = attempts.current;
   if (lifecycle.busy || active || !container.current) return;
@@ -50,8 +57,9 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
     const iframe = call.iframe();
     if (iframe) {
       const room = new URL(credentials.room_url);
-      const redirected = room.hostname.replace(/\.daily\.co$/, '.dailywebrtc.com');
-      const origins = `${room.origin} ${room.protocol}//${redirected}`;
+      // Daily dapat memuat ruang dari host cadangan (.dailywebrtc.com / .dailywebrtc.net). Semua harus
+      // diizinkan, kalau tidak browser menolak mikrofon/kamera tanpa pesan dan suara kita tidak terkirim.
+      const origins = dailyRoomOrigins(room).join(' ');
       iframe.allow = ['camera', 'microphone', 'autoplay', 'fullscreen']
         .map((feature) => `${feature} ${origins}`).join('; ');
     }
@@ -77,6 +85,19 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
         setMessage('Lawan bicara meninggalkan ruang video. Klik "Akhiri panggilan" jika sesi sudah selesai.');
       }
     });
+    call.on('participant-updated', (event) => {
+      if (!ownsCall() || !event || !('participant' in event) || !event.participant) return;
+      const audio = event.participant.tracks?.audio;
+      if (!audio) return;
+      if (event.participant.local) {
+        setSelfMic(audio.state === 'blocked' ? 'blocked' : audio.state === 'off' ? 'off' : 'on');
+        if (audio.state === 'blocked') {
+          setMessage('Mikrofon Anda diblokir sehingga suara tidak terkirim ke lawan bicara. Izinkan mikrofon di bilah alamat browser (ikon gembok), pilih mikrofon yang benar, lalu muat ulang halaman.');
+        }
+        return;
+      }
+      setPeerMicOn(audio.state === 'playable' || audio.state === 'sendable' || audio.state === 'loading');
+    });
     call.on('left-meeting', () => {
       if (!ownsCall()) return;
       lifecycle.sequence++;
@@ -98,13 +119,15 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
       if (!ownsCall()) return;
       void leave(callErrorMessage(event));
     });
-    await call.join({ url: credentials.room_url, token: credentials.token });
+    await call.join({ url: credentials.room_url, token: credentials.token, startAudioOff: false, startVideoOff: false });
     if (!ownsCall()) return;
     const counts = call.participantCounts();
     if ((counts?.present ?? 1) > 1) {
       remoteJoinedOnceRef.current = true;
       setRemoteOnline(true);
     }
+    const local = call.participants()?.local?.tracks?.audio;
+    if (local) setSelfMic(local.state === 'blocked' ? 'blocked' : local.state === 'off' ? 'off' : 'on');
     setActive(true);
   } catch (cause) {
     if (!isCurrent()) return;

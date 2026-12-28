@@ -390,9 +390,14 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                   ),
                 if (_media.joined)
                   Text(
-                    _media.peerOnline
-                        ? 'Lawan bicara terhubung'
-                        : 'Menunggu lawan bicara…',
+                    !_media.microphoneEnabled
+                        ? 'Mikrofon Anda mati: tekan tombol mikrofon agar suara terkirim'
+                        : !_media.peerOnline
+                        ? 'Menunggu lawan bicara…'
+                        : _media.peerMicOn == false
+                        ? 'Suara lawan bicara belum masuk: minta mereka menyalakan mikrofon'
+                        : 'Lawan bicara terhubung',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.sky100),
                   ),
                 const SizedBox(height: 16),

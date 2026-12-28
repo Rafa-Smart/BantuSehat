@@ -13,14 +13,14 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
   const session = useVideoCall(appointmentId);
   const {
     container, message, joining, active, appointment, me, completing, doctorNote, setDoctorNote,
-    savingNote, shareNote, setShareNote, remoteOnline, nowMs, startsAt, expiresAt, leave,
+    savingNote, shareNote, setShareNote, remoteOnline, peerMicOn, selfMic, nowMs, startsAt, expiresAt, leave,
   } = session;
   const view = deriveVideoCallView({ appointment, me, startsAt, expiresAt, nowMs });
   const { isDoctorOwner } = view;
 
   return (
     <div className="w-full space-y-4">
-      <VideoCallHeader appointment={appointment} view={view} active={active} remoteOnline={remoteOnline} />
+      <VideoCallHeader appointment={appointment} view={view} active={active} remoteOnline={remoteOnline} peerMicOn={peerMicOn} selfMic={selfMic} />
 
       {(message || session.detailError) && (
         <p role="status" className="rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900">

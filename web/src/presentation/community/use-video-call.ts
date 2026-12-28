@@ -32,6 +32,10 @@ export function useVideoCall(appointmentId: string) {
   const [shareNote, setShareNote] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
   const [remoteOnline, setRemoteOnline] = useState(false);
+  /** Apakah mikrofon lawan bicara sedang mengirim suara (null = belum diketahui). */
+  const [peerMicOn, setPeerMicOn] = useState<boolean | null>(null);
+  /** Status mikrofon kita sendiri: on = mengirim suara, off = dimatikan, blocked = ditolak browser. */
+  const [selfMic, setSelfMic] = useState<'on' | 'off' | 'blocked' | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const callRef = useRef<DailyCall | null>(null);
   const attempts = useRef({ sequence: 0, busy: false });
@@ -57,6 +61,8 @@ export function useVideoCall(appointmentId: string) {
     setJoining(false);
     setActive(false);
     setRemoteOnline(false);
+    setPeerMicOn(null);
+    setSelfMic(null);
     if (reason) setMessage(reason);
   }, []);
 
@@ -157,7 +163,7 @@ export function useVideoCall(appointmentId: string) {
     attempts, detailError, retryDetails: () => setDetailRevision((revision) => revision + 1),
     container, callRef, remoteJoinedOnceRef, message, setMessage, joining, setJoining, active, setActive,
     expiresAt, setExpiresAt, startsAt, setStartsAt, appointment, setAppointment, me, completing, setCompleting,
-    doctorNote, setDoctorNote, shareNote, setShareNote, savingNote, setSavingNote, remoteOnline, setRemoteOnline, nowMs, leave,
+    doctorNote, setDoctorNote, shareNote, setShareNote, savingNote, setSavingNote, remoteOnline, setRemoteOnline, peerMicOn, setPeerMicOn, selfMic, setSelfMic, nowMs, leave,
   };
 }
 

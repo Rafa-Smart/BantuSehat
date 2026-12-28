@@ -34,6 +34,14 @@ class ConsultationCallControls extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
+        IconButton.filledTonal(
+          onPressed: media.toggleSpeaker,
+          tooltip: media.speakerOn ? 'Pindah ke earpiece' : 'Aktifkan speaker',
+          icon: Icon(
+            media.speakerOn ? Icons.volume_up_rounded : Icons.hearing_rounded,
+          ),
+        ),
+        const SizedBox(width: 10),
         FilledButton.icon(
           onPressed: () => unawaited(media.leave()),
           style: FilledButton.styleFrom(backgroundColor: AppColors.rose600),

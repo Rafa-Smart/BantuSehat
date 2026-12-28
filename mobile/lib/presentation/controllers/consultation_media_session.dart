@@ -35,6 +35,10 @@ class ConsultationMediaSession extends ChangeNotifier {
   DateTime? expiresAt;
   bool peerJoinedOnce = false;
   bool peerOnline = false;
+
+  /// Mikrofon lawan bicara mengirim suara (null = belum diketahui).
+  bool? peerMicOn;
+  bool speakerOn = true;
   String? notice;
 
   bool get busy => _busy;
@@ -91,6 +95,8 @@ class ConsultationMediaSession extends ChangeNotifier {
       if (!_owns(attempt)) return;
 
       joinedAt = DateTime.now();
+      await _routeAudio(call, attempt);
+      if (!microphoneEnabled) await _changeInput(microphone: true);
       await _refreshTracks(call, attempt);
       if (_owns(attempt)) _announce('Konsultasi terhubung.');
     } catch (error) {
@@ -136,6 +142,7 @@ class ConsultationMediaSession extends ChangeNotifier {
       final remote = call.participants.remote.values;
       peerOnline = remote.isNotEmpty;
       peerJoinedOnce = peerJoinedOnce || peerOnline;
+      peerMicOn = remote.isEmpty ? null : !remote.first.isMicrophoneMuted;
       await remoteVideo.setTrack(remote.firstOrNull?.media?.camera.track);
       if (_owns(attempt)) notifyListeners();
     } catch (_) {
@@ -156,6 +163,7 @@ class ConsultationMediaSession extends ChangeNotifier {
     _call = null;
     joinedAt = null;
     peerOnline = false;
+    peerMicOn = null;
     _busy = true;
     _announce(reason);
     await events?.cancel();
@@ -171,6 +179,43 @@ class ConsultationMediaSession extends ChangeNotifier {
         _busy = false;
         notifyListeners();
       }
+    }
+  }
+
+  /// Suara lawan bicara keluar lewat speaker, kecuali headset kabel atau Bluetooth terpasang.
+  /// Tanpa ini Android memakai earpiece (sangat pelan bila HP tidak ditempel ke telinga).
+  Future<void> _routeAudio(CallClient call, int attempt) async {
+    if (!_owns(attempt)) return;
+    try {
+      final ids = call.availableDevices.audio.map((d) => d.deviceId).toSet();
+      final target = ids.contains(DeviceId.wired)
+          ? DeviceId.wired
+          : ids.contains(DeviceId.bluetooth)
+          ? DeviceId.bluetooth
+          : DeviceId.speakerPhone;
+      await call.setAudioDevice(deviceId: target);
+      speakerOn = target == DeviceId.speakerPhone;
+    } catch (_) {
+      speakerOn = false;
+      _announce(
+        'Suara belum bisa diarahkan ke speaker. Tekan tombol speaker di bawah.',
+      );
+    }
+  }
+
+  /// Beralih antara speaker dan earpiece (suara lawan bicara terdengar pelan di earpiece).
+  Future<void> toggleSpeaker() async {
+    final call = _call;
+    if (call == null || !joined) return;
+    final next = !speakerOn;
+    try {
+      await call.setAudioDevice(
+        deviceId: next ? DeviceId.speakerPhone : DeviceId.earpiece,
+      );
+      speakerOn = next;
+      notifyListeners();
+    } catch (_) {
+      _announce('Keluaran suara belum bisa diubah.');
     }
   }
 

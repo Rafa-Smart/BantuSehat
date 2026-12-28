@@ -11,9 +11,13 @@ interface VideoCallHeaderProps {
   view: VideoCallView;
   active: boolean;
   remoteOnline: boolean;
+  /** Mikrofon lawan bicara mengirim suara; null = belum diketahui. */
+  peerMicOn?: boolean | null;
+  /** Status mikrofon kita sendiri; null = belum diketahui. */
+  selfMic?: 'on' | 'off' | 'blocked' | null;
 }
 
-export function VideoCallHeader({ appointment, view, active, remoteOnline }: VideoCallHeaderProps) {
+export function VideoCallHeader({ appointment, view, active, remoteOnline, peerMicOn = null, selfMic = null }: VideoCallHeaderProps) {
   const { backHref, backLabel, peerLabel, timing } = view;
   return (
     <WorkspacePageHeader
@@ -40,6 +44,18 @@ export function VideoCallHeader({ appointment, view, active, remoteOnline }: Vid
           {active && (
             <span className="rounded-full bg-white/10 px-3 py-1">
               {remoteOnline ? 'Lawan bicara terhubung' : 'Menunggu lawan bicara…'}
+            </span>
+          )}
+          {active && (selfMic === 'off' || selfMic === 'blocked') && (
+            <span role="status" className="rounded-full bg-rose-400/25 px-3 py-1 text-rose-100">
+              {selfMic === 'blocked'
+                ? 'Mikrofon Anda diblokir browser: suara tidak terkirim'
+                : 'Mikrofon Anda mati: nyalakan di tombol mikrofon video'}
+            </span>
+          )}
+          {active && remoteOnline && peerMicOn === false && (
+            <span role="status" className="rounded-full bg-amber-400/20 px-3 py-1 text-amber-100">
+              Suara lawan bicara belum masuk: minta mereka menyalakan mikrofon
             </span>
           )}
         </div>

@@ -210,10 +210,14 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(false)
                         return@setMethodCallHandler
                     }
-                    val needed = arrayOf(
-                        android.Manifest.permission.CAMERA,
-                        android.Manifest.permission.RECORD_AUDIO,
-                    )
+                    // Android 12+ memerlukan BLUETOOTH_CONNECT agar SDK video dapat memilih rute suara (speaker/headset).
+                    val needed = buildList {
+                        add(android.Manifest.permission.CAMERA)
+                        add(android.Manifest.permission.RECORD_AUDIO)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                            add(android.Manifest.permission.BLUETOOTH_CONNECT)
+                        }
+                    }
                     val missing = needed.filter {
                         checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED
                     }
@@ -249,8 +253,11 @@ class MainActivity : FlutterFragmentActivity() {
         } else if (requestCode == callPermissionRequestCode) {
             val permissionResult = callPermissionResult
             callPermissionResult = null
-            val granted = grantResults.isNotEmpty() && grantResults.all {
-                it == android.content.pm.PackageManager.PERMISSION_GRANTED
+            // Bluetooth bersifat opsional: panggilan tetap jalan lewat speaker bila ditolak.
+            val optional = setOf(android.Manifest.permission.BLUETOOTH_CONNECT)
+            val granted = grantResults.isNotEmpty() && permissions.indices.all { index ->
+                permissions[index] in optional ||
+                    grantResults.getOrNull(index) == android.content.pm.PackageManager.PERMISSION_GRANTED
             }
             permissionResult?.success(granted)
         }

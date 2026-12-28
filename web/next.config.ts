@@ -16,9 +16,12 @@ const contentSecurityPolicy = {
     'https://*.daily.co',
     'wss://*.daily.co',
     'https://*.dailywebrtc.com',
+    'https://*.dailywebrtc.net',
   ],
   'frame-src': [
     'https://*.daily.co',
+    'https://*.dailywebrtc.com',
+    'https://*.dailywebrtc.net',
     'https://oauth.telegram.org',
     'https://www.openstreetmap.org',
     'https://www.google.com',
@@ -53,7 +56,7 @@ const consultationHeaders = [
   {
     key: 'Permissions-Policy',
     value: ['camera', 'microphone', 'autoplay', 'fullscreen']
-      .map((feature) => `${feature}=(self "https://*.daily.co" "https://*.dailywebrtc.com")`)
+      .map((feature) => `${feature}=(self "https://*.daily.co" "https://*.dailywebrtc.com" "https://*.dailywebrtc.net")`)
       .concat('geolocation=(self)').join(', '),
   },
 ];
