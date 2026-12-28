@@ -11,18 +11,18 @@ def _lab_rows(record: SoapMedicalRecord) -> str:
     lab_rows = ""
     if record.objective.lab_findings:
         for item in record.objective.lab_findings:
-            status_color = "#ef4444" if item.get("status") in ("panic", "high") else "#10b981" if item.get("status") == "normal" else "#f59e0b"
+            status_chip = "chip-red" if item.get("status") in ("panic", "high") else "chip-green" if item.get("status") == "normal" else "chip-yellow"
             lab_rows += f"""
                 <tr>
-                    <td style="padding: 6px 10px; border: 1px solid #e2e8f0;">{html.escape(str(item.get('test_name', '')))}</td>
-                    <td style="padding: 6px 10px; border: 1px solid #e2e8f0; font-family: monospace;">{html.escape(str(item.get('loinc_code', '-')))}</td>
-                    <td style="padding: 6px 10px; border: 1px solid #e2e8f0; font-weight: bold;">{html.escape(str(item.get('value', '')))} {html.escape(str(item.get('unit', '')))}</td>
-                    <td style="padding: 6px 10px; border: 1px solid #e2e8f0;">{html.escape(str(item.get('ref_range', '-')))}</td>
-                    <td style="padding: 6px 10px; border: 1px solid #e2e8f0; font-weight: bold; color: {status_color}; text-transform: uppercase;">{html.escape(str(item.get('status', '')))}</td>
+                    <td>{html.escape(str(item.get('test_name', '')))}</td>
+                    <td style="font-family: monospace;">{html.escape(str(item.get('loinc_code', '-')))}</td>
+                    <td><strong>{html.escape(str(item.get('value', '')))} {html.escape(str(item.get('unit', '')))}</strong></td>
+                    <td>{html.escape(str(item.get('ref_range', '-')))}</td>
+                    <td><span class="chip {status_chip}">{html.escape(str(item.get('status', '')).upper())}</span></td>
                 </tr>
                 """
     else:
-        lab_rows = "<tr><td colspan='5' style='padding: 8px; text-align: center; color: #64748b; font-style: italic;'>Tidak ada rekam uji lab darah pada sesi ini.</td></tr>"
+        lab_rows = "<tr><td colspan='5' class='note' style='text-align: center;'>Tidak ada rekam uji lab darah pada sesi ini.</td></tr>"
     return lab_rows
 
 
@@ -31,10 +31,10 @@ def _derma_section(record: SoapMedicalRecord) -> str:
     if record.objective.skin_findings:
         sf = record.objective.skin_findings
         derma_section = f"""
-            <div style="background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 14px; margin-bottom: 8px; border-radius: 4px;">
+            <div class="block">
                 <strong>🔍 Skrining Kulit (DermaScan):</strong> {html.escape(str(sf.get('predicted_class', '')))} 
-                <span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px;">Risiko: {html.escape(str(sf.get('risk_level', '')).upper())}</span>
-                <div style="font-size: 12px; color: #475569; margin-top: 4px;">Evaluasi ABCDE: {html.escape(str(sf.get('abcde_score') or 'Belum tercatat'))}</div>
+                <span class="chip chip-gray">Risiko: {html.escape(str(sf.get('risk_level', '')).upper())}</span>
+                <div class="note">Evaluasi ABCDE: {html.escape(str(sf.get('abcde_score') or 'Belum tercatat'))}</div>
             </div>
             """
     return derma_section
@@ -42,11 +42,11 @@ def _derma_section(record: SoapMedicalRecord) -> str:
 
 def _infection_alert(infection_signs: Any) -> str:
     return (
-        "<span style='color: #ef4444; font-weight: bold;'>Model melihat kemungkinan tanda infeksi; perlu penilaian tenaga kesehatan</span>"
+        "<span class='danger'>Model melihat kemungkinan tanda infeksi; perlu penilaian tenaga kesehatan</span>"
         if infection_signs is True else
-        "<span style='color: #64748b;'>Model tidak melihat tanda pada foto; infeksi tidak dapat disingkirkan lewat foto</span>"
+        "<span class='note'>Model tidak melihat tanda pada foto; infeksi tidak dapat disingkirkan lewat foto</span>"
         if infection_signs is False else
-        "<span style='color: #64748b;'>Status infeksi belum tercatat</span>"
+        "<span class='note'>Status infeksi belum tercatat</span>"
     )
 
 
@@ -97,12 +97,12 @@ def _wound_section(record: SoapMedicalRecord) -> str:
         emergency_text = _emergency_text(wf.get("emergency_level"))
         wound_summary = wf.get("clinical_summary")
         wound_section = f"""
-            <div style="background: #f8fafc; border-left: 4px solid #f97316; padding: 10px 14px; margin-bottom: 8px; border-radius: 4px;">
+            <div class="block block-alert">
                 <strong>🩹 Analisis Luka (WoundScan):</strong> {html.escape(str(wf.get('wound_type', '')))} 
                 (Fase: {html.escape(str(healing_phase))}, Waktu pemulihan: {html.escape(str(estimated_days))})
-                <div style="font-size: 12px; margin-top: 4px;">Status Klinis: {inf_alert}</div>
-                <div style="font-size: 12px; margin-top: 4px;">Prioritas skrining: {html.escape(emergency_text)}. Status tetanus: {html.escape(tetanus_text)}.</div>
-                {f'<div style="font-size: 12px; margin-top: 4px;">Ringkasan model: {html.escape(wound_summary.strip())}</div>' if isinstance(wound_summary, str) and wound_summary.strip() else ''}
+                <div class="note">Status Klinis: {inf_alert}</div>
+                <div class="note">Prioritas skrining: {html.escape(emergency_text)}. Status tetanus: {html.escape(tetanus_text)}.</div>
+                {f'<div class="note">Ringkasan model: {html.escape(wound_summary.strip())}</div>' if isinstance(wound_summary, str) and wound_summary.strip() else ''}
             </div>
             """
     return wound_section
@@ -116,18 +116,18 @@ def render_objective(record: SoapMedicalRecord) -> str:
     return f"""<!-- [O] OBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[O] Objective (Hasil Pemeriksaan Terukur & Visual)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
+            <div class="soap-body">
                 {derma_section}
                 {wound_section}{exam_section}
-                <div style="margin-top: 10px; margin-bottom: 4px; font-weight: 600; font-size: 13px;">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
-                <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px;">
+                <div class="sub-label">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
+                <table class="data">
                     <thead>
-                        <tr style="background: #f1f5f9; text-align: left;">
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Parameter</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Kode LOINC</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Hasil Ekstraksi</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Rentang Rujukan</th>
-                            <th style="padding: 6px 10px; border: 1px solid #cbd5e1;">Status</th>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Kode LOINC</th>
+                            <th>Hasil Ekstraksi</th>
+                            <th>Rentang Rujukan</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>

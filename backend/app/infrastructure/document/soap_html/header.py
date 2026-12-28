@@ -3,9 +3,10 @@
 import html
 
 from app.domain.entities.soap_record import SoapMedicalRecord
+from app.domain.services.readable_codes import humanize_codes
 from app.infrastructure.document.soap_html.style import STYLE_BLOCK
 
-URGENCY_COLORS = {"green": "#10b981", "yellow": "#f59e0b", "red": "#ef4444"}
+URGENCY_CHIPS = {"green": "chip-green", "yellow": "chip-yellow", "red": "chip-red"}
 URGENCY_LABELS = {
     "green": "HIJAU (Non-Kritis)",
     "yellow": "KUNING (Prioritas Faskes)",
@@ -18,6 +19,7 @@ def render_head(record: SoapMedicalRecord) -> str:
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Resume Medis RME & Surat Rujukan - {record.record_number}</title>
 {STYLE_BLOCK}
 </head>"""
@@ -30,29 +32,30 @@ def render_header(record: SoapMedicalRecord) -> str:
                 <div class="header-title">BANTUSEHAT — PRATINJAU</div>
                 <div class="header-subtitle">Ringkasan klinis otomatis — bukan RME resmi atau surat rujukan</div>
             </div>
-            <div style="text-align: right;">
-                <div style="font-weight: bold; font-family: monospace; font-size: 14px; color: #0284c7;">{record.record_number}</div>
-                <div style="font-size: 11px; color: #64748b;">{record.created_at}</div>
+            <div class="header-meta">
+                <div class="record-number">{record.record_number}</div>
+                <div class="record-date">{record.created_at}</div>
             </div>
         </div>"""
 
 
 def render_patient_box(record: SoapMedicalRecord) -> str:
     urgency = record.assessment.triage_urgency
-    urgency_color = URGENCY_COLORS.get(urgency, "#64748b")
+    urgency_chip = URGENCY_CHIPS.get(urgency, "chip-gray")
     urgency_label = URGENCY_LABELS.get(urgency, "BELUM DINILAI")
     return f"""<!-- IDENTITAS PASIEN -->
         <div class="meta-box">
-            <div><strong>Nama Pasien:</strong> {html.escape(record.patient_name)}</div>
-            <div><strong>NIK (Privasi Terjaga):</strong> {html.escape(record.patient_nik_masked)}</div>
-            <div><strong>Usia / Gender:</strong> {record.patient_age or '-'} Tahun / {html.escape(record.patient_gender or '-').capitalize()}</div>
-            <div><strong>Status Triase:</strong> <span style="font-weight: bold; color: {urgency_color};">{urgency_label}</span></div>
+            <div><span class="fact-label">Nama Pasien</span><span class="fact-value">{html.escape(record.patient_name)}</span></div>
+            <div><span class="fact-label">NIK (Privasi Terjaga)</span><span class="fact-value">{html.escape(record.patient_nik_masked)}</span></div>
+            <div><span class="fact-label">Usia / Gender</span><span class="fact-value">{record.patient_age or '-'} Tahun / {html.escape(record.patient_gender or '-').capitalize()}</span></div>
+            <div><span class="fact-label">Status Triase</span><span class="chip {urgency_chip}">{urgency_label}</span></div>
         </div>"""
 
 
 def render_unified_summary(record: SoapMedicalRecord) -> str:
-    return f"""<!-- RINGKASAN TERPADU & LINIMASA ENTRI (jika ada) -->
-        {"".join([
-            f'<div class="section-soap"><div class="soap-title">Ringkasan Klinis Terpadu (v{getattr(record, "version", 1)})</div>'
-            f'<div style="padding: 0 4px; font-size: 13.5px;"><p>{html.escape(record.unified_summary)}</p></div></div>'
-        ]) if getattr(record, "unified_summary", "") else ""}"""
+    summary = getattr(record, "unified_summary", "")
+    if not summary:
+        return ""
+    return f"""<!-- RINGKASAN TERPADU (jika ada) -->
+        <div class="section-soap"><div class="soap-title">Ringkasan Klinis Terpadu (v{getattr(record, "version", 1)})</div>
+        <div class="soap-body"><p>{html.escape(humanize_codes(summary))}</p></div></div>"""

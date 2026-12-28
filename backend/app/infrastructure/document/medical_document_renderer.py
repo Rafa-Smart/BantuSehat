@@ -11,6 +11,7 @@ from app.infrastructure.document.soap_html.header import (
 from app.infrastructure.document.soap_html.objective import render_objective
 from app.infrastructure.document.soap_html.plan import render_plan
 from app.infrastructure.document.soap_html.subjective import render_subjective
+from app.infrastructure.document.soap_html.timeline import render_timeline
 
 
 class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
@@ -29,10 +30,12 @@ class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
 <body>
     <div class="document-container">
         {render_header(record)}
-
+        <div class="doc-body">
         {render_patient_box(record)}
 
         {render_unified_summary(record)}
+
+        {render_timeline(record)}
 
         {render_subjective(record)}
 
@@ -43,6 +46,7 @@ class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
         {render_plan(record)}
 
         {render_footer(record)}
+        </div>
     </div>
 </body>
 </html>

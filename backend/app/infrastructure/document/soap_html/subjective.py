@@ -11,10 +11,10 @@ def render_subjective(record: SoapMedicalRecord) -> str:
     return f"""<!-- [S] SUBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[S] Subjective (Anamnesis & Keluhan Pasien)</div>
-            <div style="padding: 0 4px; font-size: 13.5px;">
+            <div class="soap-body">
                 <p><strong>Keluhan Utama:</strong> {html.escape(record.subjective.chief_complaint)}</p>
                 <p><strong>Riwayat Penyakit Sekarang:</strong> {html.escape(record.subjective.history_of_present_illness)}</p>
-                <p><strong>Riwayat Alergi:</strong> <span style="color: #b91c1c; font-weight: 500;">{html.escape(allergies_str)}</span></p>
+                <p><strong>Riwayat Alergi:</strong> <span class="danger">{html.escape(allergies_str)}</span></p>
                 <p><strong>Penyakit Penyerta (Komorbid):</strong> {html.escape(chronic_str)}</p>
                 <p><strong>Obat Rutin:</strong> {html.escape(", ".join(getattr(record, "regular_medications", []) or []) or "Belum tercatat")}</p>
             </div>
