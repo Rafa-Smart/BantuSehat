@@ -18,6 +18,7 @@ import { useReminderActions } from './use-reminder-actions';
 import { useReminderForm } from './use-reminder-form';
 import { useReminderStore } from './use-reminder-store';
 import { useReminderToast } from './use-reminder-toast';
+import { useMinuteClock } from './use-minute-clock';
 import { useWebPush } from './use-web-push';
 
 export function ReminderScreen() {
@@ -67,7 +68,8 @@ export function ReminderScreen() {
     return r.type === selectedCategory;
   });
 
-  const doseSlots = todayDoseSlots(reminders, adherenceLogs);
+  const now = useMinuteClock();
+  const doseSlots = todayDoseSlots(reminders, adherenceLogs, now);
 
   return (
     <div className="w-full space-y-6 text-left">

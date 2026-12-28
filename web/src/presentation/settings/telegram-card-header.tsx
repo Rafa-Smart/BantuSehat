@@ -9,7 +9,9 @@ interface TelegramCardHeaderProps {
 export function TelegramCardHeader({ status, botUsername }: TelegramCardHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4">
-      <div>
+      <div className="flex min-w-0 items-start gap-3">
+        <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-xl text-white shadow-sm">✈️</span>
+        <div className="min-w-0">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]">
           Bot @{botUsername}
         </span>
@@ -22,6 +24,7 @@ export function TelegramCardHeader({ status, botUsername }: TelegramCardHeaderPr
         <p className="text-xs text-[#526e7b] mt-0.5 leading-relaxed">
           Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.
         </p>
+        </div>
       </div>
 
       {status?.is_linked ? (

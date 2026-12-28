@@ -12,6 +12,7 @@ class DashboardAgendaItem {
     required this.status,
     required this.isToday,
     this.reminderId,
+    this.timeReached = true,
   });
 
   final String title;
@@ -22,13 +23,28 @@ class DashboardAgendaItem {
   /// Null untuk konsultasi; dosis selalu punya id pengingat.
   final String? reminderId;
 
+  /// False bila jam minum hari ini belum tiba; tombol "Sudah diminum" terkunci sampai saatnya.
+  final bool timeReached;
+
   bool get isAppointment => status == DashboardAgendaStatus.appointment;
   bool get isTaken => status == DashboardAgendaStatus.taken;
   bool get isOverdue => status == DashboardAgendaStatus.overdue;
 
   /// Dosis hari ini yang belum dicatat dan bisa ditandai dari beranda.
   bool get canMarkTaken =>
-      isToday && reminderId != null && !isTaken && !isAppointment;
+      isToday &&
+      reminderId != null &&
+      !isTaken &&
+      !isAppointment &&
+      timeReached;
+
+  /// Dosis hari ini yang belum waktunya: tombol tampil tetapi tidak bisa ditekan.
+  bool get isWaiting =>
+      isToday &&
+      reminderId != null &&
+      !isTaken &&
+      !isAppointment &&
+      !timeReached;
 }
 
 /// Menyusun agenda satu tanggal. Fungsi murni: waktu [now] dan pencatatan dosis
@@ -69,6 +85,7 @@ Iterable<DashboardAgendaItem> _doseRows(
         time: time,
         reminderId: reminder.id,
         isToday: isToday,
+        timeReached: !isToday || _minutesOf(time) <= now.hour * 60 + now.minute,
         status: _doseStatus(taken, isToday, time, now),
       );
     }

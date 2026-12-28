@@ -125,6 +125,19 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
+      secondary: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: value ? const Color(0xFFD1FAE5) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          Icons.notifications_active_rounded,
+          size: 20,
+          color: value ? const Color(0xFF047857) : AppColors.textMuted,
+        ),
+      ),
       title: Text(
         title,
         style: AppTypography.bodySmall.copyWith(

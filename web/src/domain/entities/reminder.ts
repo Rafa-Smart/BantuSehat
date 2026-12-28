@@ -27,6 +27,11 @@ export interface PatientAdherenceLog {
   status: AdherenceActionType;
 }
 
+/** True bila jam pengingat ("HH:MM") hari ini sudah tiba; tombol "sudah diminum" baru boleh dipakai sesudahnya. */
+export function isDoseTimeReached(time: string, now: Date = new Date()): boolean {
+  return now.getHours() * 60 + now.getMinutes() >= Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+}
+
 export function todayDoseSlots(reminders: PatientReminder[], logs: PatientAdherenceLog[], now = new Date()) {
   const date = localDateISO(now);
   return reminders.filter((item) => item.enabled && !item.deletedAtIso && item.startDate <= date && (!item.endDate || item.endDate >= date))

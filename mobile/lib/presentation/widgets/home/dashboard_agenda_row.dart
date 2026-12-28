@@ -71,6 +71,12 @@ class DashboardAgendaRow extends StatelessWidget {
         child: const Text('Sudah diminum'),
       );
     }
+    if (item.isWaiting) {
+      return const FilledButton(
+        onPressed: null,
+        child: Text('Belum waktunya'),
+      );
+    }
     return const Icon(Icons.chevron_right, color: dashboardBlue);
   }
 }

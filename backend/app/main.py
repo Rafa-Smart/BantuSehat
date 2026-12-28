@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -27,6 +28,7 @@ from app.presentation.api.v1.routers.session_router import router as session_rou
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 from app.composition.telegram_startup import verify_telegram_bot_on_startup
+from app.composition.reminder_scheduler import run_reminder_scheduler
 from app.composition.core import close_shared_http_clients, install_scan_summary_ai
 from app.presentation.server_timing import ServerTimingMiddleware
 
@@ -38,7 +40,14 @@ async def lifespan(_: FastAPI):
     """Audit konfigurasi bot tanpa mencatat atau mengekspos token rahasia."""
     await verify_telegram_bot_on_startup(settings)
     install_scan_summary_ai()
+    scheduler = (
+        asyncio.create_task(run_reminder_scheduler())
+        if (settings.TELEGRAM_BOT_TOKEN or "").strip() else None
+    )
     yield
+    if scheduler is not None:
+        scheduler.cancel()
+        await asyncio.gather(scheduler, return_exceptions=True)
     await close_shared_http_clients()
 
 

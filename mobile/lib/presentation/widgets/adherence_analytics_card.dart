@@ -419,14 +419,14 @@ class AdherenceAnalyticsCard extends StatelessWidget {
             runSpacing: 12,
             children: [
               _StatItem(
-                label: 'Total Terjadwal',
+                label: 'Terjadwal',
                 value: '${analytics.totalScheduled}',
                 icon: Icons.calendar_today_rounded,
                 iconColor: AppColors.navy800,
                 highContrast: highContrast,
               ),
               _StatItem(
-                label: 'Ditandai dilakukan',
+                label: 'Dilakukan',
                 value: '${analytics.totalTaken}',
                 icon: Icons.check_circle_rounded,
                 iconColor: AppColors.triageGreen,
@@ -620,35 +620,41 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: highContrast ? AppColors.textMain : iconColor,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              value,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.navy800,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            fontSize: 12,
-            color: highContrast ? AppColors.textMain : AppColors.textMuted,
+    return Container(
+      constraints: const BoxConstraints(minWidth: 96),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: highContrast ? Colors.white : iconColor.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: highContrast
+            ? Border.all(color: AppColors.textMain, width: 1.5)
+            : null,
+      ),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 18,
+            color: highContrast ? AppColors.textMain : iconColor,
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: AppTypography.titleMedium.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy800,
+            ),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(
+              fontSize: 12,
+              color: highContrast ? AppColors.textMain : AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

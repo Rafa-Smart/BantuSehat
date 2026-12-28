@@ -193,19 +193,57 @@ class _SettingsTelegramCardState extends State<SettingsTelegramCard> {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.send_rounded,
-                color: Color(0xFF0284C7),
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Pengingat via Telegram (@${_telegramStatus.botUsername})',
-                  style: AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.navy800,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF38BDF8), Color(0xFF0284C7)],
                   ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.send_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Pengingat via Telegram',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.navy800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isLinked
+                            ? const Color(0xFFD1FAE5)
+                            : const Color(0xFFE2E8F0),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        isLinked ? 'Terhubung' : 'Belum terhubung',
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: isLinked
+                              ? const Color(0xFF065F46)
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               IconButton(
@@ -215,8 +253,9 @@ class _SettingsTelegramCardState extends State<SettingsTelegramCard> {
               ),
             ],
           ),
+          const SizedBox(height: 6),
           Text(
-            'Simpan Nomor HP terlebih dahulu untuk menautkan bot pengingat Telegram tanpa mengetik /start.',
+            'Bot @${_telegramStatus.botUsername}. Simpan Nomor HP terlebih dahulu untuk menautkan bot pengingat Telegram tanpa mengetik /start.',
             style: AppTypography.caption.copyWith(color: AppColors.textMuted),
           ),
           const SizedBox(height: 12),

@@ -42,7 +42,7 @@ export function DoseSlotsSection({ doseSlots, onMarkTaken, onMarkSkipped, onCorr
                 {status !== 'skipped' && (
                   <button type="button" onClick={() => onMarkSkipped(reminder, time)} className="rounded-lg border border-rose-300 px-3 py-2 font-bold text-rose-700">Lewati</button>
                 )}
-                <button type="button" onClick={() => void onMarkTaken(reminder, time)} className="rounded-lg bg-emerald-600 px-3 py-2 font-bold text-white">{reminder.type === 'medication' ? 'Sudah diminum' : 'Sudah selesai'}</button>
+                <button type="button" disabled={status === 'upcoming'} title={status === 'upcoming' ? `Belum waktunya (${time})` : undefined} onClick={() => void onMarkTaken(reminder, time)} className="rounded-lg bg-emerald-600 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">{status === 'upcoming' ? 'Belum waktunya' : reminder.type === 'medication' ? 'Sudah diminum' : 'Sudah selesai'}</button>
               </div>
             )}
           </div>
