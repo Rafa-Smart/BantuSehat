@@ -6,6 +6,7 @@ import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFro
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 import { readHighContrast, writeHighContrast } from '@/composition/shell';
 import { SettingsScreen } from './settings-screen';
+import { useCommunityAvatar } from './use-community-avatar';
 
 async function handleAccountSwitch(
   userId: string,
@@ -50,6 +51,7 @@ export function SettingsScreenContainer() {
   const [activeAccount, setActiveAccount] = useState<StoredAccountSession | null>(null);
   const [highContrast, setHighContrast] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
+  const communityAvatarUrl = useCommunityAvatar(activeAccount?.userId);
 
   useEffect(() => {
     queueMicrotask(() => setHighContrast(readHighContrast()));
@@ -96,6 +98,10 @@ export function SettingsScreenContainer() {
     };
   }, [vault]);
 
+  const displayAccount: StoredAccountSession | null = activeAccount && communityAvatarUrl
+    ? { ...activeAccount, avatarUrl: communityAvatarUrl }
+    : activeAccount;
+
   const handleSwitchAccount = (userId: string) =>
     handleAccountSwitch(userId, accounts, activeAccount, vault, setSwitchError, setAccounts, setActiveAccount);
 
@@ -131,7 +137,7 @@ export function SettingsScreenContainer() {
 
   return (
     <SettingsScreen
-      initialAccount={activeAccount}
+      initialAccount={displayAccount}
       accounts={accounts}
       onSwitchAccount={handleSwitchAccount}
       switchError={switchError}

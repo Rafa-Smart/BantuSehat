@@ -32,6 +32,23 @@ class SettingsAccountTab extends StatefulWidget {
 class _SettingsAccountTabState extends State<SettingsAccountTab> {
   bool _isSwitching = false;
   bool _isAddingGoogle = false;
+  String? _communityAvatarUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCommunityAvatar();
+  }
+
+  // Foto profil komunitas (bila sudah diunggah) dipakai juga di sini, agar satu foto untuk satu akun.
+  Future<void> _loadCommunityAvatar() async {
+    try {
+      final member = await widget.appState.communityRepository.fetchMeTyped();
+      if (mounted) setState(() => _communityAvatarUrl = member.avatarUrl);
+    } catch (_) {
+      // Abaikan: tampilkan inisial bila profil komunitas belum dapat dimuat.
+    }
+  }
 
   void _toast(String message) {
     if (!mounted) return;
@@ -107,7 +124,7 @@ class _SettingsAccountTabState extends State<SettingsAccountTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ActiveAccountCard(active: active),
+        _ActiveAccountCard(active: active, avatarUrl: _communityAvatarUrl),
         if (widget.showFamilyAccounts) ...[
           const SizedBox(height: 22),
           const SettingsSectionHeader(
@@ -182,9 +199,12 @@ class _SettingsAccountTabState extends State<SettingsAccountTab> {
 }
 
 class _ActiveAccountCard extends StatelessWidget {
-  const _ActiveAccountCard({required this.active});
+  const _ActiveAccountCard({required this.active, this.avatarUrl});
 
   final StoredAccountSession? active;
+
+  /// Foto profil komunitas; dipakai bila ada, menggantikan inisial.
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -220,12 +240,28 @@ class _ActiveAccountCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _Initial(
-                text: active != null && active!.displayName.isNotEmpty
-                    ? active!.displayName[0].toUpperCase()
-                    : 'P',
-                size: 56,
-              ),
+              avatarUrl != null && avatarUrl!.isNotEmpty
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(56 / 3),
+                      child: Image.network(
+                        avatarUrl!,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => _Initial(
+                          text: active != null && active!.displayName.isNotEmpty
+                              ? active!.displayName[0].toUpperCase()
+                              : 'P',
+                          size: 56,
+                        ),
+                      ),
+                    )
+                  : _Initial(
+                      text: active != null && active!.displayName.isNotEmpty
+                          ? active!.displayName[0].toUpperCase()
+                          : 'P',
+                      size: 56,
+                    ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
