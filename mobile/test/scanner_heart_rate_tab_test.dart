@@ -27,6 +27,7 @@ void main() {
       expect(find.text('Detak Jantung'), findsOneWidget);
       expect(find.byType(HeartRateScreen), findsNothing);
 
+      await tester.ensureVisible(find.text('Detak Jantung'));
       await tester.tap(find.text('Detak Jantung'));
       await tester.pumpAndSettle();
 
@@ -35,6 +36,7 @@ void main() {
       expect(find.text('Mulai Ukur Detak Jantung'), findsOneWidget);
 
       // Kembali ke tab lain: panel (dan kamera) dilepas.
+      await tester.ensureVisible(find.text('Hasil Lab'));
       await tester.tap(find.text('Hasil Lab'));
       await tester.pumpAndSettle();
       expect(find.byType(HeartRateScreen), findsNothing);

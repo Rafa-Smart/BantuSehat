@@ -23,7 +23,7 @@ class ScreeningCatalogScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
                 HomeScreeningHubSection(
                   appState: appState,

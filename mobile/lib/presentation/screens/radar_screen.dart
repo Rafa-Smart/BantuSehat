@@ -11,7 +11,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
-import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/scroll_tabs.dart';
+import '../widgets/radar/radar_filters.dart';
 import '../../domain/entities/facility_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/entities/user_location.dart';
@@ -25,7 +26,6 @@ import '../widgets/radar_name_search_field.dart';
 import '../widgets/radar_medicine_catalog_list.dart';
 import 'medicine_detail_screen.dart';
 import '../widgets/tab_state_builder.dart';
-import '../widgets/clone_section_header.dart';
 import 'reminder_screen.dart';
 
 class RadarScreen extends StatefulWidget {
@@ -270,8 +270,6 @@ class _RadarScreenState extends State<RadarScreen> {
                   ),
                   sliver: SliverList.list(
                     children: [
-                      _buildHeader(),
-                      const SizedBox(height: 18),
                       _buildSegmentSwitch(),
                       const SizedBox(height: 16),
                       if (_activeSegment == 0) ...[
@@ -431,23 +429,14 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return const CloneSectionHeader(
-      eyebrow: 'JELAJAHI LAYANAN',
-      title: 'Radar kesehatan',
-      description: 'Temukan fasilitas dan direktori obat.',
-      glyph: '⌖',
-    );
-  }
-
   Widget _buildSegmentSwitch() {
-    return GlassSegmentedControl(
-      items: const [
-        (label: 'Radar Faskes', icon: Icons.local_hospital_outlined),
-        (label: 'Direktori Obat', icon: Icons.medication_outlined),
+    return ScrollTabs(
+      selected: _activeSegment,
+      tabs: const [
+        ScrollTab('Radar Faskes', icon: Icons.local_hospital_outlined),
+        ScrollTab('Direktori Obat', icon: Icons.medication_outlined),
       ],
-      selectedIndex: _activeSegment,
-      onChanged: (index) {
+      onSelected: (index) {
         setState(() => _activeSegment = index);
         if (index == 1 && _medicineSearchController.text.trim().length < 2) {
           widget.appState.searchMedicines('');
@@ -456,152 +445,47 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  static const _facilityFilters = [
+    ('Semua', Icons.apps_rounded),
+    ('Rumah Sakit', Icons.local_hospital_outlined),
+    ('Puskesmas', Icons.health_and_safety_outlined),
+    ('Klinik', Icons.medical_services_outlined),
+    ('Apotek', Icons.local_pharmacy_outlined),
+  ];
+
   Widget _buildFacilityFilterChips() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final filters = ['Semua', 'Rumah Sakit', 'Puskesmas', 'Klinik', 'Apotek'];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'Jenis fasilitas',
-            style: AppTypography.caption.copyWith(
-              color: highContrast ? AppColors.textMain : AppColors.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: filters.map((f) {
-            final isSelected =
-                (_selectedFacilityFilter == null && f == 'Semua') ||
-                (_selectedFacilityFilter == f);
-
-            return ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: FilterChip(
-                label: Text(f),
-                selected: isSelected,
-                onSelected: widget.appState.isLoadingRadar
-                    ? null
-                    : (selected) {
-                        if (!selected || isSelected) return;
-                        HapticFeedback.selectionClick();
-                        setState(() {
-                          _selectedFacilityFilter = f == 'Semua' ? null : f;
-                          _selectedFacility = null;
-                        });
-                        _reloadFacilities();
-                      },
-                backgroundColor: highContrast
-                    ? Colors.white
-                    : AppColors.surfacePure.withValues(alpha: 0.72),
-                selectedColor: AppColors.navy800,
-                checkmarkColor: Colors.white,
-                labelStyle: TextStyle(
-                  color: isSelected
-                      ? Colors.white
-                      : highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                ),
-                side: BorderSide(
-                  color: isSelected
-                      ? AppColors.navy800
-                      : highContrast
-                      ? AppColors.textMain
-                      : AppColors.sky200,
-                  width: highContrast ? 1.5 : 1,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
+    final selected = _facilityFilters.indexWhere(
+      (f) => f.$1 == (_selectedFacilityFilter ?? 'Semua'),
+    );
+    return IgnorePointer(
+      ignoring: widget.appState.isLoadingRadar,
+      child: ScrollTabs(
+        selected: selected < 0 ? 0 : selected,
+        tabs: [for (final f in _facilityFilters) ScrollTab(f.$1, icon: f.$2)],
+        onSelected: (index) {
+          final label = _facilityFilters[index].$1;
+          setState(() {
+            _selectedFacilityFilter = label == 'Semua' ? null : label;
+            _selectedFacility = null;
+          });
+          _reloadFacilities();
+        },
+      ),
     );
   }
 
   Widget _buildRadiusFilter() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    const radii = radarRadiusOptionsKm;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'Radius pencarian',
-            style: AppTypography.caption.copyWith(
-              color: highContrast ? AppColors.textMain : AppColors.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: radii.map((radius) {
-            final selected = radius == _selectedRadiusKm;
-            final label = '${radius.toStringAsFixed(0)} km';
-            return ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: ChoiceChip(
-                label: Text(label),
-                selected: selected,
-                onSelected: widget.appState.isLoadingRadar
-                    ? null
-                    : (_) {
-                        if (selected) return;
-                        HapticFeedback.selectionClick();
-                        setState(() {
-                          _selectedRadiusKm = radius;
-                          _selectedFacility = null;
-                        });
-                        _reloadFacilities();
-                      },
-                backgroundColor: highContrast
-                    ? Colors.white
-                    : AppColors.surfacePure.withValues(alpha: 0.72),
-                selectedColor: AppColors.navy800,
-                checkmarkColor: Colors.white,
-                labelStyle: TextStyle(
-                  color: selected
-                      ? Colors.white
-                      : highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-                side: BorderSide(
-                  color: highContrast
-                      ? selected
-                            ? AppColors.navy800
-                            : AppColors.textMain
-                      : selected
-                      ? AppColors.navy800
-                      : AppColors.sky200,
-                  width: highContrast ? 1.5 : 1,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
+    return RadarRadiusSelector(
+      options: radarRadiusOptionsKm,
+      selected: _selectedRadiusKm,
+      enabled: !widget.appState.isLoadingRadar,
+      onSelected: (radius) {
+        setState(() {
+          _selectedRadiusKm = radius;
+          _selectedFacility = null;
+        });
+        _reloadFacilities();
+      },
     );
   }
 
@@ -1181,69 +1065,37 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  static const _drugClasses = [
+    'Semua Golongan',
+    'Bebas',
+    'Bebas Terbatas',
+    'Keras',
+  ];
+
   Widget _buildDrugClassChips() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final classes = ['Semua Golongan', 'Bebas', 'Bebas Terbatas', 'Keras'];
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: classes.map((c) {
-        final isSelected =
-            (_selectedDrugClassFilter == null && c == 'Semua Golongan') ||
-            (_selectedDrugClassFilter == c);
-
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: FilterChip(
-            label: Text(c),
-            selected: isSelected,
-            onSelected: (selected) {
-              if (!selected || isSelected) return;
-              HapticFeedback.selectionClick();
-              _medicineSearchDebounce?.cancel();
-              setState(() {
-                _selectedDrugClassFilter = c == 'Semua Golongan' ? null : c;
-                _isMedicineSearchDebouncing = false;
-              });
-              final query = _medicineSearchController.text.trim();
-              if (query.length < 2) {
-                widget.appState.searchMedicines('');
-              } else {
-                widget.appState.searchMedicines(
-                  query,
-                  drugClass: _selectedDrugClassFilter,
-                );
-              }
-            },
-            backgroundColor: highContrast
-                ? Colors.white
-                : AppColors.surfacePure.withValues(alpha: 0.72),
-            selectedColor: AppColors.navy800,
-            checkmarkColor: Colors.white,
-            labelStyle: TextStyle(
-              color: isSelected
-                  ? Colors.white
-                  : highContrast
-                  ? AppColors.textMain
-                  : AppColors.textMuted,
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            ),
-            side: BorderSide(
-              color: isSelected
-                  ? AppColors.navy800
-                  : highContrast
-                  ? AppColors.textMain
-                  : AppColors.sky200,
-              width: highContrast ? 1.5 : 1,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-          ),
-        );
-      }).toList(),
+    final selected = _drugClasses.indexOf(
+      _selectedDrugClassFilter ?? 'Semua Golongan',
+    );
+    return ScrollTabs(
+      selected: selected < 0 ? 0 : selected,
+      tabs: [for (final c in _drugClasses) ScrollTab(c)],
+      onSelected: (index) {
+        final c = _drugClasses[index];
+        _medicineSearchDebounce?.cancel();
+        setState(() {
+          _selectedDrugClassFilter = index == 0 ? null : c;
+          _isMedicineSearchDebouncing = false;
+        });
+        final query = _medicineSearchController.text.trim();
+        if (query.length < 2) {
+          widget.appState.searchMedicines('');
+        } else {
+          widget.appState.searchMedicines(
+            query,
+            drugClass: _selectedDrugClassFilter,
+          );
+        }
+      },
     );
   }
 

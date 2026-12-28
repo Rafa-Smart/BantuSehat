@@ -28,7 +28,7 @@ class CatalogModuleCard extends StatelessWidget {
     final highContrast = MediaQuery.highContrastOf(context);
     final iconColor = highContrast ? AppColors.textMain : accent;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       side: BorderSide(
         color: highContrast ? AppColors.textMain : AppColors.surfaceLine,
       ),
@@ -46,21 +46,21 @@ class CatalogModuleCard extends StatelessWidget {
               customBorder: shape,
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 18, 12, 18),
+                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: iconColor.withValues(alpha: 0.09),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: SizedBox.square(
-                        dimension: 52,
-                        child: Icon(icon, size: 27, color: iconColor),
+                        dimension: 46,
+                        child: Icon(icon, size: 24, color: iconColor),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,20 +68,21 @@ class CatalogModuleCard extends StatelessWidget {
                           Text(
                             title,
                             style: AppTypography.titleMedium.copyWith(
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             description,
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontSize: 15,
-                              height: 1.4,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(
+                              height: 1.35,
                             ),
                           ),
                           if (details.isNotEmpty) ...[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             Wrap(
                               spacing: 8,
                               runSpacing: 4,
@@ -90,7 +91,7 @@ class CatalogModuleCard extends StatelessWidget {
                                   Text(
                                     detail,
                                     style: AppTypography.caption.copyWith(
-                                      fontSize: 13,
+                                      fontSize: 12,
                                     ),
                                   ),
                               ],
@@ -105,7 +106,7 @@ class CatalogModuleCard extends StatelessWidget {
                         onTap == null
                             ? Icons.lock_outline_rounded
                             : Icons.chevron_right_rounded,
-                        size: 26,
+                        size: 24,
                         color: AppColors.textMuted,
                       ),
                     ],

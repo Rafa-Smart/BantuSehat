@@ -188,10 +188,7 @@ void main() {
       tester.getSize(find.byType(PatientDashboardCloneMobile)).height,
       greaterThan(400),
     );
-    expect(
-      tester.getSize(find.byType(FloatingNavDock)).height,
-      lessThan(180),
-    );
+    expect(tester.getSize(find.byType(FloatingNavDock)).height, lessThan(180));
     expect(find.text('Cari skrining, konsultasi, obat…'), findsOneWidget);
     expect(find.text('Ringkasan Kesehatan Anda'), findsOneWidget);
     expect(find.text('Kondisi Umum'), findsOneWidget);
@@ -230,7 +227,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-more-2')));
     await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
-    expect(find.text('Pindai kesehatan'), findsOneWidget);
+    expect(find.text('Hasil Lab'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
@@ -238,7 +235,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-more-5')));
     await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);
-    expect(find.text('Radar kesehatan'), findsOneWidget);
+    expect(find.text('Radar Faskes'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);

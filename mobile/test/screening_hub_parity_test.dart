@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:healty_mobile/core/widgets/scroll_tabs.dart';
 import 'package:healty_mobile/domain/entities/patient_consent_entity.dart';
 import 'package:healty_mobile/domain/repositories/i_auth_repository.dart';
 import 'package:healty_mobile/domain/repositories/i_patient_consent_repository.dart';
@@ -122,47 +123,47 @@ void main() {
       await _pumpUi(tester);
 
       // Verify screening hub header & filter chips
-      expect(find.text('Pilih topik wawancara'), findsOneWidget);
-      expect(find.text('Keluhan Ringan'), findsOneWidget);
-      expect(find.text('Prioritas'), findsOneWidget);
-      expect(find.text('Semua (14)'), findsOneWidget);
-      expect(find.text('Keluhan Ringan (5)'), findsOneWidget);
-      expect(find.text('Prioritas (9)'), findsOneWidget);
+      expect(_tab('Keluhan Ringan'), findsOneWidget);
+      expect(_tab('Prioritas'), findsOneWidget);
+      expect(_tab('Semua'), findsOneWidget);
 
       // Verify mild module card is present initially
       expect(find.text('Flu & Batuk'), findsOneWidget);
       expect(find.text('Sakit Maag'), findsOneWidget);
 
       // Switch to Keluhan Ringan (5)
-      await tester.ensureVisible(find.text('Keluhan Ringan (5)'));
+      await tester.ensureVisible(_tab('Keluhan Ringan'));
       await _pumpUi(tester);
-      await tester.tap(find.text('Keluhan Ringan (5)'));
+      await tester.tap(_tab('Keluhan Ringan'));
       await _pumpUi(tester);
 
       expect(find.text('Flu & Batuk'), findsOneWidget);
       expect(find.text('Sakit Maag'), findsOneWidget);
-      expect(find.text('Prioritas'), findsNothing);
+      expect(find.text('Diabetes'), findsNothing);
 
       // Switch to Prioritas
-      await tester.ensureVisible(find.text('Prioritas (9)'));
+      await tester.ensureVisible(_tab('Prioritas'));
       await _pumpUi(tester);
-      await tester.tap(find.text('Prioritas (9)'));
+      await tester.tap(_tab('Prioritas'));
       await _pumpUi(tester);
 
       expect(find.text('Diabetes'), findsOneWidget);
       expect(find.text('DBD (Dengue)'), findsOneWidget);
-      expect(find.text('Keluhan Ringan'), findsNothing);
+      expect(find.text('Flu & Batuk'), findsNothing);
 
       // Switch back to Semua
-      await tester.ensureVisible(find.text('Semua (14)'));
+      await tester.ensureVisible(_tab('Semua'));
       await _pumpUi(tester);
-      await tester.tap(find.text('Semua (14)'));
+      await tester.tap(_tab('Semua'));
       await _pumpUi(tester);
 
       expect(find.text('Flu & Batuk'), findsOneWidget);
     },
   );
 }
+
+Finder _tab(String label) =>
+    find.descendant(of: find.byType(ScrollTabs), matching: find.text(label));
 
 /// Peran uji untuk HealtyApp: pasien, tanpa panggilan jaringan.
 Future<String?> _stubRole() async => 'patient';

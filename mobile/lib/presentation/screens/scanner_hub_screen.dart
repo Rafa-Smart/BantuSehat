@@ -15,9 +15,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
-import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/scroll_tabs.dart';
 import '../../core/widgets/focus_overlay_comparison_slider.dart';
-import '../../domain/entities/clinical_journey.dart';
 import '../../domain/entities/demo_scan_sample_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
@@ -42,11 +41,8 @@ import '../widgets/scanner/lab_reported_percentages.dart';
 import '../widgets/scanner/scanner_history_sheet.dart';
 import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
-import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
 import 'heart_rate_screen.dart';
-import 'screening_interview_screen.dart';
-import 'screening_result_screen.dart';
 import 'soap_rme_screen.dart';
 
 /// Indeks tab Pindai untuk pengukuran detak jantung (kamera PPG).
@@ -343,11 +339,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                   ),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildHeader(),
-                      if (widget.appState.activeJourney?.hasContext == true)
-                        _JourneyContextCard(appState: widget.appState),
-                      const SizedBox(height: 13),
-                      _buildSegmentedTab(currentTab),
+                      _buildToolbar(currentTab),
                       const SizedBox(height: 16),
                       if (currentTab == heartRateScannerTab) ...[
                         // Pengukuran PPG ditanam langsung; kamera berhenti
@@ -585,44 +577,52 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     }
   }
 
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// Tab jenis pemeriksaan (geser kiri-kanan) dan tombol riwayat kulit & luka.
+  Widget _buildToolbar(int currentTab) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    return Row(
       children: [
-        const CloneSectionHeader(
-          eyebrow: 'PEMERIKSAAN DIGITAL',
-          title: 'Pindai kesehatan',
-          description: 'Pilih jenis pemeriksaan untuk mulai.',
-          glyph: '⌗',
+        Expanded(
+          child: IgnorePointer(
+            ignoring: _isPickingInput,
+            child: ScrollTabs(
+              selected: currentTab,
+              onSelected: widget.appState.setScannerTab,
+              tabs: const [
+                ScrollTab('Hasil Lab', icon: Icons.description_outlined),
+                ScrollTab('Kulit', icon: Icons.fingerprint_rounded),
+                ScrollTab('Luka', icon: Icons.healing_rounded),
+                ScrollTab('Detak Jantung', icon: Icons.monitor_heart_outlined),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: ActionChip(
-            avatar: const Icon(Icons.history_rounded, size: 17),
-            label: const Text('Riwayat Kulit & Luka'),
-            onPressed: () => showScannerHistorySheet(
-              context,
-              widget.appState,
-              initialTab: widget.appState.scannerTab == 2 ? 1 : 0,
+        const SizedBox(width: 8),
+        Tooltip(
+          message: 'Riwayat Kulit & Luka',
+          child: Material(
+            color: AppColors.surfacePure,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky200,
+              ),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => showScannerHistorySheet(
+                context,
+                widget.appState,
+                initialTab: widget.appState.scannerTab == 2 ? 1 : 0,
+              ),
+              child: const SizedBox.square(
+                dimension: 46,
+                child: Icon(Icons.history_rounded, color: AppColors.navy800),
+              ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildSegmentedTab(int currentTab) {
-    return GlassSegmentedControl(
-      items: const [
-        (label: 'Hasil Lab', icon: Icons.description_outlined),
-        (label: 'Kulit', icon: Icons.fingerprint_rounded),
-        (label: 'Luka', icon: Icons.healing_rounded),
-        (label: 'Detak Jantung', icon: Icons.monitor_heart_outlined),
-      ],
-      selectedIndex: currentTab,
-      enabled: !_isPickingInput,
-      onChanged: widget.appState.setScannerTab,
     );
   }
 
@@ -2281,58 +2281,6 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         style: AppTypography.heading2.copyWith(
           fontSize: 16,
           letterSpacing: -0.1,
-        ),
-      ),
-    );
-  }
-}
-
-/// Kartu perjalanan klinis aktif di hub scan. Jika perjalanan berasal dari
-/// skrining, tersedia "Kembali ke Skrining" (paritas `buildScreeningReturnHref` web):
-/// membuka rekam tersimpan bila ada, atau wawancara modulnya bila tidak.
-class _JourneyContextCard extends StatelessWidget {
-  final HealtyAppState appState;
-
-  const _JourneyContextCard({required this.appState});
-
-  @override
-  Widget build(BuildContext context) {
-    final journey = appState.activeJourney;
-    if (journey?.hasContext != true) return const SizedBox.shrink();
-    final screening = journey!.screening;
-    return Card(
-      color: AppColors.sky100,
-      child: ListTile(
-        dense: true,
-        leading: const Icon(Icons.timeline_rounded),
-        title: const Text('Perjalanan klinis aktif'),
-        subtitle: Text(journey.buildSummaryText()),
-        trailing: screening == null
-            ? null
-            : TextButton(
-                onPressed: () => _returnToScreening(context, screening),
-                child: const Text('Kembali ke Skrining'),
-              ),
-      ),
-    );
-  }
-
-  void _returnToScreening(
-    BuildContext context,
-    JourneyScreeningContext screening,
-  ) {
-    final recordId = screening.recordId;
-    if (recordId != null) {
-      openScreeningRecordResult(context, appState, recordId);
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ScreeningInterviewScreen(
-          appState: appState,
-          moduleId: screening.moduleId,
-          moduleTitle: screening.moduleTitle,
         ),
       ),
     );

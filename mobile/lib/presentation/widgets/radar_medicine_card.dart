@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/medicine_entity.dart';
+import 'radar/radar_medicine_parts.dart';
 
+/// Kartu satu produk obat: nama + golongan, merek, keterangan registrasi,
+/// catatan keselamatan, lalu dua tombol aksi sejajar.
 class RadarMedicineCard extends StatelessWidget {
   const RadarMedicineCard({
     super.key,
@@ -19,340 +21,222 @@ class RadarMedicineCard extends StatelessWidget {
   final ValueChanged<Uri> onVerify;
   final VoidCallback? onDetail;
 
-  Widget _buildMedicineSourceChip(MedicineEntity med, bool highContrast) {
-    final url = (med.sourceUrl ?? '').toLowerCase();
-    final String label;
-    final Color color;
-    if (url.contains('openfda') || url.contains('fda.gov')) {
-      label = 'OpenFDA';
-      color = AppColors.sky600;
-    } else if (url.contains('rxnav') || url.contains('nlm.nih.gov')) {
-      label = 'RxNav NIH';
-      color = AppColors.teal700;
-    } else if (med.bpomRegistrationNumber?.trim().isNotEmpty == true ||
-        url.contains('bpom.go.id')) {
-      label = 'BPOM RI';
-      color = AppColors.kemenkesGreen;
-    } else {
-      label = 'Katalog Resmi';
-      color = AppColors.navy700;
-    }
-    return Container(
-      margin: const EdgeInsets.only(left: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: highContrast ? Colors.white : color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: highContrast
-              ? AppColors.textMain
-              : color.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: highContrast ? AppColors.textMain : color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final classColor = medicineClassColor(med.drugClass);
+    final source = medicineSourceOf(med);
     final safetyNote = med.warnings?.trim().isNotEmpty == true
         ? med.warnings!.trim()
         : 'Katalog ini hanya memuat status registrasi produk. Informasi dosis dan kesesuaian pasien tidak tersedia.';
-    final verificationUrl = med.bpomVerificationUri;
-    Color classColor = AppColors.triageGreen;
-    if (med.drugClass == DrugClassification.bebasTerbatas) {
-      classColor = AppColors.sky500;
-    }
-    if (med.drugClass == DrugClassification.keras) {
-      classColor = AppColors.rose500;
-    }
-    final badgeColor = highContrast ? AppColors.textMain : classColor;
-    final metadata = <({IconData icon, String label, String value})>[
+    final facts = <(IconData, String)>[
       if (med.bpomRegistrationNumber?.trim().isNotEmpty == true)
         (
-          icon: Icons.confirmation_number_outlined,
-          label: 'Nomor registrasi BPOM',
-          value: med.bpomRegistrationNumber!.trim(),
+          Icons.confirmation_number_outlined,
+          'Nomor registrasi BPOM: ${med.bpomRegistrationNumber!.trim()}',
         ),
       if (med.verifiedAt?.trim().isNotEmpty == true)
         (
-          icon: Icons.verified_outlined,
-          label: 'Diverifikasi',
-          value: _formatMedicineDate(med.verifiedAt!.trim()),
+          Icons.verified_outlined,
+          'Diverifikasi: ${_formatDate(med.verifiedAt!.trim())}',
         ),
       if (med.registrationExpiresAt?.trim().isNotEmpty == true)
         (
-          icon: Icons.event_available_outlined,
-          label: 'Izin edar tercatat berlaku sampai',
-          value: _formatMedicineDate(med.registrationExpiresAt!.trim()),
+          Icons.event_available_outlined,
+          'Izin edar tercatat berlaku sampai: ${_formatDate(med.registrationExpiresAt!.trim())}',
         ),
     ];
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      child: FrostedGlassCard(
+      decoration: BoxDecoration(
+        color: AppColors.surfacePure,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : AppColors.surfaceLine,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final badge = Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: highContrast
-                        ? Colors.white
-                        : classColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: badgeColor,
-                      width: highContrast ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Text(
-                    med.drugClass.displayName,
-                    style: TextStyle(
-                      color: badgeColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-                final name = Text(
-                  med.genericName,
-                  style: AppTypography.titleMedium.copyWith(fontSize: 16),
-                );
-                if (constraints.maxWidth < 340 || textScale > 1.15) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [name, const SizedBox(height: 7), badge],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: name),
-                    const SizedBox(width: 8),
-                    Flexible(child: badge),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 4),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    'Merk: ${med.brandNamesFormatted}',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.textMuted,
-                      fontSize: 13,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: classColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 42,
+                    child: Icon(
+                      Icons.medication_rounded,
+                      color: highContrast ? AppColors.textMain : classColor,
                     ),
                   ),
                 ),
-                _buildMedicineSourceChip(med, highContrast),
-              ],
-            ),
-            if (metadata.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: highContrast ? Colors.white : AppColors.surfaceOff,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: highContrast ? AppColors.textMain : AppColors.sky200,
-                    width: highContrast ? 1.5 : 1,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < metadata.length; index++) ...[
-                      if (index > 0) const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            metadata[index].icon,
-                            size: 17,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.navy700,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${metadata[index].label}: ${metadata[index].value}',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: highContrast
-                                    ? AppColors.textMain
-                                    : AppColors.textBody,
-                                fontSize: 13,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        med.genericName,
+                        style: AppTypography.titleMedium.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Merk: ${med.brandNamesFormatted}',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: highContrast
+                              ? AppColors.textMain
+                              : AppColors.textMuted,
+                        ),
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ],
-            if (med.catalogRef != null && onDetail != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: const Text('Lihat detail produk'),
-                  onPressed: onDetail,
-                ),
-              ),
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: highContrast
-                    ? Colors.white
-                    : AppColors.amber500.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.amber500.withValues(alpha: 0.32),
-                  width: highContrast ? 1.5 : 1,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.navy700,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      safetyNote,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.textBody,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.alarm_add_rounded, size: 16),
-                  label: const Text(
-                    'Atur Jadwal Minum',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
-                  onPressed: onReminder,
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: verificationUrl == null
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.sky200,
-                              width: highContrast ? 1.5 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.link_off_rounded,
-                                size: 16,
-                                color: highContrast
-                                    ? AppColors.textMain
-                                    : AppColors.textMuted,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Tanpa tautan BPOM',
-                                style: AppTypography.caption.copyWith(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.textMuted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.navy800,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          icon: Icon(Icons.verified_outlined, size: 16),
-                          label: const Text(
-                            'Cek izin edar BPOM',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          onPressed: () => onVerify(verificationUrl),
-                        ),
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                MedicineTag(
+                  med.drugClass.displayName,
+                  classColor,
+                  filled: true,
+                ),
+                MedicineTag(source.label, source.color),
+              ],
+            ),
+            if (facts.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              for (var i = 0; i < facts.length; i++) ...[
+                if (i > 0) const SizedBox(height: 6),
+                MedicineFactRow(icon: facts[i].$1, text: facts[i].$2),
+              ],
+            ],
+            const SizedBox(height: 12),
+            MedicineSafetyNote(safetyNote),
+            const SizedBox(height: 12),
+            _actions(highContrast),
           ],
         ),
       ),
     );
   }
 
-  String _formatMedicineDate(String value) {
+  Widget _actions(bool highContrast) {
+    final verifyUrl = med.bpomVerificationUri;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                icon: const Icon(Icons.alarm_add_rounded, size: 17),
+                label: const Text(
+                  'Jadwal minum',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+                onPressed: onReminder,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: verifyUrl == null
+                  ? _NoLink(highContrast: highContrast)
+                  : ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.navy800,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 46),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      icon: const Icon(Icons.verified_outlined, size: 17),
+                      label: const Text(
+                        'Cek izin edar',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: () => onVerify(verifyUrl),
+                    ),
+            ),
+          ],
+        ),
+        if (med.catalogRef != null && onDetail != null)
+          TextButton.icon(
+            style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+            icon: const Icon(Icons.open_in_new_rounded, size: 16),
+            label: const Text('Lihat detail produk'),
+            onPressed: onDetail,
+          ),
+      ],
+    );
+  }
+
+  String _formatDate(String value) {
     final date = DateTime.tryParse(value)?.toLocal();
     if (date == null) return value;
     return '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+}
+
+class _NoLink extends StatelessWidget {
+  const _NoLink({required this.highContrast});
+
+  final bool highContrast;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = highContrast ? AppColors.textMain : AppColors.textMuted;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : AppColors.sky200,
+        ),
+      ),
+      child: SizedBox(
+        height: 46,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.link_off_rounded, size: 16, color: color),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Tanpa tautan BPOM',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
