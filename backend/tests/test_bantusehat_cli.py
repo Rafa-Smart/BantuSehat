@@ -67,7 +67,8 @@ class BantusehatCliTests(unittest.TestCase):
     def test_ci_and_cli_run_the_same_backend_test_targets(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("backend/tests backend/tests/run_tests.py", ci)
-        self.assertIn('"backend/tests", "backend/tests/run_tests.py"', SOURCE)
+        runner = (ROOT / "scripts/bantusehat_setup/testrun.py").read_text(encoding="utf-8")
+        self.assertIn('"backend/tests", "backend/tests/run_tests.py"', runner)
 
 
 if __name__ == "__main__":

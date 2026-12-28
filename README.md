@@ -142,6 +142,8 @@ docker compose up
 
 Tidak yakin pilih yang mana? `./bantusehat setup` menanyakan jalurnya lalu menuntun. Docker lokal memakai kunci enkripsi dan kunci Supabase lokalnya sendiri, terpisah dari `.env`; backend produksi menolak kunci lokal itu.
 
+**Pakai AI coding agent (asisten kode)?** Suruh ia membaca [`AGENTS.md`](AGENTS.md) — ia akan menanyakan jalur yang Anda mau lebih dulu, lalu menuntun lewat `./bantusehat` sendiri.
+
 Perintah harian: `./bantusehat up | down | logs <layanan> | reset` (Docker), `./bantusehat doctor` (diagnosa), `./bantusehat test` (semua tes).
 
 ```bash

@@ -98,3 +98,7 @@ data/staging/
 web/public/apk/*.apk
 
 
+
+# Laporan coverage
+coverage/
+.coverage

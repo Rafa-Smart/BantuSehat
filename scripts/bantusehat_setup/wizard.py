@@ -22,7 +22,7 @@ MAX_TRIES = 3
 MODE_DOCKER, MODE_CLOUD = "docker", "cloud"
 MODE_KEY = "BANTUSEHAT_MODE"
 GO_PROD = 10  # kode balik run_setup: pengguna memilih produksi; CLI menjalankan setup prod
-_MODE_WORDS = {"local": MODE_DOCKER, "docker": MODE_DOCKER, "lokal": MODE_DOCKER, "cloud": MODE_CLOUD}
+_MODE_WORDS = {"local": MODE_DOCKER, "cloud": MODE_CLOUD}
 SKIPPED, ACTIVE, MISSING = "dilewati", "aktif", "belum"
 
 
@@ -267,7 +267,7 @@ def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | No
     if words and words[0] in _MODE_WORDS:
         mode = _MODE_WORDS[words[0]]
         words = words[1:]
-    if words and words[0] in ("help", "bantuan"):
+    if words and words[0] == "help":
         _usage(ui)
         return 0
     if words and words[0] == "status":

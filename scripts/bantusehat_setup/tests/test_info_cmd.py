@@ -70,6 +70,26 @@ def test_lookup(query, expect):
     assert code == 0 and expect in text
 
 
+def test_sub_targets_of_multi_mode_commands_have_dedicated_entries():
+    """``dev`` dan ``test`` sama-sama meneruskan target (api/web, atau backend/web/mobile) ke fungsi
+    yang sama; keduanya harus punya entri ``info`` sendiri, bukan hanya ditemukan lewat entri induk,
+    supaya indeks (``./bantusehat info`` tanpa argumen) tetap sejajar dengan ``./bantusehat help``."""
+    names = {e.name for e in infocmd.ENTRIES}
+    for name in ("dev web", "dev api", "test backend", "test web", "test mobile"):
+        assert name in names, name
+
+
+def test_index_lists_every_multi_word_help_row():
+    """Setiap baris ``help`` yang menyebut target (bukan hanya opsi ``--flag``) harus muncul
+    persis di indeks ``info`` juga, agar dua daftar perintah ini tidak pernah bercerai lagi."""
+    _, index_text = _run([])
+    for _, rows in CLI["HELP_GROUPS"]:
+        for name, _ in rows:
+            if "--" in name or "[" in name or "<" in name or "|" in name:
+                continue
+            assert name in index_text, name
+
+
 def test_group_prefix_shows_all_its_subcommands():
     _, text = _run(["db"])
     assert all(t in text for t in ("Terapkan migrasi", "Isi data awal", "Hitung baris"))

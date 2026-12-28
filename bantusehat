@@ -149,7 +149,7 @@ HELP_GROUPS = [
         ("setup cloud",     "Jalur B: seperti local, plus Supabase cloud (untuk dev)"),
         ("setup <layanan>", "Isi/ganti satu layanan: supabase, gemini, groq, daily, telegram, google"),
         ("setup prod",      "Jalur C: Supabase cloud, migrasi, seed, secret HF + deploy, kunci AI, Vercel, secret GitHub"),
-        ("setup status",    "Ringkasan isi .env per layanan (status = apa yang sedang berjalan)"),
+        ("setup status",    "Ringkasan isi .env per layanan — beda dari status (itu untuk proses yang berjalan)"),
     ]),
     ("Menjalankan", [
         ("up",              "Jalur A. Docker: Supabase lokal + migrasi + seed + backend + web; .env dibuat otomatis"),
@@ -181,7 +181,7 @@ HELP_GROUPS = [
         ("status --prod",   "Cek produksi: backend, /ready, Supabase, webhook Telegram, secret GitHub; --wake bangunkan Space"),
     ]),
     ("Kualitas", [
-        ("test",            "Semua tes, sama dengan CI: pytest + web (tokens/arch/typecheck/vitest) + flutter"),
+        ("test",            "Semua tes, sama dengan CI; ringkasan akhir memuat jumlah tes (tambah --coverage untuk persen cakupan)"),
         ("test backend",    "Hanya pytest backend/tests/"),
         ("test web",        "Hanya tokens + arch:check + typecheck + vitest"),
         ("test mobile",     "Hanya flutter analyze + flutter test"),
@@ -216,7 +216,8 @@ def cmd_help(_args):
         for name, desc in cmds:
             print(f"    {GRN}{name:<22}{R} {DIM}{desc}{R}")
         print()
-    print(f"  {DIM}Cek: status (laptop) · status --prod (produksi) · doctor (diagnosa lengkap){R}\n")
+    print(f"  {DIM}Cek: status (laptop) · status --prod (produksi) · doctor (diagnosa lengkap){R}")
+    print(f"  {DIM}Pakai AI agent (asisten kode)? Suruh ia membaca AGENTS.md.{R}\n")
 
 
 # ─── setup ────────────────────────────────────────────────────────────────────
@@ -666,7 +667,7 @@ def _dev_all():
 
 def cmd_dev(args):
     target = args[0] if args else ""
-    if target in ("api", "backend"):
+    if target == "api":
         _dev_api()
     elif target == "web":
         _dev_web()
@@ -680,54 +681,39 @@ def cmd_dev(args):
 # ─── test ─────────────────────────────────────────────────────────────────────
 
 def cmd_test(args):
-    target = args[0] if args else ""
+    coverage = "--coverage" in args
+    rest = [a for a in args if a != "--coverage"]
+    target = rest[0] if rest else ""
     _require_venv()
-    results: list[tuple[str, bool]] = []
+    _setup_pkg()
+    from bantusehat_setup import testreport, testrun
 
-    def _run(label, cmd_list, cwd=ROOT):
-        step(f"Test — {label}")
-        try:
-            _sh(cmd_list, cwd=cwd)
-            results.append((label, True))
-        except subprocess.CalledProcessError:
-            results.append((label, False))
-
+    sections = []
     if not target or target == "backend":
-        # Sama dengan CI: backend/tests, run_tests.py, dan tes panduan setup.
         step("Test — Backend (pytest)")
-        try:
-            _sh([_python(), "-m", "pytest", "backend/tests", "backend/tests/run_tests.py",
-                 "-q", "--tb=short"], env=_backend_env())
-            _sh([_python(), "-m", "pytest", "scripts/bantusehat_setup/tests", "-q"],
-                env=_backend_env())
-            results.append(("Backend (pytest)", True))
-        except subprocess.CalledProcessError:
-            results.append(("Backend (pytest)", False))
-
+        sections.append(testrun.backend(ROOT, _python(), _backend_env(), coverage, info))
     if not target or target == "web":
-        # Sama dengan job `web` di CI. ESLint ada di `./bantusehat lint` (belum bersih: 46 error lama).
-        _run("Web (tokens + arch + typecheck + vitest)",
-             ["bash", "-c", "npm run tokens:check && npm run arch:check && npm run typecheck && npm test"],
-             ROOT / "web")
-
+        step("Test — Web (tokens + arch + typecheck + vitest)")
+        sections.append(testrun.web(ROOT, coverage, info))
     if not target or target == "mobile":
         if shutil.which("flutter"):
-            _run("Mobile (flutter analyze + test)",
-                 ["bash", "-c", "flutter analyze && flutter test"], ROOT / "mobile")
+            step("Test — Mobile (flutter analyze + test)")
+            sections.append(testrun.mobile(ROOT, coverage, info))
         else:
             warn("flutter tidak ditemukan — lewati mobile test")
 
     step("Ringkasan")
-    all_pass = True
-    for label, passed in results:
-        (ok if passed else fail)(label)
-        if not passed:
-            all_pass = False
+    for s in sections:
+        (ok if s.ok else fail)(f"{s.label:<8} {testreport.section_line(s)}")
+    if sections:
+        print(f"\n  {BOLD}{testreport.total_line(sections)}{R}")
+    for note in testreport.all_notes(sections):
+        info(note)
 
     print()
-    if all_pass and results:
+    if sections and all(s.ok for s in sections):
         ok(f"{BOLD}Semua tes lulus!{R}\n")
-    elif not all_pass:
+    else:
         fail("Beberapa tes gagal. Periksa output di atas.\n")
         sys.exit(1)
 
