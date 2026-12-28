@@ -16,6 +16,7 @@ export {
   getDoctorSoapHistory,
   getSessionSoaps,
   getConsultationSoapHistory,
+  getPatientSoapHistory,
   unsendSessionSoap,
   getSoapShareStatus,
   readSoapShare,

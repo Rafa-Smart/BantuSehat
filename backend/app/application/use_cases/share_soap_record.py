@@ -220,9 +220,48 @@ class ShareSoapRecordUseCase:
             profile["full_name"] = await self.shares.patient_display_name(patient_id)
         return profile
 
+    async def _doctor_appointment(self, appointment_id: str, doctor_id: str) -> dict[str, Any]:
+        """Janji terkonfirmasi/selesai milik dokter ini; tidak dibatasi jendela sesi."""
+        appointment = await self.shares.appointment(appointment_id)
+        if not appointment or appointment["doctor_id"] != doctor_id or appointment["status"] not in ("confirmed", "completed"):
+            raise LookupError("Konsultasi tidak ditemukan.")
+        return appointment
+
+    async def saved_record_ids(self, doctor_id: str) -> set[str]:
+        return await self.shares.copied_source_ids(doctor_id)
+
+    async def patient_history(self, appointment_id: str, doctor_id: str) -> list[tuple[Any, str | None, dict[str, Any] | None, str | None]]:
+        """Semua SOAP yang pasien ini kirim ke dokter di konsultasi mana pun (terbaru dulu)."""
+        appointment = await self._doctor_appointment(appointment_id, doctor_id)
+        patient_id = appointment["patient_id"]
+        result, seen, identity = [], set(), None
+        for item in await self.shares.doctor_patient_shares(doctor_id, patient_id):
+            if item["record_id"] in seen:
+                continue
+            seen.add(item["record_id"])
+            record = await self.records.get_soap_record(item["record_id"])
+            if record and record.user_id == patient_id:
+                identity = identity or await self._identity(patient_id)
+                result.append((record, item.get("sent_at"), identity, item.get("appointment_id")))
+        return result
+
     async def save_private(self, appointment_id: str, record_id: str, doctor_id: str):
-        records = await self.private_records(appointment_id, doctor_id)
-        record = next((item for item in records if item.id == record_id), None)
-        if not record:
+        """Dokter menyimpan SOAP pasien ke riwayatnya, lengkap dengan nama dan profil medis; bisa kapan saja."""
+        await self._doctor_appointment(appointment_id, doctor_id)
+        entry = next(
+            ((record, identity) for record, _sent, identity in await self.consultation_history(appointment_id, doctor_id)
+             if record.id == record_id),
+            None,
+        )
+        if not entry:
             raise LookupError("SOAP sesi tidak tersedia.")
-        return await self._save_copy(doctor_id, record.id, asdict(record), record.user_id)
+        record, identity = entry
+        snapshot = {
+            **asdict(record),
+            "soap_created_at": record.created_at,
+            "patient_name": (identity or {}).get("full_name") or getattr(record, "patient_name", None),
+            "latest_medical_profile": identity,
+            "source_appointment_id": appointment_id,
+            "snapshot_saved_at": datetime.now(timezone.utc).isoformat(),
+        }
+        return await self._save_copy(doctor_id, record.id, snapshot, record.user_id)

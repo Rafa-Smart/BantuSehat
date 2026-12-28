@@ -70,6 +70,11 @@ export async function getConsultationSoapHistory(appointmentId: string): Promise
   return checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/history`, { cache: 'no-store' }));
 }
 
+/** Dokter: semua SOAP yang pasien konsultasi ini pernah kirim ke dokter tersebut, di konsultasi mana pun. */
+export async function getPatientSoapHistory(appointmentId: string): Promise<{ records: Array<Record<string, unknown>> }> {
+  return checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/patient-history`, { cache: 'no-store' }));
+}
+
 export async function saveSessionSoap(appointmentId: string, recordId: string): Promise<void> {
   await checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/${encodeURIComponent(recordId)}/save`, { method: 'POST', headers: { [CSRF_HEADER]: '1' } }));
 }

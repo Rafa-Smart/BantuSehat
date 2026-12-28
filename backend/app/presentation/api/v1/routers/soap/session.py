@@ -50,15 +50,38 @@ async def get_session_soap_history(appointment_id: str, user_id: str = Depends(g
         raise HTTPException(404, str(exc)) from None
     except ThirdPartyServiceError:
         raise HTTPException(503, "Riwayat SOAP konsultasi belum dapat dimuat.") from None
-    records = []
-    for record, sent_at, identity in items:
-        payload = await attach_scan_images(_soap_record_response(record), record.user_id)
-        data = payload.model_dump(mode="json")
-        name = (identity or {}).get("full_name")
-        if name:
-            data["patient_name"] = name
-        records.append({**data, "sent_at": sent_at, "latest_medical_profile": identity})
+    saved: set[str] = set()
+    try:
+        if await use_case.shares.doctor_role(user_id) in ("doctor", "doctor_applicant"):
+            saved = await use_case.saved_record_ids(user_id)
+    except ThirdPartyServiceError:
+        saved = set()
+    records = [await _history_item(record, sent_at, identity, saved) for record, sent_at, identity in items]
     return {"records": records}
+
+
+async def _history_item(record, sent_at, identity, saved: set[str], appointment_id: str | None = None) -> dict:
+    payload = await attach_scan_images(_soap_record_response(record), record.user_id)
+    data = payload.model_dump(mode="json")
+    name = (identity or {}).get("full_name")
+    if name:
+        data["patient_name"] = name
+    extra = {"appointment_id": appointment_id} if appointment_id else {}
+    return {**data, "sent_at": sent_at, "latest_medical_profile": identity, "saved": record.id in saved, **extra}
+
+
+@router.get("/session/{appointment_id}/patient-history")
+async def get_patient_soap_history(appointment_id: str, user_id: str = Depends(get_current_user_id),
+                                   use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    """Dokter: semua SOAP yang pasien konsultasi ini pernah kirim ke dokter tersebut, di konsultasi mana pun."""
+    try:
+        items = await use_case.patient_history(appointment_id, user_id)
+        saved = await use_case.saved_record_ids(user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Riwayat SOAP pasien belum dapat dimuat.") from None
+    return {"records": [await _history_item(r, sent, ident, saved, appt) for r, sent, ident, appt in items]}
 
 
 @router.delete("/session/{appointment_id}/{record_id}")

@@ -16,7 +16,7 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
     savingNote, shareNote, setShareNote, remoteOnline, nowMs, startsAt, expiresAt, leave,
   } = session;
   const view = deriveVideoCallView({ appointment, me, startsAt, expiresAt, nowMs });
-  const { isDoctorOwner, timing } = view;
+  const { isDoctorOwner } = view;
 
   return (
     <div className="w-full space-y-4">
@@ -31,7 +31,7 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
         </p>
       )}
 
-      <div className={`grid items-start gap-5 ${appointment ? 'xl:grid-cols-[minmax(0,1.7fr)_minmax(20rem,1fr)]' : ''}`}>
+      <div className={`grid items-start gap-5 ${appointment ? 'xl:grid-cols-[minmax(0,1.4fr)_minmax(26rem,1fr)]' : ''}`}>
         <div className="min-w-0 space-y-3">
           <VideoCallStage container={container} appointment={appointment} view={view} active={active} joining={joining} loadingDetails={!appointment && !session.detailError} />
 
@@ -51,7 +51,6 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
             appointmentId={appointmentId}
             appointment={appointment}
             isDoctorOwner={isDoctorOwner}
-            soapActive={active && appointment.status === 'confirmed' && timing.msUntilEnd > 0}
             notes={{
               doctorNote, setDoctorNote, shareNote, setShareNote, savingNote,
               onSaveNote: () => saveDoctorNote(session, appointmentId),

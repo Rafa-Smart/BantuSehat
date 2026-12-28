@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:daily_flutter/daily_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -11,6 +10,10 @@ import '../controllers/consultation_media_session.dart';
 import '../state/healty_app_state.dart';
 import '../../core/di/service_locator.dart';
 import '../widgets/consultation/consultation_side_panel.dart';
+import '../widgets/consultation/consultation_call_controls.dart';
+import '../widgets/consultation/consultation_soap_list.dart';
+import '../widgets/consultation/consultation_video_stage.dart';
+import '../widgets/consultation/consultation_soap_manager.dart';
 import '../widgets/healty_app_bar.dart';
 
 class ConsultationVideoScreen extends StatefulWidget {
@@ -32,8 +35,6 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   late final _soapSharing = ServiceLocator.soapSharingRepository(
     auth: widget.appState.authRepository!,
   );
-  List<Map<String, dynamic>> _sessionSoaps = [];
-  Timer? _soapTimer;
   late final ICommunityRepository _repository;
   late final ConsultationMediaSession _media;
   Timer? _clockTimer;
@@ -94,122 +95,6 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
         setState(() {});
       }
     });
-    _soapTimer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) => _loadSessionSoaps(),
-    );
-  }
-
-  Future<void> _loadSessionSoaps() async {
-    if (!_media.joined || !_isDoctorOwner) return;
-    try {
-      final rows = await _soapSharing.sessionRecords(widget.appointmentId);
-      if (mounted) setState(() => _sessionSoaps = rows);
-    } catch (_) {
-      /* sesi dapat berakhir saat pemuatan */
-    }
-  }
-
-  Future<void> _sendSoap() async {
-    await widget.appState.loadSoapHistory();
-    if (!mounted) return;
-    final item = await showModalBottomSheet<dynamic>(
-      context: context,
-      builder: (context) => ListView(
-        children: [
-          const ListTile(title: Text('Pilih SOAP untuk dokter di sesi ini')),
-          for (final record in widget.appState.soapHistoryItems)
-            ListTile(
-              title: Text(record.chiefComplaint),
-              subtitle: Text(record.recordNumber),
-              onTap: () => Navigator.pop(context, record),
-            ),
-        ],
-      ),
-    );
-    if (item == null) return;
-    try {
-      await _soapSharing.sendToSession(
-        widget.appointmentId,
-        item.recordId as String,
-      );
-      if (mounted) {
-        setState(() => _status = 'SOAP dikirim privat ke dokter di sesi ini.');
-      }
-    } catch (error) {
-      if (mounted) setState(() => _status = error.toString());
-    }
-  }
-
-  Future<void> _saveSessionSoap(String recordId) async {
-    try {
-      await _soapSharing.saveSession(widget.appointmentId, recordId);
-      if (mounted) {
-        setState(() => _status = 'SOAP tersimpan di riwayat dokter.');
-      }
-    } catch (error) {
-      if (mounted) setState(() => _status = error.toString());
-    }
-  }
-
-  Future<void> _showSessionSoaps() async {
-    await _loadSessionSoaps();
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * 0.75,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'SOAP pasien dalam sesi ini',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const Text(
-                'Akses berakhir saat konsultasi selesai. Simpan salinan sebelum sesi berakhir.',
-              ),
-              if (_sessionSoaps.isEmpty)
-                const ListTile(
-                  title: Text('Belum ada SOAP yang dikirim pasien.'),
-                ),
-              for (final soap in _sessionSoaps)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          soap['patient_name']?.toString() ?? 'Pasien',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        Text('Subjektif: ${soap['subjective']}'),
-                        Text('Objektif: ${soap['objective']}'),
-                        Text('Asesmen: ${soap['assessment']}'),
-                        Text('Rencana: ${soap['plan']}'),
-                        FilledButton(
-                          onPressed: () async {
-                            await _saveSessionSoap(
-                              soap['record_id'].toString(),
-                            );
-                            if (sheetContext.mounted) {
-                              Navigator.pop(sheetContext);
-                            }
-                          },
-                          child: const Text('Simpan ke riwayat'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   void _onMediaChanged() {
@@ -372,8 +257,37 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     doctorNote: _appointment?['doctor_note']?.toString() ?? '',
     noteShared: _appointment?['doctor_note_shared'] == true,
     isDoctorOwner: _isDoctorOwner,
-    canWriteNote: ['confirmed', 'completed'].contains(_appointment?['status']),
+    canWriteNote: _canUseSoap,
     onSave: _saveNote,
+    soapView: _canUseSoap ? _soapView() : null,
+    historyView: _canUseSoap && _isDoctorOwner ? _historyView() : null,
+  );
+
+  bool get _canUseSoap =>
+      ['confirmed', 'completed'].contains(_appointment?['status']);
+
+  /// Dokter membaca SOAP kiriman pasien (otomatis diperbarui) dan menyimpannya; pasien mengirim SOAP.
+  Widget _soapView() => _isDoctorOwner
+      ? ConsultationSoapList(
+          loader: _soapSharing.consultationHistory,
+          appointmentId: widget.appointmentId,
+          pollInterval: const Duration(seconds: 5),
+          emptyText: 'Pasien belum mengirim SOAP. Begitu dikirim, SOAP langsung tampil di sini.',
+          onSave: (recordId) =>
+              _soapSharing.saveSession(widget.appointmentId, recordId),
+        )
+      : ConsultationSoapManager(
+          appState: widget.appState,
+          appointmentId: widget.appointmentId,
+        );
+
+  Widget _historyView() => ConsultationSoapList(
+    loader: _soapSharing.patientHistory,
+    appointmentId: widget.appointmentId,
+    collapsible: true,
+    emptyText: 'Pasien ini belum pernah mengirim SOAP kepada Anda.',
+    onSave: (recordId) =>
+        _soapSharing.saveSession(widget.appointmentId, recordId),
   );
 
   /// Layar sempit: panel keluhan & catatan dibuka sebagai sheet agar video tetap lega.
@@ -399,7 +313,6 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   @override
   void dispose() {
     _clockTimer?.cancel();
-    _soapTimer?.cancel();
     _metadataTimer?.cancel();
     _media.removeListener(_onMediaChanged);
     _media.dispose();
@@ -431,7 +344,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
           if (_appointment != null && !wide)
             IconButton(
               key: const Key('consultation-open-panel'),
-              tooltip: 'Keluhan & catatan',
+              tooltip: 'SOAP, keluhan & catatan',
               onPressed: _openSidePanelSheet,
               icon: const Icon(Icons.assignment_outlined),
             ),
@@ -446,83 +359,11 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
             Column(
               children: [
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: ColoredBox(
-                      color: AppColors.navy900,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: _media.joined
-                                ? VideoView(
-                                    controller: _media.remoteVideo,
-                                    fit: VideoViewFit.cover,
-                                  )
-                                : _media.busy || loadingDetails
-                                ? const Center(
-                                    child: SizedBox(
-                                      width: 96,
-                                      child: SkeletonBlock(
-                                        height: 64,
-                                        inverse: true,
-                                      ),
-                                    ),
-                                  )
-                                : const Center(
-                                    child: Icon(
-                                      Icons.video_call_rounded,
-                                      color: AppColors.sky300,
-                                      size: 68,
-                                    ),
-                                  ),
-                          ),
-                          if (_media.joined)
-                            Positioned(
-                              right: 12,
-                              top: 12,
-                              width: 116,
-                              height: 156,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: ColoredBox(
-                                  color: AppColors.navy800,
-                                  child: VideoView(
-                                    controller: _media.localVideo,
-                                    fit: VideoViewFit.cover,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (_media.joined &&
-                              (_media.expiresAt ?? _expiresAt) != null)
-                            Positioned(
-                              left: 12,
-                              top: 12,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: ValueListenableBuilder<String>(
-                                  valueListenable: _remainingLabel,
-                                  builder: (_, remaining, _) => Text(
-                                    'Sisa $remaining',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                  child: ConsultationVideoStage(
+                    media: _media,
+                    loadingDetails: loadingDetails,
+                    showTimer: (_media.expiresAt ?? _expiresAt) != null,
+                    remainingLabel: _remainingLabel,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -554,16 +395,6 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                         : 'Menunggu lawan bicara…',
                     style: const TextStyle(color: AppColors.sky100),
                   ),
-                if (_media.joined)
-                  TextButton.icon(
-                    onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
-                    icon: const Icon(Icons.description_outlined),
-                    label: Text(
-                      isDoctorOwner
-                          ? 'SOAP pasien (${_sessionSoaps.length})'
-                          : 'Kirim SOAP',
-                    ),
-                  ),
                 const SizedBox(height: 16),
                 if (!_media.joined)
                   FilledButton.icon(
@@ -578,44 +409,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                     ),
                     child: const Text('Batal masuk'),
                   ),
-                if (_media.joined)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton.filledTonal(
-                        onPressed: _media.toggleCamera,
-                        tooltip: _media.cameraEnabled
-                            ? 'Matikan kamera'
-                            : 'Nyalakan kamera',
-                        icon: Icon(
-                          _media.cameraEnabled
-                              ? Icons.videocam_rounded
-                              : Icons.videocam_off_rounded,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton.filledTonal(
-                        onPressed: _media.toggleMicrophone,
-                        tooltip: _media.microphoneEnabled
-                            ? 'Bisukan'
-                            : 'Nyalakan mikrofon',
-                        icon: Icon(
-                          _media.microphoneEnabled
-                              ? Icons.mic_rounded
-                              : Icons.mic_off_rounded,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      FilledButton.icon(
-                        onPressed: () => unawaited(_media.leave()),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.rose600,
-                        ),
-                        icon: const Icon(Icons.call_end_rounded),
-                        label: const Text('Keluar'),
-                      ),
-                    ],
-                  ),
+                if (_media.joined) ConsultationCallControls(media: _media),
                 if (canComplete)
                   TextButton(
                     onPressed: _completing ? null : _complete,

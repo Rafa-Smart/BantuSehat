@@ -55,3 +55,11 @@ class BaseSoapShareRepository(ABC):
 
     @abstractmethod
     async def session_records(self, appointment_id: str) -> list[dict[str, Any]]: ...
+
+    async def copied_source_ids(self, doctor_id: str) -> set[str]:
+        """ID SOAP asal yang sudah disalin dokter ke riwayatnya (untuk menandai "sudah disimpan")."""
+        return {str(row.get("source_record_id")) for row in await self.list_copies(doctor_id)}
+
+    async def doctor_patient_shares(self, doctor_id: str, patient_id: str) -> list[dict[str, Any]]:
+        """Semua SOAP yang pasien kirim ke dokter ini di konsultasi mana pun (terbaru dulu)."""
+        return []

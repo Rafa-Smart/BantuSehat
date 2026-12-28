@@ -175,6 +175,21 @@ class SupabaseSoapShareRepository(BaseSoapShareRepository):
             decrypted.append(item)
         return decrypted
 
+    async def copied_source_ids(self, doctor_id: str) -> set[str]:
+        self._ready()
+        rows = await self._query(
+            "get", "doctor_soap_copies",
+            {"doctor_id": f"eq.{doctor_id}", "select": "source_record_id", "limit": "200"},
+        )
+        return {str(row.get("source_record_id")) for row in rows}
+
+    async def doctor_patient_shares(self, doctor_id: str, patient_id: str) -> list[dict[str, Any]]:
+        self._ready()
+        return await self._query(
+            "get", "soap_session_shares",
+            {"doctor_id": f"eq.{doctor_id}", "patient_id": f"eq.{patient_id}", "order": "sent_at.desc", "limit": "30"},
+        )
+
     async def appointment(self, appointment_id: str) -> dict[str, Any] | None:
         self._ready()
         rows = await self._query("get", "consultation_appointments", {"id": f"eq.{appointment_id}", "limit": "1"})

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'consultation_note_editor.dart';
 
-/// Panel keluhan + catatan di ruang video. Dokter menulis catatan; pasien membaca catatan yang dibagikan.
+/// Panel kerja ruang video. Dokter: SOAP pasien, riwayat, keluhan, catatan. Pasien: kirim SOAP, keluhan, catatan dokter.
 class ConsultationSidePanel extends StatelessWidget {
   final String complaint;
   final String doctorNote;
@@ -11,6 +11,12 @@ class ConsultationSidePanel extends StatelessWidget {
   final bool isDoctorOwner;
   final bool canWriteNote;
   final Future<void> Function(String note, bool share) onSave;
+
+  /// Isi tab SOAP (dokter membaca dan menyimpan; pasien mengirim). Null bila janji belum terkonfirmasi.
+  final Widget? soapView;
+
+  /// Isi tab Riwayat (khusus dokter): semua SOAP lama pasien ini.
+  final Widget? historyView;
 
   const ConsultationSidePanel({
     super.key,
@@ -20,23 +26,31 @@ class ConsultationSidePanel extends StatelessWidget {
     required this.isDoctorOwner,
     required this.canWriteNote,
     required this.onSave,
+    this.soapView,
+    this.historyView,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Tab SOAP hanya ada bila janji sudah terkonfirmasi (views diisi oleh layar).
+    final tabs = <(String, Widget)>[
+      if (soapView != null) (isDoctorOwner ? 'SOAP' : 'Kirim SOAP', soapView!),
+      if (isDoctorOwner && historyView != null) ('Riwayat', historyView!),
+      ('Keluhan', _complaintView()),
+      ('Catatan', _notesView()),
+    ];
     return DefaultTabController(
-      length: 2,
+      length: tabs.length,
       child: Column(
         children: [
-          const TabBar(
-            tabs: [
-              Tab(text: 'Keluhan'),
-              Tab(text: 'Catatan'),
-            ],
+          TabBar(
+            isScrollable: tabs.length > 3,
+            tabAlignment: tabs.length > 3 ? TabAlignment.start : null,
+            tabs: [for (final tab in tabs) Tab(text: tab.$1)],
           ),
           Expanded(
             child: TabBarView(
-              children: [_scroll(_complaintView()), _scroll(_notesView())],
+              children: [for (final tab in tabs) _scroll(tab.$2)],
             ),
           ),
         ],

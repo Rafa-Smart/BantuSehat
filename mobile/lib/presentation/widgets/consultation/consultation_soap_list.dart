@@ -9,6 +9,7 @@ import '../../../core/widgets/loading/app_skeleton.dart';
 import '../../../domain/entities/soap_entity.dart';
 import '../soap/soap_patient_card.dart';
 import '../soap/soap_readonly_sections.dart';
+import 'soap_save_button.dart';
 
 /// SOAP yang dikirim pasien di satu konsultasi, tampil dengan format yang sama seperti halaman Catatan SOAP.
 class ConsultationSoapList extends StatefulWidget {
@@ -20,6 +21,8 @@ class ConsultationSoapList extends StatefulWidget {
     this.pollInterval,
     this.refreshKey = 0,
     this.onRemove,
+    this.onSave,
+    this.collapsible = false,
   });
 
   /// Memuat SOAP konsultasi berdasarkan id janji.
@@ -36,6 +39,12 @@ class ConsultationSoapList extends StatefulWidget {
 
   /// Bila diisi, tiap SOAP punya tombol tarik (tampilan pasien).
   final void Function(String recordId)? onRemove;
+
+  /// Bila diisi (tampilan dokter), tiap SOAP punya tombol simpan ke riwayat dokter.
+  final Future<void> Function(String recordId)? onSave;
+
+  /// Tiap SOAP terlipat dan dibuka dengan mengetuk judulnya (daftar riwayat pasien).
+  final bool collapsible;
 
   @override
   State<ConsultationSoapList> createState() => _ConsultationSoapListState();
@@ -107,19 +116,49 @@ class _ConsultationSoapListState extends State<ConsultationSoapList> {
     }
     final latest = raw['latest_medical_profile'];
     final avatar = latest is Map ? latest['avatar_url']?.toString() : null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+    final body = <Widget>[
+      if (widget.onSave != null) ...[
+        SoapSaveButton(
+          alreadySaved: raw['saved'] == true,
+          onSave: () => widget.onSave!(record.recordId),
+        ),
+        const SizedBox(height: 12),
+      ],
+      SoapPatientCard(patient: record.patient, avatarUrl: avatar),
+      const SizedBox(height: 12),
+      SoapReadOnlySections(record: record),
+    ];
+    final title = _title(record, raw['sent_at']?.toString());
+    if (widget.collapsible) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ExpansionTile(
+          key: PageStorageKey('soap-${record.recordId}'),
+          title: Text(title, style: AppTypography.titleMedium),
+          subtitle: Text(
+            record.subjective.chiefComplaint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: body,
+        ),
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.sky100, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  _title(record, raw['sent_at']?.toString()),
-                  style: AppTypography.titleMedium,
-                ),
-              ),
+              Expanded(child: Text(title, style: AppTypography.titleMedium)),
               if (widget.onRemove != null)
                 TextButton(
                   key: Key('soap-unsend-${record.recordId}'),
@@ -129,9 +168,7 @@ class _ConsultationSoapListState extends State<ConsultationSoapList> {
             ],
           ),
           const SizedBox(height: 10),
-          SoapPatientCard(patient: record.patient, avatarUrl: avatar),
-          const SizedBox(height: 12),
-          SoapReadOnlySections(record: record),
+          ...body,
         ],
       ),
     );
