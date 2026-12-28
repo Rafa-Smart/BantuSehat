@@ -119,14 +119,20 @@ extension _SoapRmeSections on _SoapRmeScreenState {
                 fontWeight: FontWeight.w600,
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            'Tingkat nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Sudah berapa lama: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
-            style: AppTypography.bodySmall.copyWith(
-              color: highContrast ? AppColors.textMain : AppColors.textBody,
-              fontSize: 13,
+          if (s.painScale != null || s.durationDays != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              [
+                if (s.painScale != null) 'Tingkat nyeri: ${s.painScale}/10',
+                if (s.durationDays != null)
+                  'Sudah berapa lama: ${s.durationDays} hari',
+              ].join(' • '),
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textBody,
+                fontSize: 13,
+              ),
             ),
-          ),
+          ],
           if (s.consultationSummary?.trim().isNotEmpty == true) ...[
             const SizedBox(height: 6),
             Text(

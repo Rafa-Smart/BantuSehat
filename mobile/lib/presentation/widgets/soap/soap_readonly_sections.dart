@@ -39,10 +39,14 @@ class SoapReadOnlySections extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            Text(
-              'Nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Durasi: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
-              style: AppTypography.bodyMedium,
-            ),
+            if (s.painScale != null || s.durationDays != null)
+              Text(
+                [
+                  if (s.painScale != null) 'Nyeri: ${s.painScale}/10',
+                  if (s.durationDays != null) 'Durasi: ${s.durationDays} hari',
+                ].join(' • '),
+                style: AppTypography.bodyMedium,
+              ),
             if (s.consultationSummary?.trim().isNotEmpty == true)
               Text(
                 'Ringkasan: ${s.consultationSummary!.trim()}',

@@ -14,6 +14,9 @@ const approximateAccuracyMeters = 500.0;
 /// Akurasi yang dianggap cukup tepat untuk berhenti memantau.
 const _goodEnoughMeters = 100.0;
 
+/// Bacaan lebih kasar dari ini (Wi-Fi/seluler) tidak dipakai karena bisa meleset puluhan km.
+const _maxUsableMeters = 3000.0;
+
 class LocationService implements ILocationService {
   const LocationService({this.preferPrecise = false});
 
@@ -47,6 +50,9 @@ class LocationService implements ILocationService {
       );
       if (preferPrecise && pos.accuracy > _goodEnoughMeters) {
         pos = await _refine(pos);
+      }
+      if (pos.accuracy > _maxUsableMeters) {
+        return UserLocation.fallback;
       }
       return UserLocation(
         pos.latitude,

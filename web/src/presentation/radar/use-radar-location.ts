@@ -10,12 +10,15 @@ export interface RadarCoords {
 
 const GPS_WATCH_MS = 15000;
 const GPS_GOOD_ENOUGH_METERS = 100;
+/** Bacaan lebih kasar dari ini (Wi-Fi/IP) tidak dipakai: bisa meleset puluhan km. */
+const GPS_MAX_USABLE_METERS = 3000;
 
 const GPS_ERRORS: Record<number, string> = {
   1: 'Izin lokasi belum diberikan. Izinkan lokasi di browser atau cari kota/alamat.',
   2: 'Posisi perangkat belum tersedia. Aktifkan layanan lokasi atau cari kota/alamat.',
   3: 'Posisi perangkat belum ditemukan. Coba GPS lagi atau cari kota/alamat.',
   4: 'GPS di browser memerlukan HTTPS atau localhost. Cari kota/alamat untuk melanjutkan.',
+  5: 'Posisi perangkat terlalu kasar (perkiraan Wi-Fi/jaringan) sehingga bisa meleset jauh. Aktifkan GPS atau cari kecamatan/alamat Anda.',
 };
 
 export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialCoords?: RadarCoords) {
@@ -27,13 +30,15 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
   const requests = useRef({ latest: 0 });
 
   /** Pembacaan pertama sering dari Wi-Fi/IP dan meleset jauh (mis. kota lain): pantau sebentar, pakai yang lebih tepat. */
-  const refineWithWatch = useCallback((id: number, firstAccuracy: number) => {
-    if (typeof navigator.geolocation.watchPosition !== 'function') return;
+  const refineWithWatch = useCallback((id: number, firstAccuracy: number, onGiveUp: () => void) => {
+    if (typeof navigator.geolocation.watchPosition !== 'function') return onGiveUp();
     let best = firstAccuracy;
+    let accepted = !(firstAccuracy > GPS_MAX_USABLE_METERS);
     let watchId = 0;
     const stop = () => {
       navigator.geolocation.clearWatch(watchId);
       window.clearTimeout(stopTimer);
+      if (!accepted && id === requests.current.latest) onGiveUp();
     };
     const stopTimer = window.setTimeout(stop, GPS_WATCH_MS);
     watchId = navigator.geolocation.watchPosition(
@@ -41,8 +46,12 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
         if (id !== requests.current.latest) return stop();
         if (position.accuracy >= best) return;
         best = position.accuracy;
+        if (best > GPS_MAX_USABLE_METERS) return;
+        accepted = true;
         setCoords({ latitude: position.latitude, longitude: position.longitude });
         setAccuracyMeters(position.accuracy);
+        setLocationName(null);
+        setPending(null);
         if (position.accuracy <= GPS_GOOD_ENOUGH_METERS) stop();
       },
       stop,
@@ -73,11 +82,15 @@ export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialC
     navigator.geolocation.getCurrentPosition(
       ({ coords: position }) => {
         if (id !== requests.current.latest) return;
-        setCoords({ latitude: position.latitude, longitude: position.longitude });
-        setAccuracyMeters(position.accuracy);
-        setLocationName(null);
-        setPending(null);
-        if (position.accuracy > GPS_GOOD_ENOUGH_METERS) refineWithWatch(id, position.accuracy);
+        if (!(position.accuracy > GPS_MAX_USABLE_METERS)) {
+          setCoords({ latitude: position.latitude, longitude: position.longitude });
+          setAccuracyMeters(position.accuracy);
+          setLocationName(null);
+          setPending(null);
+        }
+        if (position.accuracy > GPS_GOOD_ENOUGH_METERS) {
+          refineWithWatch(id, position.accuracy, () => onError(5));
+        }
       },
       ({ code }) => onError(code),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },

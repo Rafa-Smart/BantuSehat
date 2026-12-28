@@ -7,6 +7,7 @@ from app.application.use_cases.clinical_chat.citations import sanitize_and_bind_
 from app.application.use_cases.clinical_chat.follow_up_questions import parse_ai_reply_and_questions
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState, logger
 from app.domain.entities.triage import TriageUrgency
+from app.domain.services.chat_scope_guard import INJECTION_REPLY, leaks_internal_instructions
 from app.domain.services.clinical_context_pack import text_similarity
 
 if TYPE_CHECKING:
@@ -153,6 +154,9 @@ async def _compose_reply(uc: "ConductClinicalChatUseCase", state: ChatTurnState)
         raw_ai_reply = await _generate_raw_reply(uc, state, screening_payload, clinical_context_payload)
         parsed_text, state.extracted_questions = parse_ai_reply_and_questions(raw_ai_reply)
         state.ai_reply, state.used_chunks = sanitize_and_bind_citations(parsed_text, state.matched_chunks)
+        if leaks_internal_instructions(state.ai_reply):
+            logger.warning("Jawaban AI membocorkan instruksi internal; diganti penolakan aman.")
+            state.ai_reply, state.used_chunks, state.extracted_questions = INJECTION_REPLY, [], []
         if not state.ai_reply:
             limitation = (
                 "Rujukan klinis belum dapat dimuat saat ini."

@@ -61,8 +61,8 @@ String formatSoapFullText(
     '- Usia: ${p.ageYears != null ? '${p.ageYears} tahun' : 'Belum tercatat'}',
     '[S] SUBJECTIVE (Keluhan Pasien):',
     '- Keluhan Utama: ${s.chiefComplaint}',
-    '- Durasi: ${s.durationDays != null ? '${s.durationDays} hari' : 'Belum tercatat'}',
-    '- Skala Nyeri: ${s.painScale != null ? '${s.painScale}/10' : 'Belum tercatat'}',
+    if (s.durationDays != null) '- Durasi: ${s.durationDays} hari',
+    if (s.painScale != null) '- Skala Nyeri: ${s.painScale}/10',
     if (s.consultationSummary?.isNotEmpty ?? false)
       '- Ringkasan Anamnesis: ${s.consultationSummary}',
     '[O] OBJECTIVE (Hasil Pemeriksaan & Skrining):',

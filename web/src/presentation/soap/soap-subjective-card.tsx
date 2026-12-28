@@ -7,10 +7,8 @@ export interface SoapSubjectiveCardProps {
 
 export function SoapSubjectiveCard({ subjective }: SoapSubjectiveCardProps) {
   const painLabel = formatPainScaleLabel(subjective.painScale);
-  const durationText =
-    subjective.durationDays != null
-      ? `${subjective.durationDays} hari`
-      : 'Belum tercatat';
+  const hasPain = subjective.painScale != null;
+  const hasDuration = subjective.durationDays != null;
 
   return (
     <article
@@ -47,24 +45,26 @@ export function SoapSubjectiveCard({ subjective }: SoapSubjectiveCardProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 py-2 px-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
-          <div className="flex items-center gap-1.5">
-            <span className="text-text-muted">Tingkat nyeri:</span>
-            <span className="font-semibold text-navy-900">
-              {subjective.painScale != null ? `${subjective.painScale}/10` : 'Belum tercatat'}
-            </span>
-            {subjective.painScale != null && (
-              <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                {painLabel.text}
-              </span>
+        {(hasPain || hasDuration) && (
+          <div className="flex flex-wrap items-center gap-2 py-2 px-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
+            {hasPain && (
+              <div className="flex items-center gap-1.5">
+                <span className="text-text-muted">Tingkat nyeri:</span>
+                <span className="font-semibold text-navy-900">{`${subjective.painScale}/10`}</span>
+                <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                  {painLabel.text}
+                </span>
+              </div>
+            )}
+            {hasPain && hasDuration && <span className="text-slate-300">•</span>}
+            {hasDuration && (
+              <div className="flex items-center gap-1.5">
+                <span className="text-text-muted">Sudah berapa lama:</span>
+                <span className="font-semibold text-navy-900">{`${subjective.durationDays} hari`}</span>
+              </div>
             )}
           </div>
-          <span className="text-slate-300">•</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-text-muted">Sudah berapa lama:</span>
-            <span className="font-semibold text-navy-900">{durationText}</span>
-          </div>
-        </div>
+        )}
 
         {subjective.consultationSummary && subjective.consultationSummary.trim().length > 0 && (
           <div>

@@ -10,8 +10,6 @@ KIND_LABEL = {
 
 
 def _pain_text(scale) -> str:
-    if scale is None:
-        return "Belum tercatat"
     band = "ringan" if scale <= 3 else "sedang" if scale <= 6 else "berat"
     return f"{scale}/10 ({band})"
 
@@ -31,9 +29,12 @@ def render_subjective(record: SoapMedicalRecord) -> str:
     kind = KIND_LABEL.get(sub.source_kind or "")
     kind_html = f'<p><span class="chip chip-gray">{kind}</span></p>' if kind else ""
     pending = '<p class="note">Keluhan belum diisi pasien (opsional).</p>' if sub.complaint_pending else ""
+    optional_facts = [
+        {"label": "Tingkat nyeri", "value": _pain_text(sub.pain_scale)} if sub.pain_scale is not None else None,
+        {"label": "Sudah berapa lama", "value": sub.onset_duration} if sub.onset_duration else None,
+    ]
     facts = fact_grid([
-        {"label": "Tingkat nyeri", "value": _pain_text(sub.pain_scale)},
-        {"label": "Sudah berapa lama", "value": sub.onset_duration or "Belum tercatat"},
+        *[fact for fact in optional_facts if fact],
         {"label": "Riwayat alergi", "value": ", ".join(sub.allergies) or "Belum tercatat"},
         {"label": "Penyakit penyerta (komorbid)", "value": ", ".join(sub.chronic_conditions) or "Belum tercatat"},
         {"label": "Obat rutin", "value": ", ".join(getattr(record, "regular_medications", []) or []) or "Belum tercatat"},

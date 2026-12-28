@@ -10,6 +10,7 @@ from app.application.use_cases.clinical_chat import (
     stage_generation,
     stage_reminder_draft,
     stage_retrieval,
+    stage_scope_guard,
 )
 from app.application.use_cases.clinical_chat.helpers_mixin import ClinicalChatHelpersMixin
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState
@@ -25,10 +26,11 @@ from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIServi
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
 
-# LANGKAH 1..5, dijalankan berurutan; tahap darurat/krisis dapat mengakhiri giliran lebih awal.
+# LANGKAH 1..5, dijalankan berurutan; tahap darurat/krisis dan pagar topik dapat mengakhiri giliran lebih awal.
 _STAGES = (
     stage_context,
     stage_emergency_gate,
+    stage_scope_guard,
     stage_retrieval,
     stage_generation,
     stage_follow_up,
