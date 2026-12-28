@@ -20,7 +20,7 @@ function SummaryRows({ summary }: { summary: string }) {
     return <p className="text-sm font-semibold text-navy-900 leading-relaxed whitespace-pre-line">{summary}</p>;
   }
   return (
-    <dl className="grid gap-2 sm:grid-cols-2">
+    <dl className="grid gap-2">
       {rows.map((row) => (
         <div key={row.label} className="rounded-xl border border-sky-100 bg-sky-50/50 px-3 py-2">
           <dt className="text-xs font-bold text-sky-700">{row.label}</dt>

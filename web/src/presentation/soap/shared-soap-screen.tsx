@@ -15,7 +15,7 @@ import {
 } from '@/composition/soap';
 import { formatSoapDateIndonesian, type SoapRecord } from '@/domain/entities/soap';
 import { WorkspacePublicFrame } from '../workspace/workspace-public-frame';
-import { WorkspacePageHeader } from '../workspace/workspace-page-header';
+import { SharedSoapHeader } from './shared-soap-header';
 import { soapLine, soapList, SoapSectionsView } from './shared-soap-sections';
 import { SharedSoapBundleView } from './shared-soap-bundle-view';
 
@@ -84,8 +84,8 @@ function SingleSharedSoapScreen() {
   return (
     <div className="min-h-dvh bg-canvas-bg text-text-main">
       <WorkspacePublicFrame>
-        <WorkspacePageHeader
-          title="SOAP &amp; Profil Medis Pasien"
+        <SharedSoapHeader
+          title="SOAP & Profil Medis Pasien"
           eyebrow="Dokumen yang dibagikan pasien"
           description="Tautan ini dapat dilihat siapa pun yang memilikinya sampai pasien mencabut akses."
         />

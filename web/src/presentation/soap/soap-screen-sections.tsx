@@ -135,7 +135,7 @@ export function SoapRecordContent({ record, onRecordUpdated, onExport, isExporti
       {onRecordUpdated ? (
         <SoapEditableSections record={record} onUpdated={onRecordUpdated} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6">
           <SoapSubjectiveCard subjective={record.subjective} />
           <SoapObjectiveCard objective={record.objective} />
           <SoapAssessmentCard assessment={record.assessment} />

@@ -12,7 +12,7 @@ import '../../core/widgets/bino_mascot.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
-import '../widgets/community/community_avatar.dart';
+import '../widgets/soap/soap_patient_card.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';

@@ -58,6 +58,7 @@ function parseLatestMedicalProfile(
     phone: typeof rawLatest.phone === 'string' && rawLatest.phone.trim() ? rawLatest.phone.trim() : null,
     emergencyContact: typeof rawLatest.emergency_contact === 'string' && rawLatest.emergency_contact.trim() ? rawLatest.emergency_contact.trim() : null,
     nik: typeof rawLatest.nik === 'string' && rawLatest.nik.trim() ? rawLatest.nik.trim() : null,
+    avatarUrl: typeof rawLatest.avatar_url === 'string' && rawLatest.avatar_url.trim() ? rawLatest.avatar_url.trim() : null,
     updatedAt: typeof rawLatest.updated_at === 'string' && rawLatest.updated_at.trim() ? rawLatest.updated_at.trim() : null,
   };
 }

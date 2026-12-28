@@ -83,6 +83,15 @@ class SupabaseSoapShareRepository(BaseSoapShareRepository):
         )
         return bool(rows)
 
+    async def patient_avatar_url(self, user_id: str) -> str | None:
+        """Foto profil komunitas pasien (bucket publik); None bila belum ada."""
+        self._ready()
+        rows = await self._query(
+            "get", "community_members", {"user_id": f"eq.{user_id}", "select": "avatar_path", "limit": "1"},
+        )
+        path = rows[0].get("avatar_path") if rows else None
+        return f"{self.client.base_url}/storage/v1/object/public/community-media/{path}" if path else None
+
     async def doctor_role(self, user_id: str) -> str | None:
         self._ready()
         rows = await self._query(

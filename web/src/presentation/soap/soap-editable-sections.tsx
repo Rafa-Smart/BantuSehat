@@ -16,7 +16,7 @@ export function SoapEditableSections({ record, onUpdated }: SoapEditableSections
   const editor = useSoapSectionEdit(record.recordId, onUpdated);
   const edited = new Set(record.editedSections ?? []);
   return (
-    <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 sm:gap-6">
       <SoapSubjectiveSection subjective={record.subjective} edited={edited.has('subjective')} editor={editor} />
       <SoapObjectiveSection objective={record.objective} edited={edited.has('objective')} editor={editor} />
       <SoapAssessmentSection assessment={record.assessment} edited={edited.has('assessment')} editor={editor} />

@@ -89,7 +89,9 @@ class ShareSoapRecordUseCase:
         if self.profiles is None:
             return None
         prof = await self.profiles.get_medical_profile(patient_id)
+        avatar_of = getattr(self.shares, "patient_avatar_url", None)
         return {
+            "avatar_url": await avatar_of(patient_id) if avatar_of else None,
             "full_name": prof.full_name.strip() or None,
             "age_years": prof.age_years(),
             "gender": prof.gender,

@@ -121,6 +121,7 @@ export interface LatestMedicalProfile {
   phone: string | null;
   emergencyContact: string | null;
   nik: string | null;
+  avatarUrl?: string | null;
   updatedAt: string | null;
 }
 

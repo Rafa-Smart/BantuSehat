@@ -115,6 +115,7 @@ class LatestMedicalProfileResponse(BaseModel):
     phone: Optional[str] = None
     emergency_contact: Optional[str] = None
     nik: Optional[str] = None
+    avatar_url: Optional[str] = None
     updated_at: Optional[str] = None
 
 

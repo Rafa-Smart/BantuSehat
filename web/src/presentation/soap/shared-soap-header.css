@@ -1,0 +1,62 @@
+/* Header halaman SOAP yang dibagikan: biru brand, hierarki jelas, tidak terpotong di layar sempit. */
+.soap-share-hero {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  padding: 28px 32px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #0b2d3d 0%, #14566f 100%);
+  color: #fff;
+  box-shadow: 0 16px 38px rgb(11 45 61 / 22%);
+}
+.soap-share-hero::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 7%);
+  pointer-events: none;
+}
+.soap-share-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: #d8eef8;
+  font-size: 13px;
+  font-weight: 700;
+}
+.soap-share-hero__title {
+  margin: 14px 0 0;
+  font-size: clamp(26px, 4.6vw, 36px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.soap-share-hero__desc {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  color: #cfe6f1;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.soap-share-hero__chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.soap-share-hero__chip {
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .soap-share-hero { padding: 22px 20px; border-radius: 20px; }
+}

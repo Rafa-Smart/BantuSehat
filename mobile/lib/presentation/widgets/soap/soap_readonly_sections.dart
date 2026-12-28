@@ -41,12 +41,12 @@ class SoapReadOnlySections extends StatelessWidget {
               ),
             Text(
               'Nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Durasi: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
-              style: AppTypography.bodySmall,
+              style: AppTypography.bodyMedium,
             ),
             if (s.consultationSummary?.trim().isNotEmpty == true)
               Text(
                 'Ringkasan: ${s.consultationSummary!.trim()}',
-                style: AppTypography.bodySmall,
+                style: AppTypography.bodyMedium,
               ),
             SoapQaList(items: s.qa),
           ],
@@ -60,7 +60,7 @@ class SoapReadOnlySections extends StatelessWidget {
             SoapOverviewCards(items: o.overview),
             SoapExamCards(exams: o.structured, expandSheets: true),
             if (o.notes.isNotEmpty)
-              Text('Catatan: ${o.notes}', style: AppTypography.bodySmall),
+              Text('Catatan: ${o.notes}', style: AppTypography.bodyMedium),
             if (o.summary.trim().isNotEmpty)
               Text(o.summary.trim(), style: AppTypography.bodyMedium),
             if (o.structured.isEmpty)
@@ -69,7 +69,7 @@ class SoapReadOnlySections extends StatelessWidget {
                 ...o.skinFindings,
                 ...o.woundFindings,
               ])
-                Text('• $f', style: AppTypography.bodySmall),
+                Text('• $f', style: AppTypography.bodyMedium),
           ],
         ),
         _Section(
@@ -97,7 +97,7 @@ class SoapReadOnlySections extends StatelessWidget {
 
   static Widget _kv(String label, String value) => Text(
     '$label: ${value.trim().isEmpty ? 'Belum tercatat' : value.trim()}',
-    style: AppTypography.bodySmall,
+    style: AppTypography.bodyMedium,
   );
 }
 

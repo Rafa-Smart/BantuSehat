@@ -7,6 +7,8 @@ import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_shared_soap_repository.dart';
 import '../../domain/services/soap_section_extras_mapper.dart';
+import '../../core/theme/app_colors.dart';
+import '../widgets/soap/soap_patient_card.dart';
 import '../widgets/soap/soap_readonly_sections.dart';
 import '../widgets/soap/soap_source_blocks.dart';
 import 'login_screen.dart';
@@ -151,24 +153,55 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
   }
 
   Widget _header(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'SOAP & Profil Medis Pasien',
-              style: theme.textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Dokumen yang dibagikan pasien. Tautan ini dapat dilihat siapa pun yang memilikinya sampai pasien mencabut akses.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.navy900, AppColors.navy700],
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              '✦ Dokumen yang dibagikan pasien',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'SOAP & Profil Medis Pasien',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Tautan ini dapat dilihat siapa pun yang memilikinya sampai pasien mencabut akses.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.82),
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -204,12 +237,21 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
         : const <String, dynamic>{};
 
     final rows = <Widget>[];
+    final record = ServiceLocator.mapSharedSoapRecord(raw);
+
+    if (record != null) {
+      final avatar = latest is Map ? _text(latest['avatar_url']) : null;
+      rows.addAll([
+        const SizedBox(height: 16),
+        SoapPatientCard(patient: record.patient, avatarUrl: avatar),
+      ]);
+    }
 
     if (latest is Map) {
       final p = Map<String, dynamic>.from(latest);
       rows.addAll([
         const SizedBox(height: 16),
-        Text('Profil medis terbaru', style: theme.textTheme.titleMedium),
+        Text('Profil medis terbaru', style: theme.textTheme.titleLarge),
         _line('Nama', _text(p['full_name'])),
         _line('Usia', p['age_years']?.toString()),
         _line('Jenis kelamin', _text(p['gender'])),
@@ -229,7 +271,6 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
     final objective = raw['objective'] is Map
         ? Map<String, dynamic>.from(raw['objective'] as Map)
         : const <String, dynamic>{};
-    final record = ServiceLocator.mapSharedSoapRecord(raw);
     final exams = mapSoapExams(objective['structured']);
     if (record != null) {
       rows.addAll([
@@ -321,8 +362,8 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
   Widget _line(String label, String? value) {
     if (value == null || value.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Text('$label: $value'),
+      padding: const EdgeInsets.only(top: 8),
+      child: Text('$label: $value', style: const TextStyle(fontSize: 16, height: 1.5)),
     );
   }
 }

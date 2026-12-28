@@ -32,6 +32,7 @@ function Fact({ label, value, mono = false, note }: { label: string; value: stri
 
 export function PatientMetaBanner({ patient, recordNumber, createdAt, avatarUrl }: PatientMetaBannerProps) {
   const ageDisplay = patient.ageYears != null ? `${patient.ageYears} tahun` : 'Belum tercatat';
+  const hasNik = patient.maskedNik.trim() !== '' && patient.maskedNik !== 'Belum tersedia';
   const gender = GENDER_LABEL[patient.gender.toLowerCase()] ?? patient.gender;
 
   return (
@@ -59,7 +60,7 @@ export function PatientMetaBanner({ patient, recordNumber, createdAt, avatarUrl 
         </div>
 
         <dl className="soap-ident__facts">
-          <Fact label="Nomor Induk (NIK)" value={patient.maskedNik} mono note="NIK ditampilkan tersamarkan" />
+          {hasNik ? <Fact label="Nomor Induk (NIK)" value={patient.maskedNik} mono note="NIK ditampilkan tersamarkan" /> : null}
           <Fact label="Usia Pasien" value={ageDisplay} />
           <Fact label="Jenis Kelamin" value={gender} />
         </dl>
