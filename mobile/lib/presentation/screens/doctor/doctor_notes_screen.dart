@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
 import '../../../core/widgets/loading/app_skeleton.dart';
+import '../../../core/di/service_locator.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../controllers/doctor_workspace_controller.dart';
 import '../../state/healty_app_state.dart';
@@ -43,6 +44,9 @@ class _DoctorNotesScreenState extends State<DoctorNotesScreen> {
   Future<void> _edit(AppointmentEntity appt) => showConsultationNoteSheet(
     context,
     appointment: appt,
+    soapLoader: ServiceLocator.soapSharingRepository(
+      auth: widget.appState.authRepository!,
+    ).consultationHistory,
     onSave: (note, share) async {
       try {
         await _ws.saveNote(appt.id, note, share: share);

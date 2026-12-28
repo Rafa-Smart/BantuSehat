@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import type { SoapAssessment, SoapPlan } from '@/domain/entities/soap';
 import { SoapAssessmentCard } from './soap-assessment-card';
 import { SoapPlanCard } from './soap-plan-card';
-import { SoapEditForm, SoapSectionFrame, fieldClass } from './soap-section-frame';
+import { SoapEditForm, SoapReadOnlyContext, SoapSectionFrame, fieldClass } from './soap-section-frame';
 import type { SoapSectionEditor } from './use-soap-section-edit';
 
 function AssessmentForm({ assessment, editor }: { assessment: SoapAssessment; editor: SoapSectionEditor }) {
@@ -17,16 +17,17 @@ function AssessmentForm({ assessment, editor }: { assessment: SoapAssessment; ed
 }
 
 export function SoapAssessmentSection({ assessment, edited, editor }: { assessment: SoapAssessment; edited: boolean; editor: SoapSectionEditor }) {
+  const readOnly = useContext(SoapReadOnlyContext);
   return (
     <SoapSectionFrame label="Kesimpulan" editing={editor.editing === 'assessment'} disabled={editor.busy} edited={edited} onEdit={() => editor.setEditing('assessment')} form={<AssessmentForm assessment={assessment} editor={editor} />}>
       <SoapAssessmentCard assessment={assessment} />
-      <div className="mt-2 space-y-1">
+      {!readOnly && <div className="mt-2 space-y-1">
         <button type="button" disabled={editor.busy} onClick={() => void editor.regenerate()} className="min-h-10 w-full rounded-xl border border-violet-200 bg-violet-50 px-4 text-xs font-bold text-violet-800 hover:bg-violet-100 disabled:opacity-50">
           {editor.busy ? 'Menyusun ulang…' : '↻ Buat kesimpulan ulang dari isi terbaru'}
         </button>
         <p className="text-[11px] text-text-muted">Gunakan setelah mengubah keluhan atau hasil pemeriksaan. Hasil susunan sistem tetap perlu dikonfirmasi dokter dan masih bisa diubah.</p>
         {editor.error && editor.editing === null && <p role="alert" className="text-xs text-rose-700">{editor.error}</p>}
-      </div>
+      </div>}
     </SoapSectionFrame>
   );
 }

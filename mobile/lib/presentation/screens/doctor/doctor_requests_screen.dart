@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
@@ -54,6 +55,9 @@ class _DoctorRequestsScreenState extends State<DoctorRequestsScreen> {
   Future<void> _editNote(AppointmentEntity appt) => showConsultationNoteSheet(
     context,
     appointment: appt,
+    soapLoader: ServiceLocator.soapSharingRepository(
+      auth: widget.appState.authRepository!,
+    ).consultationHistory,
     onSave: (note, share) => _ws.saveNote(appt.id, note, share: share),
   );
 

@@ -96,6 +96,21 @@ class SoapSharingRepository implements ISoapBundleSharing {
     return rows.cast<Map<String, dynamic>>();
   }
 
+  /// SOAP yang dikirim pasien ke satu konsultasi; tetap terbaca dokter dan pasien setelah sesi selesai.
+  Future<List<Map<String, dynamic>>> consultationHistory(
+    String appointmentId,
+  ) async {
+    final response = await _client.get(
+      '$_base/session/$appointmentId/history',
+      authenticated: true,
+    );
+    final rows = response['records'];
+    if (rows is! List) {
+      throw const FormatException('Riwayat SOAP konsultasi tidak valid.');
+    }
+    return rows.cast<Map<String, dynamic>>();
+  }
+
   Future<void> saveSession(String appointmentId, String recordId) async {
     await _client.post(
       '$_base/session/$appointmentId/$recordId/save',

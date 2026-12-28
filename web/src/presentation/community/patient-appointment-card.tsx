@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { LocalHospitalIcon, PhoneInTalkIcon } from '../components/icons';
 import { formatAppointmentStatus, formatCountdown, getAppointmentTimeState, type Appointment } from '@/composition/community';
 import { SlotKindBadge } from './slot-badge';
+import { ConsultationSoapList } from './consultation-soap-list';
 import { PatientSharedNote } from './patient-shared-note';
 import { VideoRoomLink } from './video-room-link';
 
@@ -11,6 +13,7 @@ export function AppointmentCard({ item, nowMs, onCancel, onToggleSaved }: {
   item: Appointment; nowMs: number; onCancel: (id: string) => void;
   onToggleSaved: (id: string, saved: boolean) => void | Promise<void>;
 }) {
+  const [showSoap, setShowSoap] = useState(false);
   const timing = getAppointmentTimeState(item.doctor_slots?.starts_at, item.doctor_slots?.ends_at, nowMs);
   const canJoin = item.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live');
   const canCancel = (item.status === 'requested' || item.status === 'confirmed') && timing.state === 'upcoming';
@@ -40,6 +43,19 @@ export function AppointmentCard({ item, nowMs, onCancel, onToggleSaved }: {
       )}
 
       <PatientSharedNote item={item} onToggleSaved={onToggleSaved} />
+
+      {(item.status === 'confirmed' || item.status === 'completed') && (
+        <div className="mt-3">
+          <button type="button" onClick={() => setShowSoap((open) => !open)} aria-expanded={showSoap} className="min-h-10 cursor-pointer rounded-xl border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900 hover:bg-sky-50">
+            {showSoap ? 'Sembunyikan SOAP yang saya kirim' : 'Lihat SOAP yang saya kirim'}
+          </button>
+          {showSoap && (
+            <div className="mt-3">
+              <ConsultationSoapList appointmentId={item.id} emptyText="Anda belum mengirim SOAP di konsultasi ini. Kirim dari panel SOAP di ruang video saat sesi berlangsung." />
+            </div>
+          )}
+        </div>
+      )}
 
       {item.status === 'confirmed' && (
         <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center">

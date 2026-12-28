@@ -40,6 +40,23 @@ async def get_session_soap(appointment_id: str, user_id: str = Depends(get_curre
     return {"records": [await attach_scan_images(_soap_record_response(record), record.user_id) for record in records]}
 
 
+@router.get("/session/{appointment_id}/history")
+async def get_session_soap_history(appointment_id: str, user_id: str = Depends(get_current_user_id),
+                                   use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    """Riwayat SOAP yang dikirim pasien di konsultasi ini (dokter atau pasien pemilik), format sama dengan halaman SOAP."""
+    try:
+        items = await use_case.consultation_history(appointment_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Riwayat SOAP konsultasi belum dapat dimuat.") from None
+    records = []
+    for record, sent_at in items:
+        payload = await attach_scan_images(_soap_record_response(record), record.user_id)
+        records.append({**payload.model_dump(mode="json"), "sent_at": sent_at})
+    return {"records": records}
+
+
 @router.post("/session/{appointment_id}/{record_id}/save")
 async def save_session_soap(appointment_id: str, record_id: str,
                             user_id: str = Depends(get_current_user_id),

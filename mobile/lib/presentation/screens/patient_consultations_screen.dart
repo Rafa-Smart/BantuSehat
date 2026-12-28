@@ -12,7 +12,9 @@ import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../core/widgets/sectioned_lazy_list.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
+import '../../core/di/service_locator.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/consultation/consultation_soap_list.dart';
 import 'consultation_video_screen.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/patient_doctor_finder.dart';
@@ -397,6 +399,27 @@ class _PatientConsultationsScreenState
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+            if (item.status == 'confirmed' || item.status == 'completed') ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: Key('soap-sent-${item.id}'),
+                  onPressed: () => showConsultationSoapSheet(
+                    context,
+                    loader: ServiceLocator.soapSharingRepository(
+                      auth: widget.appState.authRepository!,
+                    ).consultationHistory,
+                    appointmentId: item.id,
+                    title: 'SOAP yang saya kirim',
+                    emptyText:
+                        'Anda belum mengirim SOAP di konsultasi ini. Kirim dari ruang video saat sesi berlangsung.',
+                  ),
+                  icon: const Icon(Icons.description_outlined, size: 16),
+                  label: const Text('Lihat SOAP yang saya kirim'),
                 ),
               ),
             ],

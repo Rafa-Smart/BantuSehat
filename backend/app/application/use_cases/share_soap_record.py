@@ -185,6 +185,22 @@ class ShareSoapRecordUseCase:
                 result.append(record)
         return result
 
+    async def consultation_history(self, appointment_id: str, user_id: str) -> list[tuple[Any, str | None]]:
+        """SOAP yang dikirim pasien ke konsultasi ini; dibaca dokter atau pasien pemiliknya kapan saja setelah janji dikonfirmasi."""
+        appointment = await self.shares.appointment(appointment_id)
+        if not appointment or appointment["status"] not in ("confirmed", "completed"):
+            raise LookupError("Konsultasi tidak ditemukan.")
+        if user_id not in (appointment["doctor_id"], appointment["patient_id"]):
+            raise LookupError("Konsultasi tidak ditemukan.")
+        result = []
+        for item in await self.shares.session_records(appointment_id):
+            if item["patient_id"] != appointment["patient_id"] or item["doctor_id"] != appointment["doctor_id"]:
+                continue
+            record = await self.records.get_soap_record(item["record_id"])
+            if record and record.user_id == item["patient_id"]:
+                result.append((record, item.get("sent_at")))
+        return result
+
     async def save_private(self, appointment_id: str, record_id: str, doctor_id: str):
         records = await self.private_records(appointment_id, doctor_id)
         record = next((item for item in records if item.id == record_id), None)

@@ -4,9 +4,11 @@ import { useMemo, useState } from 'react';
 import { formatCommunityDateTime } from '@/domain/community/community-format';
 import type { Appointment } from '@/composition/community';
 import { ConsultationNoteEditor } from './consultation-note-editor';
+import { ConsultationSoapList } from './consultation-soap-list';
 import { saveConsultationNote } from './consultation-note-actions';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
+type NoteTab = 'note' | 'soap';
 const NOTE_STATUSES: Appointment['status'][] = ['confirmed', 'completed'];
 
 /** Catatan klinis per pasien: daftar janji di kiri, editor + pilihan bagikan ke pasien di kanan. */
@@ -21,6 +23,7 @@ export function DoctorNotesPanel({ dash }: { dash: DoctorDashboardState }) {
   const [selectedId, setSelectedId] = useState('');
   const [shares, setShares] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<NoteTab>('note');
 
   const visible = items.filter((a) => (a.patient_name ?? '').toLowerCase().includes(query.trim().toLowerCase()));
   const selected = items.find((a) => a.id === selectedId) ?? visible[0];
@@ -82,16 +85,27 @@ export function DoctorNotesPanel({ dash }: { dash: DoctorDashboardState }) {
           {selected.note && (
             <p className="whitespace-pre-wrap rounded-xl bg-sky-50/70 p-3 text-sm text-text-body"><span className="font-semibold text-navy-900">Keluhan pasien:</span> {selected.note}</p>
           )}
-          {feedback && <p role="status" className="rounded-xl bg-sky-50 p-3 text-xs font-semibold text-navy-900">{feedback}</p>}
-          <ConsultationNoteEditor
-            note={doctorNotes[selected.id] ?? ''}
-            onNoteChange={(value) => setDoctorNotes((prev) => ({ ...prev, [selected.id]: value }))}
-            share={shared}
-            onShareChange={(value) => setShares((prev) => ({ ...prev, [selected.id]: value }))}
-            saving={saving}
-            onSave={save}
-            rows={12}
-          />
+          <div role="tablist" aria-label="Jenis catatan" className="inline-grid grid-cols-2 gap-1 rounded-2xl bg-sky-50 p-1.5">
+            {([['note', 'Catatan dokter'], ['soap', 'SOAP dari pasien']] as const).map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-h-11 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${tab === key ? 'bg-navy-900 text-white shadow-sm' : 'text-text-muted hover:bg-white hover:text-navy-900'}`}>{label}</button>
+            ))}
+          </div>
+          {tab === 'note' ? (
+            <>
+              {feedback && <p role="status" className="rounded-xl bg-sky-50 p-3 text-xs font-semibold text-navy-900">{feedback}</p>}
+              <ConsultationNoteEditor
+                note={doctorNotes[selected.id] ?? ''}
+                onNoteChange={(value) => setDoctorNotes((prev) => ({ ...prev, [selected.id]: value }))}
+                share={shared}
+                onShareChange={(value) => setShares((prev) => ({ ...prev, [selected.id]: value }))}
+                saving={saving}
+                onSave={save}
+                rows={12}
+              />
+            </>
+          ) : (
+            <ConsultationSoapList key={selected.id} appointmentId={selected.id} emptyText="Pasien belum mengirim SOAP di konsultasi ini. SOAP yang dikirim pasien saat video call akan muncul di sini." />
+          )}
         </section>
       )}
     </div>

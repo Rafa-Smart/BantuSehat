@@ -60,6 +60,11 @@ export async function getSessionSoaps(appointmentId: string): Promise<{ records:
   return checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}`, { cache: 'no-store' }));
 }
 
+/** SOAP yang dikirim pasien ke satu konsultasi (dokter atau pasien pemilik); tetap terbaca setelah sesi selesai. */
+export async function getConsultationSoapHistory(appointmentId: string): Promise<{ records: Array<Record<string, unknown>> }> {
+  return checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/history`, { cache: 'no-store' }));
+}
+
 export async function saveSessionSoap(appointmentId: string, recordId: string): Promise<void> {
   await checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/${encodeURIComponent(recordId)}/save`, { method: 'POST', headers: { [CSRF_HEADER]: '1' } }));
 }

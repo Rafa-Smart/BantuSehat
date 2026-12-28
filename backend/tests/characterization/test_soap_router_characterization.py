@@ -25,8 +25,8 @@ def public_url():
 def test_route_table_is_unchanged_and_in_registration_order():
     assert repr(h.route_snapshot()) == GOLDEN["routes"]
     # 15 rute SOAP asli + 4 rute bundel berbagi (test_soap_share_bundles.py) + 5 rute grup (test_soap_groups.py)
-    # + 2 rute edit catatan (test_soap_sections_and_edit.py).
-    assert len(h.route_snapshot()) == 26
+    # + 2 rute edit catatan (test_soap_sections_and_edit.py) + 1 rute riwayat SOAP konsultasi.
+    assert len(h.route_snapshot()) == 27
 
 
 def test_dependency_identities_incl_rate_limit_buckets_are_unchanged():
@@ -72,7 +72,9 @@ def test_every_soap_endpoint_is_exercised():
     }
     # Rute edit catatan dicakup test_soap_sections_and_edit.py.
     edit_endpoints = {"edit_soap_sections", "regenerate_soap_assessment"}
-    bundle_endpoints = bundle_endpoints | group_endpoints | edit_endpoints
+    # Riwayat SOAP konsultasi (dokter/pasien) dibaca lewat use case consultation_history.
+    history_endpoints = {"get_session_soap_history"}
+    bundle_endpoints = bundle_endpoints | group_endpoints | edit_endpoints | history_endpoints
     assert {s["endpoint"] for s in h.SCENARIOS.values()} == {r.name for r in h.soap_routes()} - bundle_endpoints
 
 

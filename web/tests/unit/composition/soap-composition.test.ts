@@ -24,6 +24,7 @@ const SOURCES = [
     [
       'createSoapShare',
       'createSoapShareBundle',
+      'getConsultationSoapHistory',
       'getDoctorSoapHistory',
       'getSessionSoaps',
       'getSoapShareStatus',
