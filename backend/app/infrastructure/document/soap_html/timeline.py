@@ -4,6 +4,7 @@ import html
 
 from app.domain.entities.soap_record import SoapEntry, SoapMedicalRecord
 from app.domain.services.readable_codes import humanize_codes
+from app.infrastructure.document.soap_html.common import bullet_list
 
 _PARTS = (
     ("S", "subjective_narrative"),
@@ -23,7 +24,15 @@ def _entry_html(entry: SoapEntry) -> str:
         f'<p class="note">Ringkasan sederhana: {html.escape(humanize_codes(entry.plain_summary))}</p>'
         if entry.plain_summary else ""
     )
-    return f'<div class="timeline-entry"><div class="timeline-date">{html.escape(entry.created_at)}</div>{paragraphs}{plain}</div>'
+    ai = "Disusun tanpa AI" if entry.ai_status == "fallback" else "Ringkasan AI • Perlu konfirmasi dokter"
+    warnings = (
+        '<div class="sub-label">Catatan kelengkapan</div>' + bullet_list(entry.completeness_warnings)
+        if entry.completeness_warnings else ""
+    )
+    return (
+        f'<div class="timeline-entry"><div class="timeline-date">{html.escape(entry.created_at)} '
+        f'<span class="chip chip-gray">{ai}</span></div>{paragraphs}{plain}{warnings}</div>'
+    )
 
 
 def render_timeline(record: SoapMedicalRecord) -> str:

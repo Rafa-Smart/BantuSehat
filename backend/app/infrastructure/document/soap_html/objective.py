@@ -4,6 +4,10 @@ import html
 from typing import Any
 
 from app.domain.entities.soap_record import SoapMedicalRecord
+from app.domain.services.soap_lab_group import group_lab_entries
+from app.domain.services.soap_overview import build_overview
+from app.infrastructure.document.soap_html.common import esc, fact_grid
+from app.infrastructure.document.soap_html.exam_plain import overview_block
 from app.infrastructure.document.soap_html.exams import render_exams
 
 
@@ -108,31 +112,40 @@ def _wound_section(record: SoapMedicalRecord) -> str:
     return wound_section
 
 
+def _vital_signs(record: SoapMedicalRecord) -> str:
+    rows = []
+    for label, value in (record.objective.vital_signs or {}).items():
+        if value is None:
+            continue
+        if isinstance(value, dict):
+            value = ", ".join(str(v) for v in value.values() if v is not None)
+        rows.append({"label": str(label), "value": str(value)})
+    return f'<div class="sub-label">Pemeriksaan Fisik & Tanda Vital</div>{fact_grid(rows)}' if rows else ""
+
+
+def _legacy_findings(record: SoapMedicalRecord) -> str:
+    """Catatan lama tanpa pemeriksaan terstruktur: kulit, luka, dan tabel lab."""
+    return f"""{_derma_section(record)}{_wound_section(record)}
+                <div class="sub-label">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
+                <table class="data">
+                    <thead><tr><th>Parameter</th><th>Kode LOINC</th><th>Hasil Ekstraksi</th><th>Rentang Rujukan</th><th>Status</th></tr></thead>
+                    <tbody>{_lab_rows(record)}</tbody>
+                </table>"""
+
+
 def render_objective(record: SoapMedicalRecord) -> str:
-    derma_section = _derma_section(record)
-    wound_section = _wound_section(record)
-    lab_rows = _lab_rows(record)
-    exam_section = render_exams(record.objective.structured)
+    obj = record.objective
+    structured = obj.structured or []
+    omitted = f'<p class="block">{esc(obj.omitted_reason)}</p>' if obj.omitted_reason and not structured else ""
+    overview = overview_block(build_overview(group_lab_entries(structured))) if structured else ""
+    notes = f'<p class="block"><strong>Catatan:</strong> {esc(obj.notes)}</p>' if obj.notes else ""
+    body = render_exams(structured) if structured else ("" if obj.omitted_reason else _legacy_findings(record))
     return f"""<!-- [O] OBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[O] Objective (Hasil Pemeriksaan Terukur & Visual)</div>
             <div class="soap-body">
-                {derma_section}
-                {wound_section}{exam_section}
-                <div class="sub-label">Uji Laboratorium Darah (LOINC Standar Kemenkes RI):</div>
-                <table class="data">
-                    <thead>
-                        <tr>
-                            <th>Parameter</th>
-                            <th>Kode LOINC</th>
-                            <th>Hasil Ekstraksi</th>
-                            <th>Rentang Rujukan</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {lab_rows}
-                    </tbody>
-                </table>
+                {omitted}{_vital_signs(record)}{overview}
+                {body}
+                {notes}
             </div>
         </div>"""

@@ -1,14 +1,15 @@
 """Hasil deteksi dini di HTML SOAP untuk dokter: ringkasan, nilai, dan lembar jawaban penuh per butir."""
 
-import html
 from typing import Any, Dict, List
 
 from app.domain.services.soap_answer_sheet import is_image_cell, parse_tone_cell, sanitize_answer_sheet, tone_label
-
+from app.domain.services.soap_lab_group import group_lab_entries
+from app.infrastructure.document.soap_html.common import esc
+from app.infrastructure.document.soap_html.exam_plain import lab_rows_table, plain_block, status_chip
 
 
 def _esc(value: Any) -> str:
-    return html.escape(str(value))
+    return esc(value)
 
 
 # Memutar ulang nada dari angkanya (Hz, telinga, dB relatif) di peramban dokter; hanya disisipkan bila ada sel nada.
@@ -60,15 +61,17 @@ def _exam_block(entry: Dict[str, Any]) -> str:
         if isinstance(m, dict)
     )
     sheet = "".join(_answer_table(s) for s in sanitize_answer_sheet({"sections": entry.get("answer_sheet") or []}))
+    captured = f'<div class="note">Waktu pemeriksaan: {_esc(entry["captured_at"])}</div>' if entry.get("captured_at") else ""
     return (
         '<div class="block">'
-        f'<strong>{_esc(entry.get("title", ""))}</strong>'
-        f"<ul>{lines}</ul>"
+        f'<div class="exam-head"><strong>{_esc(entry.get("title", ""))}</strong> {status_chip(entry.get("status"))}</div>{captured}'
+        f'{plain_block(entry.get("plain"))}{lab_rows_table(entry.get("lab_rows") or [])}'
+        f'<div class="sub-label">Data pemeriksaan (untuk dokter)</div><ul>{lines}</ul>'
         f'<div class="note">{metrics}</div>{sheet}</div>'
     )
 
 
 def render_exams(structured: List[Dict[str, Any]]) -> str:
     """Satu blok per pemeriksaan terstruktur (deteksi dini); kosong bila tidak ada."""
-    body = "".join(_exam_block(e) for e in structured if isinstance(e, dict))
+    body = "".join(_exam_block(e) for e in group_lab_entries(structured) if isinstance(e, dict))
     return body + _TONE_SCRIPT if 'data-tone="' in body else body

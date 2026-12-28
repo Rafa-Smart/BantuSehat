@@ -7,6 +7,7 @@ from app.domain.services.readable_codes import humanize_codes
 from app.infrastructure.document.soap_html.style import STYLE_BLOCK
 
 URGENCY_CHIPS = {"green": "chip-green", "yellow": "chip-yellow", "red": "chip-red"}
+GENDER_LABEL = {"male": "Laki-laki", "female": "Perempuan"}
 URGENCY_LABELS = {
     "green": "HIJAU (Non-Kritis)",
     "yellow": "KUNING (Prioritas Faskes)",
@@ -47,7 +48,7 @@ def render_patient_box(record: SoapMedicalRecord) -> str:
         <div class="meta-box">
             <div><span class="fact-label">Nama Pasien</span><span class="fact-value">{html.escape(record.patient_name)}</span></div>
             <div><span class="fact-label">NIK (Privasi Terjaga)</span><span class="fact-value">{html.escape(record.patient_nik_masked)}</span></div>
-            <div><span class="fact-label">Usia / Gender</span><span class="fact-value">{record.patient_age or '-'} Tahun / {html.escape(record.patient_gender or '-').capitalize()}</span></div>
+            <div><span class="fact-label">Usia / Gender</span><span class="fact-value">{record.patient_age or '-'} Tahun / {GENDER_LABEL.get((record.patient_gender or '').lower(), html.escape(record.patient_gender or '-').capitalize())}</span></div>
             <div><span class="fact-label">Status Triase</span><span class="chip {urgency_chip}">{urgency_label}</span></div>
         </div>"""
 

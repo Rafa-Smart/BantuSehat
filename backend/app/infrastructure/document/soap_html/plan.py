@@ -57,6 +57,10 @@ def render_plan(record: SoapMedicalRecord) -> str:
     med_items = _medication_items(record)
     first_aid_items = "".join([f"<li>{html.escape(step)}</li>" for step in record.plan.first_aid_and_care]) or "<li>Belum ada instruksi perawatan yang tercatat.</li>"
     faskes_card = _faskes_card(record)
+    doctor_notes = (record.plan.doctor_instructions or "").strip()
+    instructions = (
+        f'<div class="sub-label">Instruksi / Rekomendasi Rujukan</div><p>{html.escape(doctor_notes)}</p>' if doctor_notes else ""
+    )
     return f"""<!-- [P] PLAN -->
         <div class="section-soap">
             <div class="soap-title">[P] Plan (Tata Laksana, Obat BPOM & Faskes Rujukan)</div>
@@ -69,6 +73,7 @@ def render_plan(record: SoapMedicalRecord) -> str:
                 <ul>
                     {first_aid_items}
                 </ul>
+                {instructions}
                 {faskes_card}
             </div>
         </div>"""

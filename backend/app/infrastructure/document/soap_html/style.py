@@ -66,6 +66,15 @@ STYLE_BLOCK = """    <style>
         .timeline-entry { margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; }
         .timeline-date { font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
         .timeline-entry p { margin: 0 0 6px; font-size: 13px; }
+        .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+        .fact { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); }
+        .qa { margin: 0 0 10px; padding-left: 20px; }
+        .qa li { margin-bottom: 8px; }
+        .qa-q { font-weight: 700; }
+        .qa-a { margin-top: 2px; padding: 5px 10px; border-radius: 8px; background: var(--tint); }
+        .plain { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--tint); }
+        .plain p { margin: 6px 0; }
+        .exam-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
         .footer {
             display: flex; justify-content: space-between; align-items: center; gap: 16px;
             margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted);
@@ -76,7 +85,7 @@ STYLE_BLOCK = """    <style>
             .doc-body, .header { padding-left: 18px; padding-right: 18px; }
             .header, .footer { flex-direction: column; align-items: flex-start; }
             .header-meta { text-align: left; }
-            .meta-box { grid-template-columns: 1fr; }
+            .meta-box, .fact-grid { grid-template-columns: 1fr; }
         }
         @media print {
             body { background: #fff; padding: 0; }
