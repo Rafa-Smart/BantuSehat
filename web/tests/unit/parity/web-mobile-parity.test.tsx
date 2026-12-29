@@ -11,7 +11,7 @@ import {
 } from '@/presentation/components/android-feature-lock-banner';
 import { HandTremorHistory } from '@/presentation/hand-tremor/hand-tremor-history';
 import { SettingsScreen } from '@/presentation/settings/settings-screen';
-import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
+import { ANDROID_DOWNLOAD_PAGE } from '@/composition/shell';
 
 describe('Web-Mobile Feature Parity & Android Lock Banners', () => {
   it('renders AndroidFeatureLockBanner with a verified APK URL', () => {
@@ -33,8 +33,7 @@ describe('Web-Mobile Feature Parity & Android Lock Banners', () => {
   it('locks HandTremorHistory without a private repository download CTA', () => {
     const html = renderToStaticMarkup(<HandTremorHistory />);
     expect(html).toContain('Rekam Getaran Tangan Khusus di Aplikasi Android');
-    if (ANDROID_APK_URL) expect(html).toContain(ANDROID_APK_URL);
-    else expect(html).toContain('APK belum tersedia untuk diunduh dari situs ini.');
+    expect(html).toContain(`href="${ANDROID_DOWNLOAD_PAGE}"`);
     expect(html).toMatch(/Muat riwayat pengukuran|Memuat riwayat/);
   });
 

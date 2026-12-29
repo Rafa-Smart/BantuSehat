@@ -29,15 +29,16 @@
 3. [Fitur dan statusnya](#fitur-dan-statusnya)
 4. [Arsitektur](#arsitektur)
 5. [Mengapa BantuSehat layak menang: 9 kriteria penilaian](#mengapa-bantusehat-layak-menang-9-kriteria-penilaian)
-6. [Jalankan dalam satu perintah](#jalankan-dalam-satu-perintah)
-7. [Tumpukan teknologi dan alasannya](#tumpukan-teknologi-dan-alasannya)
-8. [Keamanan dan privasi](#keamanan-dan-privasi)
-9. [Pengujian dan CI](#pengujian-dan-ci)
-10. [Struktur repositori](#struktur-repositori)
-11. [Batasan yang jujur](#batasan-yang-jujur)
-12. [Cara memverifikasi klaim di README ini](#cara-memverifikasi-klaim-di-readme-ini)
-13. [Peta dokumentasi](#peta-dokumentasi)
-14. [Galeri tampilan aplikasi](#galeri-tampilan-aplikasi)
+6. [Alat CLI `./bantusehat`](#alat-cli-bantusehat)
+7. [Jalankan dalam satu perintah](#jalankan-dalam-satu-perintah)
+8. [Tumpukan teknologi dan alasannya](#tumpukan-teknologi-dan-alasannya)
+9. [Keamanan dan privasi](#keamanan-dan-privasi)
+10. [Pengujian dan CI](#pengujian-dan-ci)
+11. [Struktur repositori](#struktur-repositori)
+12. [Batasan yang jujur](#batasan-yang-jujur)
+13. [Cara memverifikasi klaim di README ini](#cara-memverifikasi-klaim-di-readme-ini)
+14. [Peta dokumentasi](#peta-dokumentasi)
+15. [Galeri tampilan aplikasi](#galeri-tampilan-aplikasi)
 
 ---
 
@@ -178,7 +179,7 @@ Bobot mengikuti rubrik lomba. Untuk tiap kriteria ada **klaim**, **alasan teknis
 - **`docker compose up`** menyalakan Supabase lokal (Postgres dengan pgvector, Auth, REST, Storage), menerapkan **68 berkas SQL berurutan** (1 skema dasar dan 67 migrasi), mengisi data klinis, lalu menjalankan backend dan web. Docker satu-satunya prasyarat. Job CI `compose` membuktikannya dari nol.
 - **CLI [`./bantusehat`](bantusehat)** menuntun pengisian kunci API satu per satu dan **menguji tiap kunci langsung ke penyedianya**. Kunci internal dibuat otomatis.
 - **Tiga jalur** yang jelas (Docker lokal, kode lokal dengan Supabase cloud, produksi), dengan `./bantusehat doctor` untuk diagnosis.
-- **Instruksi untuk agen AI** di [`AGENTS.md`](AGENTS.md), sehingga asisten kode pun bisa menyiapkan lingkungan.
+- **Setup dibantu asisten AI**: [`docs/SETUP_DENGAN_AI_AGENT.md`](docs/SETUP_DENGAN_AI_AGENT.md) berisi aturan main agar asisten AI bertanya dulu, lalu menjalankan `./bantusehat` dengan aman.
 - Dua akun demo (pasien dan dokter) tersedia otomatis di mode lokal.
 
 **Bukti:** [`04-easy-development.md`](docs/rubric/04-easy-development.md), [`docs/LOCAL_DOCKER.md`](docs/LOCAL_DOCKER.md), [`RUNBOOK.md`](RUNBOOK.md).
@@ -260,6 +261,48 @@ Angka berikut diambil **langsung dari proyek produksi** pada 29 Desember 2026:
 **Bukti:** [`09-code-quality.md`](docs/rubric/09-code-quality.md), [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ---
+
+## Alat CLI `./bantusehat`
+
+Satu berkas, `./bantusehat`, mengurus semua pekerjaan teknis. Tidak perlu menghafal perintah Docker, pytest, atau Flutter.
+Ia membutuhkan Python 3.11+; selebihnya tergantung jalur yang dipilih (Docker untuk jalur A, Node untuk jalur B).
+
+```bash
+./bantusehat help            # daftar semua perintah
+./bantusehat info <perintah> # penjelasan lengkap satu perintah: fungsi, prasyarat, langkah, yang diubah
+./bantusehat doctor          # periksa laptop Anda dan beri tahu apa yang kurang
+./bantusehat up              # jalur A: semua jalan di Docker (paling mudah untuk mencoba)
+```
+
+| Kelompok | Perintah | Fungsinya |
+|---|---|---|
+| Awal | `setup`, `setup local`, `setup cloud`, `setup prod`, `setup <layanan>` | Bertanya jalur mana yang Anda mau, lalu menuntun mengisi `.env`. Kunci internal (enkripsi, VAPID) dibuat otomatis. Tiap kunci API diuji langsung ke penyedianya. |
+| Menjalankan | `up`, `down`, `reset`, `logs`, `dev`, `dev web`, `dev api` | Menyalakan, menghentikan, atau membangun ulang aplikasi. |
+| Data | `db migrate`, `db seed`, `db verify` | Menerapkan migrasi SQL dan mengisi data awal (skrining, fasilitas kesehatan, RAG), lalu menghitung baris untuk memastikan. |
+| Kunci AI | `keys add`, `keys list`, `keys test`, `keys disable/enable/remove` | Mengelola kunci Gemini/Groq/OpenCode terenkripsi di tabel; backend memutarnya otomatis. |
+| Diagnosa | `doctor`, `doctor --live`, `status`, `status --prod` | Memeriksa tools, dependensi, isi `.env`, dan apakah layanan berjalan. |
+| Kualitas | `test`, `test backend`, `test web`, `test mobile`, `lint` | Menjalankan tes seperti di CI dan mencetak jumlah tes. |
+| Rilis | `build apk`, `deploy backend`, `deploy web` | Membuat APK rilis, mengirim backend ke Hugging Face Space, dan web ke Vercel. |
+
+### Tiga jalur, pilih satu
+
+| Jalur | Untuk siapa | Perintah | Yang dibutuhkan |
+|---|---|---|---|
+| **A. Coba di laptop** | Juri atau siapa pun yang ingin melihat aplikasinya jalan | `./bantusehat up` | Docker saja. Tanpa akun cloud, tanpa API key wajib. Gemini opsional (untuk chat AI dan RAG). |
+| **B. Ngoding** | Pengembang | `./bantusehat setup cloud` lalu `./bantusehat dev` | Python, Node, dan proyek Supabase cloud milik Anda. Tanpa Docker. |
+| **C. Produksi** | Pemilik proyek | `./bantusehat setup prod` lalu `./bantusehat status --prod` | Akun Supabase, Hugging Face, Vercel, GitHub; CLI `hf`, `gh`, `vercel` yang sudah login. |
+
+Jalur A: `up` membuat `.env` otomatis, menyalakan Supabase lokal, menerapkan migrasi, mengisi data, lalu menjalankan backend dan web.
+Setelah siap, ia mencetak alamat web, alamat dokumentasi API, dan akun demo lokal. Bila ada yang gagal, lihat `./bantusehat logs <layanan>`.
+
+### Setup dengan bantuan asisten AI
+
+Tidak mau mengetik perintah sendiri? Buka folder proyek di asisten kode AI yang bisa menjalankan terminal, lalu tulis:
+
+> Baca `docs/SETUP_DENGAN_AI_AGENT.md`, lalu bantu saya menjalankan BantuSehat.
+
+Aturan di berkas itu membuat asisten **bertanya dulu** (A, B, atau C), hanya memakai `./bantusehat`, tidak pernah menyentuh produksi tanpa izin,
+tidak login atas nama Anda, dan tidak menampilkan isi `.env` atau kunci apa pun. Di akhir ia menjalankan `doctor` dan melaporkan hasilnya apa adanya.
 
 ## Jalankan dalam satu perintah
 

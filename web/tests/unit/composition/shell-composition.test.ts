@@ -14,20 +14,20 @@ describe('composition shell', () => {
     expect(composition.writeNavCollapsed).toBe(nav.writeNavCollapsed);
   });
 
-  it('meneruskan store onboarding dan URL APK Android yang sama persis', () => {
+  it('meneruskan store onboarding dan pembaca tautan APK Android yang sama persis', () => {
     expect(composition.markOnboardingSeen).toBe(onboarding.markOnboardingSeen);
-    expect(composition.ANDROID_APK_URL).toBe(apkUrl.ANDROID_APK_URL);
-    expect(composition.GITHUB_RELEASES_URL).toBe(apkUrl.GITHUB_RELEASES_URL);
+    expect(composition.fetchAndroidDownloadLinks).toBe(apkUrl.fetchAndroidDownloadLinks);
+    expect(composition.ANDROID_DOWNLOAD_PAGE).toBe('/unduh');
   });
 
   it('tidak mengekspor nama lain', () => {
     expect(Object.keys(composition).sort()).toEqual([
-      'ANDROID_APK_URL',
+      'ANDROID_DOWNLOAD_PAGE',
       'CONTRAST_CHANGED_EVENT',
-      'GITHUB_RELEASES_URL',
       'SessionGateUnauthenticated',
       'claimReminderSync',
       'clearSessionGate',
+      'fetchAndroidDownloadLinks',
       'isGatePassed',
       'loadSessionGate',
       'markOnboardingSeen',

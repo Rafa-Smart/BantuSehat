@@ -217,7 +217,7 @@ def cmd_help(_args):
             print(f"    {GRN}{name:<22}{R} {DIM}{desc}{R}")
         print()
     print(f"  {DIM}Cek: status (laptop) · status --prod (produksi) · doctor (diagnosa lengkap){R}")
-    print(f"  {DIM}Pakai AI agent (asisten kode)? Suruh ia membaca AGENTS.md.{R}\n")
+    print(f"  {DIM}Pakai asisten AI? Suruh ia membaca docs/SETUP_DENGAN_AI_AGENT.md.{R}\n")
 
 
 # ─── setup ────────────────────────────────────────────────────────────────────

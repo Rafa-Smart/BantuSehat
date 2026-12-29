@@ -1,23 +1,51 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import UnduhPage from '@/app/unduh/page';
 import { RevealText } from '@/presentation/landing/reveal-text';
-import { ANDROID_APK_URL, DEFAULT_ANDROID_APK_URL, GITHUB_RELEASES_URL } from '@/data/distribution/android-apk-url';
+import { fetchAndroidDownloadLinks } from '@/data/distribution/android-apk-url';
 
-describe('halaman unduh Android', () => {
-  it('memakai tautan GitHub Release sebagai bawaan', () => {
-    expect(DEFAULT_ANDROID_APK_URL).toMatch(/^https:\/\/github\.com\/.+\/releases\/latest\/download\/.+\.apk$/);
-    expect(ANDROID_APK_URL.startsWith('https://')).toBe(true);
-    expect(GITHUB_RELEASES_URL).toMatch(/^https:\/\/github\.com\/.+\/releases$/);
+const APK = 'https://github.com/contoh/bantusehat/releases/download/v1/BantuSehat.apk';
+const RELEASES = 'https://github.com/contoh/bantusehat/releases';
+
+vi.mock('@/core/config/env', () => ({
+  loadServerEnv: () => ({ supabaseUrl: 'https://proyek.supabase.test', supabasePublishableKey: 'sb_publishable_uji' }),
+}));
+
+function stubTabel(body: unknown, ok = true) {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: async () => body })));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('tautan unduh Android dari tabel app_download_links', () => {
+  it('membaca apk_url dan releases_url dari baris aktif', async () => {
+    stubTabel([{ apk_url: APK, releases_url: RELEASES }]);
+    expect(await fetchAndroidDownloadLinks()).toEqual({ apkUrl: APK, releasesUrl: RELEASES });
   });
 
-  it('menampilkan tombol unduh, langkah pemasangan, dan tautan semua rilis', () => {
-    const html = renderToStaticMarkup(<UnduhPage />);
+  it('menolak tautan non-https dan mengembalikan kosong saat gagal baca', async () => {
+    stubTabel([{ apk_url: 'http://tidak-aman.test/a.apk', releases_url: null }]);
+    expect(await fetchAndroidDownloadLinks()).toEqual({ apkUrl: null, releasesUrl: null });
+    stubTabel([], false);
+    expect(await fetchAndroidDownloadLinks()).toEqual({ apkUrl: null, releasesUrl: null });
+  });
+});
+
+describe('halaman unduh Android', () => {
+  it('menampilkan tombol unduh, langkah pemasangan, dan tautan semua rilis', async () => {
+    stubTabel([{ apk_url: APK, releases_url: RELEASES }]);
+    const html = renderToStaticMarkup(await UnduhPage());
     expect(html).toContain('Pasang BantuSehat di ponsel Anda');
-    expect(html).toContain(`href="${ANDROID_APK_URL}"`);
+    expect(html).toContain(`href="${APK}"`);
     expect(html).toContain('Cara memasang');
-    expect(html).toContain(`href="${GITHUB_RELEASES_URL}"`);
+    expect(html).toContain(`href="${RELEASES}"`);
+  });
+
+  it('menampilkan "APK belum tersedia" bila tabel kosong', async () => {
+    stubTabel([]);
+    const html = renderToStaticMarkup(await UnduhPage());
+    expect(html).toContain('APK belum tersedia');
   });
 });
 
