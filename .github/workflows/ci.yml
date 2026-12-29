@@ -76,6 +76,17 @@ jobs:
       - if: failure()
         run: docker compose logs --tail 200
 
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python scripts/verify_docs.py
+      - run: python scripts/generate_erd.py --check
+
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20

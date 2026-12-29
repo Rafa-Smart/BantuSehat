@@ -1,4 +1,4 @@
-# 🛡️ MediCore AI — Standar Baku Penulisan Kode (Coding Standards)
+# 🛡️ BantuSehat — Standar Baku Penulisan Kode (Coding Standards)
 > **PANDUAN MUTLAK & ATURAN REKAYASA KODE (100% CLEAN ARCHITECTURE & PONYTAIL ARCHITECTURE)**  
 > **Status:** Wajib Dipatuhi Tanpa Pengecualian (*No Excuse Policy*) di Seluruh Folder Proyek (`backend/`, `mobile/`, `web/`, `scripts/`).
 
@@ -6,7 +6,7 @@
 
 ## 1. MENGAPA STANDAR INI MUTLAK? (THE CORE PHILOSOPHY)
 
-Dalam pengembangan **MediCore AI**, kualitas sistem tidak hanya dinilai dari apakah fitur dapat berjalan, melainkan **bagaimana kode tersebut dibangun, diisolasi, dan dirawat**. 
+Dalam pengembangan **BantuSehat**, kualitas sistem tidak hanya dinilai dari apakah fitur dapat berjalan, melainkan **bagaimana kode tersebut dibangun, diisolasi, dan dirawat**. 
 
 Perpaduan dua disiplin rekayasa wajib diterapkan secara konsisten:
 1. **Clean Architecture (Robert C. Martin):** Memisahkan aturan bisnis medis (*Domain & Use Case*) sepenuhnya dari framework, database, dan UI. UI dan database hanyalah detail yang dapat diganti kapan saja tanpa merusak logika klinis.
@@ -296,4 +296,4 @@ Sebelum Anda melakukan `git commit` untuk fitur apapun, jalankan checklist ini:
 - [ ] **Type Safety:** Apakah seluruh input dan output memiliki skema tipe data ketat tanpa `any` / `dynamic` liar?
 
 ---
-*Dokumen ini adalah komitmen arsitektural resmi MediCore AI. Setiap baris kode yang ditulis harus tunduk pada pedoman ini.*
+*Dokumen ini adalah komitmen arsitektural resmi BantuSehat. Setiap baris kode yang ditulis harus tunduk pada pedoman ini.*

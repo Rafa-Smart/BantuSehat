@@ -102,3 +102,7 @@ web/public/apk/*.apk
 # Laporan coverage
 coverage/
 .coverage
+
+# Bahan mentah demo (besar; salinan teroptimalkan & tersamarkan ada di docs/screenshots)
+/BantuSehatVideos/
+/bantusehatphotos/

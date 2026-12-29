@@ -1,7 +1,7 @@
 # Entity Relationship Diagram (ERD) — BantuSehat
 
 > Dihasilkan otomatis dari `scripts/setup_supabase_db.sql` dan `scripts/migration_*.sql` oleh [`scripts/generate_erd.py`](../../scripts/generate_erd.py).
-> Total tabel terdeteksi: **49** | Relasi foreign key: **66**.
+> Total tabel terdeteksi: **50** | Relasi foreign key: **66**.
 
 ```mermaid
 erDiagram
@@ -85,6 +85,12 @@ erDiagram
         integer last_error_code
         timestamptz last_error_at
         text _more_columns_3
+    }
+    app_feature_flags {
+        text key
+        boolean enabled
+        text description
+        timestamptz updated_at
     }
     community_audit {
         bigint id PK

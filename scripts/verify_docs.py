@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOC_FILES = [
     ROOT / "README.md",
     ROOT / "ARCHITECTURE.md",
+    ROOT / "docs" / "README.md",
     ROOT / "docs" / "REVIEWER_GUIDE.md",
     *sorted((ROOT / "docs" / "rubric").glob("*.md")),
 ]
@@ -49,20 +50,34 @@ def check_metrics() -> list[str]:
     index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
     if policy_count != 61:
         errors.append(f"Expected 61 RLS policies, found {policy_count}")
-    # 59 index statis + 1 generator di migration_rls_initplan_and_fk_indexes.sql yang membuat index
+    # 60 index statis + 1 generator di migration_rls_initplan_and_fk_indexes.sql yang membuat index
     # untuk setiap foreign key satu kolom yang belum ter-index (27 di proyek cloud, 2026-12-23).
-    if index_count != 60:
-        errors.append(f"Expected 60 CREATE INDEX statements (59 static + 1 FK generator), found {index_count}")
+    if index_count != 61:
+        errors.append(f"Expected 61 CREATE INDEX statements (60 static + 1 FK generator), found {index_count}")
+    return errors
+
+
+def check_readme_images() -> list[str]:
+    """Setiap gambar yang dirujuk README harus ada, dan semua gambar docs/screenshots harus dipakai."""
+    errors: list[str] = []
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    used = set(re.findall(r'src="(docs/screenshots/[^"]+)"', text))
+    for rel in sorted(used):
+        if not (ROOT / rel).exists():
+            errors.append(f"README memuat gambar yang tidak ada: {rel}")
+    on_disk = {p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "screenshots").glob("*.jpg")}
+    for rel in sorted(on_disk - used):
+        errors.append(f"Gambar tidak dipakai README: {rel}")
     return errors
 
 
 def main() -> int:
-    errors = check_links() + check_metrics()
+    errors = check_links() + check_metrics() + check_readme_images()
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 60 CREATE INDEX statements (59 static + FK generator).")
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 61 CREATE INDEX statements (60 static + FK generator).")
     return 0
 
 

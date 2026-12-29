@@ -1,10 +1,36 @@
-# HEALTY Mobile
+# BantuSehat Mobile (Flutter)
 
-A new Flutter project.
+Aplikasi Android BantuSehat: wawancara klinis terpandu, deteksi dini lewat sensor ponsel, Chat AI, pindai lab, kulit, dan luka, catatan SOAP, konsultasi dokter, komunitas, pengingat, dan SOS. Aplikasi memanggil backend FastAPI dengan token Supabase. Gambaran produk ada di [`README.md`](../README.md) akar repositori.
 
-## Getting Started
+## Struktur
 
-The application uses Flutter with a Supabase-authenticated FastAPI backend.
+```text
+lib/
+├── app/            Shell, navigasi (dock bawah, menu samping), akar aplikasi
+├── core/           Jaringan (ApiClient, endpoint), DI (ServiceLocator), widget bersama, tema
+├── data/           Repository, datasource, mapper
+├── domain/         Entitas, layanan murni (tanpa Flutter), kontrak repository
+└── presentation/   screens/, widgets/<fitur>/, state/, security/
+```
+
+Aturan arah dependensi: `presentation → domain ← data`. Logika bisnis ada di `domain` dan `data`, bukan di widget.
+
+## Menjalankan
+
+```bash
+flutter pub get
+flutter run                                                            # backend produksi (bawaan)
+flutter run --dart-define=HEALTY_API_URL=http://10.0.2.2:8000/api/v1   # emulator ke backend lokal
+```
+
+Alamat bawaan diatur di `lib/core/network/api_endpoints.dart`. Build debug mencetak sebab kegagalan jaringan dengan awalan `[ApiClient]` di terminal.
+
+## Pemeriksaan
+
+```bash
+flutter analyze
+flutter test
+```
 
 ## Android release signing
 

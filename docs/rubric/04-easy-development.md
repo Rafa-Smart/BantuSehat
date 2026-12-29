@@ -6,7 +6,7 @@ Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan 
 
 | Lapisan | Yang diotomasi | Bukti |
 |---|---|---|
-| Infrastruktur | Supabase lokal lengkap (Postgres + pgvector, Auth, REST, Storage), 66 migrasi berurutan, seed data klinis, 2 akun demo, backend, web | [`docker-compose.yml`](../../docker-compose.yml), [`docs/LOCAL_DOCKER.md`](../LOCAL_DOCKER.md) |
+| Infrastruktur | Supabase lokal lengkap (Postgres + pgvector, Auth, REST, Storage), 68 berkas SQL berurutan (1 skema dasar + 67 migrasi), seed data klinis, 2 akun demo, backend, web | [`docker-compose.yml`](../../docker-compose.yml), [`docs/LOCAL_DOCKER.md`](../LOCAL_DOCKER.md) |
 | Kunci internal | Kunci enkripsi data medis, pasangan VAPID, dan secret dispatch dibuat sendiri | [`autogen.py`](../../scripts/bantusehat_setup/autogen.py) |
 | Kunci pihak ketiga | Panduan interaktif per layanan; tiap kunci dicek formatnya lalu diuji langsung ke penyedianya | [`wizard.py`](../../scripts/bantusehat_setup/wizard.py) |
 | Bukti berulang | Job CI `compose` membangun stack dari nol pada setiap push, memeriksa idempotensi migrasi, dan menguji login akun demo | [`ci.yml`](../../.github/workflows/ci.yml) |

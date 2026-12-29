@@ -1,58 +1,98 @@
-# docs/ — Indeks & Panduan Kerja MediCore AI
+# Indeks Dokumentasi BantuSehat
 
-Dokumen ini adalah pusat kendali dan rencana kerja teknis untuk pengembangan **MediCore AI** (Platform Layanan Kesehatan Terpadu untuk Traspac Competition 2027).
+Pintu masuk ke seluruh dokumen teknis. Gambaran produk, cara menjalankan, dan galeri tampilan ada di [`README.md`](../README.md) di akar repositori.
 
-**Blueprint Arsitektur:** [../README.md](../README.md)  
-**Design System Master & Glassmorphism:** [design/components.html](design/components.html)  
-**Paritas fitur web ↔ Flutter (sumber kebenaran):** [FEATURE-PARITY.md](FEATURE-PARITY.md)  
-**Cek paritas otomatis:** `python3 scripts/check-parity.py`  
-**Target Pengembang:** Solo Developer (SMK) | **Durasi Pengerjaan:** ~68 Hari (Scope Freeze: 17 Des 2026)
+> Status dokumen: **Aktif** (mencerminkan kode saat ini), **Panduan** (cara kerja), atau **Riwayat** (catatan proses yang sengaja disimpan, bisa berbeda dari kode terbaru).
 
 ---
 
-## 1. Daftar Fase & Roadmap Pengerjaan
+## 1. Mulai dari sini
 
-| # | Dokumen Spesifikasi | Fokus & Modul Utama | Target | Prioritas |
-|---|---|---|:---:|:---:|
-| 00 | [00-roadmap.md](tasks/00-roadmap.md) | Timeline 9,7 minggu, aturan scope freeze, mitigasi risiko | - | P0 |
-| 01 | [01-verification-setup.md](tasks/01-verification-setup.md) | Verifikasi lisensi dataset, kuota Gemini, aturan Traspac | M1 | P0 |
-| 02 | [02-database-rag.md](tasks/02-database-rag.md) | Supabase pgvector, skema DB, ingest ratusan/ribuan dokumen RAG | M1–M2 | P0 |
-| 03 | [03-backend-fastapi.md](tasks/03-backend-fastapi.md) | FastAPI, Multi-Model Hub, Triage Red Flag, Foto Luka, SOAP | M2–M5 | P0 |
-| 04 | [04-mobile-flutter.md](tasks/04-mobile-flutter.md) | Flutter, On-Device TFLite, OCR ML Kit, Glassmorphism 1:1 | M3–M7 | P0 |
-| 05 | [05-web-react.md](tasks/05-web-react.md) | Web React Vite, dashboard upload & pengujian juri | M6–M8 | P1 |
-| 06 | [06-pharmacy-maps.md](tasks/06-pharmacy-maps.md) | Rekomendasi Obat BPOM, link online/offline, radar Faskes/RS/Apotek | M6–M8 | P1 |
-| 07 | [07-safety-security-eval.md](tasks/07-safety-security-eval.md) | Kepatuhan UU PDP & UU 17/2023, anti-halusinasi, uji adversarial | M2–M9 | P0 |
-| 08 | [08-demo-submission.md](tasks/08-demo-submission.md) | Video presentasi, pitch deck, GitHub release, APK demo | M9–M10 | P0 |
-| 09 | [09-sample-scans-and-datasets.md](tasks/09-sample-scans-and-datasets.md) | Dataset sampel foto medis riil (kanker, luka, lab), alur scan, galeri demo juri | M1–M4 | P0 |
+| Untuk | Dokumen | Status |
+|---|---|---|
+| Juri dengan waktu 10 menit | [`REVIEWER_GUIDE.md`](REVIEWER_GUIDE.md) | Aktif |
+| Bukti per kriteria penilaian (9 berkas) | [`rubric/`](rubric) | Aktif |
+| Akun demo untuk mencoba produksi | [`akun-demo-juri.md`](akun-demo-juri.md) | Aktif |
+| Arsitektur dan aturan lapisan | [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | Aktif |
+| Daftar fitur dan urutan demo | [`../DEMO_FEATURE_LIST.md`](../DEMO_FEATURE_LIST.md), [`DEMO_VIDEO_FLOW.md`](DEMO_VIDEO_FLOW.md) | Panduan |
+
+## 2. Sembilan kriteria penilaian
+
+| # | Kriteria | Bobot | Dokumen |
+|---|---|:---:|---|
+| 1 | Logika Code | 15% | [`rubric/01-logic.md`](rubric/01-logic.md) |
+| 2 | User Interface | 15% | [`rubric/02-ui-ux.md`](rubric/02-ui-ux.md) |
+| 3 | Keamanan Aplikasi | 10% | [`rubric/03-security.md`](rubric/03-security.md) |
+| 4 | Easy Development | 10% | [`rubric/04-easy-development.md`](rubric/04-easy-development.md) |
+| 5 | Kreativitas Ide | 10% | [`rubric/05-creativity.md`](rubric/05-creativity.md) |
+| 6 | Performa Sistem | 10% | [`rubric/06-performance.md`](rubric/06-performance.md) |
+| 7 | Pengetahuan Dasar Code | 10% | [`rubric/07-technical-knowledge.md`](rubric/07-technical-knowledge.md) |
+| 8 | Penggunaan Database | 10% | [`rubric/08-database.md`](rubric/08-database.md), [`database/ERD.md`](database/ERD.md) |
+| 9 | Kerapihan Code | 10% | [`rubric/09-code-quality.md`](rubric/09-code-quality.md) |
+
+## 3. Menjalankan dan mengoperasikan
+
+| Dokumen | Isi | Status |
+|---|---|---|
+| [`LOCAL_DOCKER.md`](LOCAL_DOCKER.md) | Stack lokal satu perintah | Panduan |
+| [`../RUNBOOK.md`](../RUNBOOK.md) | Operasi harian, deploy, CI | Panduan |
+| [`NEW_SUPABASE_PROJECT_SETUP.md`](NEW_SUPABASE_PROJECT_SETUP.md) | Menyiapkan proyek Supabase baru | Panduan |
+| [`AI_KEY_ROTATION.md`](AI_KEY_ROTATION.md) | Rotasi kunci AI | Panduan |
+| [`NOTIFICATION_ROLLOUT.md`](NOTIFICATION_ROLLOUT.md) | Mengaktifkan pengingat dan notifikasi | Panduan |
+| [`COMMUNITY_CONSULTATION_SETUP.md`](COMMUNITY_CONSULTATION_SETUP.md) | Komunitas dan konsultasi video | Panduan |
+| [`../mobile/README.md`](../mobile/README.md) | Aplikasi Android: build, rilis, penandatanganan | Panduan |
+
+## 4. Fitur dan perilaku produk
+
+| Dokumen | Isi | Status |
+|---|---|---|
+| [`SOAP_SHARING.md`](SOAP_SHARING.md) | Berbagi SOAP lewat QR dan konsultasi video | Aktif |
+| [`soap-keputusan-desain.md`](soap-keputusan-desain.md) | Keputusan desain grup, nama, dan konteks chat SOAP | Aktif |
+| [`alur-pengingat.md`](alur-pengingat.md) | Alur pengingat dari kode | Aktif |
+| [`PANDUAN_BAHASA_PASIEN.md`](PANDUAN_BAHASA_PASIEN.md) | Gaya bahasa untuk pasien | Panduan |
+| [`FEATURE-PARITY.md`](FEATURE-PARITY.md) | Paritas fitur web dan Flutter | Aktif |
+| [`mobile-access-map.md`](mobile-access-map.md), [`mobile-web-parity-inventory.md`](mobile-web-parity-inventory.md), [`mobile-parity-tracker.md`](mobile-parity-tracker.md) | Peta akses dan inventaris paritas | Aktif |
+
+## 5. Klinis dan data
+
+| Dokumen | Isi | Status |
+|---|---|---|
+| [`SCREENING_METHODOLOGY_AND_REFERENCES.md`](SCREENING_METHODOLOGY_AND_REFERENCES.md) | Metode, rujukan, dan batas validasi skrining | Aktif |
+| [`clinical-triage-scope.md`](clinical-triage-scope.md) | Lingkup dan gerbang rilis triase otomatis | Aktif |
+| [`clinical-rag-review.md`](clinical-rag-review.md) | Gerbang tinjauan korpus RAG | Aktif |
+| [`woundscan-safety-sources.md`](woundscan-safety-sources.md) | Sumber dan batas P3K WoundScan | Aktif |
+| [`data-provenance-and-rollout.md`](data-provenance-and-rollout.md) | Asal data dan rencana rilis | Aktif |
+| [`integrations/`](integrations) | SATUSEHAT (nonaktif bawaan), sumber data publik | Aktif |
+| [`eval/REPORT.md`](eval/REPORT.md) | Protokol evaluasi ketepatan jawaban. **Belum dijalankan oleh penelaah klinis** | Aktif |
+
+## 6. Keamanan
+
+Mulai dari [`security/README.md`](security/README.md): [`threat-model.md`](security/threat-model.md), [`PATIENT_AUTH_SETUP.md`](security/PATIENT_AUTH_SETUP.md), [`PROMPT-INJECTION-CASES.md`](security/PROMPT-INJECTION-CASES.md), [`AUDIT-2026-12-19.md`](security/AUDIT-2026-12-19.md), [`TRACKING.md`](security/TRACKING.md).
+
+## 7. Riwayat proses (boleh berbeda dari kode terbaru)
+
+Disimpan sebagai jejak keputusan dan audit, bukan spesifikasi saat ini.
+
+| Dokumen | Catatan |
+|---|---|
+| [`tasks/`](tasks) | Rencana kerja awal (Oktober sampai November 2026). Beberapa butir, misalnya TFLite on-device, kemudian diganti. Kondisi terkini ada di README dan rubrik |
+| [`PROGRESS.md`](PROGRESS.md), [`EXECUTION_ROADMAP_TESSTTT.md`](EXECUTION_ROADMAP_TESSTTT.md) | Catatan kemajuan dan roadmap audit |
+| [`audit-remediation-2026-11-28.md`](audit-remediation-2026-11-28.md), [`FLUTTER_FUNCTIONAL_AUDIT.md`](FLUTTER_FUNCTIONAL_AUDIT.md), [`LANDING_COPY_AUDIT.md`](LANDING_COPY_AUDIT.md) | Audit per tanggal |
+| [`RESTORE_POINT.md`](RESTORE_POINT.md) | Titik kembali sebelum perubahan performa (23 Desember 2026) |
+| [`health-screening/`](health-screening), [`design/`](design) | Rencana implementasi dan desain |
+| [`archive/`](archive) | Blueprint perencanaan November 2026 |
+
+## 8. Tangkapan layar
+
+[`screenshots/`](screenshots) berisi gambar yang sudah dioptimalkan (lebar 400 px untuk ponsel, 960 px untuk web). Galeri lengkap dengan keterangan ada di bagian bawah [`../README.md`](../README.md#galeri-tampilan-aplikasi).
 
 ---
 
-## 2. Cakupan Fitur Utama (The Complete Healthcare Loop)
+## Memeriksa dokumentasi
 
-1. **Wawancara Klinis & Chatbot AI RAG**:
-   - Anamnesis bertahap (onset, lokasi, durasi, keparahan, gejala penyerta).
-   - *Red Flag Engine* deterministik: mendeteksi kegawatdaruratan sebelum LLM dan langsung menghubungkan ke ambulans 119.
-   - Mengambil referensi dari ratusan/ribuan chunk resmi: **KMK No. HK.01.07/MENKES/1186/2022** (Panduan Praktik Klinis Dokter di FKTP) dengan sitasi transparan (nama dokumen, bab, halaman asli).
-2. **Scan Dokumen Medis (OCR Hasil Lab)**:
-   - Pemindaian kertas tes darah lengkap on-device via ML Kit (offline).
-   - Ekstraksi dan normalisasi LOINC otomatis (Hb, Leukosit, Trombosit, Gula Darah).
-   - Tabel review interaktif yang dapat dikoreksi langsung oleh pasien.
-3. **Analisis Foto Medis Multimodal (Vision AI)**:
-   - **Foto Luka & Estimasi Sembuh (Wound Assessment):** Deteksi jenis luka (sayat, lecet, bakar ringan), penentuan fase penyembuhan (inflamasi, proliferasi, maturasi), estimasi rentang hari sembuh, panduan langkah P3K mandiri, dan deteksi tanda bahaya infeksi (nanah/bau).
-   - **Skrining Lesi Kulit (DermaScan):** Analisis gambar berbantuan Gemini di backend dengan anotasi kotak perkiraan fokus. Bukan inferensi TFLite offline atau Grad-CAM; akurasi model belum tervalidasi klinis independen.
-4. **Sistem Farmasi, Apotek & Faskes Terdekat**:
-   - Pemisahan tegas regulasi BPOM:
-     * *Obat Bebas (Hijau):* Aturan pakai aman + tautan beli online resmi (K24Klik, GoApotik, Halodoc).
-     * *Obat Keras (Merah K):* Pembelian online dikunci permanen; dicantumkan sebagai draf resep untuk dokter FKTP.
-   - Radar Faskes GPS (OpenStreetMap & Google Maps): Pencarian otomatis dalam radius 500m – 5km untuk Apotek, Klinik Pratama, Puskesmas, dan Rumah Sakit/IGD dengan tombol rute langsung.
-5. **Multi-Model Orchestration (Plug-in Model Hub)**:
-   - Arsitektur antarmuka `VisionModelAdapter` yang memungkinkan penukaran/penambahan model dengan mudah (On-Device TFLite, Cloud Gemini Flash, dan Local Fallback).
-6. **Dokumen Rekam Medis Standar SOAP**:
-   - Kompilasi otomatis seluruh temuan menjadi lembar rekam medis standar (Subjective, Objective, Assessment, Plan) yang siap diekspor ke PDF untuk ditunjukkan kepada dokter Puskesmas.
+```bash
+python3 scripts/verify_docs.py          # tautan, angka (modul, pertanyaan), dan gambar README
+python3 scripts/generate_erd.py --check # ERD sesuai skema SQL
+```
 
----
-
-## 3. Aturan Pelaksanaan & Quality Gate
-1. **P0 Selesai Terlebih Dahulu:** Modul P0 (Backend, Mobile, Database, Safety) harus berfungsi penuh sebelum menyentuh modul P1 (Web/Peta lanjutan).
-2. **Kepatuhan Hukum:** Mengacu pada **UU Kesehatan No. 17/2023** (aplikasi berposisi sebagai asisten edukasi/pra-konsultasi tanpa diagnosis definitif) dan **UU PDP No. 27/2022** (enkripsi data kesehatan sensitif & hak penghapusan akun).
-3. **Traceability:** Setiap klaim akurasi wajib tercatat dalam laporan pengujian `docs/eval/REPORT.md`.
+Keduanya berjalan di CI (job `docs`), sehingga dokumen yang basi menggagalkan build.

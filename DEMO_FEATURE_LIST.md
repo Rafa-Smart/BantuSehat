@@ -29,7 +29,7 @@ Akun: **P** = Pasien (Sari Wulandari), **D** = Dokter (dr. Laras Pramesti), **HP
 | 13 | Katalog Deteksi Dini (4 domain) | P |
 | 14 | Penglihatan: ketajaman, buta warna, kontras | P |
 | 15 | Pendengaran: nada murni (pakai headphone) | P |
-| 16 | Tinnitus: THI-25 | P |
+| 16 | (Dilewati: tes tinnitus belum ada di aplikasi) | - |
 | 17 | Kognitif: PVT, memori tertunda, Stroop, menggambar jam | P |
 | 18 | Motorik dan keseimbangan: spiral, finger tapping, Romberg, tremor | P |
 | 19 | Tes penyakit (FINDRISC dan modul lain): pertanyaan bercabang | P |
@@ -87,7 +87,7 @@ Akun: **P** = Pasien (Sari Wulandari), **D** = Dokter (dr. Laras Pramesti), **HP
 | 51 | Logika code: triase deterministik, 35 modul, 293 pertanyaan |
 | 52 | Keamanan: 4 pintu, RLS, 20 tes akses tanpa izin |
 | 53 | Kerapian: arsitektur berlapis, 18 tes arsitektur |
-| 54 | Database: 49 tabel, 66 relasi |
+| 54 | Database: 50 tabel, 66 relasi |
 | 55 | Performa: 416 -> 167 ms |
 | 56 | Easy Dev: `git clone` -> `docker compose up` |
 | 57 | Penutup (wajah penuh) |

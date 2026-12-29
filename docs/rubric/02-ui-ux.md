@@ -26,9 +26,9 @@ flowchart LR
 - **Web (Next.js App Router + Tailwind):**
   - Token desain diperiksa otomatis oleh `npm run tokens:check` di [`web/package.json`](../../web/package.json).
   - Ikon terstruktur per domain di [`web/src/presentation/components/icons/`](../../web/src/presentation/components/icons) (`navigation.tsx`, `media.tsx`, `clinical.tsx`).
-  - Hub Deteksi Dini menyajikan **12 modul** pada `/app/deteksi-dini` ([`early-detection-hub.tsx`](../../web/src/presentation/early-detection/early-detection-hub.tsx)).
+  - Hub Deteksi Dini menyajikan **13 modul** pada `/app/deteksi-dini` ([`early-detection-hub.tsx`](../../web/src/presentation/early-detection/early-detection-hub.tsx)).
 - **Mobile (Flutter):**
-  - Hub Deteksi Dini menyajikan **9 modul** interaktif pada [`early_detection_hub_screen.dart`](../../mobile/lib/presentation/screens/early_detection_hub_screen.dart).
+  - Hub Deteksi Dini menyajikan **16 alat dalam 5 domain** (interaktif dan pencatat) pada [`early_detection_hub_screen.dart`](../../mobile/lib/presentation/screens/early_detection_hub_screen.dart).
   - State aplikasi terorganisir ke 7 *extension part* tematik di [`mobile/lib/presentation/state/parts/`](../../mobile/lib/presentation/state/parts).
 
 ---

@@ -6,7 +6,7 @@ Dokumen ini menyajikan indeks terstruktur untuk meninjau arsitektur, logika klin
 
 ## Alur Baca yang Disarankan (~10 Menit)
 
-0. **Jalankan aplikasinya (1 perintah, ~2 menit):** `docker compose up`, lalu buka http://localhost:3000 dan masuk sebagai `pasien.demo@example.com` / `DemoLokal123!`. Supabase lokal, 66 migrasi, dan data klinis disiapkan otomatis ([`docs/LOCAL_DOCKER.md`](LOCAL_DOCKER.md)).
+0. **Jalankan aplikasinya (1 perintah, ~2 menit):** `docker compose up`, lalu buka http://localhost:3000 dan masuk sebagai `pasien.demo@example.com` / `DemoLokal123!`. Supabase lokal, 68 berkas SQL berurutan, dan data klinis disiapkan otomatis ([`docs/LOCAL_DOCKER.md`](LOCAL_DOCKER.md)).
 1. **Gambaran Sistem & Peta Rubrik (2 menit):** [`README.md`](../README.md) & [`ARCHITECTURE.md`](../ARCHITECTURE.md)
 2. **Logika Inti, Wawancara & Deteksi Dini (3 menit):** [`docs/rubric/01-logic.md`](rubric/01-logic.md)
 3. **Keamanan & Akses Ilegal (2 menit):** [`docs/rubric/03-security.md`](rubric/03-security.md) & [`backend/tests/test_unauthorized_access_matrix.py`](../backend/tests/test_unauthorized_access_matrix.py)
@@ -40,8 +40,8 @@ Dokumen ini menyajikan indeks terstruktur untuk meninjau arsitektur, logika klin
 - **UI Wawancara:** [`web/src/presentation/screening/screening-screen.tsx`](../web/src/presentation/screening/screening-screen.tsx) & [`mobile/lib/presentation/screens/screening_interview_screen.dart`](../mobile/lib/presentation/screens/screening_interview_screen.dart)
 
 ### 2. Ekosistem Deteksi Dini Multi-Modal
-- **Hub Web (12 Instrumen):** [`web/src/presentation/early-detection/early-detection-hub.tsx`](../web/src/presentation/early-detection/early-detection-hub.tsx)
-- **Hub Mobile (9 Instrumen + Sensor IMU/Audio):** [`mobile/lib/presentation/screens/early_detection_hub_screen.dart`](../mobile/lib/presentation/screens/early_detection_hub_screen.dart)
+- **Hub Web (13 modul):** [`web/src/presentation/early-detection/early-detection-hub.tsx`](../web/src/presentation/early-detection/early-detection-hub.tsx)
+- **Hub Mobile (16 alat dalam 5 domain, termasuk sensor IMU dan audio):** [`mobile/lib/presentation/screens/early_detection_hub_screen.dart`](../mobile/lib/presentation/screens/early_detection_hub_screen.dart)
 - **AI Medical Scanner (DermaScan, WoundScan, LabScan):** [`web/src/presentation/scanner/scanner-hub-screen.tsx`](../web/src/presentation/scanner/scanner-hub-screen.tsx), [`mobile/lib/presentation/screens/scanner_hub_screen.dart`](../mobile/lib/presentation/screens/scanner_hub_screen.dart)
 - **Detak Jantung PPG:** [`web/src/app/app/detak-jantung/page.tsx`](../web/src/app/app/detak-jantung/page.tsx), [`mobile/lib/presentation/screens/heart_rate_screen.dart`](../mobile/lib/presentation/screens/heart_rate_screen.dart)
 
@@ -50,4 +50,4 @@ Dokumen ini menyajikan indeks terstruktur untuk meninjau arsitektur, logika klin
 - **Radar Faskes & Apotek:** [`web/src/presentation/radar/`](../web/src/presentation/radar), [`mobile/lib/presentation/screens/radar_screen.dart`](../mobile/lib/presentation/screens/radar_screen.dart)
 - **Komunitas & DM:** [`backend/app/presentation/api/v1/routers/community/`](../backend/app/presentation/api/v1/routers/community)
 - **Pengingat Obat/Luka (Telegram & Web Push):** [`backend/app/application/use_cases/manage_telegram_notifications.py`](../backend/app/application/use_cases/manage_telegram_notifications.py), [`backend/app/application/use_cases/manage_web_notifications.py`](../backend/app/application/use_cases/manage_web_notifications.py)
-- **SOS Darurat, SOAP/RME & Doctor Handshake:** [`mobile/lib/presentation/screens/emergency_sos_screen.dart`](../mobile/lib/presentation/screens/emergency_sos_screen.dart), [`mobile/lib/presentation/screens/soap_rme_screen.dart`](../mobile/lib/presentation/screens/soap_rme_screen.dart), [`backend/app/domain/entities/doctor_handshake.py`](../backend/app/domain/entities/doctor_handshake.py)
+- **SOS Darurat dan SOAP/RME:** [`mobile/lib/presentation/screens/emergency_sos_screen.dart`](../mobile/lib/presentation/screens/emergency_sos_screen.dart), [`mobile/lib/presentation/screens/soap_rme_screen.dart`](../mobile/lib/presentation/screens/soap_rme_screen.dart), [`docs/SOAP_SHARING.md`](SOAP_SHARING.md)
