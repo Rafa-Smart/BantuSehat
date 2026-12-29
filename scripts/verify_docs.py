@@ -48,8 +48,8 @@ def check_metrics() -> list[str]:
     sql_texts = [p.read_text(encoding="utf-8", errors="ignore") for p in (ROOT / "scripts").glob("*.sql")]
     policy_count = sum(len(re.findall(r"CREATE\s+POLICY", t, re.IGNORECASE)) for t in sql_texts)
     index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
-    if policy_count != 61:
-        errors.append(f"Expected 61 RLS policies, found {policy_count}")
+    if policy_count != 62:
+        errors.append(f"Expected 62 RLS policies, found {policy_count}")
     # 60 index statis + 1 generator di migration_rls_initplan_and_fk_indexes.sql yang membuat index
     # untuk setiap foreign key satu kolom yang belum ter-index (27 di proyek cloud, 2026-12-23).
     if index_count != 61:
@@ -77,7 +77,7 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 61 CREATE INDEX statements (60 static + FK generator).")
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 62 RLS policies, 61 CREATE INDEX statements (60 static + FK generator).")
     return 0
 
 

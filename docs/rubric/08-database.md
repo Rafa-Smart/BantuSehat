@@ -27,7 +27,7 @@ Berdasarkan `scripts/*.sql`, terdapat **59 `CREATE INDEX`** statis (belum termas
 
 ## 3. Row Level Security (RLS) & Migrasi
 
-- **61 Policy RLS** tersebar di **15 file SQL** untuk mengisolasi data pribadi pasien (`auth.uid() = user_id`), DM, dan hak akses dokter/admin pada akses langsung ke database. Backend memakai *service-role key* yang melewati RLS dan memeriksa kepemilikan di kode aplikasi.
+- **62 Policy RLS** tersebar di **15 file SQL** untuk mengisolasi data pribadi pasien (`auth.uid() = user_id`), DM, dan hak akses dokter/admin pada akses langsung ke database. Backend memakai *service-role key* yang melewati RLS dan memeriksa kepemilikan di kode aplikasi.
 - **Migrasi Inkremental:** Tersimpan berurutan per fitur di [`scripts/`](../../scripts) (`migration_*.sql`), disertai skrip sinkronisasi modul skrining [`scripts/sync_screening_to_supabase.py`](../../scripts/sync_screening_to_supabase.py).
 
 ---
@@ -49,7 +49,7 @@ Dijalankan sebagai query baca-saja pada proyek Supabase produksi:
 
 Dua catatan agar angka tidak membingungkan:
 
-- Skrip SQL memuat **61** pernyataan `CREATE POLICY` karena beberapa kebijakan didefinisikan ulang antar migrasi; yang aktif di produksi adalah **37**.
+- Skrip SQL memuat **62** pernyataan `CREATE POLICY` karena beberapa kebijakan didefinisikan ulang antar migrasi; yang aktif di produksi adalah **37**.
 - Dari 78 foreign key produksi, **64** menghubungkan tabel `public` dan **14** menunjuk ke `auth.users`. ERD ([`ERD.md`](../database/ERD.md)) dihasilkan dari skrip SQL dan menggambar **66** relasi; angka 78 adalah hitungan langsung dari basis data produksi, sehingga keduanya dua ukuran berbeda.
 
 Query pemeriksaan: `select count(*) from pg_tables where schemaname='public' and rowsecurity;` dan `select count(*) from pg_policies where schemaname='public';`.

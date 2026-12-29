@@ -12,7 +12,6 @@ Pintu masuk ke seluruh dokumen teknis. Gambaran produk, cara menjalankan, dan ga
 |---|---|---|
 | Juri dengan waktu 10 menit | [`REVIEWER_GUIDE.md`](REVIEWER_GUIDE.md) | Aktif |
 | Bukti per kriteria penilaian (9 berkas) | [`rubric/`](rubric) | Aktif |
-| Akun demo untuk mencoba produksi | [`akun-demo-juri.md`](akun-demo-juri.md) | Aktif |
 | Arsitektur dan aturan lapisan | [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | Aktif |
 | Daftar fitur dan urutan demo | [`../DEMO_FEATURE_LIST.md`](../DEMO_FEATURE_LIST.md), [`DEMO_VIDEO_FLOW.md`](DEMO_VIDEO_FLOW.md) | Panduan |
 
@@ -78,7 +77,6 @@ Disimpan sebagai jejak keputusan dan audit, bukan spesifikasi saat ini.
 | [`tasks/`](tasks) | Rencana kerja awal (Oktober sampai November 2026). Beberapa butir, misalnya TFLite on-device, kemudian diganti. Kondisi terkini ada di README dan rubrik |
 | [`PROGRESS.md`](PROGRESS.md), [`EXECUTION_ROADMAP_TESSTTT.md`](EXECUTION_ROADMAP_TESSTTT.md) | Catatan kemajuan dan roadmap audit |
 | [`audit-remediation-2026-11-28.md`](audit-remediation-2026-11-28.md), [`FLUTTER_FUNCTIONAL_AUDIT.md`](FLUTTER_FUNCTIONAL_AUDIT.md), [`LANDING_COPY_AUDIT.md`](LANDING_COPY_AUDIT.md) | Audit per tanggal |
-| [`RESTORE_POINT.md`](RESTORE_POINT.md) | Titik kembali sebelum perubahan performa (23 Desember 2026) |
 | [`health-screening/`](health-screening), [`design/`](design) | Rencana implementasi dan desain |
 | [`archive/`](archive) | Blueprint perencanaan November 2026 |
 

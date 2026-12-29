@@ -89,7 +89,7 @@ Akun: **P** = Pasien (Sari Wulandari), **D** = Dokter (dr. Laras Pramesti), **HP
 | 53 | Kerapian: arsitektur berlapis, 18 tes arsitektur |
 | 54 | Database: 50 tabel, 66 relasi |
 | 55 | Performa: 416 -> 167 ms |
-| 56 | Easy Dev: `git clone` -> `docker compose up` |
+| 56 | Easy Dev: `git clone` -> `./bantusehat up` |
 | 57 | Penutup (wajah penuh) |
 
 ## Dependensi urutan (jangan dibalik)

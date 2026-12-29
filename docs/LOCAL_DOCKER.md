@@ -1,6 +1,6 @@
 # Stack Lokal dengan Docker Compose
 
-`docker compose up` menyalakan seluruh BantuSehat di laptop: Supabase, database terisi, backend, dan web. Dokumen ini menjelaskan apa yang terjadi, alasan desainnya, dan cara mengatasi masalah umum.
+`./bantusehat up` menyalakan seluruh BantuSehat di laptop: Supabase, database terisi, backend, dan web. Dokumen ini menjelaskan apa yang terjadi, alasan desainnya, dan cara mengatasi masalah umum.
 
 ## Apa yang berjalan
 
@@ -43,7 +43,7 @@ Terukur di mesin Linux 8 CPU: dari database kosong sampai `/api/v1/ready` bersta
 **Kode yang sama untuk lokal dan cloud.** Gateway meniru path Supabase cloud (`/auth/v1`, `/rest/v1`, `/storage/v1`), sehingga backend, web, dan Flutter tidak punya cabang kode khusus Docker. Yang berbeda hanya nilai `SUPABASE_URL`.
 
 **Migrasi berurutan dengan catatan.** [`scripts/migrations.txt`](../scripts/migrations.txt) adalah satu-satunya sumber urutan, dipakai oleh Docker maupun oleh panduan [Supabase cloud baru](NEW_SUPABASE_PROJECT_SETUP.md). [`docker/migrate.sh`](../docker/migrate.sh) mencatat setiap file beserta checksum di `bantusehat_meta.schema_migrations` (skema yang tidak diekspos PostgREST). Akibatnya:
-- `docker compose up` berikutnya hanya menjalankan migrasi baru;
+- `./bantusehat up` berikutnya hanya menjalankan migrasi baru;
 - file migrasi yang diubah setelah dijalankan memberi peringatan, tidak diam-diam dijalankan ulang;
 - file `migration_*.sql` yang lupa didaftarkan di manifest dilaporkan.
 
@@ -97,7 +97,7 @@ Tanpa CLI (misalnya Windows tanpa Python): `docker compose up`, `docker compose 
 Contoh bila port 3000 dan 8000 sudah dipakai:
 
 ```bash
-BANTUSEHAT_WEB_PORT=3100 BANTUSEHAT_API_PORT=8100 docker compose up
+BANTUSEHAT_WEB_PORT=3100 BANTUSEHAT_API_PORT=8100 ./bantusehat up
 ```
 
 ## Masalah umum
@@ -105,7 +105,7 @@ BANTUSEHAT_WEB_PORT=3100 BANTUSEHAT_API_PORT=8100 docker compose up
 | Gejala | Penyebab & solusi |
 |---|---|
 | `port is already allocated` | Port dipakai aplikasi lain; ganti dengan variabel di atas |
-| Korpus RAG tidak terisi | `GEMINI_API_KEY` kosong; isi dengan `./bantusehat setup gemini` lalu `docker compose up -d` |
+| Korpus RAG tidak terisi | `GEMINI_API_KEY` kosong; isi dengan `./bantusehat setup gemini` lalu `./bantusehat up` |
 | `/api/v1/ready` berisi `gemini: false` | Sama seperti di atas; fitur lain tetap jalan |
 | Ingin database bersih | `./bantusehat reset` |
 | Windows: `migrate.sh: not found` atau `\r` | Repo di-clone dengan CRLF sebelum ada `.gitattributes`; jalankan `git rm --cached -r . && git reset --hard` |

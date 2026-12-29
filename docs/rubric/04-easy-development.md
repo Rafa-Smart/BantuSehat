@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan BantuSehat secara otomatis — dari satu perintah setup hingga build APK rilis, tanpa perlu menghafal argumen panjang.
 
-**Ringkasan untuk penilai.** Setelah `git clone`, satu perintah `docker compose up` menghasilkan aplikasi yang lengkap dan terisi data, dengan Docker sebagai satu-satunya syarat. BantuSehat memakai banyak layanan (Supabase dengan pgvector, Gemini, Groq, Daily, Telegram, Web Push), jadi kemudahan dibangun berlapis:
+**Ringkasan untuk penilai.** Setelah `git clone`, satu perintah `./bantusehat up` menghasilkan aplikasi yang lengkap dan terisi data, dengan Docker sebagai satu-satunya syarat. BantuSehat memakai banyak layanan (Supabase dengan pgvector, Gemini, Groq, Daily, Telegram, Web Push), jadi kemudahan dibangun berlapis:
 
 | Lapisan | Yang diotomasi | Bukti |
 |---|---|---|
@@ -18,7 +18,7 @@ Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan 
 
 ```bash
 git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
-docker compose up            # atau ./bantusehat up
+./bantusehat up
 ```
 
 | Yang terjadi | Detail |
@@ -27,7 +27,7 @@ docker compose up            # atau ./bantusehat up
 | Skema dibangun | `migrate` menjalankan [`scripts/migrations.txt`](../../scripts/migrations.txt); setiap file dicatat beserta checksum, jadi run berikutnya hanya menjalankan migrasi baru |
 | Data diisi | `seed` mengisi 35 modul skrining, katalog obat, fasilitas terverifikasi, korpus RAG ber-embedding (bila ada `GEMINI_API_KEY`), dan akun demo; data yang tidak berubah tidak diproses ulang |
 | Aplikasi jalan | backend FastAPI dan web Next.js dengan hot reload; kode di-mount dari laptop |
-| Siap dipakai | http://localhost:3000, login `pasien.demo@example.com` / `DemoLokal123!` |
+| Siap dipakai | http://localhost:3000 (cara masuk dicetak `./bantusehat up` di akhir proses) |
 
 Kunci Supabase lokal di compose bersifat publik tetapi aman: kunci itu membawa klaim `iss=bantusehat-local-dev`, dan backend produksi menolak untuk start bila memakainya. Detail lengkap ada di [`docs/LOCAL_DOCKER.md`](../LOCAL_DOCKER.md).
 
@@ -159,7 +159,7 @@ Panduan Supabase baru: [`docs/NEW_SUPABASE_PROJECT_SETUP.md`](../NEW_SUPABASE_PR
 
 | Job | Perintah |
 |---|---|
-| compose | `docker compose up` dari nol, tunggu skema siap, cek migrasi idempoten, login akun demo |
+| compose | `./bantusehat up` dari nol, tunggu skema siap, cek migrasi idempoten, login akun demo |
 | backend | `pytest backend/tests/` + tes panduan setup |
 | web | `tokens:check && arch:check && typecheck && vitest` |
 | mobile | `flutter analyze && flutter test` |

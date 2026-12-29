@@ -18,7 +18,7 @@
 </div>
 
 > Dibuat untuk **Traspac Competition 2027**. Setiap angka di dokumen ini bisa diperiksa ulang dari kode, basis data produksi, atau skrip yang ada di repositori (lihat [Cara memverifikasi klaim](#cara-memverifikasi-klaim-di-readme-ini)).
-> BantuSehat adalah alat bantu **skrining dan pra-konsultasi**, bukan alat diagnosis. Batasannya dijelaskan terbuka di [Batasan yang jujur](#batasan-yang-jujur).
+> BantuSehat adalah alat bantu **skrining dan pra-konsultasi**, bukan alat diagnosis.
 
 ---
 
@@ -26,7 +26,7 @@
 
 1. [Masalah yang diselesaikan](#masalah-yang-diselesaikan)
 2. [Satu hari bersama BantuSehat](#satu-hari-bersama-bantusehat)
-3. [Fitur dan statusnya](#fitur-dan-statusnya)
+3. [Fitur dan cara kerjanya](#fitur-dan-cara-kerjanya)
 4. [Arsitektur](#arsitektur)
 5. [Mengapa BantuSehat layak menang: 9 kriteria penilaian](#mengapa-bantusehat-layak-menang-9-kriteria-penilaian)
 6. [Alat CLI `./bantusehat`](#alat-cli-bantusehat)
@@ -35,10 +35,9 @@
 9. [Keamanan dan privasi](#keamanan-dan-privasi)
 10. [Pengujian dan CI](#pengujian-dan-ci)
 11. [Struktur repositori](#struktur-repositori)
-12. [Batasan yang jujur](#batasan-yang-jujur)
-13. [Cara memverifikasi klaim di README ini](#cara-memverifikasi-klaim-di-readme-ini)
-14. [Peta dokumentasi](#peta-dokumentasi)
-15. [Galeri tampilan aplikasi](#galeri-tampilan-aplikasi)
+12. [Cara memverifikasi klaim di README ini](#cara-memverifikasi-klaim-di-readme-ini)
+13. [Peta dokumentasi](#peta-dokumentasi)
+14. [Galeri tampilan aplikasi](#galeri-tampilan-aplikasi)
 
 ---
 
@@ -68,25 +67,129 @@ Tombol **SOS 119** dan profil medis darurat (ICE) bisa dibuka tanpa login.
 
 ---
 
-## Fitur dan statusnya
+## Fitur dan cara kerjanya
 
-Tabel berikut sengaja memuat kolom **Batasan**, supaya penilai tidak perlu menebak mana yang sudah penuh dan mana yang masih terbatas.
+Setiap fitur di bawah dijelaskan dengan tiga hal: **apa yang dialami pengguna**, **bagaimana cara kerjanya secara teknis**, dan **di mana kodenya**. Semua alat bersifat **skrining dan pra-konsultasi**, bukan diagnosis: hasilnya selalu mengarahkan ke tenaga kesehatan.
 
-| Fitur | Cakupan terverifikasi | Kode utama | Batasan |
-|---|---|---|---|
-| **Wawancara klinis terpandu** | **35 modul**, **293 pertanyaan**, **99 aturan risiko**, **140 luaran** di basis data produksi. 9 pertanyaan bercabang (`show_if`). 31 modul berstatus `approved_clinical`, 4 `evidence_reviewed_public_preview` | [`screening_engine.py`](backend/app/application/use_cases/screening/screening_engine.py) | Skrining non-diagnostik. Hasil risiko dihitung deterministik, bukan oleh LLM |
-| **Chat AI dengan RAG dan triase** | Triase red-flag deterministik **sebelum** LLM dipanggil (gagal-aman), pencarian vektor `pgvector` atas **136 potongan pedoman** ber-embedding, sitasi sumber, *Active Interviewer* yang bertanya balik | [`conduct_clinical_chat.py`](backend/app/application/use_cases/conduct_clinical_chat.py) | Korpus berisi 136 potongan, bukan seluruh literatur kedokteran. Bila LLM gagal, sistem memberi jawaban aman terstruktur |
-| **Draf pengingat dari chat** | Pasien cukup meminta ("ingatkan paracetamol jam 7 mulai besok"). Maksud dibaca LLM sehingga **bahasa apa pun** terbaca, aturan kata kunci menjadi cadangan. Muncul pop-up berisi draf yang tinggal disetujui | [`propose_reminder_draft.py`](backend/app/application/use_cases/propose_reminder_draft.py) | Draf tidak pernah dibuat tanpa persetujuan pasien |
-| **Deteksi dini multi-modal** | Aplikasi Android: **16 alat dalam 5 domain** (penglihatan, pendengaran, daya ingat dan berpikir, gerak dan keseimbangan, tubuh dan kehamilan). Termasuk ketajaman mata, buta warna Ishihara, kontras, astigmatisme, nada murni, spiral dan tremor sensor, tekanan darah, gula darah, IMT, suhu, SpO₂, tidur, gerakan janin | [`early_detection_catalog.dart`](mobile/lib/presentation/widgets/early_detection/early_detection_catalog.dart) | Alat edukasi dan skrining awal. Bukan audiometri atau refraksi terkalibrasi |
-| **Pindai: lab, kulit, luka, detak jantung** | **LabScan** (OCR dan normalisasi LOINC), **DermaScan**, **WoundScan** (jenis luka, fase sembuh, P3K, tanda infeksi), **PPG** kamera. Hasil dijelaskan dalam bahasa awam dan menyertakan foto aslinya di SOAP | [`scanner_hub_screen.dart`](mobile/lib/presentation/screens/scanner_hub_screen.dart) | Analisis kulit dan luka memanggil Gemini di backend, bukan model on-device. Akurasi belum divalidasi klinis independen |
-| **Catatan SOAP** | Subjective, Objective, Assessment, Plan; kartu pemeriksaan terstruktur per tes (foto, tabel lab, lembar jawaban); grup per hari; suntingan per bagian; ekspor | [`soap_rme_screen.dart`](mobile/lib/presentation/screens/soap_rme_screen.dart), [`SOAP_SHARING.md`](docs/SOAP_SHARING.md) | Berstatus **pratinjau**, bukan rekam medis resmi bertanda tangan |
-| **Berbagi SOAP lewat QR** | QR per catatan atau per paket sampai dicabut, tampilan publik tanpa login, salinan riwayat untuk dokter, kirim privat saat video call | [`SOAP_SHARING.md`](docs/SOAP_SHARING.md) | SATUSEHAT nonaktif secara bawaan |
-| **Konsultasi dokter** | Dokter membuat jadwal praktik, pasien memilih slot dari kalender, dokter menyetujui, lalu **video call (Daily)** dengan SOAP terkirim. Status: menunggu, aktif, riwayat, tidak hadir | [`consultations_mixin.py`](backend/app/application/services/community/consultations_mixin.py) | Video langsung membutuhkan kunci Daily |
-| **Komunitas dan pesan langsung** | Postingan, komentar (urut Terbaik/Terbaru), suka, simpan, ikuti, laporan, moderasi, DM, profil dokter terverifikasi | [`routers/community/`](backend/app/presentation/api/v1/routers/community) | Moderasi manual oleh admin |
-| **Radar faskes dan obat** | **3.280 fasilitas kesehatan** di basis data, pencarian radius dan nama, direktori obat dengan pemisahan golongan BPOM (obat keras tidak bisa dibeli daring) | [`radar_screen.dart`](mobile/lib/presentation/screens/radar_screen.dart) | Stok dan harga obat tidak dicek waktu nyata. Katalog obat berisi 31 entri |
-| **Pengingat dan notifikasi** | Pengingat obat dan perawatan luka, statistik kepatuhan, kanal **Telegram** dan **Web Push** | [`manage_telegram_notifications.py`](backend/app/application/use_cases/manage_telegram_notifications.py) | Telegram dan Web Push butuh token bot dan kunci VAPID |
-| **SOS dan profil darurat** | Hitung mundur yang bisa dibatalkan, 119, kontak terpercaya, profil ICE, tanpa login | [`emergency_sos_screen.dart`](mobile/lib/presentation/screens/emergency_sos_screen.dart) | Panggilan memakai dialer perangkat |
-| **Akun, keluarga, dan keamanan** | Multi-akun dan akun keluarga, kunci aplikasi (kata sandi dan sidik jari), persetujuan UU PDP, hapus akun dan data | [`app_lock_screen.dart`](mobile/lib/presentation/security/app_lock_screen.dart) | Hapus akun butuh login ulang dalam 5 menit |
+### Ringkasan
+
+| Fitur | Cakupan terverifikasi | Kode utama |
+|---|---|---|
+| Wawancara klinis terpandu | 35 modul, 293 pertanyaan, 99 aturan risiko, 140 luaran | [`screening_engine.py`](backend/app/application/use_cases/screening/screening_engine.py) |
+| Chat AI berbasis agen | Alur 7 tahap, triase darurat sebelum AI, RAG 136 potongan pedoman, sitasi | [`conduct_clinical_chat.py`](backend/app/application/use_cases/conduct_clinical_chat.py) |
+| Draf pengingat dari chat | Bahasa apa pun, disetujui pasien lewat pop-up | [`propose_reminder_draft.py`](backend/app/application/use_cases/propose_reminder_draft.py) |
+| Deteksi dini multi-modal | 16 alat dalam 5 domain, sensor ponsel | [`early_detection_catalog.dart`](mobile/lib/presentation/widgets/early_detection/early_detection_catalog.dart) |
+| Pindai: lab, kulit, luka, detak jantung | LabScan, DermaScan, WoundScan, PPG kamera | [`scanner_hub_screen.dart`](mobile/lib/presentation/screens/scanner_hub_screen.dart) |
+| Catatan SOAP dan berbagi QR | Pratinjau SOAP otomatis, QR yang bisa dicabut | [`generate_soap_preview.py`](backend/app/application/use_cases/generate_soap_preview.py), [`SOAP_SHARING.md`](docs/SOAP_SHARING.md) |
+| Konsultasi dokter | Jadwal, persetujuan, video call | [`consultations_mixin.py`](backend/app/application/services/community/consultations_mixin.py) |
+| Komunitas dan pesan langsung | Postingan, komentar, DM, moderasi | [`routers/community/`](backend/app/presentation/api/v1/routers/community) |
+| Radar faskes dan obat | 3.280 fasilitas, 31 obat umum | [`radar_screen.dart`](mobile/lib/presentation/screens/radar_screen.dart) |
+| Pengingat dan notifikasi | Telegram, Web Push | [`manage_telegram_notifications.py`](backend/app/application/use_cases/manage_telegram_notifications.py) |
+| SOS dan profil darurat | Hitung mundur, 119, tanpa login | [`emergency_sos_screen.dart`](mobile/lib/presentation/screens/emergency_sos_screen.dart) |
+| Akun, keluarga, keamanan | Kunci aplikasi, UU PDP, hapus akun | [`app_lock_screen.dart`](mobile/lib/presentation/security/app_lock_screen.dart) |
+
+### 1. Wawancara klinis terpandu
+
+**Yang dialami pengguna.** Pasien memilih topik keluhan, lalu menjawab pertanyaan satu per satu. Pertanyaan menyesuaikan jawaban sebelumnya. Di akhir ada ringkasan risiko dengan bahasa awam dan tombol untuk lanjut ke chat, radar faskes, atau catatan SOAP.
+
+**Cara kerja.**
+- Isi wawancara ada di basis data, bukan di kode: **35 modul**, **293 pertanyaan**, **99 aturan risiko**, dan **140 luaran**. Menambah modul cukup menambah baris data.
+- Sebagian pertanyaan **bercabang** (`show_if`): 9 pertanyaan hanya muncul bila jawaban sebelumnya memenuhi syarat.
+- `ScreeningEngine` menghitung risiko **secara deterministik** dari aturan, tanpa model bahasa. Jawaban yang sama selalu menghasilkan hasil yang sama, sehingga bisa diuji dan diaudit.
+- Status modul dicatat: 31 modul `approved_clinical`, 4 modul `evidence_reviewed_public_preview`. Sumber rujukannya ada di [`SCREENING_METHODOLOGY_AND_REFERENCES.md`](docs/SCREENING_METHODOLOGY_AND_REFERENCES.md).
+
+### 2. Chat AI berbasis agen
+
+**Yang dialami pengguna.** Pasien menulis keluhan seperti ke dokter. Asisten menjawab dengan sitasi pedoman, **bertanya balik** bila data kurang, dan langsung mengarahkan ke 119 bila ada tanda bahaya. Pasien juga bisa membuka chat dari hasil wawancara, deteksi dini, pemindaian, atau catatan SOAP, sehingga asisten **membaca konteks itu** dan tidak mengulang pertanyaan yang jawabannya sudah diketahui.
+
+**Cara kerja.** Satu giliran chat berjalan sebagai alur agen bertahap ([`conduct_clinical_chat.py`](backend/app/application/use_cases/conduct_clinical_chat.py), tiap tahap di [`clinical_chat/`](backend/app/application/use_cases/clinical_chat)). Tahapnya tetap dan terkontrol, dan tiap tahap memancarkan "langkah berpikir" yang ditampilkan ke pasien secara langsung (*streaming*):
+
+| Tahap | Yang dilakukan |
+|---|---|
+| 1. Konteks | Menggabungkan hasil skrining, hasil pindai, **catatan SOAP yang dipilih pasien**, profil medis, dan riwayat chat. Tidak ada konteks diam-diam: tanpa pilihan pasien, SOAP tidak dibaca. Pesan dibatasi 4.000 karakter |
+| 2. Gerbang darurat | **Sebelum** model bahasa dipanggil, triase deterministik memeriksa tanda bahaya (misalnya tanda stroke, sakit kepala yang sangat hebat dan mendadak, anafilaksis). Bila ada, jawaban 119 keluar tanpa menunggu AI. Pesan yang menunjukkan krisis keselamatan diri dijawab dengan layanan darurat 119 (tekan 8) dan ajakan menghubungi orang terdekat. Jalur ini tidak bergantung pada basis data atau AI |
+| 2b. Pagar topik | Pesan di luar kesehatan atau yang mencoba mengubah aturan asisten (*prompt injection*) ditolak tanpa memanggil AI |
+| 3. Pencarian rujukan (RAG) | Pencarian vektor `pgvector` atas **136 potongan pedoman** (acuan utama KMK 1186/2022 dan rujukan Kemenkes dan WHO). Ambang kemiripan bertahap: 0,65 lebih dulu, lalu 0,50, maksimal 4 potongan |
+| 4. Pembuatan jawaban | Model Gemini atau Groq menjawab **berdasarkan potongan yang ditemukan**, dengan nada empatik. Mode **Dalami** memeriksa kemiripan dengan jawaban sebelumnya (batas 0,60) agar tidak mengulang. Bila AI gagal, tersedia jawaban cadangan dari triase yang aman |
+| 5. Pertanyaan lanjutan | Menyiapkan pertanyaan klarifikasi bergaya pilihan, **tanpa duplikasi**: pertanyaan yang jawabannya sudah diketahui dari skrining atau profil dilewati dan dicatat alasannya |
+| 6. Draf pengingat | Bila pasien meminta pengingat obat, draf disiapkan (lihat fitur berikutnya) |
+| Penutup | Sitasi sumber dirapikan, lalu pesan dan sitasi disimpan sebagai **jejak audit** |
+
+Kunci API AI disimpan **terenkripsi di tabel**, dirotasi otomatis, dan kunci yang ditolak masuk masa jeda ([`ai_key_pool.py`](backend/app/application/services/ai_key_pool.py), [`AI_KEY_ROTATION.md`](docs/AI_KEY_ROTATION.md)). Prinsipnya: **AI menjelaskan dan bertanya, aturan yang memutuskan keselamatan.**
+
+### 3. Draf pengingat dari chat
+
+**Yang dialami pengguna.** Pasien cukup menulis "ingatkan paracetamol jam 7 mulai besok". Muncul pop-up berisi draf (obat, jam, tanggal mulai). Pengingat baru dibuat setelah pasien menyetujuinya.
+
+**Cara kerja.** Model bahasa membaca **maksud** pesan sehingga bahasa apa pun terbaca. Aturan kata kunci menjadi cadangan bila AI tidak tersedia. Tahap ini hanya membuat **draf** dan **tidak menulis data**. Penyimpanan terjadi di langkah terpisah setelah persetujuan pasien. Kode: [`propose_reminder_draft.py`](backend/app/application/use_cases/propose_reminder_draft.py), alur lengkap di [`alur-pengingat.md`](docs/alur-pengingat.md).
+
+### 4. Deteksi dini multi-modal (Android)
+
+**Yang dialami pengguna.** Katalog **16 alat dalam 5 domain**: penglihatan, pendengaran, daya ingat dan berpikir, gerak dan keseimbangan, serta tubuh dan kehamilan. Tiap hasil bisa dibawa ke chat atau disimpan ke SOAP.
+
+| Alat | Cara kerja |
+|---|---|
+| Ketajaman mata | Metode *staircase* adaptif: mulai dari ukuran huruf yang jelas, naik-turun sesuai jawaban, hasil dalam logMAR. Klasifikasi gangguan mengikuti ambang WHO ICD-11 (2018). Layar dikalibrasi lebih dulu ([`visual_acuity_staircase.dart`](mobile/lib/domain/services/visual_acuity_staircase.dart)) |
+| Buta warna | Pelat semu-isokromatik yang dibuat oleh generator sendiri secara deterministik. Ini **bukan** pelat Ishihara resmi ([`color_plate_generator.dart`](mobile/lib/domain/services/color_plate_generator.dart)) |
+| Kontras dan astigmatisme | Tes tampilan di layar dengan hasil indikatif |
+| Pendengaran | Nada murni per frekuensi dengan headphone, hasil indikasi awal, bukan audiometri |
+| Daya ingat dan berpikir | Kewaspadaan (PVT), memori tertunda, Stroop, menggambar jam |
+| Spiral, ketuk jari, keseimbangan | Menggambar spiral di kanvas kustom, ketuk layar untuk kecepatan dan rasa lelah, berdiri diam 15 detik |
+| **Rekam getaran tangan (sensor)** | Hitung mundur 3 detik, lalu ponsel dipegang di 3 posisi (diam, tangan terangkat, bergerak). Sinyal akselerometer dan giroskop dianalisis: laju sampel harus minimal 25 Hz dan jitter dibatasi, bila tidak rekaman **ditolak**. Fitur yang dihitung antara lain frekuensi dominan, RMS, dan ringkasan spektrum ([`tremor_signal_processor.dart`](mobile/lib/domain/services/tremor_signal_processor.dart)). Hasilnya ringkasan teknis, bukan diagnosis tremor |
+| Tekanan darah, gula darah, IMT, suhu, SpO₂, tidur | Pencatatan manual dari alat pasien, dinilai dengan batas rujukan: PERKENI 2021 untuk gula darah, WHO Asia-Pasifik dan Kemenkes untuk IMT dan lingkar perut, di bawah 95% dan 90% untuk SpO₂, 7-9 jam untuk tidur dewasa |
+| Linimasa tubuh | Semua catatan per tanggal dengan status baik, perlu perhatian, atau segera periksa |
+| Hitung gerakan bayi | Penghitung sampai 10 gerakan, dengan anjuran periksa bila pola berubah |
+
+Web hanya menampilkan riwayat dan menandai alat berbasis sensor sebagai fitur Android, karena IMU dan kamera ada di ponsel.
+
+### 5. Pindai: lab, kulit, luka, detak jantung
+
+| Pemindai | Cara kerja |
+|---|---|
+| **LabScan** | Foto hasil lab dibaca OCR (atau teks dari berkas lewat MarkItDown), diurai, lalu **dicocokkan ke kamus LOINC Kemenkes**. Nilai di luar batas ditandai, disimpan ke `lab_records`, dan dijelaskan dengan bahasa awam memakai RAG topik interpretasi lab ([`normalize_lab_report.py`](backend/app/application/use_cases/normalize_lab_report.py)) |
+| **DermaScan** | Foto kelainan kulit dianalisis model di backend dan hasilnya dijelaskan awam dengan peringatan keterbatasan ([`analyze_skin_lesion.py`](backend/app/application/use_cases/analyze_skin_lesion.py)) |
+| **WoundScan** | Mengenali jenis luka, fase penyembuhan, P3K, dan tanda infeksi. Bendera tetanus hanya menjadi **pemicu penilaian tenaga kesehatan**, karena foto tidak bisa memastikan riwayat vaksin ([`analyze_wound.py`](backend/app/application/use_cases/analyze_wound.py), [`woundscan-safety-sources.md`](docs/woundscan-safety-sources.md)) |
+| **PPG (detak jantung dari kamera)** | Jari menutup lensa belakang dengan lampu kilat menyala. Eksposur dan fokus **dikunci** setelah jeda singkat agar tidak meredam denyut. Kecerahan dirata-rata dari 50% area tengah. Sinyal di-*resample* ke grid waktu seragam, disaring *Butterworth* orde-2 maju-mundur (tanpa pergeseran fase), artefak (jari bergeser, auto-exposure) dipotong secara robust (MAD), lalu BPM diambil dari puncak spektrum jendela Hann. Bila puncak ternyata harmonik ke-2 (takik dikrotik), frekuensinya diturunkan satu oktaf. **Kualitas sinyal** dihitung dari rasio daya di sekitar BPM dan harmoniknya. Tampilan langsung memakai jendela 10 detik terakhir yang diperbarui tiap sekitar 1 detik ([`ppg_dsp.dart`](mobile/lib/domain/services/ppg_dsp.dart)). Hasilnya indikasi awal, bukan EKG |
+
+Foto asli dan hasil pindai ikut tersimpan di SOAP.
+
+### 6. Catatan SOAP dan berbagi lewat QR
+
+**Yang dialami pengguna.** Semua hasil (wawancara, tes, pindai, chat) dirangkum menjadi catatan **SOAP**: *Subjective*, *Objective*, *Assessment*, *Plan*. Pasien bisa menyunting tiap bagian, mengelompokkan per hari, dan membagikannya ke dokter.
+
+**Cara kerja pembuatan.** [`generate_soap_preview.py`](backend/app/application/use_cases/generate_soap_preview.py) memuat profil dulu (untuk bagian Subjective), lalu menjalankan semua kueri yang tidak saling bergantung **secara paralel**. Bagian Assessment berisi sintesis klinis dengan kode ICD-10, dan Plan berisi farmakoterapi sesuai golongan BPOM, tindakan non-obat, dan rujukan faskes dari Radar. Dokumen diberi *hash* SHA-256 dan data identitas disamarkan (NIK dimasking). SOAP berstatus **pratinjau analisis otomatis**, bukan rekam medis elektronik resmi bertanda tangan dokter.
+
+**Cara kerja berbagi** ([`SOAP_SHARING.md`](docs/SOAP_SHARING.md)):
+- Pasien membuat satu **QR per catatan** (atau per paket). Server hanya menyimpan **hash SHA-256 token**. Token asli dikembalikan satu kali ke pasien.
+- Pemegang QR bisa membuka halaman publik tanpa login (halaman diberi `noindex`) sampai pasien menekan **Cabut akses**. QR baru untuk catatan yang sama membatalkan yang lama.
+- Dokter terdaftar menekan **Simpan ke riwayat** untuk menyalin SOAP. Salinan tetap ada walau QR dicabut.
+- Saat konsultasi video, pasien bisa **mengirim SOAP secara privat** tanpa QR publik. Dokter hanya bisa melihatnya selama janji berstatus `confirmed` dan jendela video aktif.
+
+### 7. Konsultasi dokter
+
+**Yang dialami pengguna.** Dokter membuat jadwal praktik. Pasien memilih slot dari kalender dan mengirim permintaan. Dokter menyetujui, lalu keduanya bertemu lewat **video call (Daily)**, dan SOAP pasien bisa dikirim saat itu. Status: menunggu, aktif, riwayat, tidak hadir.
+
+**Cara kerja.** Janji dikelola di backend ([`consultations_mixin.py`](backend/app/application/services/community/consultations_mixin.py)). Ruang video dibuat sesuai jadwal ([`consultation_video_service.py`](backend/app/application/services/consultation_video_service.py)), dan notifikasi dikirim lewat Telegram atau Web Push. Dokter harus melalui verifikasi admin sebelum profilnya tampil. Video langsung membutuhkan kunci Daily.
+
+### 8. Komunitas dan pesan langsung
+
+Postingan, komentar (urut Terbaik atau Terbaru), suka, simpan, ikuti, laporan, dan pesan langsung. Profil dokter terverifikasi menampilkan slot praktik. Admin memoderasi laporan dan semua tindakan moderasi tercatat di log audit.
+
+### 9. Radar faskes dan obat
+
+**Fasilitas:** **3.280 fasilitas kesehatan** di basis data, dicari berdasarkan radius dan nama dengan data faskes resmi dan OpenStreetMap, dan bisa dibuka langsung dari hasil wawancara atau deteksi dini. **Obat:** direktori obat umum (31 entri) dengan pemisahan golongan BPOM. Obat keras tidak bisa dibeli daring. Stok dan harga tidak diperiksa secara waktu nyata.
+
+### 10. Pengingat dan notifikasi
+
+Pengingat obat dan perawatan luka dengan statistik kepatuhan mingguan. Pengiriman lewat **Telegram Bot** dan **Web Push** (VAPID). Kedua kanal butuh token bot dan kunci VAPID yang diisi lewat `./bantusehat setup telegram`.
+
+### 11. SOS dan profil darurat
+
+Tombol SOS memulai **hitung mundur yang bisa dibatalkan**, lalu mengarahkan ke 119 dan memberi tahu kontak terpercaya. **Profil medis darurat (ICE)** bisa dibuka **tanpa login**. Panggilan memakai dialer perangkat.
+
+### 12. Akun, keluarga, dan keamanan
+
+Multi-akun dan akun keluarga, **kunci aplikasi** (kata sandi dan sidik jari), persetujuan **UU PDP** sebagai gerbang di endpoint klinis, serta hapus akun dan data (butuh login ulang dalam 5 menit). Detail perlindungan ada di bagian [Keamanan dan privasi](#keamanan-dan-privasi).
 
 ---
 
@@ -176,11 +279,10 @@ Bobot mengikuti rubrik lomba. Untuk tiap kriteria ada **klaim**, **alasan teknis
 
 **Klaim:** orang asing bisa menjalankan seluruh sistem dari nol tanpa membaca wiki panjang.
 
-- **`docker compose up`** menyalakan Supabase lokal (Postgres dengan pgvector, Auth, REST, Storage), menerapkan **68 berkas SQL berurutan** (1 skema dasar dan 67 migrasi), mengisi data klinis, lalu menjalankan backend dan web. Docker satu-satunya prasyarat. Job CI `compose` membuktikannya dari nol.
+- **`./bantusehat up`** menyalakan Supabase lokal (Postgres dengan pgvector, Auth, REST, Storage), menerapkan **68 berkas SQL berurutan** (1 skema dasar dan 67 migrasi), mengisi data klinis, lalu menjalankan backend dan web. Docker satu-satunya prasyarat. Job CI `compose` membuktikannya dari nol.
 - **CLI [`./bantusehat`](bantusehat)** menuntun pengisian kunci API satu per satu dan **menguji tiap kunci langsung ke penyedianya**. Kunci internal dibuat otomatis.
 - **Tiga jalur** yang jelas (Docker lokal, kode lokal dengan Supabase cloud, produksi), dengan `./bantusehat doctor` untuk diagnosis.
 - **Setup dibantu asisten AI**: [`docs/SETUP_DENGAN_AI_AGENT.md`](docs/SETUP_DENGAN_AI_AGENT.md) berisi aturan main agar asisten AI bertanya dulu, lalu menjalankan `./bantusehat` dengan aman.
-- Dua akun demo (pasien dan dokter) tersedia otomatis di mode lokal.
 
 **Bukti:** [`04-easy-development.md`](docs/rubric/04-easy-development.md), [`docs/LOCAL_DOCKER.md`](docs/LOCAL_DOCKER.md), [`RUNBOOK.md`](RUNBOOK.md).
 
@@ -243,7 +345,7 @@ Angka berikut diambil **langsung dari proyek produksi** pada 29 Desember 2026:
 - **ERD otomatis** dari skema SQL: [`docs/database/ERD.md`](docs/database/ERD.md), dibuat oleh [`scripts/generate_erd.py`](scripts/generate_erd.py), dan CI memeriksa agar tidak basi.
 - **Migrasi berurutan dan idempoten** dengan skrip rollback teruji ([`scripts/rollback/`](scripts/rollback)).
 - **`pgvector`** menyimpan embedding 136 potongan pedoman, dicari dengan HNSW.
-- Catatan angka: skrip SQL memuat 61 pernyataan `CREATE POLICY` karena beberapa kebijakan didefinisikan ulang antar migrasi. Yang berlaku di produksi adalah 37.
+- Catatan angka: skrip SQL memuat 62 pernyataan `CREATE POLICY` karena beberapa kebijakan didefinisikan ulang antar migrasi. Yang berlaku di produksi adalah 37.
 
 **Bukti:** [`08-database.md`](docs/rubric/08-database.md), `./.venv/bin/python scripts/generate_erd.py --check`.
 
@@ -293,7 +395,7 @@ Ia membutuhkan Python 3.11+; selebihnya tergantung jalur yang dipilih (Docker un
 | **C. Produksi** | Pemilik proyek | `./bantusehat setup prod` lalu `./bantusehat status --prod` | Akun Supabase, Hugging Face, Vercel, GitHub; CLI `hf`, `gh`, `vercel` yang sudah login. |
 
 Jalur A: `up` membuat `.env` otomatis, menyalakan Supabase lokal, menerapkan migrasi, mengisi data, lalu menjalankan backend dan web.
-Setelah siap, ia mencetak alamat web, alamat dokumentasi API, dan akun demo lokal. Bila ada yang gagal, lihat `./bantusehat logs <layanan>`.
+Setelah siap, ia mencetak alamat web dan alamat dokumentasi API. Bila ada yang gagal, lihat `./bantusehat logs <layanan>`.
 
 ### Setup dengan bantuan asisten AI
 
@@ -310,7 +412,7 @@ Satu-satunya syarat: **Docker** (Docker Desktop di macOS dan Windows, Docker Eng
 
 ```bash
 git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
-docker compose up        # atau: ./bantusehat up
+./bantusehat up
 ```
 
 Sekitar dua menit kemudian (build pertama lebih lama), seluruh sistem hidup:
@@ -323,14 +425,9 @@ Sekitar dua menit kemudian (build pertama lebih lama), seluruh sistem hidup:
 | Mailpit | http://localhost:54324 | Menangkap email konfirmasi dan reset sandi |
 | Studio (opsional) | http://localhost:54323 | `./bantusehat up --studio` |
 
-**Terisi otomatis:** 68 berkas SQL berurutan, 35 modul skrining, katalog obat, fasilitas kesehatan, korpus RAG ber-embedding (bila `GEMINI_API_KEY` diisi), dan dua akun demo:
+**Terisi otomatis:** 68 berkas SQL berurutan, 35 modul skrining, katalog obat, fasilitas kesehatan, dan korpus RAG ber-embedding (bila `GEMINI_API_KEY` diisi). Alamat web dan cara masuk dicetak `up` di akhir proses.
 
-| Peran | Email | Sandi |
-|---|---|---|
-| Pasien | `pasien.demo@example.com` | `DemoLokal123!` |
-| Dokter (terverifikasi) | `dokter.demo@example.com` | `DemoLokal123!` |
-
-Akun ini **hanya ada di lingkungan lokal Docker**. Untuk mencoba produksi, tersedia dua akun juri berisi riwayat sintetis yang saling terhubung (profil di [`docs/akun-demo-juri.md`](docs/akun-demo-juri.md)); sandinya tidak disimpan di repositori dan diberikan pemilik proyek kepada juri.
+Port 8000 dipakai proses lain di laptop Anda? CLI mendeteksinya dan menyarankan port lain, misalnya `BANTUSEHAT_API_PORT=8002 ./bantusehat up`.
 
 Fitur AI eksternal (Gemini, Groq, Daily, Telegram) memakai kunci milik pengembang. `./bantusehat setup` memandu pengisiannya dan menguji tiap kunci. Tanpa kunci, aplikasi tetap berjalan dan hanya fitur terkait yang nonaktif.
 
@@ -338,7 +435,7 @@ Fitur AI eksternal (Gemini, Groq, Daily, Telegram) memakai kunci milik pengemban
 
 ```bash
 # A. Semua lokal di Docker (paling cepat untuk mencoba)
-docker compose up
+./bantusehat up
 
 # B. Kode lokal tanpa Docker, data di Supabase cloud milik Anda
 ./bantusehat setup cloud && ./bantusehat dev
@@ -422,23 +519,6 @@ GitHub Actions menjalankan lima job pada tiap *push*: `backend`, `web`, `mobile`
 
 ---
 
-## Batasan yang jujur
-
-Ini bagian yang sengaja ditulis terang agar penilai bisa memercayai sisanya.
-
-- **Bukan alat diagnosis.** Skrining dan chat AI bersifat edukatif dan pra-konsultasi. Keputusan klinis tetap pada tenaga kesehatan.
-- **Pemindai kulit dan luka belum divalidasi klinis independen** dan memanggil model di backend, bukan di perangkat. Kotak fokus pada gambar adalah perkiraan.
-- **Alat deteksi dini bukan perangkat terkalibrasi.** Tes pendengaran, penglihatan, dan detak jantung kamera memberi indikasi awal, bukan hasil audiometri, refraksi, atau EKG.
-- **Korpus RAG berukuran terbatas:** 136 potongan pedoman. Pertanyaan di luar korpus dijawab dengan kehati-hatian dan tanda keterbatasan.
-- **SOAP berstatus pratinjau**, belum rekam medis elektronik resmi bertanda tangan. Integrasi SATUSEHAT tersedia tetapi nonaktif.
-- **Fitur pihak ketiga butuh kunci:** video (Daily), Telegram, Web Push, dan model AI. Tanpa kunci, fitur terkait nonaktif tanpa merusak sisanya.
-- **Stok dan harga obat tidak diverifikasi waktu nyata.**
-- **Hugging Face Space bisa tidur** saat sepi. Permintaan pertama bisa lambat, dan aplikasi sudah mencoba ulang otomatis.
-- **Evaluasi ketepatan jawaban AI oleh penelaah klinis belum dilakukan.** Yang ada adalah tes otomatis untuk perilaku (triase, sitasi, gagal-aman), bukan penilaian mutu klinis oleh dokter.
-- **Pencarian hibrida RRF** sudah tersedia di SQL tetapi belum dipanggil backend. Chat memakai pencarian vektor saja.
-
----
-
 ## Cara memverifikasi klaim di README ini
 
 | Klaim | Cara memeriksa |
@@ -472,7 +552,7 @@ Terakhir diperiksa terhadap produksi: **29 Desember 2026**.
 
 ## Galeri tampilan aplikasi
 
-Semua gambar di bawah adalah tangkapan layar nyata dari aplikasi yang berjalan, memakai akun demo dengan data fiktif. Urutan mengikuti perjalanan pasien. Klik gambar untuk memperbesar di GitHub.
+Semua gambar di bawah adalah tangkapan layar nyata dari aplikasi yang berjalan, dengan data fiktif. Urutan mengikuti perjalanan pasien. Klik gambar untuk memperbesar di GitHub.
 
 <!-- GALLERY:START -->
 ### Aplikasi Android (Flutter)

@@ -18,9 +18,9 @@ Dokumen ini memetakan model ancaman, kontrol pertahanan berlapis (autentikasi JW
 
 ---
 
-## 2. Pertahanan Database: 61 Policy RLS
+## 2. Pertahanan Database: 62 Policy RLS
 
-Berdasarkan audit skrip SQL di `scripts/*.sql`, terdapat **61 `CREATE POLICY`** (termasuk pendefinisian ulang dan 2 yang dibuat lewat SQL dinamis) yang tersebar di **15 file SQL** (termasuk [`migration_patient_rls_hardening.sql`](../../scripts/migration_patient_rls_hardening.sql)), membatasi akses baris data medis pasien (`auth.uid() = user_id`) dan peran komunitas/dokter di tingkat PostgreSQL.
+Berdasarkan audit skrip SQL di `scripts/*.sql`, terdapat **62 `CREATE POLICY`** (termasuk pendefinisian ulang dan 2 yang dibuat lewat SQL dinamis) yang tersebar di **15 file SQL** (termasuk [`migration_patient_rls_hardening.sql`](../../scripts/migration_patient_rls_hardening.sql)), membatasi akses baris data medis pasien (`auth.uid() = user_id`) dan peran komunitas/dokter di tingkat PostgreSQL.
 
 **Cakupan:** RLS berlaku pada akses langsung ke database dengan peran `anon`/`authenticated`. Backend FastAPI memakai *service-role key* yang melewati RLS, sehingga kepemilikan data pada permintaan lewat backend ditegakkan oleh kode aplikasi (baris IDOR di atas).
 

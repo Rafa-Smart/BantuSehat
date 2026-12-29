@@ -162,8 +162,8 @@ Hasil APK akan tersimpan di:
 
 - Skema awal & tabel inti: `scripts/setup_supabase_db.sql`
 - Migrasi lanjutan (jalankan berurutan di Supabase SQL Editor bila membuat project baru): urutan resmi di `scripts/migrations.txt`
-- Migrasi baru: tambahkan nama file di baris terakhir `scripts/migrations.txt`; `docker compose up` akan menjalankannya sekali dan mencatatnya di `bantusehat_meta.schema_migrations`
-- Database lokal untuk development (Supabase lengkap + data + akun demo): `docker compose up`, lihat `docs/LOCAL_DOCKER.md`
+- Migrasi baru: tambahkan nama file di baris terakhir `scripts/migrations.txt`; `./bantusehat up` akan menjalankannya sekali dan mencatatnya di `bantusehat_meta.schema_migrations`
+- Database lokal untuk development (Supabase lengkap + data + akun lokal): `./bantusehat up`, lihat `docs/LOCAL_DOCKER.md`
 - Panduan lengkap setup project Supabase baru: `docs/NEW_SUPABASE_PROJECT_SETUP.md`
 - Audit kesiapan Flutter sebelum rilis: `docs/FLUTTER_FUNCTIONAL_AUDIT.md`
 - Webhook Telegram (setelah backend live):
