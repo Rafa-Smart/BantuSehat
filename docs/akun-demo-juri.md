@@ -2,7 +2,7 @@
 
 Dua akun utama berisi riwayat sintetis yang saling terhubung, supaya juri bisa langsung mencoba semua fitur tanpa mengisi data dari nol. Semua nama, angka, dan cerita adalah data buatan; tidak ada data orang nyata.
 
-| Peran | Email | Persona |
+| Peran | Email (contoh) | Persona |
 |---|---|---|
 | Pasien | `pasien-demo@example.com` | Sari Wulandari, 36 th, Bandung. Hipertensi derajat 1, maag berulang, alergi amoksisilin |
 | Dokter | `dokter-demo@example.com` | dr. Laras Pramesti, Sp.PD (terverifikasi) |
@@ -43,4 +43,4 @@ backend/.venv/bin/python scripts/seed_demo_accounts.py seed
 
 Skrip membaca `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DATA_ENCRYPTION_KEY` dari `.env`. Kunci enkripsi harus sama dengan yang dipakai backend produksi agar SOAP dan profil medis terbaca. Konten demo ada di `scripts/demo_seed_content.py`.
 
-Catatan: alamat `@gmail.com` di atas bisa saja dimiliki orang lain di Gmail. Pemilik alamat asli dapat memakai fitur lupa sandi untuk mengambil alih akun demo, jadi jangan simpan data penting di akun ini.
+Alamat email pada tabel di atas adalah contoh. Alamat dan sandi akun yang dipakai juri disampaikan lewat kolom "Catatan untuk Dewan Juri" pada formulir pengumpulan, bukan di repositori ini.

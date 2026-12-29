@@ -417,7 +417,7 @@ GitHub Actions menjalankan lima job pada tiap *push*: `backend`, `web`, `mobile`
 ├── maskot/             Aset maskot Bino
 ├── docs/               Rubrik, keamanan, basis data, evaluasi, panduan, galeri tangkapan layar
 ├── bantusehat          CLI satu pintu (setup, up, dev, deploy, status, doctor, test)
-└── ARCHITECTURE.md, RUNBOOK.md, AGENTS.md
+└── ARCHITECTURE.md, RUNBOOK.md
 ```
 
 ---
