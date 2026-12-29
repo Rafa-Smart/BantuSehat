@@ -164,7 +164,7 @@ ENTRIES: tuple[Entry, ...] = (
         options=(("--studio", "Tambah Supabase Studio di http://localhost:54323."),
                  ("BANTUSEHAT_WEB_PORT / BANTUSEHAT_API_PORT / BANTUSEHAT_SUPABASE_PORT", "Ganti port bila bentrok; boleh di shell atau ditulis permanen di .env (semua perintah membacanya).")),
         notes=(
-            "Akun demo: pasien.demo@example.com / dokter.demo@example.com, sandi DemoLokal123!",
+            "Akun lokal: pasien.demo@example.com dan dokter.demo@example.com. Sandinya acak per laptop, disimpan di .env (BANTUSEHAT_DEMO_PASSWORD) dan dicetak di akhir up.",
             "Docker memakai kunci Supabase dan kunci enkripsi lokalnya sendiri (publik di repo), terpisah dari .env. "
             "Backend produksi menolak kunci lokal itu.",
             "Tanpa GEMINI_API_KEY: aplikasi jalan ('Backend siap tanpa AI'), tetapi chat AI dan korpus RAG mati.",

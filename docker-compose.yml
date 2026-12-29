@@ -217,6 +217,7 @@ services:
       SUPABASE_URL: http://supabase-gateway:8000
       SUPABASE_SECRET_KEY: *service-key
       SUPABASE_PUBLISHABLE_KEY: *anon-key
+      BANTUSEHAT_DEMO_PASSWORD: ${BANTUSEHAT_DEMO_PASSWORD:-}
     command: ["python", "/src/docker/seed.py"]
     volumes:
       - ./:/src:ro

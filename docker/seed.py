@@ -44,8 +44,9 @@ def load_groups() -> list[tuple[str, bool, list[tuple[str, list[str]]], list[str
 
 GROUPS = load_groups()
 
-# Akun demo HANYA untuk Supabase lokal. Password publik di README; jangan dipakai di cloud.
-DEMO_PASSWORD = "DemoLokal123!"
+# Akun demo HANYA untuk Supabase lokal. Sandi tidak ada di kode: dibuat acak oleh ./bantusehat up
+# (BANTUSEHAT_DEMO_PASSWORD di .env). Tanpa nilai itu, akun demo tidak dibuat.
+DEMO_PASSWORD = os.environ.get("BANTUSEHAT_DEMO_PASSWORD", "")
 DEMO_ACCOUNTS = [
     {"email": "pasien.demo@example.com", "name": "Pasien Demo", "doctor": False},
     {"email": "dokter.demo@example.com", "name": "dr. Demo Lokal", "doctor": True},
@@ -129,6 +130,9 @@ def _find_user(email: str) -> str | None:
 
 
 def seed_demo_accounts() -> None:
+    if not DEMO_PASSWORD:
+        say("  - Akun demo dilewati (BANTUSEHAT_DEMO_PASSWORD kosong).")
+        return
     for acc in DEMO_ACCOUNTS:
         user_id = _find_user(acc["email"])
         if not user_id:

@@ -37,7 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: docker compose up (tanpa .env, tanpa kunci API)
-        run: docker compose up -d --build db auth rest storage supabase-gateway mailpit migrate seed backend
+        run: |
+          export BANTUSEHAT_DEMO_PASSWORD="$(openssl rand -hex 16)"
+          echo "BANTUSEHAT_DEMO_PASSWORD=$BANTUSEHAT_DEMO_PASSWORD" >> "$GITHUB_ENV"
+          docker compose up -d --build db auth rest storage supabase-gateway mailpit migrate seed backend
       - name: Tunggu skema dan Supabase lokal siap
         run: |
           for i in $(seq 1 60); do
@@ -61,7 +64,7 @@ jobs:
           curl -sf -X POST "localhost:54321/auth/v1/token?grant_type=password" \
             -H "apikey: $(sed -n 's/.*ANON_KEY: &anon-key //p' docker-compose.yml)" \
             -H "Content-Type: application/json" \
-            -d '{"email":"pasien.demo@example.com","password":"DemoLokal123!"}' > /dev/null
+            -d "{\"email\":\"pasien.demo@example.com\",\"password\":\"$BANTUSEHAT_DEMO_PASSWORD\"}" > /dev/null
       - name: Web di Docker menyala dan terhubung ke backend
         run: |
           docker compose up -d --build web

@@ -997,7 +997,9 @@ def cmd_up(args):
     if _is_placeholder(read_env().get("GEMINI_API_KEY", "")):
         warn("GEMINI_API_KEY kosong: korpus RAG TIDAK terisi (embedding butuh Gemini, gratis).")
         info("Isi dengan ./bantusehat setup gemini, lalu ./bantusehat db seed")
-    info("Akun demo: pasien.demo@example.com / dokter.demo@example.com, sandi DemoLokal123!")
+    demo_password = read_env().get("BANTUSEHAT_DEMO_PASSWORD", "")
+    if demo_password:
+        info(f"Akun lokal: pasien.demo@example.com / dokter.demo@example.com, sandi: {demo_password} (acak, hanya di laptop ini)")
     info("Progres seed: ./bantusehat logs seed   ·   Berhenti: ./bantusehat down\n")
 
 

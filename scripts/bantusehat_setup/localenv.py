@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import subprocess
 from collections.abc import Callable
 from urllib.parse import urlparse
@@ -16,6 +17,7 @@ from .autogen import generate_missing
 from .envfile import is_placeholder, read_env, update_env
 
 MODE_KEY = "BANTUSEHAT_MODE"
+DEMO_PASSWORD_KEY = "BANTUSEHAT_DEMO_PASSWORD"  # sandi akun demo lokal, acak per laptop
 
 
 def ensure_local_env(ui, paths, mode: str = "") -> list[str]:
@@ -29,6 +31,8 @@ def ensure_local_env(ui, paths, mode: str = "") -> list[str]:
         paths.env.write_text("", encoding="utf-8")
     env = read_env(paths.env)
     values, notes = generate_missing(env, paths.venv_python)
+    if is_placeholder(env.get(DEMO_PASSWORD_KEY)):
+        values[DEMO_PASSWORD_KEY] = secrets.token_urlsafe(12)
     if mode and env.get(MODE_KEY, "") not in ("docker", "cloud"):
         values[MODE_KEY] = mode
     if values:
