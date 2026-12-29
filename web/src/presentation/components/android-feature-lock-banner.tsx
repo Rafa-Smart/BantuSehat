@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ANDROID_APK_URL } from '@/composition/shell';
+import { ANDROID_DOWNLOAD_PAGE } from '@/composition/shell';
 
 export interface AndroidFeatureLockBannerProps {
   title: string;
@@ -21,7 +21,7 @@ export function AndroidFeatureLockBanner({
   description,
   highlights = [],
   variant = 'locked',
-  apkDownloadUrl = ANDROID_APK_URL ?? undefined,
+  apkDownloadUrl = ANDROID_DOWNLOAD_PAGE,
   manualOpenInstructions,
   secondaryAction,
 }: AndroidFeatureLockBannerProps) {

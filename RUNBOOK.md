@@ -97,7 +97,7 @@ Isi di Vercel Project Settings (atau `web/.env.local` untuk lokal):
 - `HEALTY_API_URL` — URL API backend (mis. `https://rafa-smart-ai-healty-backend.hf.space/api/v1`)
 - `SUPABASE_URL` — URL proyek Supabase
 - `SUPABASE_PUBLISHABLE_KEY` — Publishable key Supabase
-- `NEXT_PUBLIC_ANDROID_APK_URL` / `APK_URL` — URL unduhan APK rilis (opsional, untuk tombol unduh di landing page)
+- Tautan unduh APK tidak memakai variabel lingkungan: isi baris `android` di tabel `app_download_links` (Supabase). Web membacanya ulang sekitar satu menit setelah diganti.
 - `COOKIE_SECURE` — Biarkan kosong / `true` di production HTTPS; isi `false` hanya untuk `http://localhost` production lokal
 
 ### Perintah Lokal Web

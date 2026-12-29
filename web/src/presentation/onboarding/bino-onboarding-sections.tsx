@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import { ANDROID_APK_URL, markOnboardingSeen } from '@/composition/shell';
+import { ANDROID_DOWNLOAD_PAGE, markOnboardingSeen } from '@/composition/shell';
 import { BinoMascot } from '../components/bino-mascot';
 import { BrandMark } from '../components/brand-mark';
 import { LoadingSkeleton } from '../components/loading-skeleton';
@@ -105,9 +105,7 @@ export function OnboardingLayout({ activeIndex, steps, onSelect }: OnboardingLay
 
       <footer className="flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
         <Link href="/sos" className="font-semibold text-rose-700 hover:underline">Darurat Medis? Akses SOS 119</Link>
-        {ANDROID_APK_URL ? (
-          <a href={ANDROID_APK_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-800 hover:underline">Unduh APK</a>
-        ) : <span className="text-text-muted">APK belum tersedia</span>}
+        <Link href={ANDROID_DOWNLOAD_PAGE} className="font-semibold text-sky-800 hover:underline">Unduh APK</Link>
       </footer>
     </main>
   );

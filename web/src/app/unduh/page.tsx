@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 import { PageHero, PageKit, PageSection } from '@/presentation/landing/public-page-kit';
-import { ANDROID_APK_URL, GITHUB_RELEASES_URL } from '@/composition/shell';
+import { fetchAndroidDownloadLinks } from '@/composition/shell';
 
 export const metadata: Metadata = {
   title: 'Unduh Aplikasi Android — BantuSehat',
@@ -30,7 +30,8 @@ const perks = [
   { title: 'Pemindai lengkap', body: 'Foto hasil lab, lesi kulit, dan luka langsung dari kamera ponsel.' },
 ];
 
-export default function UnduhPage() {
+export default async function UnduhPage() {
+  const { apkUrl, releasesUrl } = await fetchAndroidDownloadLinks();
   return (
     <PublicDetailLayout frame={false}>
       <PageKit>
@@ -40,12 +41,18 @@ export default function UnduhPage() {
           art="peluk-hati"
           actions={
             <>
-              <a href={ANDROID_APK_URL} rel="noopener noreferrer" data-testid="download-apk" className="pk-btn pk-btn--primary">
-                Unduh APK <span aria-hidden="true">↓</span>
-              </a>
-              <a href={GITHUB_RELEASES_URL} target="_blank" rel="noopener noreferrer" className="pk-btn pk-btn--ghost">
-                Semua rilis
-              </a>
+              {apkUrl ? (
+                <a href={apkUrl} rel="noopener noreferrer" data-testid="download-apk" className="pk-btn pk-btn--primary">
+                  Unduh APK <span aria-hidden="true">↓</span>
+                </a>
+              ) : (
+                <span data-testid="download-apk-unavailable" className="pk-btn pk-btn--ghost">APK belum tersedia</span>
+              )}
+              {releasesUrl ? (
+                <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="pk-btn pk-btn--ghost">
+                  Semua rilis
+                </a>
+              ) : null}
             </>
           }
           extra={

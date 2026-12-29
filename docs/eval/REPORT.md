@@ -21,7 +21,7 @@ Jalankan dengan akun uji A dan B: skrining lengkap, penyimpanan dan reload, pemb
 
 ## Distribusi demo
 
-`NEXT_PUBLIC_ANDROID_APK_URL` pada web hanya boleh diisi dengan URL HTTPS APK yang benar-benar dapat diakses akun juri tanpa izin repo. Jika belum diisi, CTA unduh tidak ditampilkan sebagai tautan aktif. Untuk tiap build, catat commit sumber, hash APK, versi aplikasi, metode penandatanganan, tanggal, dan hasil instalasi pada perangkat nyata. Verifikasi URL dari akun non-pemilik dan jaringan lain sebelum pengumpulan.
+Kolom `apk_url` di tabel `app_download_links` (Supabase) hanya boleh diisi dengan URL HTTPS APK yang benar-benar dapat diakses akun juri tanpa izin repo. Jika baris tidak ada atau tidak aktif, halaman unduh menampilkan "APK belum tersedia". Untuk tiap build, catat commit sumber, hash APK, versi aplikasi, metode penandatanganan, tanggal, dan hasil instalasi pada perangkat nyata. Verifikasi URL dari akun non-pemilik dan jaringan lain sebelum pengumpulan.
 
 ## Status gate
 

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/composition/measurements';
-import { ANDROID_APK_URL } from '@/composition/shell';
+import { ANDROID_DOWNLOAD_PAGE } from '@/composition/shell';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { writeChatResultContext } from '@/composition/chat';
@@ -165,7 +165,7 @@ function HeartRateHistoryCard() {
 }
 
 /** Isi tab "Detak Jantung" di halaman Pindai — satu-satunya pintu masuk PPG (setara Flutter). */
-export function HeartRatePanel({ apkDownloadUrl = ANDROID_APK_URL ?? undefined }: HeartRateLockedViewProps) {
+export function HeartRatePanel({ apkDownloadUrl = ANDROID_DOWNLOAD_PAGE }: HeartRateLockedViewProps) {
   return (
     <section aria-label="Cek Detak Jantung (PPG)" className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">

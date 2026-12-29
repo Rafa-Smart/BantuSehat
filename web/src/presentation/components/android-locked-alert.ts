@@ -1,6 +1,6 @@
 'use client';
 
-import { ANDROID_APK_URL } from '@/composition/shell';
+import { ANDROID_DOWNLOAD_PAGE } from '@/composition/shell';
 
 export interface AndroidLockedAlertOptions {
   title: string;
@@ -18,7 +18,7 @@ export function showAndroidLockedAlert(options: AndroidLockedAlertOptions): void
     new CustomEvent<AndroidLockedAlertOptions>(ANDROID_LOCKED_ALERT_EVENT, {
       detail: {
         ...options,
-        apkDownloadUrl: options.apkDownloadUrl ?? ANDROID_APK_URL ?? undefined,
+        apkDownloadUrl: options.apkDownloadUrl ?? ANDROID_DOWNLOAD_PAGE,
       },
     }),
   );
