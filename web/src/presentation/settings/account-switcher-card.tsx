@@ -1,6 +1,8 @@
 'use client';
 
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
+import { GOOGLE_SIGNIN_ENABLED } from '@/core/config/google-signin';
+import { GoogleDemoNotice } from '../auth/google-demo-notice';
 import { AccountSwitcherRow } from './account-switcher-row';
 import type { AccountSwitcher } from './use-account-switcher';
 
@@ -72,10 +74,12 @@ export function AccountSwitcherCard({
         <button
           type="button"
           onClick={onAddGoogleAccount}
-          className="w-full py-2.5 px-4 rounded-xl border border-dashed border-[#8cc5cc] text-[#0c5260] hover:bg-[#eaf6f7] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          disabled={!GOOGLE_SIGNIN_ENABLED}
+          className="w-full py-2.5 px-4 rounded-xl border border-dashed border-[#8cc5cc] text-[#0c5260] hover:bg-[#eaf6f7] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span>+ Tambahkan Akun Google</span>
         </button>
+        {GOOGLE_SIGNIN_ENABLED ? null : <GoogleDemoNotice className="mt-3" />}
       </div>
     </section>
   );

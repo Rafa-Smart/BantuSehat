@@ -34,6 +34,7 @@ Future<(_FakeAuth, List<bool>, List<String>)> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       home: LoginScreen(
+        googleEnabled: true,
         auth: auth,
         onEmergency: () {},
         onRoleChosen: (wantsDoctor) {
@@ -94,6 +95,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: LoginScreen(
+          googleEnabled: true,
           auth: _FakeAuth(),
           onSignedIn: () {},
           onEmergency: () {},

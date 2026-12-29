@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/config/feature_flags.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/loading/app_skeleton.dart';
 import '../../../domain/entities/multi_account_session.dart';
 import '../../state/healty_app_state.dart';
+import '../auth/google_demo_notice.dart';
 import 'settings_common.dart';
 
 /// Tab "Akun": sesi aktif, akun keluarga di perangkat, dan tombol keluar.
@@ -150,7 +152,9 @@ class _SettingsAccountTabState extends State<SettingsAccountTab> {
               ),
           const SizedBox(height: 4),
           OutlinedButton.icon(
-            onPressed: _isAddingGoogle ? null : _addGoogle,
+            onPressed: _isAddingGoogle || !kGoogleSignInEnabled
+                ? null
+                : _addGoogle,
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy700,
               side: const BorderSide(color: AppColors.sky300),
@@ -167,6 +171,10 @@ class _SettingsAccountTabState extends State<SettingsAccountTab> {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
+          if (!kGoogleSignInEnabled) ...[
+            const SizedBox(height: 8),
+            const GoogleDemoNotice(),
+          ],
         ],
         const SizedBox(height: 22),
         SettingsCard(

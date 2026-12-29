@@ -14,6 +14,8 @@ import '../widgets/auth/auth_footer_links.dart';
 import '../widgets/auth/auth_hero.dart';
 import '../widgets/auth/auth_message_banner.dart';
 import '../widgets/auth/auth_selectors.dart';
+import '../widgets/auth/google_demo_notice.dart';
+import '../../core/config/feature_flags.dart';
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -33,6 +35,9 @@ class LoginScreen extends StatefulWidget {
 
   /// Buka langsung mode daftar sebagai dokter (setara web `/masuk?peran=dokter&mode=register`).
   final bool startAsDoctorRegistration;
+
+  /// Tombol Google aktif hanya bila [kGoogleSignInEnabled]; tes dapat memaksanya.
+  final bool googleEnabled;
   const LoginScreen({
     super.key,
     required this.auth,
@@ -43,6 +48,7 @@ class LoginScreen extends StatefulWidget {
     this.onOpenIntro,
     this.onOpenGuide,
     this.startAsDoctorRegistration = false,
+    this.googleEnabled = kGoogleSignInEnabled,
   });
 
   @override
@@ -370,7 +376,15 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 18),
             const AuthOrDivider(),
             const SizedBox(height: 16),
-            AuthGoogleButton(onPressed: _loading ? null : _signInWithGoogle),
+            if (!widget.googleEnabled) ...[
+              const GoogleDemoNotice(),
+              const SizedBox(height: 10),
+            ],
+            AuthGoogleButton(
+              onPressed: _loading || !widget.googleEnabled
+                  ? null
+                  : _signInWithGoogle,
+            ),
             const SizedBox(height: 6),
             TextButton(
               onPressed: _loading ? null : () => _setMode(!_creatingAccount),
