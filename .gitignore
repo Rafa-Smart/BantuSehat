@@ -106,3 +106,13 @@ coverage/
 # Bahan mentah demo (besar; salinan teroptimalkan & tersamarkan ada di docs/screenshots)
 /BantuSehatVideos/
 /bantusehatphotos/
+
+# Bahan pengumpulan lomba & berkas pribadi (tidak untuk repositori publik)
+/BantuSehatData/
+/DEMO_BANTUSEHAT/
+*.docx
+*.pptx
+/.brain
+/.backend.txt
+/.mobile.txt
+/.webapi.txt

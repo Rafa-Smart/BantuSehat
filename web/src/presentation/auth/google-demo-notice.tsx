@@ -1,7 +1,7 @@
 export const GOOGLE_DEMO_MESSAGE =
-  'Masuk dengan Google sedang dalam masa demo. Alur daftar dan masuk dengan Google dapat dilihat pada video demo yang disertakan di berkas pengumpulan. Untuk mencoba aplikasi, silakan masuk dengan email dan kata sandi.';
+  'Saat ini karena masih mode lomba, tidak ada yang bisa masuk kecuali akun admin, dokter, dan pasien yang sudah disediakan di Catatan untuk Dewan Juri (silakan dewan juri cek catatannya), dan bagi juri yang mau lihat alur login, register, dan lupa sandi bisa lihat video demo aplikasi saya bagian alur login 3 POV. Bagi yang lain yang mau lihat demonya, silakan lihat saja di repo untuk fitur dan gambar-gambarnya.';
 
-/** Penjelasan singkat bahwa masuk dengan Google sedang masa demo. */
+/** Penjelasan singkat bahwa masuk dan daftar dibatasi selama masa lomba. */
 export function GoogleDemoNotice({ className = '' }: { className?: string }) {
   return (
     <div data-testid="google-demo-notice" role="note"
