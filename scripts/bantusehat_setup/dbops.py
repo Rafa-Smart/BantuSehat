@@ -198,3 +198,8 @@ def docker_migrate_command(root: Path, mode: str, pg_env: dict[str, str], upto: 
 
 def gemini_ready(env: dict[str, str]) -> bool:
     return not is_placeholder(env.get("GEMINI_API_KEY"))
+
+
+def embeddings_ready(root: Path, env: dict[str, str]) -> bool:
+    """Korpus RAG bisa diisi: punya kunci Gemini, atau vektor bawaan repo (data/embedding_cache.json)."""
+    return gemini_ready(env) or (root / "data" / "embedding_cache.json").exists()

@@ -166,7 +166,7 @@ def main() -> int:
         if marker.exists() and marker.read_text().strip() == fp:
             say(f"✓ {name}: sudah terisi, data tidak berubah")
             continue
-        if needs_gemini and not GEMINI_KEY:
+        if needs_gemini and not GEMINI_KEY and not (SRC / "data" / "embedding_cache.json").exists():
             say(f"– {name}: dilewati, GEMINI_API_KEY kosong (embedding butuh Gemini).")
             say("  Isi dengan ./bantusehat setup gemini lalu jalankan ulang: docker compose up -d")
             continue

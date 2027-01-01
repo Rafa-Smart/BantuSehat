@@ -1,5 +1,6 @@
 """Shared fail-closed validation for medical knowledge seed imports."""
 
+from pathlib import Path
 import hashlib
 import math
 import os
@@ -72,5 +73,6 @@ def validate_knowledge_dataset(chunks):
 def validate_runtime_credentials(url, service_key, gemini_key):
     if not is_allowed_supabase_target(url, service_key) or not is_service_key(service_key):
         raise ValueError("Konfigurasi backend Supabase tidak valid.")
-    if not isinstance(gemini_key, str) or not gemini_key.strip():
+    has_cache = (Path(__file__).resolve().parents[1] / "data" / "embedding_cache.json").exists()
+    if not has_cache and (not isinstance(gemini_key, str) or not gemini_key.strip()):
         raise ValueError("GEMINI_API_KEY belum dikonfigurasi.")

@@ -145,13 +145,13 @@ def _seed(ui: UI, root: Path, env: dict, wanted: str, cloud: bool, yes: bool, fo
         ui.fail(f"Tidak ada grup seed yang cocok dengan '{wanted}'.")
         ui.info("Tersedia: " + ", ".join(g["key"] for g in dbops.load_groups(root)))
         return 1
-    if not wanted and not cloud and not dbops.gemini_ready(env) and dbops.needs_gemini(groups):
+    if not wanted and not cloud and not dbops.embeddings_ready(root, env) and dbops.needs_gemini(groups):
         # Jalur A (Docker, tanpa API key): sama seperti ./bantusehat up, RAG dilewati, sisanya diisi.
         skipped = [g["label"] for g in groups if g.get("needs_gemini")]
         groups = [g for g in groups if not g.get("needs_gemini")]
         ui.warn(f"GEMINI_API_KEY kosong: {', '.join(skipped)} dilewati (embedding butuh Gemini). "
                 "Isi dengan ./bantusehat setup gemini lalu ulangi.")
-    if dbops.needs_gemini(groups) and not dbops.gemini_ready(env):
+    if dbops.needs_gemini(groups) and not dbops.embeddings_ready(root, env):
         ui.fail("Korpus RAG butuh GEMINI_API_KEY (embedding dibuat lewat API Google; gratis).")
         ui.info("Isi dengan ./bantusehat setup gemini, atau pilih grup lain: ./bantusehat db seed screening")
         return 1
