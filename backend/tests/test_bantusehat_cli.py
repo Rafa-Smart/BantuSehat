@@ -6,7 +6,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = (ROOT / "bantusehat").read_text(encoding="utf-8")
+SOURCE = "\n".join(  # perintah tinggal di cli_*.py; berkas utama hanya merangkai
+    p.read_text(encoding="utf-8")
+    for p in [ROOT / "bantusehat", *sorted((ROOT / "scripts/bantusehat_setup").glob("cli_*.py"))]
+)
 CLI = runpy.run_path(str(ROOT / "bantusehat"), run_name="bantusehat_under_test")
 
 

@@ -5,7 +5,6 @@ lengkap. Hanya jalur pemilik yang memakai ini; tampilan dokter tetap mengikuti p
 """
 
 import logging
-from typing import Any, Optional
 
 from app.composition.soap import get_patient_profile_repository
 from app.domain.entities.patient_profile import mask_nik
