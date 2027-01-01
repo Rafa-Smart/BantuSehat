@@ -181,7 +181,7 @@ def cmd_doctor(args):
                 ok(f"{key:<42} {DIM}disediakan Docker (Supabase lokal){R}")
                 continue
             if docker_mode and key == "GEMINI_API_KEY" and _is_placeholder(val):
-                warn(f"{key:<42} {DIM}Kosong — chat AI & korpus RAG mati → ./bantusehat setup gemini{R}")
+                warn(f"{key:<42} {DIM}Kosong — chat AI mati (korpus RAG tetap terisi dari cache bawaan) → ./bantusehat setup gemini{R}")
                 continue
             if _is_placeholder(val):
                 fail(f"{key:<42} {DIM}Belum diisi — {label} → ./bantusehat setup{R}")

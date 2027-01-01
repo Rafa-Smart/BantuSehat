@@ -20,17 +20,17 @@
         {
           "table": "screening_modules",
           "label": "modul skrining",
-          "min": 1
+          "min": 35
         },
         {
           "table": "screening_questions",
           "label": "pertanyaan skrining",
-          "min": 1
+          "min": 283
         },
         {
           "table": "screening_rules",
           "label": "aturan skrining",
-          "min": 1
+          "min": 99
         }
       ]
     },
@@ -53,7 +53,7 @@
         {
           "table": "healthcare_facilities",
           "label": "fasilitas kesehatan",
-          "min": 1
+          "min": 3000
         }
       ]
     },
@@ -118,13 +118,13 @@
         {
           "table": "medical_knowledge",
           "label": "potongan pengetahuan klinis",
-          "min": 1
+          "min": 121
         },
         {
           "table": "medical_knowledge",
           "label": "potongan ber-embedding",
           "filter": "embedding=not.is.null",
-          "min": 1
+          "min": 121
         }
       ]
     }

@@ -72,7 +72,7 @@ class Runner:
         return proc(0, self.plan_out if "MIGRATE_MODE=plan" in cmd else "")
 
 
-def fetch_ok(count=5, overrides=None):
+def fetch_ok(count=5000, overrides=None):
     overrides = overrides or {}
 
     def fetch(url, headers):

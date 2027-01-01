@@ -207,7 +207,7 @@ def summary(ui: UI, paths: Paths) -> int:
         ui.info("Mulai              : ./bantusehat dev  (backend + web lokal, Supabase cloud dari .env)")
     ui.info("Periksa lingkungan : ./bantusehat doctor   ·   Ke produksi: ./bantusehat setup prod")
     if is_placeholder(env.get("GEMINI_API_KEY")):
-        ui.warn("GEMINI_API_KEY kosong: korpus RAG tidak akan terisi saat seed. "
+        ui.warn("GEMINI_API_KEY kosong: chat AI nonaktif (korpus RAG tetap terisi dari data/embedding_cache.json). "
                 "Isi dengan ./bantusehat setup gemini.")
     if missing_required:
         ui.warn("Mode cloud butuh layanan wajib di atas sebelum ./bantusehat dev bisa jalan.")

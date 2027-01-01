@@ -85,6 +85,7 @@ def cmd_up(args):
         ok("Backend siap tanpa AI (GEMINI_API_KEY kosong; fitur lain berjalan)")
     else:
         warn("Backend belum siap. Lihat log: ./bantusehat logs backend")
+    _wait_for_seed()
     print()
     for label, url in urls:
         ok(f"{label:<10} {url}")
@@ -95,6 +96,24 @@ def cmd_up(args):
     if demo_password:
         info(f"Akun lokal: pasien.demo@example.com / dokter.demo@example.com, sandi: {demo_password} (acak, hanya di laptop ini)")
     info("Progres seed: ./bantusehat logs seed   ·   Berhenti: ./bantusehat down\n")
+
+
+def _wait_for_seed(timeout=420):
+    """Tunggu kontainer seed selesai (skrining, faskes, RAG); backend siap belum berarti data lengkap."""
+    cid = subprocess.run(["docker", "compose", "ps", "-a", "-q", "seed"], cwd=ROOT,
+                         capture_output=True, text=True).stdout.strip()
+    if not cid:
+        return
+    info("Menunggu seed data selesai (skrining, fasilitas kesehatan, korpus RAG)...")
+    for _ in range(timeout // 3):
+        state = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}} {{.State.ExitCode}}", cid],
+                               capture_output=True, text=True).stdout.split()
+        if state and state[0] == "exited":
+            (ok if state[1] == "0" else warn)("Seed data selesai" if state[1] == "0"
+                                              else "Seed data gagal sebagian. Lihat: ./bantusehat logs seed")
+            return
+        time.sleep(3)
+    warn("Seed data belum selesai. Pantau: ./bantusehat logs seed")
 
 
 def cmd_down(_args):
