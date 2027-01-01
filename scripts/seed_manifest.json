@@ -25,7 +25,7 @@
         {
           "table": "screening_questions",
           "label": "pertanyaan skrining",
-          "min": 283
+          "min": 293
         },
         {
           "table": "screening_rules",

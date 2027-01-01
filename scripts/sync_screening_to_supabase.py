@@ -3,6 +3,7 @@
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -45,6 +46,24 @@ def upsert_table(base_url: str, service_key: str, table: str, rows: list[dict]) 
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Failed upserting {table}: {exc.code} {body}") from exc
+
+
+def prune_table(base_url: str, service_key: str, table: str, rows: list[dict]) -> int:
+    """Hapus baris yang tidak ada lagi di JSON, per modul (id tidak termasuk daftar JSON)."""
+    by_module: dict[str, list[str]] = {}
+    for row in rows:
+        by_module.setdefault(row["module_id"], []).append(row["id"])
+    headers = {"apikey": service_key, "Prefer": "return=representation"}
+    if not service_key.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {service_key}"
+    removed = 0
+    for module_id, ids in by_module.items():
+        keep = ",".join(urllib.parse.quote(i, safe="") for i in ids)
+        url = f"{base_url}/rest/v1/{table}?module_id=eq.{urllib.parse.quote(module_id, safe='')}&id=not.in.({keep})"
+        req = urllib.request.Request(url, headers=headers, method="DELETE")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            removed += len(json.loads(resp.read().decode("utf-8") or "[]"))
+    return removed
 
 
 def sql_lit(val: object) -> str:
@@ -135,6 +154,7 @@ def main() -> None:
         default=[],
         help="Sync only this module ID. Repeat the option to select multiple modules.",
     )
+    parser.add_argument("--prune", action="store_true", help="Juga hapus pertanyaan/aturan di DB yang sudah tidak ada di JSON (dipakai seed Docker lokal).")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
@@ -242,6 +262,11 @@ def main() -> None:
     upsert_table(base_url, service_key, "screening_questions", questions_rows)
     upsert_table(base_url, service_key, "screening_rules", rules_rows)
     upsert_table(base_url, service_key, "screening_outcomes", outcomes_rows)
+
+    if args.prune:
+        gone = prune_table(base_url, service_key, "screening_questions", questions_rows)
+        gone += prune_table(base_url, service_key, "screening_rules", rules_rows)
+        print(f"Dihapus {gone} baris usang yang sudah tidak ada di JSON.")
 
     print(
         f"Synced to Supabase: {len(modules_rows)} modules, "

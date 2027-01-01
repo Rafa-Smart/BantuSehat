@@ -95,7 +95,8 @@ def run_group(name: str, steps: list[tuple[str, list[str]]]) -> bool:
     env = {**os.environ, "PYTHONPATH": f"{WORK / 'backend'}:{WORK / 'scripts'}", "PYTHONUNBUFFERED": "1"}
     for script, args in steps:
         say(f"  → {script}")
-        code = subprocess.run([sys.executable, str(WORK / "scripts" / script), *args],
+        extra = ["--prune"] if script == "sync_screening_to_supabase.py" else []  # DB lokal harus persis JSON
+        code = subprocess.run([sys.executable, str(WORK / "scripts" / script), *args, *extra],
                               cwd=WORK, env=env, check=False).returncode
         if code == 2:
             # Kode 2 = seeder menolak data yang gagal kontrak provenance (fail-closed).
