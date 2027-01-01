@@ -75,7 +75,8 @@ jobs:
           done
           test "$code" = "200"
           # Rute BFF Next.js meneruskan ke backend lewat jaringan Docker.
-          curl -sf localhost:3000/api/healty/ready > /dev/null
+          # Tanpa kunci Gemini /ready bernilai 503 (gemini:false); yang diuji di sini hanya jalur web -> backend -> Supabase.
+          curl -s localhost:3000/api/healty/ready | python3 -c 'import json,sys; c=json.load(sys.stdin)["checks"]; sys.exit(0 if c["supabase"] and c["schema"] else 1)'
       - if: failure()
         run: docker compose logs --tail 200
 
