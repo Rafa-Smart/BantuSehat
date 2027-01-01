@@ -98,6 +98,7 @@ scripts/migration_rls_initplan_and_fk_indexes.sql
 scripts/migration_consultation_no_show.sql
 scripts/migration_consultation_note_sharing.sql
 scripts/migration_scan_patient_summary.sql
+scripts/migration_app_download_links.sql
 scripts/migration_revoke_direct_client_writes.sql
 scripts/migration_lock_down_client_privileges.sql
 ```

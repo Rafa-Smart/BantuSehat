@@ -76,7 +76,10 @@ class SeedManifestTests(unittest.TestCase):
         self.assertNotIn("data", knowledge["sources"])
 
     def test_cli_and_docker_read_the_manifest_without_a_second_list(self):
-        cli = (ROOT / "bantusehat").read_text(encoding="utf-8")
+        cli = "\n".join(  # perintah tinggal di cli_*.py; berkas utama hanya merangkai
+            p.read_text(encoding="utf-8")
+            for p in [ROOT / "bantusehat", *sorted((ROOT / "scripts/bantusehat_setup").glob("cli_*.py"))]
+        )
         docker = (ROOT / "docker" / "seed.py").read_text(encoding="utf-8")
         for text in (cli, docker):
             self.assertIn("seed_manifest.json", text)
