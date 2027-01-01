@@ -147,7 +147,7 @@ def main():
     sb_url = env.get("SUPABASE_URL", "")
     sb_key = secret_key_from_env(env)
 
-    if not api_key:
+    if not api_key and not gemini_embedding.cache_exists():
         print("❌ GEMINI_API_KEY tidak ditemukan!")
         sys.exit(1)
     if not sb_url or not sb_key:

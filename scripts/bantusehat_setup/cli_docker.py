@@ -88,7 +88,7 @@ def cmd_up(args):
     print()
     for label, url in urls:
         ok(f"{label:<10} {url}")
-    if _is_placeholder(read_env().get("GEMINI_API_KEY", "")):
+    if _is_placeholder(read_env().get("GEMINI_API_KEY", "")) and not (ROOT / "data" / "embedding_cache.json").exists():
         warn("GEMINI_API_KEY kosong: korpus RAG TIDAK terisi (embedding butuh Gemini, gratis).")
         info("Isi dengan ./bantusehat setup gemini, lalu ./bantusehat db seed")
     demo_password = read_env().get("BANTUSEHAT_DEMO_PASSWORD", "")

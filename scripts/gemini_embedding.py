@@ -26,6 +26,10 @@ _cache = None
 _dirty = False
 
 
+def cache_exists():
+    return CACHE_PATH.exists()
+
+
 def _cache_key(text, model):
     return hashlib.sha256(f"{model}\n{text}".encode("utf-8")).hexdigest()
 
