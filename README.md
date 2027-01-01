@@ -38,6 +38,7 @@
 12. [Cara memverifikasi klaim di README ini](#cara-memverifikasi-klaim-di-readme-ini)
 13. [Peta dokumentasi](#peta-dokumentasi)
 14. [Galeri tampilan aplikasi](#galeri-tampilan-aplikasi)
+15. [Lisensi](#lisensi)
 
 ---
 
@@ -547,6 +548,7 @@ Terakhir diperiksa terhadap produksi: **29 Desember 2026**.
 | Metodologi skrining dan sumber | [`docs/SCREENING_METHODOLOGY_AND_REFERENCES.md`](docs/SCREENING_METHODOLOGY_AND_REFERENCES.md), [`docs/clinical-rag-review.md`](docs/clinical-rag-review.md) |
 | Menjalankan dan mengoperasikan | [`docs/LOCAL_DOCKER.md`](docs/LOCAL_DOCKER.md), [`RUNBOOK.md`](RUNBOOK.md) |
 | Daftar lengkap dokumen | [`docs/README.md`](docs/README.md) |
+| Lisensi | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) |
 
 ---
 
@@ -990,3 +992,11 @@ Semua gambar di bawah adalah tangkapan layar nyata dari aplikasi yang berjalan, 
 </details>
 
 <!-- GALLERY:END -->
+
+---
+
+## Lisensi
+
+Kode BantuSehat dirilis di bawah [Apache License 2.0](LICENSE). Hak cipta © 2027 Rafa-Smart; lihat [NOTICE](NOTICE).
+
+Lisensi ini hanya berlaku untuk kode di repositori ini. Data, model, dan sumber pihak ketiga tetap mengikuti ketentuan pemakaian masing-masing (lihat [asal data dan peluncuran](docs/data-provenance-and-rollout.md)). Perangkat lunak diberikan "apa adanya" tanpa jaminan, dan bukan pengganti nasihat tenaga kesehatan.

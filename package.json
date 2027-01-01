@@ -1,6 +1,7 @@
 {
   "name": "bantusehat-monorepo",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build",
