@@ -44,36 +44,44 @@ class _AdminDoctorsTabState extends State<AdminDoctorsTab> {
           const AdminEmptyCard('Tidak ada dokter yang cocok.'),
         for (final doc in doctors)
           AdminItemCard(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
                         doc.legalName.isNotEmpty
                             ? doc.legalName
                             : doc.displayName,
                         style: AppTypography.titleMedium,
                       ),
-                      Text(
-                        '${professionTypeLabel(doc.professionType)} · ${doc.specialty ?? '-'} · Status: ${doc.doctorStatus ?? doc.role}',
-                        style: AppTypography.caption,
-                      ),
-                      if (doc.updatedAt != null)
-                        Text(
-                          '${doc.doctorStatus == 'suspended' ? 'Ditangguhkan' : 'Diaktifkan'} pada ${formatDateTimeId(doc.updatedAt)}',
-                          style: AppTypography.caption,
-                        ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    _StatusBadge(suspended: doc.doctorStatus == 'suspended'),
+                  ],
                 ),
-                OutlinedButton(
-                  onPressed: () => widget.onToggleSuspension(doc),
-                  child: Text(
-                    doc.doctorStatus == 'suspended'
-                        ? 'Aktifkan'
-                        : 'Nonaktifkan',
+                const SizedBox(height: 2),
+                Text(
+                  '${professionTypeLabel(doc.professionType)} · ${doc.specialty ?? '-'}',
+                  style: AppTypography.caption,
+                ),
+                if (doc.updatedAt != null)
+                  Text(
+                    '${doc.doctorStatus == 'suspended' ? 'Ditangguhkan' : 'Diaktifkan'} pada ${formatDateTimeId(doc.updatedAt)}',
+                    style: AppTypography.caption,
+                  ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton(
+                    onPressed: () => widget.onToggleSuspension(doc),
+                    child: Text(
+                      doc.doctorStatus == 'suspended'
+                          ? 'Aktifkan'
+                          : 'Nonaktifkan',
+                    ),
                   ),
                 ),
               ],
@@ -84,4 +92,28 @@ class _AdminDoctorsTabState extends State<AdminDoctorsTab> {
   }
 }
 
-/// Kartu kosong bersama untuk dipakai ulang bila tidak ada data (dipertahankan di berkas ini).
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.suspended});
+
+  final bool suspended;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = suspended ? const Color(0xFFFFE4E6) : const Color(0xFFD1FAE5);
+    final fg = suspended ? const Color(0xFF9F1239) : const Color(0xFF065F46);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        suspended ? 'Ditangguhkan' : 'Aktif',
+        style: AppTypography.caption.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}

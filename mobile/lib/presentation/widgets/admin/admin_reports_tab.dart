@@ -108,18 +108,30 @@ class _PostReportDetails extends StatelessWidget {
   const _PostReportDetails({required this.appState, required this.report});
 
   void _openProfile(BuildContext context, String id) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => MemberProfileScreen(appState: appState, memberId: id),
-      ));
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MemberProfileScreen(appState: appState, memberId: id),
+        ),
+      );
 
-  void _openPost(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PostDetailScreen(appState: appState, postId: report.postId),
-      ));
+  void _openPost(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          PostDetailScreen(appState: appState, postId: report.postId),
+    ),
+  );
 
-  Widget _person(BuildContext context, String role, String? id, String? name, String? username, {String? note}) {
+  Widget _person(
+    BuildContext context,
+    String role,
+    String? id,
+    String? name,
+    String? username, {
+    String? note,
+  }) {
     if (id == null) return const SizedBox.shrink();
-    final label = '${name ?? 'Akun tidak ditemukan'}${username == null ? '' : ' (@$username)'}';
+    final label =
+        '${name ?? 'Akun tidak ditemukan'}${username == null ? '' : ' (@$username)'}';
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(
@@ -144,10 +156,25 @@ class _PostReportDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _person(context, 'Penulis', report.authorId, report.authorName, report.authorUsername,
-            note: report.postAnonymous ? 'Anonim di publik' : null),
-        _person(context, 'Pelapor', report.reporterId, report.reporterName, report.reporterUsername),
-        TextButton(onPressed: () => _openPost(context), child: const Text('Lihat postingan')),
+        _person(
+          context,
+          'Penulis',
+          report.authorId,
+          report.authorName,
+          report.authorUsername,
+          note: report.postAnonymous ? 'Anonim di publik' : null,
+        ),
+        _person(
+          context,
+          'Pelapor',
+          report.reporterId,
+          report.reporterName,
+          report.reporterUsername,
+        ),
+        TextButton(
+          onPressed: () => _openPost(context),
+          child: const Text('Lihat postingan'),
+        ),
       ],
     );
   }

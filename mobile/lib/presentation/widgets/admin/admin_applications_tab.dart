@@ -6,6 +6,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/services/doctor_credentials.dart';
 import 'admin_panel_widgets.dart';
+import 'admin_pill_tabs.dart';
 
 /// Tab "Verifikasi Dokter": filter Menunggu/Ditolak dan aksi cek KKI, setujui, tolak, atau lihat bukti.
 class AdminApplicationsTab extends StatelessWidget {
@@ -34,20 +35,14 @@ class AdminApplicationsTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: Text('Menunggu ($pendingCount)'),
-              selected: filter == 'pending',
-              onSelected: (_) => onFilter('pending'),
-            ),
-            ChoiceChip(
-              label: Text('Ditolak ($rejectedCount)'),
-              selected: filter == 'rejected',
-              onSelected: (_) => onFilter('rejected'),
-            ),
+        AdminPillTabs(
+          compact: true,
+          tabs: [
+            AdminPillTab('Menunggu', count: pendingCount),
+            AdminPillTab('Ditolak', count: rejectedCount),
           ],
+          selected: filter == 'rejected' ? 1 : 0,
+          onSelect: (i) => onFilter(i == 1 ? 'rejected' : 'pending'),
         ),
         const SizedBox(height: 10),
         if (shown.isEmpty)
@@ -135,7 +130,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
       children: [
         SizedBox(width: 96, child: Text(label, style: AppTypography.caption)),
         Expanded(child: Text(value, style: AppTypography.bodySmall)),
-        ?trailing,
+        if (trailing != null) ...[const SizedBox(width: 8), trailing],
       ],
     ),
   );
@@ -168,9 +163,14 @@ class _ApplicationCardState extends State<_ApplicationCard> {
             'Nomor STR',
             license.str.isNotEmpty ? license.str : 'Tidak dicantumkan',
             trailing: license.str.isNotEmpty
-                ? TextButton(
+                ? TextButton.icon(
                     onPressed: _copyLicense,
-                    child: const Text('Salin'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.copy_rounded, size: 14),
+                    label: const Text('Salin'),
                   )
                 : null,
           ),
@@ -216,20 +216,28 @@ class _ApplicationCardState extends State<_ApplicationCard> {
           TextField(
             controller: _note,
             maxLength: 500,
+            minLines: 2,
+            maxLines: 4,
             decoration: const InputDecoration(
-              hintText: 'Catatan verifikasi atau alasan penolakan (min. 5 karakter jika ditolak)',
+              labelText: 'Catatan verifikasi',
+              helperText: 'Wajib diisi minimal 5 karakter bila ditolak.',
+              helperMaxLines: 2,
             ),
           ),
-          Wrap(
-            spacing: 8,
+          Row(
             children: [
-              FilledButton(
-                onPressed: app.hasProof ? () => _review(approve: true) : null,
-                child: const Text('Setujui'),
+              Expanded(
+                child: FilledButton(
+                  onPressed: app.hasProof ? () => _review(approve: true) : null,
+                  child: const Text('Setujui'),
+                ),
               ),
-              OutlinedButton(
-                onPressed: () => _review(approve: false),
-                child: const Text('Tolak'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _review(approve: false),
+                  child: const Text('Tolak'),
+                ),
               ),
             ],
           ),

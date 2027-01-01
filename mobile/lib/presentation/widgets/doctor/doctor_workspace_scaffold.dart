@@ -27,9 +27,10 @@ class DoctorWorkspaceScaffold extends StatelessWidget {
         appBar: HealtyAppBar(title: title, showSos: false, actions: actions),
         body: SkeletonRefresh(
           onRefresh: onRefresh,
-          child: ListView(
+          child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-            children: children,
+            itemCount: children.length,
+            itemBuilder: (_, i) => children[i],
           ),
         ),
       ),

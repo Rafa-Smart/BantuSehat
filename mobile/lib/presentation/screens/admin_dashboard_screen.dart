@@ -13,6 +13,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/admin/admin_applications_tab.dart';
 import '../widgets/admin/admin_capacity_tab.dart';
 import '../widgets/admin/admin_doctors_tab.dart';
+import '../widgets/admin/admin_pill_tabs.dart';
 import '../widgets/admin/admin_reports_tab.dart';
 import '../widgets/healty_app_bar.dart';
 
@@ -77,11 +78,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     });
   }
 
-  String _tabLabel(_AdminTab tab) => switch (tab) {
-    _AdminTab.applications => 'Verifikasi Dokter (${_admin.pendingCount})',
-    _AdminTab.doctors => 'Dokter Aktif (${_admin.doctors.length})',
-    _AdminTab.reports => 'Moderasi Laporan (${_admin.reportCount})',
-    _AdminTab.capacity => 'Kapasitas & Log Audit',
+  AdminPillTab _pill(_AdminTab tab) => switch (tab) {
+    _AdminTab.applications => AdminPillTab(
+      'Verifikasi',
+      count: _admin.pendingCount,
+    ),
+    _AdminTab.doctors => AdminPillTab(
+      'Dokter aktif',
+      count: _admin.doctors.length,
+    ),
+    _AdminTab.reports => AdminPillTab('Laporan', count: _admin.reportCount),
+    _AdminTab.capacity => const AdminPillTab('Kapasitas & audit'),
   };
 
   @override
@@ -100,21 +107,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final tab in _AdminTab.values)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(_tabLabel(tab)),
-                              selected: _tab == tab,
-                              onSelected: (_) => setState(() => _tab = tab),
-                            ),
-                          ),
-                      ],
-                    ),
+                  AdminPillTabs(
+                    tabs: [for (final t in _AdminTab.values) _pill(t)],
+                    selected: _tab.index,
+                    onSelect: (i) => setState(() => _tab = _AdminTab.values[i]),
                   ),
                   const SizedBox(height: 14),
                   if (_admin.error != null)

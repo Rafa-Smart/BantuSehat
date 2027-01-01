@@ -86,63 +86,84 @@ class DoctorStatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tiles = [
-      _StatTile('Menunggu', requested, AppColors.navy800),
-      _StatTile('Terkonfirmasi', confirmed, AppColors.navy800),
-      _StatTile('Slot terbuka', openSlots, AppColors.navy800),
-      _StatTile('Selesai', completed, AppColors.navy800),
-    ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 2.1,
-      children: tiles,
+    Widget row(_StatTile a, _StatTile b) => Row(
+      children: [
+        Expanded(child: a),
+        const SizedBox(width: 10),
+        Expanded(child: b),
+      ],
+    );
+    return Column(
+      children: [
+        row(
+          _StatTile('Menunggu', requested),
+          _StatTile('Terkonfirmasi', confirmed),
+        ),
+        const SizedBox(height: 10),
+        row(
+          _StatTile('Slot terbuka', openSlots),
+          _StatTile('Selesai', completed),
+        ),
+      ],
     );
   }
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile(this.label, this.value, this.color);
+  const _StatTile(this.label, this.value);
 
   final String label;
   final int value;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border(
-          left: const BorderSide(color: AppColors.sky600, width: 4),
-          top: const BorderSide(color: AppColors.sky200),
-          right: const BorderSide(color: AppColors.sky200),
-          bottom: const BorderSide(color: AppColors.sky200),
-        ),
+        border: Border.all(color: AppColors.sky200),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$value',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: color,
-              height: 1.1,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(
+              width: 4,
+              child: ColoredBox(color: AppColors.sky600),
             ),
-          ),
-          Text(
-            label,
-            style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-          ),
-        ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$value',
+                      style: AppTypography.titleLarge.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.navy800,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

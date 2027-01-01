@@ -64,7 +64,7 @@ class DoctorAppointmentTabBar extends StatelessWidget {
         onTap: () => onSelect(tab),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
             color: isSelected ? tint : Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -76,6 +76,16 @@ class DoctorAppointmentTabBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy900,
+                ),
+              ),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Container(
@@ -87,26 +97,14 @@ class DoctorAppointmentTabBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy900,
-                      ),
+                  Text(
+                    '$count',
+                    style: AppTypography.titleLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy900,
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '$count',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy900,
-                ),
               ),
             ],
           ),

@@ -116,35 +116,30 @@ class DoctorAppointmentCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                appt.patientName ?? 'Pasien BantuSehat',
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: colors.bg,
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                formatAppointmentStatusId(appt.status),
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.fg,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          appt.patientName ?? 'Pasien BantuSehat',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            color: colors.bg,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(
+            formatAppointmentStatusId(appt.status),
+            style: AppTypography.caption.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.fg,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         if (start != null)
           Wrap(
             spacing: 8,

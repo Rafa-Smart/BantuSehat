@@ -10,9 +10,12 @@ class AdminEmptyCard extends StatelessWidget {
   const AdminEmptyCard(this.message, {super.key});
 
   @override
-  Widget build(BuildContext context) => FrostedGlassCard(
-    padding: const EdgeInsets.all(16),
-    child: Text(message, style: AppTypography.bodySmall),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FrostedGlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Text(message, style: AppTypography.bodySmall),
+    ),
   );
 }
 
@@ -30,7 +33,10 @@ class AdminItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(bottom: bottomSpacing),
-    child: FrostedGlassCard(padding: const EdgeInsets.all(14), child: child),
+    child: SizedBox(
+      width: double.infinity,
+      child: FrostedGlassCard(padding: const EdgeInsets.all(14), child: child),
+    ),
   );
 }
 
