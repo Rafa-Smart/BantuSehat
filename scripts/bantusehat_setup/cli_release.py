@@ -1,9 +1,35 @@
 """./bantusehat build dan deploy."""
 import sys
 import subprocess
+import os
+import secrets
 import shutil
 
 from .cli_common import BOLD, DIM, R, ROOT, _ensure_space_url, _is_placeholder, _setup_pkg, _sh, fail, info, ok, read_env, step, warn
+
+
+def _ensure_local_signing(key_props):
+    """Gradle menolak build release tanpa tanda tangan. Bila pengguna belum punya kunci rilis sendiri,
+    buat kunci uji lokal (berkas ter-ignore git) agar APK tetap bisa dipasang di perangkat sendiri."""
+    env_ready = all(os.environ.get(k) for k in (
+        "ANDROID_KEYSTORE_PATH", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"))
+    if key_props.exists() or env_ready:
+        return
+    if not shutil.which("keytool"):
+        fail("Belum ada kunci tanda tangan (android/key.properties) dan keytool (JDK) tidak ditemukan.")
+        info("Pasang JDK 17+, atau buat mobile/android/key.properties sendiri (lihat docs/NEW_SUPABASE_PROJECT_SETUP.md).")
+        sys.exit(1)
+    store = key_props.parent / "kunci-uji-lokal.jks"
+    password = secrets.token_urlsafe(18)
+    subprocess.run(
+        ["keytool", "-genkeypair", "-keystore", str(store), "-alias", "uji", "-keyalg", "RSA", "-keysize", "2048",
+         "-validity", "10000", "-storepass", password, "-keypass", password, "-dname", "CN=BantuSehat Uji Lokal"],
+        check=True, capture_output=True)
+    key_props.write_text(
+        f"storeFile={store}\nstorePassword={password}\nkeyAlias=uji\nkeyPassword={password}\n", encoding="utf-8")
+    key_props.chmod(0o600)
+    warn("Belum ada kunci rilis: APK ditandatangani kunci uji lokal (mobile/android/key.properties, tidak masuk git).")
+    info("APK ini untuk dipasang di perangkat sendiri, bukan untuk Play Store.")
 
 
 def cmd_build(args):
@@ -32,7 +58,7 @@ def cmd_build(args):
     )
 
     if _is_placeholder(supabase_url):
-        fail("SUPABASE_URL belum diisi di .env")
+        fail("SUPABASE_URL belum diisi di .env. APK butuh Supabase: jalankan ./bantusehat setup cloud (atau isi SUPABASE_URL sendiri).")
         sys.exit(1)
     if _is_placeholder(supabase_key):
         fail("SUPABASE_PUBLISHABLE_KEY belum diisi di .env")
@@ -43,8 +69,7 @@ def cmd_build(args):
     info(f"Key      : {DIM}{_setup_pkg()[0].mask(supabase_key)}{R}")
 
     key_props = ROOT / "mobile" / "android" / "key.properties"
-    if not key_props.exists():
-        warn("key.properties tidak ditemukan — build menggunakan debug keystore")
+    _ensure_local_signing(key_props)
 
     info("Memperbarui dependensi mobile ...")
     _sh(["flutter", "pub", "get"], cwd=ROOT / "mobile")

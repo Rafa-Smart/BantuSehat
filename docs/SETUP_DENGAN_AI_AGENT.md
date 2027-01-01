@@ -38,9 +38,9 @@ Kalau pengguna tidak yakin atau bilang "terserah"/"yang paling gampang": pilih *
 ### Jalur A — Docker lokal
 
 1. Jalankan `./bantusehat doctor`. Kalau Docker belum terpasang/belum berjalan, minta pengguna menyalakannya dulu (Docker Desktop, atau `sudo systemctl start docker` di Linux), lalu ulangi `doctor`.
-2. Jalankan `./bantusehat up`. Build pertama bisa 1–3 menit (mengunduh image). Biarkan sampai selesai sendiri.
+2. Jalankan `./bantusehat up`. Build pertama dan pengisian data (skrining, faskes, korpus RAG) memakan sekitar 4–6 menit; `up` menunggu seed selesai sebelum mencetak alamat. Biarkan sampai selesai sendiri, jangan dihentikan. Di Windows perintahnya `python bantusehat up` (perlu Python 3.11+).
 3. Kalau gagal: tunjukkan pesan galatnya ke pengguna, lalu sarankan `./bantusehat logs <layanan>` (nama layanan ada di pesan galat atau `./bantusehat info logs`).
-4. Kalau berhasil, `up` sendiri akan menampilkan alamat web, alamat API docs, dan akun demo — sampaikan itu ke pengguna.
+4. Kalau berhasil, `up` sendiri akan menampilkan alamat web, alamat API docs, dan akun demo — sampaikan alamatnya ke pengguna, tetapi sandi akun demo (acak per laptop) cukup ditunjuk ke keluaran `up` atau `.env` (`BANTUSEHAT_DEMO_PASSWORD`), jangan diulang di chat. Tanpa kunci Gemini chat AI nonaktif; itu normal, bukan galat.
 
 ### Jalur B — Supabase cloud
 
@@ -64,3 +64,5 @@ Setelah jalur manapun selesai:
 ## Kalau pengguna minta sesuatu di luar setup awal
 
 Berkas ini hanya untuk onboarding pertama kali. Untuk kerja sehari-hari (tes, lint, build APK, deploy, kelola kunci AI, dsb.), gunakan `./bantusehat help` untuk daftar ringkas dan `./bantusehat info <perintah>` untuk detailnya — jangan mengarang perintah atau langkah yang tidak ada di sana.
+
+**Catatan untuk `./bantusehat build apk`:** bila pengguna belum punya `mobile/android/key.properties`, CLI membuat kunci uji lokal (tidak masuk git) agar APK bisa dipasang di perangkatnya sendiri. APK itu bukan untuk Play Store. Build pertama bisa lebih dari 15 menit; jangan dihentikan dan jangan dipasangi batas waktu pendek.
