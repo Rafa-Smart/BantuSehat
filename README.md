@@ -279,7 +279,7 @@ Bobot mengikuti rubrik lomba. Untuk tiap kriteria ada **klaim**, **alasan teknis
 
 **Klaim:** orang asing bisa menjalankan seluruh sistem dari nol tanpa membaca wiki panjang.
 
-- **`./bantusehat up`** menyalakan Supabase lokal (Postgres dengan pgvector, Auth, REST, Storage), menerapkan **68 berkas SQL berurutan** (1 skema dasar dan 67 migrasi), mengisi data klinis, lalu menjalankan backend dan web. Docker satu-satunya prasyarat. Job CI `compose` membuktikannya dari nol.
+- **`./bantusehat up`** menyalakan Supabase lokal (Postgres dengan pgvector, Auth, REST, Storage), menerapkan **76 berkas SQL berurutan** (1 skema dasar dan 75 migrasi), mengisi data klinis, lalu menjalankan backend dan web. Prasyaratnya Docker dan Python 3.11+ (untuk CLI). Job CI `compose` membuktikannya dari nol.
 - **CLI [`./bantusehat`](bantusehat)** menuntun pengisian kunci API satu per satu dan **menguji tiap kunci langsung ke penyedianya**. Kunci internal dibuat otomatis.
 - **Tiga jalur** yang jelas (Docker lokal, kode lokal dengan Supabase cloud, produksi), dengan `./bantusehat doctor` untuk diagnosis.
 - **Setup dibantu asisten AI**: [`docs/SETUP_DENGAN_AI_AGENT.md`](docs/SETUP_DENGAN_AI_AGENT.md) berisi aturan main agar asisten AI bertanya dulu, lalu menjalankan `./bantusehat` dengan aman.
@@ -415,7 +415,7 @@ git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
 ./bantusehat up
 ```
 
-Sekitar dua menit kemudian (build pertama lebih lama), seluruh sistem hidup:
+Beberapa menit kemudian (build pertama dan seed data sekitar 4 menit di laptop uji; `up` menunggu seed selesai), seluruh sistem hidup:
 
 | Layanan | Alamat | Isi |
 |---|---|---|
@@ -425,7 +425,7 @@ Sekitar dua menit kemudian (build pertama lebih lama), seluruh sistem hidup:
 | Mailpit | http://localhost:54324 | Menangkap email konfirmasi dan reset sandi |
 | Studio (opsional) | http://localhost:54323 | `./bantusehat up --studio` |
 
-**Terisi otomatis:** 68 berkas SQL berurutan, 35 modul skrining, katalog obat, fasilitas kesehatan, dan korpus RAG ber-embedding (bila `GEMINI_API_KEY` diisi). Alamat web dan cara masuk dicetak `up` di akhir proses.
+**Terisi otomatis:** 76 berkas SQL berurutan, 35 modul skrining (293 pertanyaan), 3.280 fasilitas kesehatan, dan 121 potongan korpus RAG ber-embedding (dari `data/embedding_cache.json`, tanpa kunci API). Katalog obat tidak di-seed: dicari langsung ke Cek BPOM. Alamat web dan cara masuk dicetak `up` di akhir proses.
 
 Port 8000 dipakai proses lain di laptop Anda? CLI mendeteksinya dan menyarankan port lain, misalnya `BANTUSEHAT_API_PORT=8002 ./bantusehat up`.
 

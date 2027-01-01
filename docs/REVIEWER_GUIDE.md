@@ -6,7 +6,7 @@ Dokumen ini menyajikan indeks terstruktur untuk meninjau arsitektur, logika klin
 
 ## Alur Baca yang Disarankan (~10 Menit)
 
-0. **Jalankan aplikasinya (1 perintah, ~2 menit):** `./bantusehat up`, lalu buka http://localhost:3000. Cara masuk dicetak `up` di akhir proses. Supabase lokal, 68 berkas SQL berurutan, dan data klinis disiapkan otomatis ([`docs/LOCAL_DOCKER.md`](LOCAL_DOCKER.md)).
+0. **Jalankan aplikasinya (1 perintah, beberapa menit):** `./bantusehat up`, lalu buka http://localhost:3000. Cara masuk dicetak `up` di akhir proses. Supabase lokal, 76 berkas SQL berurutan, dan data klinis disiapkan otomatis ([`docs/LOCAL_DOCKER.md`](LOCAL_DOCKER.md)).
 1. **Gambaran Sistem & Peta Rubrik (2 menit):** [`README.md`](../README.md) & [`ARCHITECTURE.md`](../ARCHITECTURE.md)
 2. **Logika Inti, Wawancara & Deteksi Dini (3 menit):** [`docs/rubric/01-logic.md`](rubric/01-logic.md)
 3. **Keamanan & Akses Ilegal (2 menit):** [`docs/rubric/03-security.md`](rubric/03-security.md) & [`backend/tests/test_unauthorized_access_matrix.py`](../backend/tests/test_unauthorized_access_matrix.py)
