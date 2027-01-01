@@ -408,7 +408,7 @@ tidak login atas nama Anda, dan tidak menampilkan isi `.env` atau kunci apa pun.
 
 ## Jalankan dalam satu perintah
 
-Satu-satunya syarat: **Docker** (Docker Desktop di macOS dan Windows, Docker Engine di Linux).
+Syarat: **Docker** (Docker Desktop di macOS dan Windows, Docker Engine di Linux) dan **Python 3.11+** untuk menjalankan `./bantusehat` (Windows: `python bantusehat up`). Tanpa Python, lihat [`docs/LOCAL_DOCKER.md`](docs/LOCAL_DOCKER.md).
 
 ```bash
 git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
