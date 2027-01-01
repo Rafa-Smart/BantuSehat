@@ -201,7 +201,7 @@ export function AdaptiveSideNav({
                   size={collapsed ? 24 : 20}
                   className={`shrink-0 ${isSelected ? 'text-navy-800' : collapsed ? 'text-slate-600' : 'text-slate-500'}`}
                 />
-                <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-36 opacity-100'}`}>{dest.label}</span>
+                <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-44 opacity-100'}`}>{dest.label}</span>
               </button>
               </div>
             );

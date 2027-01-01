@@ -25,7 +25,7 @@ interface AdminReportsTabProps {
 export function AdminReportsTab({ reports, commentReports, reviewPostReport, reviewCommentReport }: AdminReportsTabProps) {
   return (
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-[28px] bg-white p-6">
+        <section className="rounded-[28px] bg-white p-4 sm:p-6">
           <h2 className="text-xl font-bold text-navy-900">
             Laporan posting <span className="text-sky-700">{reports.length}</span>
           </h2>
@@ -73,7 +73,7 @@ export function AdminReportsTab({ reports, commentReports, reviewPostReport, rev
           </div>
         </section>
 
-        <section className="rounded-[28px] bg-white p-6">
+        <section className="rounded-[28px] bg-white p-4 sm:p-6">
           <h2 className="text-xl font-bold text-navy-900">
             Laporan komentar <span className="text-sky-700">{commentReports.length}</span>
           </h2>

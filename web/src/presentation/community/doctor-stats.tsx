@@ -7,14 +7,13 @@ import type { DoctorDashboardState } from './use-doctor-dashboard';
 interface StatTileProps {
   label: string;
   value: number;
-  accent: string;
   text: string;
   href?: string;
 }
 
-const TILE = 'block rounded-2xl border border-sky-100 border-l-4 bg-white p-4 sm:p-5';
+const TILE = 'relative block overflow-hidden rounded-2xl border border-sky-100 bg-white p-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-sky-600 sm:p-5 sm:pl-6';
 
-function StatTile({ label, value, accent, text, href }: StatTileProps) {
+function StatTile({ label, value, text, href }: StatTileProps) {
   const body = (
     <>
       <p className={`text-xs font-bold uppercase tracking-wider ${text}`}>{label}</p>
@@ -22,11 +21,11 @@ function StatTile({ label, value, accent, text, href }: StatTileProps) {
     </>
   );
   return href ? (
-    <Link href={href} className={`${TILE} ${accent} transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-sky-600`}>
+    <Link href={href} className={`${TILE} transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-sky-600`}>
       {body}
     </Link>
   ) : (
-    <div className={`${TILE} ${accent}`}>{body}</div>
+    <div className={TILE}>{body}</div>
   );
 }
 
@@ -36,10 +35,10 @@ export function DoctorStats({ dash }: { dash: DoctorDashboardState }) {
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      <StatTile label="Permintaan Menunggu" value={counts.requested} accent="border-l-sky-600" text="text-navy-900" href="/app/dokter/permintaan" />
-      <StatTile label="Terkonfirmasi" value={counts.confirmed} accent="border-l-sky-600" text="text-navy-900" href="/app/dokter/permintaan" />
-      <StatTile label="Slot Terbuka" value={slots.length} accent="border-l-sky-600" text="text-navy-900" href="/app/dokter/jadwal" />
-      <StatTile label="Konsultasi Selesai" value={countCompletedAppointments(appointments)} accent="border-l-sky-600" text="text-navy-900" />
+      <StatTile label="Permintaan Menunggu" value={counts.requested} text="text-navy-900" href="/app/dokter/permintaan" />
+      <StatTile label="Terkonfirmasi" value={counts.confirmed} text="text-navy-900" href="/app/dokter/permintaan" />
+      <StatTile label="Slot Terbuka" value={slots.length} text="text-navy-900" href="/app/dokter/jadwal" />
+      <StatTile label="Konsultasi Selesai" value={countCompletedAppointments(appointments)} text="text-navy-900" />
     </div>
   );
 }

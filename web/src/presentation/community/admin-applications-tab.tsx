@@ -17,9 +17,9 @@ interface AdminApplicationsTabProps {
   reviewDoctor: (id: string, approved: boolean) => Promise<void>;
 }
 
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+function Detail({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${wide ? 'col-span-2 sm:col-span-1' : ''}`}>
       <dt className="text-[11px] font-bold uppercase tracking-wide text-text-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-sm font-semibold text-navy-900">{children}</dd>
     </div>
@@ -63,16 +63,16 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
         </span>
       </header>
 
-      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+      <dl className="mt-4 grid grid-cols-2 gap-3">
         <Detail label="Jenis profesi">{professionTypeLabel(app.profession_type)}</Detail>
         <Detail label="Profesi">{app.specialty || '-'}</Detail>
-        <Detail label="Nomor STR (dipakai untuk cek KKI)">
+        <Detail wide label="Nomor STR (dipakai untuk cek KKI)">
           {license.str || <span className="text-amber-800">Tidak dicantumkan</span>}
           {license.str && <CopyButton value={license.str} />}
         </Detail>
         <Detail label="Nomor SIP">{license.sip || '-'}</Detail>
         {app.updated_at && (
-          <Detail label={app.doctor_status === 'rejected' ? 'Ditolak pada' : 'Diajukan pada'}>
+          <Detail wide label={app.doctor_status === 'rejected' ? 'Ditolak pada' : 'Diajukan pada'}>
             {formatCommunityDateTime(app.updated_at)}
           </Detail>
         )}
@@ -84,12 +84,12 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <a
           href={KKI_CHECK_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white"
+          className="rounded-full bg-navy-900 px-4 py-2.5 text-center text-xs font-bold text-white"
         >
           Cek validitas di KKI ↗
         </a>
@@ -98,7 +98,7 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
             href={`/api/healty/community/admin/applications/${app.user_id}/proof`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-sky-700"
+            className="rounded-full border border-sky-200 px-4 py-2.5 text-center text-xs font-bold text-sky-700"
           >
             Lihat bukti privat
           </a>
@@ -112,22 +112,23 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
         type="text"
         value={note}
         onChange={(e) => onNote(e.target.value)}
-        placeholder="Catatan verifikasi atau alasan penolakan (min. 5 karakter jika ditolak)"
-        className="mt-4 w-full rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm"
+        aria-label="Catatan verifikasi atau alasan penolakan"
+        placeholder="Catatan verifikasi (min. 5 karakter jika ditolak)"
+        className="mt-4 w-full rounded-xl border border-sky-200 px-3.5 py-2.5 text-sm outline-none focus:border-sky-500"
       />
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex">
         <button
           type="button"
           disabled={!app.has_proof}
           onClick={() => void reviewDoctor(app.user_id, true)}
-          className="rounded-full bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+          className="rounded-full bg-teal-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40"
         >
           Setujui
         </button>
         <button
           type="button"
           onClick={() => void reviewDoctor(app.user_id, false)}
-          className="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"
+          className="rounded-full border border-rose-200 px-5 py-2.5 text-sm font-bold text-rose-700"
         >
           Tolak
         </button>
@@ -138,7 +139,7 @@ function ApplicationCard({ app, note, onNote, reviewDoctor }: {
 
 export function AdminApplicationsTab({ applications, filteredApps, pendingCount, appFilter, setAppFilter, notes, setNotes, reviewDoctor }: AdminApplicationsTabProps) {
   return (
-    <section className="rounded-[28px] bg-white p-6">
+    <section className="rounded-[28px] bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-navy-900">Pengajuan dokter</h2>
         <div className="flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold">
